@@ -4,13 +4,14 @@ import {HttpClient, HttpParams} from '@angular/common/http';
 import {Role, UserModel, UserRoleMap} from "../../user/user.model";
 import {ApiResponse} from "../../util/api.response.model";
 import {StorageUtil} from "../../util/storage.util";
+import {environment} from "../../../environments/environment";
 
 @Injectable({
   providedIn: 'root'
 })
 export class AuthService {
 
-  private baseUrl: string = "http://localhost:8080/api/auth";
+  private baseUrl: string = `${environment.apiBaseUrl}/api/auth`;
 
   private currentUserSubject = new BehaviorSubject<UserModel | null>(this.getStoredUser());
   public currentUser$ = this.currentUserSubject.asObservable();

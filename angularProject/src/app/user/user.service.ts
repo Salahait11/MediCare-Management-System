@@ -4,13 +4,14 @@ import { Observable } from 'rxjs';
 import { UserModel } from './user.model';
 import { ApiResponse } from '../util/api.response.model';
 import { StorageUtil } from '../util/storage.util';
+import { environment } from '../../environments/environment';
 
 @Injectable({
   providedIn: 'root'
 })
 export class UserService {
 
-  private apiUrl = 'http://localhost:8080/api/user';
+  private apiUrl = `${environment.apiBaseUrl}/api/user`;
 
   constructor(private http: HttpClient) { }
 

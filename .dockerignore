@@ -1,0 +1,11 @@
+**/node_modules
+**/dist
+**/target
+**/.git
+**/.idea
+**/.angular
+**/coverage
+**/ScreenShot
+**/*.md
+**/build-output.log
+**/.env

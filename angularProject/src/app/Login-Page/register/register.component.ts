@@ -2,6 +2,7 @@ import {Component} from '@angular/core';
 import {HttpClient} from '@angular/common/http';
 import {ApiResponse} from "../../util/api.response.model";
 import {Router} from '@angular/router';
+import {environment} from '../../../environments/environment';
 
 @Component({
   selector: 'app-register',
@@ -34,7 +35,7 @@ export class RegisterComponent {
       formData.append('image', this.selectedFile, this.selectedFile.name);
     }
 
-    this.http.post<ApiResponse>('http://localhost:8080/api/user/saveUser', formData)
+    this.http.post<ApiResponse>(`${environment.apiBaseUrl}/api/user/saveUser`, formData)
       .subscribe(response => {
           console.log(response);
           alert('Registration successful!');

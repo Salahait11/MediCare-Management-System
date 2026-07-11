@@ -3,13 +3,14 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Manufacturer } from './manufacturer.model';
 import {ApiResponse} from "../../../util/api.response.model";
+import { environment } from '../../../../environments/environment';
 
 @Injectable({
   providedIn: 'root'
 })
 export class ManufacturerService {
 
-  private apiUrl = 'http://localhost:8080/api/manufacturers';
+  private apiUrl = `${environment.apiBaseUrl}/api/manufacturers`;
 
   constructor(private http: HttpClient) {}
 

@@ -3,12 +3,13 @@ import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import {AppointmentModel} from "../../Component/receptionist/appointment/appointment.model";
 import {Root} from "./appointmenthome.model";
+import { environment } from '../../../environments/environment';
 
 @Injectable({
   providedIn: 'root'
 })
 export class AppointmenthomeService {
-  private apiUrl = 'http://localhost:8080';
+  private apiUrl = environment.apiBaseUrl;
 
   constructor(private http: HttpClient) { }
 

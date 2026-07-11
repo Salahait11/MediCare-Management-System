@@ -3,12 +3,13 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { MedicineBill } from './medicine-bill.model';
 import {ApiResponse} from "../../../util/api.response.model";
+import { environment } from '../../../../environments/environment';
 
 @Injectable({
   providedIn: 'root'
 })
 export class MedicineBillService {
-  private apiUrl = 'http://localhost:8080/api/bills'; // Adjust URL to match your Spring Boot API
+  private apiUrl = `${environment.apiBaseUrl}/api/bills`;
 
   constructor(private http: HttpClient) { }
 

@@ -3,12 +3,13 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Report } from './report.model';
 import { ApiResponse } from '../../../util/api.response.model';
+import { environment } from '../../../../environments/environment';
 
 @Injectable({
   providedIn: 'root'
 })
 export class ReportService {
-  private baseUrl = 'http://localhost:8080/api/reports'; 
+  private baseUrl = `${environment.apiBaseUrl}/api/reports`; 
 
   private httpOptions = {
     headers: new HttpHeaders({
