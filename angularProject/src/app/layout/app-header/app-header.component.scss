@@ -1,0 +1,97 @@
+:host {
+  display: contents;
+}
+
+.shell-header {
+  gap: 0.75rem;
+  padding-inline: 0.5rem 1rem;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.brand-text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 42vw;
+}
+
+@media (min-width: 768px) {
+  .brand-text {
+    max-width: none;
+  }
+}
+
+.lang-toggle {
+  display: inline-flex;
+  gap: 0.25rem;
+}
+
+:host ::ng-deep .shell-icon-btn.p-button {
+  width: 2.4rem;
+  height: 2.4rem;
+  color: var(--atlas-text);
+}
+
+.user-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  border: 1px solid var(--atlas-border);
+  background: var(--atlas-surface-2);
+  color: var(--atlas-text);
+  border-radius: 999px;
+  padding: 0.2rem 0.65rem 0.2rem 0.25rem;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.user-chip:hover {
+  border-color: var(--atlas-primary);
+  background: var(--atlas-primary-soft);
+}
+
+.user-meta {
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.15;
+}
+
+.user-name {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.user-role {
+  font-size: 0.7rem;
+  color: var(--atlas-text-muted);
+}
+
+.chevron {
+  font-size: 0.7rem;
+  color: var(--atlas-text-muted);
+}
+
+.shell-dropdown a,
+.shell-dropdown button.dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.shell-dropdown i {
+  width: 1rem;
+  text-align: center;
+  opacity: 0.85;
+}
+
+:host ::ng-deep .shell-avatar {
+  background: var(--atlas-primary) !important;
+  color: #fff !important;
+  font-weight: 700;
+}

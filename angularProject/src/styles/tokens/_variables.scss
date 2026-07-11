@@ -1,0 +1,148 @@
+// ============================================================
+// Clinique Atlas Santé — Design tokens (Phase A)
+// Source unique pour couleurs, typo, espacements, layout.
+// Exposés aussi en CSS custom properties pour le runtime.
+// ============================================================
+
+// ---- Brand / semantic colors ----
+$atlas-primary-50: #f0fdfa;
+$atlas-primary-100: #ccfbf1;
+$atlas-primary-200: #99f6e4;
+$atlas-primary-300: #5eead4;
+$atlas-primary-400: #2dd4bf;
+$atlas-primary-500: #14b8a6;
+$atlas-primary-600: #0d9488; // main brand (teal médical)
+$atlas-primary-700: #0f766e;
+$atlas-primary-800: #115e59;
+$atlas-primary-900: #134e4a;
+
+$atlas-accent: #0369a1;
+$atlas-success: #16a34a;
+$atlas-warning: #d97706;
+$atlas-danger: #dc2626;
+$atlas-info: #0284c7;
+
+// ---- Light surfaces ----
+$atlas-bg: #f1f5f9;
+$atlas-surface: #ffffff;
+$atlas-surface-2: #f8fafc;
+$atlas-border: #e2e8f0;
+$atlas-text: #0f172a;
+$atlas-text-muted: #64748b;
+$atlas-sidebar: #0f172a;
+$atlas-sidebar-text: #e2e8f0;
+$atlas-header: #ffffff;
+
+// ---- Dark surfaces ----
+$atlas-bg-dark: #0b1220;
+$atlas-surface-dark: #111827;
+$atlas-surface-2-dark: #1e293b;
+$atlas-border-dark: #334155;
+$atlas-text-dark: #f1f5f9;
+$atlas-text-muted-dark: #94a3b8;
+$atlas-sidebar-dark: #020617;
+$atlas-header-dark: #111827;
+
+// ---- Typography ----
+$atlas-font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+$atlas-font-size-xs: 0.75rem;
+$atlas-font-size-sm: 0.875rem;
+$atlas-font-size-md: 1rem;
+$atlas-font-size-lg: 1.125rem;
+$atlas-font-size-xl: 1.25rem;
+$atlas-font-size-2xl: 1.5rem;
+$atlas-font-size-3xl: 1.875rem;
+
+// ---- Spacing scale (4px base) ----
+$atlas-space-1: 0.25rem;
+$atlas-space-2: 0.5rem;
+$atlas-space-3: 0.75rem;
+$atlas-space-4: 1rem;
+$atlas-space-5: 1.25rem;
+$atlas-space-6: 1.5rem;
+$atlas-space-8: 2rem;
+$atlas-space-10: 2.5rem;
+$atlas-space-12: 3rem;
+
+// ---- Shape / elevation ----
+$atlas-radius-sm: 8px;
+$atlas-radius: 12px;
+$atlas-radius-lg: 16px;
+$atlas-shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+$atlas-shadow: 0 4px 24px rgba(15, 23, 42, 0.08);
+$atlas-shadow-dark: 0 4px 24px rgba(0, 0, 0, 0.35);
+
+// ---- Layout ----
+$atlas-sidebar-w: 260px;
+$atlas-sidebar-w-collapsed: 72px;
+$atlas-header-h: 64px;
+
+// ---- Breakpoints ----
+$atlas-bp-md: 768px;
+$atlas-bp-lg: 1024px;
+$atlas-bp-xl: 1280px;
+
+// ---- CSS custom properties (runtime / JS / dark mode) ----
+:root {
+  --atlas-primary: #{$atlas-primary-600};
+  --atlas-primary-dark: #{$atlas-primary-700};
+  --atlas-primary-soft: rgba(13, 148, 136, 0.12);
+  --atlas-primary-50: #{$atlas-primary-50};
+  --atlas-primary-100: #{$atlas-primary-100};
+  --atlas-primary-400: #{$atlas-primary-400};
+  --atlas-primary-500: #{$atlas-primary-500};
+  --atlas-accent: #{$atlas-accent};
+  --atlas-success: #{$atlas-success};
+  --atlas-warning: #{$atlas-warning};
+  --atlas-danger: #{$atlas-danger};
+  --atlas-info: #{$atlas-info};
+
+  --atlas-bg: #{$atlas-bg};
+  --atlas-surface: #{$atlas-surface};
+  --atlas-surface-2: #{$atlas-surface-2};
+  --atlas-border: #{$atlas-border};
+  --atlas-text: #{$atlas-text};
+  --atlas-text-muted: #{$atlas-text-muted};
+  --atlas-sidebar: #{$atlas-sidebar};
+  --atlas-sidebar-text: #{$atlas-sidebar-text};
+  --atlas-sidebar-active: #{$atlas-primary-600};
+  --atlas-header: #{$atlas-header};
+  --atlas-shadow: #{$atlas-shadow};
+  --atlas-shadow-sm: #{$atlas-shadow-sm};
+
+  --atlas-radius: #{$atlas-radius};
+  --atlas-radius-sm: #{$atlas-radius-sm};
+  --atlas-radius-lg: #{$atlas-radius-lg};
+
+  --atlas-sidebar-w: #{$atlas-sidebar-w};
+  --atlas-sidebar-w-collapsed: #{$atlas-sidebar-w-collapsed};
+  --atlas-header-h: #{$atlas-header-h};
+  --atlas-font: #{$atlas-font-family};
+
+  // Bootstrap bridge (compat pages existantes)
+  --bs-primary: #{$atlas-primary-600};
+  --bs-link-color: #{$atlas-primary-600};
+  --bs-body-font-family: #{$atlas-font-family};
+  --bs-body-bg: #{$atlas-bg};
+  --bs-body-color: #{$atlas-text};
+  --bs-border-radius: #{$atlas-radius-sm};
+  --bs-border-color: #{$atlas-border};
+}
+
+[data-theme="dark"] {
+  --atlas-bg: #{$atlas-bg-dark};
+  --atlas-surface: #{$atlas-surface-dark};
+  --atlas-surface-2: #{$atlas-surface-2-dark};
+  --atlas-border: #{$atlas-border-dark};
+  --atlas-text: #{$atlas-text-dark};
+  --atlas-text-muted: #{$atlas-text-muted-dark};
+  --atlas-sidebar: #{$atlas-sidebar-dark};
+  --atlas-sidebar-text: #cbd5e1;
+  --atlas-header: #{$atlas-header-dark};
+  --atlas-shadow: #{$atlas-shadow-dark};
+  --atlas-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.25);
+  --bs-body-bg: #{$atlas-bg-dark};
+  --bs-body-color: #{$atlas-text-dark};
+  --bs-border-color: #{$atlas-border-dark};
+  color-scheme: dark;
+}

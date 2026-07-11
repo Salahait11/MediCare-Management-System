@@ -1,0 +1,59 @@
+// ============================================================
+// PrimeNG Aura — léger pont avec tokens Atlas (Phase A)
+// ============================================================
+
+// Surfaces PrimeNG suivent le thème app
+.p-component {
+  font-family: var(--atlas-font);
+}
+
+// Cartes / panels
+.p-card {
+  border-radius: var(--atlas-radius) !important;
+  box-shadow: var(--atlas-shadow-sm) !important;
+}
+
+// Boutons (si non entièrement pilotés par le preset)
+.p-button {
+  border-radius: var(--atlas-radius-sm);
+  font-weight: 600;
+}
+
+// Tables
+.p-datatable {
+  border-radius: var(--atlas-radius);
+  overflow: hidden;
+}
+
+.p-datatable .p-datatable-thead > tr > th {
+  background: var(--atlas-surface-2);
+  color: var(--atlas-text-muted);
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+// Dialogs / drawers
+.p-dialog,
+.p-drawer {
+  border-radius: var(--atlas-radius-lg);
+}
+
+// Tags / badges
+.p-tag {
+  border-radius: 999px;
+  font-weight: 600;
+}
+
+// Inputs
+.p-inputtext,
+.p-select,
+.p-textarea,
+.p-password input {
+  border-radius: var(--atlas-radius-sm);
+}
+
+// Toast z-index au-dessus du header
+.p-toast {
+  z-index: 2100 !important;
+}

@@ -1,104 +1,182 @@
-<div class="bill-form-container">
-  <h2 class="text-center">{{ 'BILL.CREATE' | t }}</h2>
-  <form (ngSubmit)="onSubmit()" class="mt-5">
-    <div class="form-row">
-      <!-- Patient Info and Amount Section (Left Column - 4/12) -->
-      <div class="column patient-info-amount" style="flex: 0 0 33.33%; max-width: 33.33%;">
-        <h3>{{ 'BILL.PATIENT_INFO' | t }}</h3>
-        <div class="form-group">
-          <label for="name">{{ 'BILL.PATIENT_NAME' | t }}:</label>
-          <input type="text" id="name" [(ngModel)]="bill.name" name="name" required>
-        </div>
+<div class="user-form bill-form" [class.embedded]="embedded">
+  <div class="form-page-head" *ngIf="!embedded">
+    <h1 class="page-title">{{ (id ? 'BILL.EDIT' : 'BILL.CREATE') | t }}</h1>
+  </div>
 
-        <div class="form-group">
-          <label for="phone">{{ 'BILL.PHONE' | t }}:</label>
-          <input type="tel" id="phone" [(ngModel)]="bill.phone" name="phone" required>
-        </div>
+  <div *ngIf="loading" class="p-3">
+    <app-skeleton [lines]="8"></app-skeleton>
+  </div>
 
-        <div class="form-group">
-          <label for="email">{{ 'BILL.EMAIL' | t }}:</label>
-          <input type="email" id="email" [(ngModel)]="bill.email" name="email" required>
-        </div>
+  <div class="alert alert-danger" *ngIf="formError && !loading">{{ formError }}</div>
 
-        <div class="form-group">
-          <label for="address">{{ 'BILL.ADDRESS' | t }}:</label>
-          <input type="text" id="address" [(ngModel)]="bill.address" name="address" required>
-        </div>
+  <form *ngIf="!loading" #f="ngForm" (ngSubmit)="createOrUpdate(f)" class="user-form-body" novalidate>
+    <section class="form-section">
+      <h3 class="section-title">{{ 'BILL.PATIENT_INFO' | t }}</h3>
 
-        <div class="form-group">
-          <label for="invoiceDate">{{ 'BILL.INVOICE_DATE' | t }}:</label>
-          <input type="date" id="invoiceDate" [(ngModel)]="bill.invoiceDate" name="invoiceDate" required>
-        </div>
+      <div class="field" [class.field-invalid]="invalid(f, 'name')">
+        <label for="name">{{ 'BILL.PATIENT_NAME' | t }} <span class="req">*</span></label>
+        <input pInputText id="name" name="name" class="w-100" [(ngModel)]="bill.name" required minlength="2" />
+        <small class="field-error" *ngIf="invalid(f, 'name')">{{ 'USER.FIELD_REQUIRED' | t }}</small>
+      </div>
 
-        <!-- Amount Section Heading -->
-        <h3 class="mt-5">{{ 'BILL.AMOUNT' | t }}</h3>
-        <div class="form-group">
-          <label>{{ 'BILL.TOTAL' | t }}:</label>
-          <span>{{ totalAmount | mad }}</span>
+      <div class="field-grid">
+        <div class="field" [class.field-invalid]="invalid(f, 'phone')">
+          <label for="phone">{{ 'BILL.PHONE' | t }} <span class="req">*</span></label>
+          <input pInputText id="phone" name="phone" type="tel" class="w-100" [(ngModel)]="bill.phone" required />
         </div>
-
-        <div class="form-group">
-          <label for="amountPaid">{{ 'BILL.PAID' | t }}:</label>
-          <input type="number" id="amountPaid" [(ngModel)]="bill.amountPaid" name="amountPaid" required>
+        <div class="field" [class.field-invalid]="invalid(f, 'email')">
+          <label for="email">{{ 'BILL.EMAIL' | t }} <span class="req">*</span></label>
+          <input pInputText id="email" name="email" type="email" class="w-100" [(ngModel)]="bill.email" required email />
         </div>
+      </div>
 
-        <div class="form-group">
-          <label for="balance">{{ 'BILL.BALANCE' | t }}:</label>
-          <input type="number" id="balance" [(ngModel)]="bill.balance" name="balance" required
-            [value]="calculateBalance()">
-        </div>
+      <div class="field">
+        <label for="address">{{ 'BILL.ADDRESS' | t }}</label>
+        <input pInputText id="address" name="address" class="w-100" [(ngModel)]="bill.address" />
+      </div>
 
-        <div class="form-group">
-          <label for="status">{{ 'BILL.STATUS' | t }}:</label>
-          <select id="status" [(ngModel)]="bill.status" name="status">
-            <option value="Paid">{{ 'BILL.PAID_STATUS' | t }}</option>
-            <option value="Pending">{{ 'BILL.PENDING' | t }}</option>
+      <div class="field" [class.field-invalid]="invalid(f, 'invoiceDate')">
+        <label for="invoiceDate">{{ 'BILL.INVOICE_DATE' | t }} <span class="req">*</span></label>
+        <input
+          pInputText
+          id="invoiceDate"
+          name="invoiceDate"
+          type="date"
+          class="w-100"
+          [(ngModel)]="invoiceDateInput"
+          required
+        />
+      </div>
+    </section>
+
+    <section class="form-section">
+      <h3 class="section-title">{{ 'BILL.MEDICINE_LIST' | t }}</h3>
+
+      <div *ngFor="let medicine of selectedMedicines; let i = index" class="med-row">
+        <div class="field">
+          <label>{{ 'BILL.MEDICINES' | t }} #{{ i + 1 }}</label>
+          <select
+            class="form-select w-100"
+            [name]="'medicine-' + i"
+            [ngModel]="medicine.id"
+            (change)="onMedicineSelect(medicine, $event)"
+          >
+            <option [ngValue]="undefined" disabled>{{ 'BILL.SELECT_MED' | t }}</option>
+            <option *ngFor="let m of availableMedicines" [value]="m.id">
+              {{ m.medicineName }} — {{ m.price }} MAD
+            </option>
           </select>
         </div>
-
-        <div class="form-group">
-          <label for="description">{{ 'BILL.DESC' | t }}:</label>
-          <textarea id="description" [(ngModel)]="bill.description" name="description"></textarea>
+        <div class="field-grid">
+          <div class="field">
+            <label>{{ 'BILL.PRICE' | t }}</label>
+            <input
+              pInputText
+              type="number"
+              class="w-100"
+              [name]="'price-' + i"
+              [(ngModel)]="medicine.price"
+              (ngModelChange)="calculateTotal()"
+              min="0"
+            />
+          </div>
+          <div class="field field-action">
+            <label>&nbsp;</label>
+            <p-button
+              type="button"
+              [text]="true"
+              severity="danger"
+              icon="pi pi-trash"
+              [label]="'BILL.REMOVE_MED' | t"
+              (onClick)="removeMedicine(i)"
+            />
+          </div>
         </div>
-
-        <!-- Submit Button -->
-        <div class="form-buttons">
-          <button type="submit" class="submit-button">{{ 'BILL.CREATE_BTN' | t }}</button>
-        </div>
-
       </div>
 
-      <div class="column medicine-list" style="flex: 0 0 66.67%; max-width: 66.67%;">
-        <h3>{{ 'BILL.MEDICINE_LIST' | t }}</h3>
-        <div *ngFor="let medicine of selectedMedicines; let i = index" class="medicine-group">
+      <p-button
+        type="button"
+        [outlined]="true"
+        icon="pi pi-plus"
+        [label]="'BILL.ADD_MED' | t"
+        (onClick)="addMedicine()"
+        styleClass="mb-2"
+      />
+    </section>
 
-          <div class="row">
-            <div class="form-group">
-              <label for="medicine-{{i}}">{{ 'BILL.MEDICINES' | t }}:</label>
-              <select [(ngModel)]="medicine.id" class="form-control" id="medicine-{{i}}" name="medicine-{{i}}"
-                (change)="onMedicineSelect(medicine, $event)">
-                <option *ngFor="let availableMedicine of availableMedicines" [value]="availableMedicine.id">
-                  {{ availableMedicine.medicineName }}
-                </option>
-              </select>
-            </div>
-            
+    <section class="form-section">
+      <h3 class="section-title">{{ 'BILL.AMOUNT' | t }}</h3>
 
-          </div>
-
-          <div class="row">
-            <div class="form-group">
-              <label for="price-{{i}}">{{ 'BILL.PRICE' | t }}:</label>
-              <input type="number" id="price-{{i}}" [(ngModel)]="medicine.price" name="price-{{i}}"
-                (input)="calculateTotal()" required>
-            </div>
-          </div>
-
-          <button type="button" class="remove-medicine-button" (click)="removeMedicine(i)">{{ 'BILL.REMOVE_MED' | t }}</button>
+      <div class="amount-box">
+        <div class="amount-row">
+          <span>{{ 'BILL.TOTAL' | t }}</span>
+          <strong>{{ totalAmount | mad }}</strong>
         </div>
-
-        <button type="button" class="add-medicine-button mt-3" (click)="addMedicine()">{{ 'BILL.ADD_MED' | t }}</button>
       </div>
+
+      <div class="field-grid">
+        <div class="field" [class.field-invalid]="invalid(f, 'amountPaid')">
+          <label for="amountPaid">{{ 'BILL.PAID' | t }} <span class="req">*</span></label>
+          <input
+            pInputText
+            id="amountPaid"
+            name="amountPaid"
+            type="number"
+            class="w-100"
+            [(ngModel)]="bill.amountPaid"
+            (ngModelChange)="onPaidChange()"
+            required
+            min="0"
+          />
+        </div>
+        <div class="field">
+          <label for="balance">{{ 'BILL.BALANCE' | t }}</label>
+          <input
+            pInputText
+            id="balance"
+            name="balanceDisplay"
+            type="number"
+            class="w-100"
+            [ngModel]="calculateBalance()"
+            [disabled]="true"
+          />
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="status">{{ 'BILL.STATUS' | t }}</label>
+        <select class="form-select w-100" id="status" name="status" [(ngModel)]="bill.status">
+          <option value="Pending">{{ 'BILL.PENDING' | t }}</option>
+          <option value="Paid">{{ 'BILL.PAID_STATUS' | t }}</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="description">{{ 'BILL.DESC' | t }}</label>
+        <textarea
+          class="form-select w-100"
+          id="description"
+          name="description"
+          rows="2"
+          [(ngModel)]="bill.description"
+        ></textarea>
+      </div>
+    </section>
+
+    <div class="form-actions">
+      <p-button
+        type="button"
+        [text]="true"
+        [label]="'COMMON.CANCEL' | t"
+        (onClick)="cancel()"
+        [disabled]="saving"
+      />
+      <p-button
+        type="submit"
+        icon="pi pi-check"
+        [label]="(id ? 'COMMON.UPDATE' : 'BILL.CREATE_BTN') | t"
+        [loading]="saving"
+      />
     </div>
   </form>
 </div>

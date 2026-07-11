@@ -1,0 +1,23 @@
+:host {
+  display: block;
+  width: 100%;
+  min-height: 0;
+}
+
+/* Compact section titles for long menus (admin) */
+:host ::ng-deep .atlas-menu .menu-title {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--atlas-sidebar, #0f172a);
+  padding-top: 0.75rem;
+  padding-bottom: 0.3rem;
+  margin-top: 0.15rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+:host ::ng-deep .atlas-menu a.menu-link {
+  padding-top: 0.55rem;
+  padding-bottom: 0.55rem;
+  font-size: 0.92rem;
+}

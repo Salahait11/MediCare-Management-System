@@ -1,33 +1,181 @@
-<div class="container">
-  <h2>{{ 'DEPT.LIST' | t }}</h2>
+<div class="crud-page dept-page">
+  <div class="page-header d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+    <div>
+      <h1 class="page-title mb-1">{{ 'DEPT.LIST' | t }}</h1>
+      <p class="text-muted mb-0 small">{{ 'DEPT.LIST_HINT' | t }}</p>
+    </div>
+    <p-button
+      type="button"
+      icon="pi pi-plus"
+      [label]="'DEPT.ADD' | t"
+      (onClick)="openCreate()"
+    />
+  </div>
 
-  <button class="btn btn-success mb-3" (click)="navigateToAddDepartment()">
-    {{ 'DEPT.ADD' | t }}
-  </button>
+  <div class="atlas-card crud-toolbar mb-3">
+    <div class="toolbar-row">
+      <span class="p-input-icon-left search-wrap">
+        <i class="pi pi-search"></i>
+        <input
+          pInputText
+          type="search"
+          class="w-100"
+          [(ngModel)]="globalFilter"
+          [placeholder]="'DEPT.SEARCH_PLACEHOLDER' | t"
+          autocomplete="off"
+        />
+      </span>
 
-  <table class="table table-bordered">
-    <thead>
-      <tr>
-        <th>{{ 'DEPT.ID' | t }}</th>
-        <th>{{ 'DEPT.NAME' | t }}</th>
-        <th>{{ 'DEPT.DESC' | t }}</th>
-        <th>{{ 'DEPT.ACTIONS' | t }}</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr *ngFor="let department of departments">
-        <td>{{ department.id }}</td>
-        <td>{{ department.departmentName }}</td>
-        <td>{{ department.description }}</td>
-        <td>
-          <button class="btn btn-primary" (click)="editDepartment(department.id)">
-            {{ 'DEPT.EDIT' | t }}
-          </button>
-          <button class="btn btn-danger" (click)="deleteDepartment(department.id)">
-            {{ 'DEPT.DELETE' | t }}
-          </button>
-        </td>
-      </tr>
-    </tbody>
-  </table>
+      <p-button
+        type="button"
+        [text]="true"
+        icon="pi pi-filter-slash"
+        [label]="'USER.CLEAR_FILTERS' | t"
+        (onClick)="clearFilters()"
+        [disabled]="!globalFilter"
+      />
+
+      <p-button
+        type="button"
+        [outlined]="true"
+        icon="pi pi-refresh"
+        [label]="'KPI.REFRESH' | t"
+        (onClick)="loadDepartments()"
+        [loading]="loading"
+      />
+    </div>
+  </div>
+
+  <div class="alert alert-danger" *ngIf="!loading && error">{{ error }}</div>
+
+  <div class="atlas-card p-3" *ngIf="loading">
+    <app-skeleton [lines]="6"></app-skeleton>
+  </div>
+
+  <div class="atlas-card table-card" *ngIf="!loading && !error">
+    <p-table
+      #dt
+      [value]="filteredDepartments"
+      [paginator]="true"
+      [rows]="10"
+      [rowsPerPageOptions]="rowsPerPageOptions"
+      [showCurrentPageReport]="true"
+      [currentPageReportTemplate]="'DEPT.PAGE_REPORT' | t"
+      [sortField]="'departmentName'"
+      [sortOrder]="1"
+      dataKey="id"
+      styleClass="p-datatable-sm p-datatable-striped crud-table"
+      [tableStyle]="{ 'min-width': '42rem' }"
+      [rowHover]="true"
+    >
+      <ng-template pTemplate="header">
+        <tr>
+          <th pSortableColumn="id" style="width: 5rem">
+            {{ 'DEPT.ID' | t }} <p-sortIcon field="id" />
+          </th>
+          <th pSortableColumn="departmentName">
+            {{ 'DEPT.NAME' | t }} <p-sortIcon field="departmentName" />
+          </th>
+          <th pSortableColumn="description">
+            {{ 'DEPT.DESC' | t }} <p-sortIcon field="description" />
+          </th>
+          <th style="width: 8rem">{{ 'DEPT.STAFF' | t }}</th>
+          <th style="width: 9rem; text-align: right">{{ 'DEPT.ACTIONS' | t }}</th>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="body" let-dept>
+        <tr>
+          <td>{{ dept.id }}</td>
+          <td>
+            <div class="entity-cell">
+              <p-avatar
+                [label]="(dept.departmentName || 'D').charAt(0).toUpperCase()"
+                shape="circle"
+                styleClass="entity-avatar"
+              />
+              <span class="entity-name">{{ dept.departmentName }}</span>
+            </div>
+          </td>
+          <td>
+            <span class="desc-cell">{{ dept.description || '—' }}</span>
+          </td>
+          <td>
+            <p-tag
+              [value]="staffCount(dept) + ''"
+              [severity]="staffCount(dept) > 0 ? 'info' : 'secondary'"
+              [rounded]="true"
+            />
+          </td>
+          <td class="actions-cell">
+            <p-button
+              type="button"
+              [text]="true"
+              [rounded]="true"
+              icon="pi pi-pencil"
+              (onClick)="openEdit(dept)"
+              [pTooltip]="'DEPT.EDIT' | t"
+              tooltipPosition="top"
+            />
+            <p-button
+              type="button"
+              [text]="true"
+              [rounded]="true"
+              severity="danger"
+              icon="pi pi-trash"
+              (onClick)="confirmDelete(dept)"
+              [pTooltip]="'DEPT.DELETE' | t"
+              tooltipPosition="top"
+            />
+          </td>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="emptymessage">
+        <tr>
+          <td colspan="5">
+            <div class="empty-state">
+              <i class="pi pi-sitemap empty-icon"></i>
+              <h3>{{ 'DEPT.EMPTY_TITLE' | t }}</h3>
+              <p class="text-muted">{{ 'DEPT.EMPTY_HINT' | t }}</p>
+              <p-button
+                type="button"
+                icon="pi pi-plus"
+                [label]="'DEPT.ADD' | t"
+                (onClick)="openCreate()"
+              />
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+
+  <p-drawer
+    [(visible)]="drawerOpen"
+    position="right"
+    [modal]="true"
+    [dismissible]="true"
+    [closable]="true"
+    styleClass="crud-form-drawer"
+    [style]="{ width: 'min(480px, 100vw)' }"
+    (onHide)="closeDrawer()"
+  >
+    <ng-template pTemplate="header">
+      <div class="drawer-title">
+        <i class="pi" [ngClass]="editDepartmentId ? 'pi-pencil' : 'pi-plus'"></i>
+        <span>{{ (editDepartmentId ? 'DEPT.UPDATE' : 'DEPT.ADD') | t }}</span>
+      </div>
+    </ng-template>
+
+    <app-department-add
+      *ngIf="drawerOpen"
+      [embedded]="true"
+      [departmentId]="editDepartmentId"
+      (saved)="onFormSaved()"
+      (cancelled)="closeDrawer()"
+    />
+  </p-drawer>
+
+  <p-confirmDialog />
 </div>

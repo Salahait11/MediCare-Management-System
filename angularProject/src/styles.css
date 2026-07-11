@@ -93,10 +93,16 @@ a:hover {
   color: var(--atlas-primary-dark);
 }
 
-/* ---------- Layout (authenticated) ---------- */
+/* ---------- Layout (authenticated) — mirror of _atlas-base.scss ---------- */
 .app-shell {
+  --atlas-content-ml: var(--atlas-sidebar-w);
   min-height: 100vh;
   background: var(--atlas-bg);
+  width: 100%;
+}
+
+.app-shell.sidebar-collapsed {
+  --atlas-content-ml: 0px;
 }
 
 .app-header {
@@ -120,24 +126,48 @@ a:hover {
   left: 0;
   bottom: 0;
   width: var(--atlas-sidebar-w);
+  max-height: calc(100vh - var(--atlas-header-h));
   background: var(--atlas-sidebar);
   color: var(--atlas-sidebar-text);
-  overflow-y: auto;
   z-index: 1020;
   transition: transform 0.25s ease, width 0.25s ease;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.app-sidebar > .sidebar-brand-strip {
+  flex: 0 0 auto;
+}
+
+.app-sidebar > .sidebar-menu {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  padding-bottom: 1.75rem;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 163, 184, 0.55) transparent;
 }
 
 .app-sidebar.collapsed {
   transform: translateX(calc(-1 * var(--atlas-sidebar-w)));
+  pointer-events: none;
 }
 
 .app-main {
-  margin-left: var(--atlas-sidebar-w);
+  margin-left: var(--atlas-content-ml, var(--atlas-sidebar-w));
+  width: calc(100% - var(--atlas-content-ml, var(--atlas-sidebar-w)));
+  max-width: 100%;
+  box-sizing: border-box;
   margin-top: var(--atlas-header-h);
   min-height: calc(100vh - var(--atlas-header-h));
   padding: 1.25rem 1.5rem 2rem;
-  transition: margin-left 0.25s ease;
+  transition: margin-left 0.25s ease, width 0.25s ease;
   position: relative;
+  overflow-x: hidden;
 }
 
 .route-host,
@@ -152,17 +182,31 @@ a:hover {
 
 .app-main.expanded {
   margin-left: 0;
+  width: 100%;
+}
+
+.app-main > *,
+.app-main .route-host {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
 @media (max-width: 991.98px) {
+  .app-shell,
+  .app-shell.sidebar-collapsed {
+    --atlas-content-ml: 0px;
+  }
   .app-sidebar {
     transform: translateX(calc(-1 * var(--atlas-sidebar-w)));
   }
   .app-sidebar.open-mobile {
     transform: translateX(0);
+    pointer-events: auto;
   }
   .app-main {
     margin-left: 0;
+    width: 100%;
   }
 }
 

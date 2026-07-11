@@ -1,0 +1,292 @@
+<ul class="atlas-menu" *ngIf="(role$ | async) as role; else noRole">
+  <!-- ========== LAB ========== -->
+  <ng-container *ngIf="role === Role.LAB">
+    <li class="menu-title">{{ 'MENU.DASHBOARD' | t }}</li>
+    <li>
+      <a class="menu-link" routerLink="/dashboard" routerLinkActive="active" (click)="onNavigate()">
+        <i class="pi pi-chart-bar"></i><span>{{ 'MENU.DASHBOARD' | t }}</span>
+      </a>
+    </li>
+    <li class="menu-title">{{ 'MENU.EDITOR' | t }}</li>
+    <li>
+      <a class="menu-link" routerLink="/tests" routerLinkActive="active" (click)="onNavigate()">
+        <i class="pi pi-flask"></i><span>{{ 'MENU.TESTS' | t }}</span>
+      </a>
+    </li>
+    <li>
+      <a class="menu-link" routerLink="/reports" routerLinkActive="active" (click)="onNavigate()">
+        <i class="pi pi-file"></i><span>{{ 'MENU.REPORTS' | t }}</span>
+      </a>
+    </li>
+    <ng-container *ngTemplateOutlet="settingsLinks"></ng-container>
+  </ng-container>
+
+  <!-- ========== DOCTOR ========== -->
+  <ng-container *ngIf="role === Role.DOCTOR">
+    <li class="menu-title">{{ 'MENU.DASHBOARD' | t }}</li>
+    <li>
+      <a class="menu-link" routerLink="/dashboard" routerLinkActive="active" (click)="onNavigate()">
+        <i class="pi pi-chart-bar"></i><span>{{ 'MENU.DASHBOARD' | t }}</span>
+      </a>
+    </li>
+    <li class="menu-title">{{ 'MENU.EDITOR' | t }}</li>
+    <li>
+      <a class="menu-link" routerLink="/appointment-list" routerLinkActive="active" (click)="onNavigate()">
+        <i class="pi pi-calendar"></i><span>{{ 'MENU.APPOINTMENT' | t }}</span>
+      </a>
+    </li>
+    <li>
+      <a class="menu-link" routerLink="/prescriptions" routerLinkActive="active" (click)="onNavigate()">
+        <i class="pi pi-file-edit"></i><span>{{ 'MENU.PRESCRIPTION' | t }}</span>
+      </a>
+    </li>
+    <li>
+      <a class="menu-link" routerLink="/medicines" routerLinkActive="active" (click)="onNavigate()">
+        <i class="pi pi-box"></i><span>{{ 'MENU.MEDICINES_LIST' | t }}</span>
+      </a>
+    </li>
+    <li>
+      <a class="menu-link" routerLink="/reports" routerLinkActive="active" (click)="onNavigate()">
+        <i class="pi pi-file"></i><span>{{ 'MENU.REPORTS' | t }}</span>
+      </a>
+    </li>
+    <li>
+      <a class="menu-link" routerLink="/tests" routerLinkActive="active" (click)="onNavigate()">
+        <i class="pi pi-flask"></i><span>{{ 'MENU.TESTS' | t }}</span>
+      </a>
+    </li>
+    <li>
+      <a class="menu-link" routerLink="/departmentR" routerLinkActive="active" (click)="onNavigate()">
+        <i class="pi pi-building"></i><span>{{ 'MENU.DEPARTMENTS' | t }}</span>
+      </a>
+    </li>
+    <ng-container *ngTemplateOutlet="settingsLinks"></ng-container>
+  </ng-container>
+
+  <!-- ========== NURSE ========== -->
+  <ng-container *ngIf="role === Role.NURSE">
+    <li class="menu-title">{{ 'MENU.DASHBOARD' | t }}</li>
+    <li>
+      <a class="menu-link" routerLink="/dashboard" routerLinkActive="active" (click)="onNavigate()">
+        <i class="pi pi-chart-bar"></i><span>{{ 'MENU.DASHBOARD' | t }}</span>
+      </a>
+    </li>
+    <li class="menu-title">{{ 'MENU.EDITOR' | t }}</li>
+    <li>
+      <a class="menu-link" routerLink="/appointment-list" routerLinkActive="active" (click)="onNavigate()">
+        <i class="pi pi-calendar"></i><span>{{ 'MENU.APPOINTMENT' | t }}</span>
+      </a>
+    </li>
+    <li>
+      <a class="menu-link" routerLink="/prescriptions" routerLinkActive="active" (click)="onNavigate()">
+        <i class="pi pi-file-edit"></i><span>{{ 'MENU.PRESCRIPTION' | t }}</span>
+      </a>
+    </li>
+    <li>
+      <a class="menu-link" routerLink="/departmentR" routerLinkActive="active" (click)="onNavigate()">
+        <i class="pi pi-building"></i><span>{{ 'MENU.DEPARTMENTS' | t }}</span>
+      </a>
+    </li>
+    <li>
+      <a class="menu-link" routerLink="/nurseprofile" routerLinkActive="active" (click)="onNavigate()">
+        <i class="pi pi-user"></i><span>{{ 'MENU.PROFILE' | t }}</span>
+      </a>
+    </li>
+    <ng-container *ngTemplateOutlet="settingsLinks"></ng-container>
+  </ng-container>
+
+  <!-- ========== PATIENT ========== -->
+  <ng-container *ngIf="role === Role.PATIENT">
+    <li class="menu-title">{{ 'MENU.DASHBOARD' | t }}</li>
+    <li>
+      <a class="menu-link" routerLink="/dashboard" routerLinkActive="active" (click)="onNavigate()">
+        <i class="pi pi-chart-bar"></i><span>{{ 'MENU.DASHBOARD' | t }}</span>
+      </a>
+    </li>
+    <li class="menu-title">{{ 'MENU.EDITOR' | t }}</li>
+    <li>
+      <a class="menu-link" routerLink="/doappointment" routerLinkActive="active" (click)="onNavigate()">
+        <i class="pi pi-calendar"></i><span>{{ 'MENU.APPOINTMENT' | t }}</span>
+      </a>
+    </li>
+    <li>
+      <a class="menu-link" routerLink="/prescriptions" routerLinkActive="active" (click)="onNavigate()">
+        <i class="pi pi-file"></i><span>{{ 'MENU.PRESCRIPTION' | t }}</span>
+      </a>
+    </li>
+    <li>
+      <a class="menu-link" routerLink="/reports" routerLinkActive="active" (click)="onNavigate()">
+        <i class="pi pi-flask"></i><span>{{ 'MENU.REPORTS' | t }}</span>
+      </a>
+    </li>
+    <li>
+      <a class="menu-link" routerLink="/patientprofile" routerLinkActive="active" (click)="onNavigate()">
+        <i class="pi pi-user"></i><span>{{ 'MENU.PROFILE' | t }}</span>
+      </a>
+    </li>
+    <ng-container *ngTemplateOutlet="settingsLinks"></ng-container>
+  </ng-container>
+
+  <!-- ========== RECEPTIONIST ========== -->
+  <ng-container *ngIf="role === Role.RECEPTIONIST">
+    <li class="menu-title">{{ 'MENU.DASHBOARD' | t }}</li>
+    <li>
+      <a class="menu-link" routerLink="/dashboard" routerLinkActive="active" (click)="onNavigate()">
+        <i class="pi pi-chart-bar"></i><span>{{ 'MENU.DASHBOARD' | t }}</span>
+      </a>
+    </li>
+    <li class="menu-title">{{ 'MENU.EDITOR' | t }}</li>
+    <li>
+      <a class="menu-link" routerLink="/appointment-list" routerLinkActive="active" (click)="onNavigate()">
+        <i class="pi pi-calendar"></i><span>{{ 'MENU.APPOINTMENT' | t }}</span>
+      </a>
+    </li>
+    <li>
+      <a class="menu-link" routerLink="/departmentR" routerLinkActive="active" (click)="onNavigate()">
+        <i class="pi pi-building"></i><span>{{ 'MENU.DEPARTMENTS' | t }}</span>
+      </a>
+    </li>
+    <li>
+      <a class="menu-link" routerLink="/receptionist-profile" routerLinkActive="active" (click)="onNavigate()">
+        <i class="pi pi-user"></i><span>{{ 'MENU.PROFILE' | t }}</span>
+      </a>
+    </li>
+    <ng-container *ngTemplateOutlet="settingsLinks"></ng-container>
+  </ng-container>
+
+  <!-- ========== PHARMACIST ========== -->
+  <ng-container *ngIf="role === Role.PHARMACIST">
+    <li class="menu-title">{{ 'MENU.DASHBOARD' | t }}</li>
+    <li>
+      <a class="menu-link" routerLink="/dashboard" routerLinkActive="active" (click)="onNavigate()">
+        <i class="pi pi-chart-bar"></i><span>{{ 'MENU.DASHBOARD' | t }}</span>
+      </a>
+    </li>
+    <li class="menu-title">{{ 'MENU.EDITOR' | t }}</li>
+    <li>
+      <a class="menu-link" routerLink="/medicines" routerLinkActive="active" (click)="onNavigate()">
+        <i class="pi pi-box"></i><span>{{ 'MENU.MEDICINES' | t }}</span>
+      </a>
+    </li>
+    <li>
+      <a class="menu-link" routerLink="/medicine-bill-list" routerLinkActive="active" (click)="onNavigate()">
+        <i class="pi pi-wallet"></i><span>{{ 'MENU.MEDICINE_BILLS' | t }}</span>
+      </a>
+    </li>
+    <li>
+      <a class="menu-link" routerLink="/manufacturers" routerLinkActive="active" (click)="onNavigate()">
+        <i class="pi pi-building"></i><span>{{ 'MENU.MANUFACTURERS' | t }}</span>
+      </a>
+    </li>
+    <li>
+      <a class="menu-link" routerLink="/prescriptions" routerLinkActive="active" (click)="onNavigate()">
+        <i class="pi pi-file-edit"></i><span>{{ 'MENU.PRESCRIPTION' | t }}</span>
+      </a>
+    </li>
+    <ng-container *ngTemplateOutlet="settingsLinks"></ng-container>
+  </ng-container>
+
+  <!-- ========== ADMIN ========== -->
+  <ng-container *ngIf="role === Role.ADMIN">
+    <li class="menu-title">{{ 'MENU.DASHBOARD' | t }}</li>
+    <li>
+      <a class="menu-link" routerLink="/dashboard" routerLinkActive="active" (click)="onNavigate()">
+        <i class="pi pi-chart-bar"></i><span>{{ 'MENU.DASHBOARD' | t }}</span>
+      </a>
+    </li>
+    <li>
+      <a class="menu-link" routerLink="/welcome" routerLinkActive="active" (click)="onNavigate()">
+        <i class="pi pi-home"></i><span>{{ 'NAV.HOME' | t }}</span>
+      </a>
+    </li>
+    <li class="menu-title">{{ 'MENU.SECTION_ADMIN' | t }}</li>
+    <li>
+      <a class="menu-link" routerLink="/user-list" routerLinkActive="active" (click)="onNavigate()">
+        <i class="pi pi-users"></i><span>{{ 'MENU.USERS' | t }}</span>
+      </a>
+    </li>
+    <li>
+      <a class="menu-link" routerLink="/departments" routerLinkActive="active" (click)="onNavigate()">
+        <i class="pi pi-sitemap"></i><span>{{ 'MENU.DEPARTMENTS' | t }}</span>
+      </a>
+    </li>
+    <li>
+      <a class="menu-link" routerLink="/manufacturers" routerLinkActive="active" (click)="onNavigate()">
+        <i class="pi pi-building"></i><span>{{ 'MENU.MANUFACTURERS' | t }}</span>
+      </a>
+    </li>
+
+    <li class="menu-title">{{ 'MENU.SECTION_CLINICAL' | t }}</li>
+    <li>
+      <a class="menu-link" routerLink="/appointment-list" routerLinkActive="active" (click)="onNavigate()">
+        <i class="pi pi-calendar"></i><span>{{ 'MENU.APPOINTMENT' | t }}</span>
+      </a>
+    </li>
+    <li>
+      <a class="menu-link" routerLink="/prescriptions" routerLinkActive="active" (click)="onNavigate()">
+        <i class="pi pi-file-edit"></i><span>{{ 'MENU.PRESCRIPTION' | t }}</span>
+      </a>
+    </li>
+    <li>
+      <a class="menu-link" routerLink="/reports" routerLinkActive="active" (click)="onNavigate()">
+        <i class="pi pi-file"></i><span>{{ 'MENU.REPORTS' | t }}</span>
+      </a>
+    </li>
+    <li>
+      <a class="menu-link" routerLink="/tests" routerLinkActive="active" (click)="onNavigate()">
+        <i class="pi pi-flask"></i><span>{{ 'MENU.TESTS' | t }}</span>
+      </a>
+    </li>
+
+    <li class="menu-title">{{ 'MENU.SECTION_PHARMACY' | t }}</li>
+    <li>
+      <a class="menu-link" routerLink="/medicines" routerLinkActive="active" (click)="onNavigate()">
+        <i class="pi pi-box"></i><span>{{ 'MENU.MEDICINES' | t }}</span>
+      </a>
+    </li>
+    <li>
+      <a class="menu-link" routerLink="/medicine-bill-list" routerLinkActive="active" (click)="onNavigate()">
+        <i class="pi pi-wallet"></i><span>{{ 'MENU.MEDICINE_BILLS' | t }}</span>
+      </a>
+    </li>
+
+    <li class="menu-title">{{ 'MENU.PROFILE' | t }}</li>
+    <li>
+      <a class="menu-link" routerLink="/adminprofile" routerLinkActive="active" (click)="onNavigate()">
+        <i class="pi pi-user"></i><span>{{ 'MENU.PROFILE' | t }}</span>
+      </a>
+    </li>
+    <ng-container *ngTemplateOutlet="settingsLinks"></ng-container>
+  </ng-container>
+</ul>
+
+<!-- Shared settings block (language / appearance / password) -->
+<ng-template #settingsLinks>
+  <li class="menu-title">{{ 'MENU.SETTINGS' | t }}</li>
+  <li>
+    <a class="menu-link" routerLink="/settings/language" routerLinkActive="active" (click)="onNavigate()">
+      <i class="pi pi-globe"></i><span>{{ 'MENU.LANGUAGE' | t }}</span>
+    </a>
+  </li>
+  <li>
+    <a class="menu-link" routerLink="/settings/appearance" routerLinkActive="active" (click)="onNavigate()">
+      <i class="pi pi-palette"></i><span>{{ 'UI.APPEARANCE' | t }}</span>
+    </a>
+  </li>
+  <li>
+    <a class="menu-link" routerLink="/changepassword" routerLinkActive="active" (click)="onNavigate()">
+      <i class="pi pi-lock"></i><span>{{ 'MENU.PASSWORD' | t }}</span>
+    </a>
+  </li>
+</ng-template>
+
+<ng-template #noRole>
+  <ul class="atlas-menu">
+    <li class="menu-title">{{ 'MENU.DASHBOARD' | t }}</li>
+    <li>
+      <a class="menu-link" routerLink="/dashboard" routerLinkActive="active" (click)="onNavigate()">
+        <i class="pi pi-chart-bar"></i><span>{{ 'MENU.DASHBOARD' | t }}</span>
+      </a>
+    </li>
+  </ul>
+</ng-template>

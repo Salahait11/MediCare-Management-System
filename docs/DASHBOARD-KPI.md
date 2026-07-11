@@ -12,9 +12,10 @@
 | **Infirmier** | RDV, patients, médecins, départements |
 | **Patient** | Mes RDV, ordonnances, rapports, factures |
 
-- API : `GET /api/dashboard/kpis` (JWT requis)
+- API : `GET /api/dashboard/kpis` (JWT requis) — payload `kpis` + `charts` (Phase C, données DB)
 - UI : route **`/dashboard`** (après login)
-- Cartes cliquables + liens rapides
+- Cartes cliquables + liens rapides + 2–3 graphiques Chart.js (PrimeNG) selon le rôle  
+  Détails : `docs/UI-PHASE-C-DASHBOARD-CHARTS.md`
 
 ## Animations
 

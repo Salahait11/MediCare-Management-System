@@ -32,6 +32,12 @@ public class JwtFilter extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest request,
                                     HttpServletResponse response,
                                     FilterChain filterChain) throws ServletException, IOException {
+        // Let CORS preflight through without JWT
+        if ("OPTIONS".equalsIgnoreCase(request.getMethod())) {
+            filterChain.doFilter(request, response);
+            return;
+        }
+
         String authHeader = request.getHeader("Authorization");
 
         if (authHeader == null || !authHeader.startsWith("Bearer ")) {
@@ -39,16 +45,17 @@ public class JwtFilter extends OncePerRequestFilter {
             return;
         }
 
-        String jwt = authHeader.substring(7);
+        String jwt = authHeader.substring(7).trim();
+        // Strip accidental surrounding quotes from storage bugs
+        if (jwt.startsWith("\"") && jwt.endsWith("\"") && jwt.length() > 1) {
+            jwt = jwt.substring(1, jwt.length() - 1);
+        }
+
         try {
             String username = jwtService.extractUsername(jwt);
 
-            // Refresh tokens must not authenticate API requests
             if (!jwtService.isAccessToken(jwt)) {
-                response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-                response.setContentType(MediaType.APPLICATION_JSON_VALUE);
-                response.getWriter().write(
-                        "{\"successful\":false,\"message\":\"Refresh token cannot be used as access token\"}");
+                writeUnauthorized(response, "Refresh token cannot be used as access token");
                 return;
             }
 
@@ -62,16 +69,22 @@ public class JwtFilter extends OncePerRequestFilter {
                                     userDetails, null, userDetails.getAuthorities());
                     authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
                     SecurityContextHolder.getContext().setAuthentication(authentication);
+                } else {
+                    writeUnauthorized(response, "Invalid or expired token. Please login again.");
+                    return;
                 }
             }
         } catch (Exception e) {
-            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-            response.setContentType(MediaType.APPLICATION_JSON_VALUE);
-            response.getWriter().write(
-                    "{\"successful\":false,\"message\":\"Invalid or expired token. Please login again.\"}");
+            writeUnauthorized(response, "Invalid or expired token. Please login again.");
             return;
         }
 
         filterChain.doFilter(request, response);
+    }
+
+    private void writeUnauthorized(HttpServletResponse response, String message) throws IOException {
+        response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+        response.setContentType(MediaType.APPLICATION_JSON_VALUE);
+        response.getWriter().write("{\"successful\":false,\"message\":\"" + message + "\"}");
     }
 }

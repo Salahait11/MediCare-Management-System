@@ -1,153 +1,147 @@
-/* Container Styling */
-.container {
-    max-width: 800px;
-    margin: 0 auto;
-    padding: 20px;
-    background-color: #f7f9fc;
-    border-radius: 10px;
-    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
-  }
-
-  /* Card Styling */
-  .card {
-    background-color: #ffffff;
-    border: none;
-    border-radius: 12px;
-    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.08);
-  }
-
-  .card-header {
-    background-color: #4e73df;
-    color: #ffffff;
-    padding: 15px;
-    border-radius: 12px 12px 0 0;
-    text-align: center;
-  }
-
-  .card-header h3 {
-    margin: 0;
-    font-weight: 600;
-  }
-
-  .card-body {
-    padding: 20px;
-  }
-
-  /* Label Styling */
-  label {
-    font-weight: 500;
-    color: #5a5c69;
-    display: block;
-    margin-bottom: 10px;
-  }
-
-  /* Available Dates & Time Box Styling */
-  .d-flex {
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-  }
-
-  button {
-    padding: 12px 20px;
-    border: 2px solid #4e73df;
-    border-radius: 8px;
-    font-size: 16px;
-    font-weight: 500;
-    color: #004631;
-    background-color: transparent;
-    transition: all 0.3s ease;
-    cursor: pointer;
-  }
-
-  button:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
-  }
-
-  /* Available Date/Time selected state */
-  button.selected {
-    background-color: #4e73df;
-    color: #ffffff;
-  }
-
-  /* Disabled Button Styling */
-  button:disabled {
-    background-color: #d1d3e2;
-    border-color: #d1d3e2;
-    color: #6c757d;
-    cursor: not-allowed;
-  }
-
-  /* Form Control Styling */
-  .form-control {
-    border: 1px solid #d1d3e2;
-    border-radius: 6px;
-    padding: 10px;
-    transition: all 0.2s ease;
-    font-size: 14px;
-  }
-
-  .form-control:focus {
-    border-color: #4e73df;
-    box-shadow: 0 0 5px rgba(78, 115, 223, 0.5);
-  }
-
-  textarea {
-    resize: none;
-  }
-
-  /* Submit Button */
-  .btn-primary {
-    background-color: #4e73df;
-    border-color: #4e73df;
-    padding: 12px 30px;
-    font-size: 16px;
-    font-weight: 600;
-    border-radius: 8px;
-  }
-
-  .btn-primary:hover {
-    background-color: #2e59d9;
-    border-color: #2653d4;
-  }
-
-  /* Responsive Layout for Small Screens */
-  @media (max-width: 768px) {
-    .form-row {
-      display: flex;
-      flex-direction: column;
-    }
-
-    .form-group {
-      margin-bottom: 15px;
-    }
-  }
-
-
-  /* Submit Button */
-/* .btn-primary {
-  background-color: #4e73df;
-  border-color: #4e73df;
-  padding: 12px 30px;
-  font-size: 16px;
-  font-weight: 600;
-  border-radius: 8px;
-  display: inline-block;
+/* Mirror user-form styles (shared pattern) */
+.appt-form {
   width: 100%;
-  margin-top: 20px;
-  transition: background-color 0.3s ease, transform 0.2s ease;
+  max-width: 720px;
 }
 
-.btn-primary:hover {
-  background-color: #2e59d9;
-  border-color: #2653d4;
-  transform: translateY(-3px);
+.appt-form.embedded {
+  max-width: 100%;
 }
 
-.btn-primary:disabled {
-  background-color: #d1d3e2;
-  border-color: #d1d3e2;
-  cursor: not-allowed;
-  color: #6c757d;
-} */
+.form-page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.page-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin: 0;
+  color: var(--atlas-text);
+}
+
+.form-section {
+  margin-bottom: 1.25rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--atlas-border);
+}
+
+.form-section:last-of-type {
+  border-bottom: 0;
+}
+
+.section-title {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--atlas-text-muted);
+  font-weight: 700;
+  margin: 0 0 0.85rem;
+}
+
+.field {
+  margin-bottom: 0.85rem;
+}
+
+.field label,
+.block-label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-bottom: 0.3rem;
+  color: var(--atlas-text);
+}
+
+.req {
+  color: var(--atlas-danger, #dc2626);
+}
+
+.field-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+@media (max-width: 520px) {
+  .field-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.field-invalid input,
+.field-invalid select {
+  border-color: var(--atlas-danger, #dc2626) !important;
+}
+
+.field-error {
+  display: block;
+  margin-top: 0.25rem;
+  color: var(--atlas-danger, #dc2626);
+  font-size: 0.78rem;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  padding-top: 0.75rem;
+  position: sticky;
+  bottom: 0;
+  background: linear-gradient(transparent, var(--atlas-surface) 30%);
+  padding-bottom: 0.25rem;
+}
+
+.w-100 {
+  width: 100%;
+}
+
+.form-select {
+  border: 1px solid var(--atlas-border);
+  background: var(--atlas-surface);
+  color: var(--atlas-text);
+  border-radius: 6px;
+  padding: 0.5rem 0.65rem;
+  min-height: 2.5rem;
+  width: 100%;
+}
+
+.form-select:focus {
+  outline: 2px solid color-mix(in srgb, var(--atlas-primary) 35%, transparent);
+  border-color: var(--atlas-primary);
+}
+
+.chip-block {
+  margin-bottom: 1rem;
+}
+
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.chip-btn {
+  border: 1px solid var(--atlas-border);
+  background: var(--atlas-surface-2);
+  color: var(--atlas-text);
+  border-radius: 999px;
+  padding: 0.4rem 0.85rem;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.chip-btn:hover {
+  border-color: var(--atlas-primary);
+  color: var(--atlas-primary);
+}
+
+.chip-btn.active {
+  background: var(--atlas-primary);
+  border-color: var(--atlas-primary);
+  color: #fff;
+}

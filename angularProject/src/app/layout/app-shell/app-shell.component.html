@@ -1,0 +1,52 @@
+<div
+  class="app-shell"
+  [class.sidebar-collapsed]="!(layout.sidebarOpen$ | async)"
+>
+  <app-header></app-header>
+
+  <!-- Desktop sidebar -->
+  <aside
+    class="app-sidebar shell-sidebar d-none d-lg-block"
+    [class.collapsed]="!(layout.sidebarOpen$ | async)"
+    id="sidebar"
+    [attr.aria-hidden]="(layout.sidebarOpen$ | async) ? null : 'true'"
+  >
+    <div class="sidebar-brand-strip">
+      <i class="pi pi-heart-fill brand-icon"></i>
+      <span *ngIf="layout.sidebarOpen$ | async">{{ 'BRAND.NAME' | t }}</span>
+    </div>
+    <nav class="sidebar-menu" aria-label="Main">
+      <app-nav-menu></app-nav-menu>
+    </nav>
+  </aside>
+
+  <!-- Mobile drawer (PrimeNG) -->
+  <p-drawer
+    [(visible)]="mobileOpen"
+    position="left"
+    [modal]="true"
+    [dismissible]="true"
+    [closable]="true"
+    styleClass="shell-mobile-drawer"
+    [style]="{ width: 'min(300px, 88vw)' }"
+  >
+    <ng-template pTemplate="header">
+      <div class="drawer-header">
+        <img src="assets/img/logo.png" alt="" width="28" height="28" />
+        <strong>{{ 'BRAND.NAME' | t }}</strong>
+      </div>
+    </ng-template>
+    <nav class="sidebar-menu mobile-nav" aria-label="Mobile">
+      <app-nav-menu (navigated)="onMobileNavigate()"></app-nav-menu>
+    </nav>
+  </p-drawer>
+
+  <main
+    class="app-main"
+    [class.expanded]="!(layout.sidebarOpen$ | async)"
+  >
+    <div class="route-host shell-content">
+      <ng-content></ng-content>
+    </div>
+  </main>
+</div>

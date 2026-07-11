@@ -5,6 +5,7 @@ import com.hms.projectSpringBoot.hospital.entity.Bill;
 import com.hms.projectSpringBoot.hospital.entity.Medicine;
 import com.hms.projectSpringBoot.hospital.repository.BillRepository;
 import com.hms.projectSpringBoot.hospital.repository.MedicineRepository;
+import com.hms.projectSpringBoot.security.SecurityUtils;
 import com.hms.projectSpringBoot.security.entity.User;
 import com.hms.projectSpringBoot.security.repository.UserRepository;
 import com.hms.projectSpringBoot.util.ApiResponse;
@@ -28,7 +29,13 @@ public class BillService {
     public ApiResponse getAllBills() {
         ApiResponse apiResponse = new ApiResponse(false);
         try {
-            List<Bill> bills = billRepository.findAll();
+            User current = SecurityUtils.currentUser();
+            List<Bill> bills;
+            if (SecurityUtils.isPatient(current) && current.getId() != null) {
+                bills = billRepository.findByPatientId(current.getId());
+            } else {
+                bills = billRepository.findAll();
+            }
             apiResponse.setSuccessful(true);
             apiResponse.setMessage("Bills fetched successfully.");
             apiResponse.setData("bills", bills);
@@ -45,6 +52,11 @@ public class BillService {
             Bill bill = billRepository.findById(id).orElse(null);
             if (bill == null) {
                 apiResponse.setMessage("Bill not found.");
+                return apiResponse;
+            }
+            Long patientId = bill.getPatient() != null ? bill.getPatient().getId() : null;
+            if (!SecurityUtils.canAccessPatientResource(SecurityUtils.currentUser(), patientId)) {
+                apiResponse.setMessage("Access denied for this bill.");
                 return apiResponse;
             }
             apiResponse.setSuccessful(true);

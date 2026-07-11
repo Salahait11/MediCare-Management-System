@@ -1,73 +1,54 @@
-<div class="report-create">
-    <h2>{{ 'LAB.CREATE' | t }}</h2>
+<div class="user-form report-form" [class.embedded]="embedded">
+  <div class="form-page-head" *ngIf="!embedded">
+    <h1 class="page-title">{{ (id ? 'LAB.UPDATE' : 'LAB.CREATE') | t }}</h1>
+  </div>
+  <div *ngIf="loading" class="p-3"><app-skeleton [lines]="6"></app-skeleton></div>
+  <div class="alert alert-danger" *ngIf="formError && !loading">{{ formError }}</div>
 
-    <div class="form-group">
-        <label for="userSelect">{{ 'LAB.SELECT_PATIENT' | t }}</label>
-        <select id="userSelect" [(ngModel)]="selectedUser" (change)="onUserSelect()">
-            <option *ngFor="let user of users" [ngValue]="user">
-                {{ user.name }}
-            </option>
+  <form *ngIf="!loading" #f="ngForm" (ngSubmit)="createOrUpdate(f)" novalidate>
+    <section class="form-section">
+      <h3 class="section-title">{{ 'LAB.PATIENT_DETAILS' | t }}</h3>
+      <div class="field">
+        <label>{{ 'LAB.SELECT_PATIENT' | t }} <span class="req">*</span></label>
+        <select class="form-select w-100" name="patient" [(ngModel)]="selectedPatientId" required>
+          <option [ngValue]="null" disabled>—</option>
+          <option *ngFor="let u of patients" [ngValue]="u.id">{{ u.name }} ({{ u.email }})</option>
         </select>
-    </div>
-
-    <div class="form-group">
-        <label for="patientDetails">{{ 'LAB.PATIENT_DETAILS' | t }}</label>
-        <div *ngIf="selectedUser">
-            <strong>{{ 'LAB.NAME' | t }}:</strong> {{ selectedUser.name }}<br />
-            <strong>{{ 'LAB.MOBILE' | t }}:</strong> {{ selectedUser.cell }}<br />
-            <strong>{{ 'LAB.EMAIL' | t }}:</strong> {{ selectedUser.email }}<br />
-            <strong>{{ 'LAB.ADDRESS' | t }}:</strong> {{ selectedUser.address }}<br />
-        </div>
-    </div>
-
-    <div class="form-group">
-        <label for="testSelect">{{ 'LAB.SELECT_TEST' | t }}</label>
-        <select id="testSelect" [(ngModel)]="selectedTest" (change)="onTestSelect()">
-            <option *ngFor="let test of tests" [ngValue]="test">
-                {{ test.testName }}
-            </option>
+      </div>
+      <div class="field">
+        <label>{{ 'LAB.SELECT_TEST' | t }} <span class="req">*</span></label>
+        <select class="form-select w-100" name="test" [(ngModel)]="selectedTestId" (ngModelChange)="onTestChange()" required>
+          <option [ngValue]="null" disabled>—</option>
+          <option *ngFor="let t of tests" [ngValue]="t.id">{{ t.testName }}</option>
         </select>
-    </div>
-
-    <div class="form-group">
-        <label for="testDetails">{{ 'LAB.TEST_DETAILS' | t }}</label>
-        <div *ngIf="selectedTest">
-            <strong>{{ 'LAB.TEST_NAME' | t }}:</strong> {{ selectedTest.testName }}<br />
-            <strong>{{ 'LAB.DESCRIPTION' | t }}:</strong> {{ selectedTest.description }}<br />
-            <strong>{{ 'LAB.INSTRUCTIONS' | t }}:</strong> {{ selectedTest.instructions }}<br />
-        </div>
-    </div>
-
-    <div class="form-group">
-        <label for="reportName">{{ 'LAB.REPORT_NAME' | t }}</label>
-        <input type="text" id="reportName" [value]="reportName" readonly/>
-    </div>
-
-    <div class="form-group">
-        <label for="reportResult">{{ 'LAB.STANDARD_RESULT' | t }}</label>
-        <select id="reportResult" [(ngModel)]="reportResult">
-            <option *ngFor="let result of reportResults" [value]="result">
-                {{ result }}
-            </option>
+      </div>
+      <div class="field">
+        <label>{{ 'LAB.REPORT_NAME' | t }}</label>
+        <input pInputText class="w-100" name="reportName" [(ngModel)]="reportName" />
+      </div>
+      <div class="field">
+        <label>{{ 'LAB.STANDARD_RESULT' | t }}</label>
+        <select class="form-select w-100" name="reportResult" [(ngModel)]="reportResult">
+          <option value="">—</option>
+          <option *ngFor="let r of reportResults" [value]="r">{{ r }}</option>
         </select>
+      </div>
+      <div class="field">
+        <label>{{ 'LAB.SAMPLE_RESULT_ID' | t }}</label>
+        <input pInputText class="w-100" name="sampleId" [(ngModel)]="sampleId" />
+      </div>
+      <div class="field">
+        <label>{{ 'LAB.PATIENT_RESULT' | t }}</label>
+        <input pInputText class="w-100" name="description" [(ngModel)]="description" />
+      </div>
+      <div class="field">
+        <label>{{ 'LAB.INTERPRETATION' | t }}</label>
+        <textarea class="form-select w-100" name="interpretation" rows="3" [(ngModel)]="interpretation"></textarea>
+      </div>
+    </section>
+    <div class="form-actions">
+      <p-button type="button" [text]="true" [label]="'COMMON.CANCEL' | t" (onClick)="cancel()" [disabled]="saving" />
+      <p-button type="submit" icon="pi pi-check" [label]="(id ? 'COMMON.UPDATE' : 'LAB.CREATE') | t" [loading]="saving" />
     </div>
-
-
-    <div class="form-group">
-        <label for="sampleId">{{ 'LAB.SAMPLE_RESULT_ID' | t }}</label>
-        <input type="text" id="sampleId" [(ngModel)]="sampleId"/>
-    </div>
-    
-    <div class="form-group">
-        <label for="description">{{ 'LAB.PATIENT_RESULT' | t }}</label>
-        <input type="text" id="description" [(ngModel)]="description"/>
-    </div>
-    
-    <div class="form-group">
-        <label for="interpretation">{{ 'LAB.INTERPRETATION' | t }}</label>
-        <input type="text" id="interpretation" [(ngModel)]="interpretation"/>
-    </div>
-
-    
-    <button (click)="createReport()">{{ 'LAB.CREATE' | t }}</button>
+  </form>
 </div>

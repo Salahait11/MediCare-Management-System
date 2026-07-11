@@ -1,74 +1,167 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ViewChild } from '@angular/core';
+import { Router } from '@angular/router';
+import { Table } from 'primeng/table';
+import { ConfirmationService } from 'primeng/api';
 import { PrescriptionService } from '../prescription.service';
 import { Prescription } from '../prescription.model';
-import { Router } from '@angular/router';
+import { ToastService } from '../../../../core/toast.service';
+import { LanguageService } from '../../../../core/language.service';
+import { AuthService } from '../../../../security/service/auth.service';
+import { Role } from '../../../../user/user.model';
 
 @Component({
   selector: 'app-prescription-list',
   templateUrl: './prescription-list.component.html',
-  styleUrls: ['./prescription-list.component.css']
+  styleUrls: ['./prescription-list.component.css'],
+  providers: [ConfirmationService]
 })
 export class PrescriptionListComponent implements OnInit {
+  @ViewChild('dt') table?: Table;
 
   prescriptions: Prescription[] = [];
+  loading = true;
+  error: string | null = null;
+  globalFilter = '';
+
+  canWrite = false;
+  canCreate = false;
+
+  readonly rowsPerPageOptions = [5, 10, 20, 50];
 
   constructor(
     private prescriptionService: PrescriptionService,
-    private router: Router
-  ) { }
+    private router: Router,
+    private toast: ToastService,
+    private language: LanguageService,
+    private confirmation: ConfirmationService,
+    private authService: AuthService
+  ) {}
 
   ngOnInit(): void {
-    this.fetchPrescriptions();
+    const role = String(this.authService.getStoredUser()?.role || '').toUpperCase();
+    this.canCreate = role === Role.ADMIN || role === Role.DOCTOR;
+    this.canWrite = this.canCreate;
+    this.loadPrescriptions();
   }
 
-  fetchPrescriptions(): void {
-    this.prescriptionService.getAllPrescriptions().subscribe({
-      next: (prescriptions: Prescription[]) => {
-        this.prescriptions = prescriptions;
+  loadPrescriptions(): void {
+    this.loading = true;
+    this.error = null;
+    this.prescriptionService.listPrescriptions().subscribe({
+      next: list => {
+        this.prescriptions = list || [];
+        this.loading = false;
       },
-      error: (error: any) => {
-        console.error('Error fetching prescriptions:', error);
+      error: err => {
+        this.prescriptions = [];
+        this.error = err?.error?.message || this.t('RX.LOAD_ERROR');
+        this.loading = false;
       }
     });
   }
 
+  get filtered(): Prescription[] {
+    const q = (this.globalFilter || '').trim().toLowerCase();
+    if (!q) {
+      return this.prescriptions;
+    }
+    return this.prescriptions.filter(p => {
+      const patient = this.patientName(p);
+      const doctor = this.doctorName(p);
+      const meds = this.medicineNames(p);
+      const hay = [patient, doctor, meds, p.notes, String(p.id ?? '')].join(' ').toLowerCase();
+      return hay.includes(q);
+    });
+  }
+
+  patientName(p: any): string {
+    return p?.patient?.name || p?.user?.name || '—';
+  }
+
+  doctorName(p: any): string {
+    return p?.doctor?.name || '—';
+  }
+
+  medicineNames(p: any): string {
+    const list = p?.medicines || p?.medicine || [];
+    if (!Array.isArray(list) || !list.length) {
+      return '—';
+    }
+    return list.map((m: any) => m.medicineName || m.name).filter(Boolean).join(', ');
+  }
+
+  medicineCount(p: any): number {
+    const list = p?.medicines || p?.medicine || [];
+    return Array.isArray(list) ? list.length : 0;
+  }
+
+  openCreate(): void {
+    if (!this.canCreate) {
+      return;
+    }
+    this.router.navigate(['/prescriptions/create']);
+  }
+
   viewPrescription(id: number): void {
-    // Navigates to the prescription view page
     this.router.navigate([`/prescriptions/${id}`]);
   }
 
-  printPrescription(prescription: Prescription): void {
-    const printWindow = window.open('', '_blank');
-    if (printWindow) {
-      printWindow.document.write(`
-        <html>
-          <head>
-            <title>Prescription</title>
-            <style>
-              body { font-family: Arial, sans-serif; margin: 20px; }
-              h2 { text-align: center; }
-              table { width: 100%; border-collapse: collapse; }
-              th, td { border: 1px solid #000; padding: 8px; text-align: left; }
-              th { background-color: #f2f2f2; }
-            </style>
-          </head>
-          <body>
-            <h2>Prescription ID: ${prescription.id}</h2>
-            <h4>Patient: ${prescription.user.name}</h4>
-            <h4>Medicines:</h4>
-            <ul>
-              ${prescription.medicine.map(medicine => `<li>${medicine.medicineName} (${medicine.medicineStrength})</li>`).join('')}
-            </ul>
-            <h4>Tests:</h4>
-            <h4>Notes:</h4>
-            <p>${prescription.notes}</p>
-          </body>
-        </html>
-      `);
-      printWindow.document.close();
-      printWindow.focus();
-      printWindow.print();
-      printWindow.close();
+  printPrescription(prescription: any): void {
+    const title = this.t('RX.DETAILS');
+    const patient = this.patientName(prescription);
+    const meds = this.medicineNames(prescription);
+    const notes = prescription.notes || '—';
+    const w = window.open('', '_blank', 'width=720,height=800');
+    if (w) {
+      w.document.write(`
+        <html><head><title>${title}</title>
+        <style>body{font-family:system-ui,sans-serif;margin:24px}h2{color:#0d9488}</style>
+        </head><body>
+        <h2>${title} #${prescription.id}</h2>
+        <p><strong>${this.t('RX.PATIENT_NAME')}:</strong> ${patient}</p>
+        <p><strong>${this.t('RX.MEDICINES')}:</strong> ${meds}</p>
+        <p><strong>${this.t('RX.NOTES')}:</strong> ${notes}</p>
+        </body></html>`);
+      w.document.close();
+      w.focus();
+      w.print();
     }
+  }
+
+  confirmDelete(p: any): void {
+    if (!this.canWrite) {
+      return;
+    }
+    this.confirmation.confirm({
+      message: this.t('RX.DELETE_CONFIRM', { name: this.patientName(p) }),
+      header: this.t('RX.DELETE'),
+      icon: 'pi pi-exclamation-triangle',
+      acceptButtonStyleClass: 'p-button-danger',
+      rejectButtonStyleClass: 'p-button-text',
+      acceptLabel: this.t('RX.DELETE'),
+      rejectLabel: this.t('COMMON.CANCEL'),
+      accept: () => this.deletePrescription(p.id)
+    });
+  }
+
+  private deletePrescription(id: number): void {
+    this.prescriptionService.deletePrescription(id).subscribe({
+      next: () => {
+        this.toast.success(this.t('RX.DELETE_OK'));
+        this.loadPrescriptions();
+      },
+      error: err => {
+        this.toast.error(err?.error?.message || this.t('RX.DELETE_ERROR'));
+      }
+    });
+  }
+
+  clearFilters(): void {
+    this.globalFilter = '';
+    this.table?.clear();
+  }
+
+  private t(key: string, params?: Record<string, string | number>): string {
+    return this.language.instant(key, params);
   }
 }

@@ -5,8 +5,6 @@ import com.hms.projectSpringBoot.util.ApiResponse;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
-
-@CrossOrigin
 @RestController
 @RequestMapping("/api/auth")
 public class AuthRestController {

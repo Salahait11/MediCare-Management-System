@@ -1,0 +1,121 @@
+.users-page {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.page-title {
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--atlas-text);
+  margin: 0;
+}
+
+.users-toolbar {
+  padding: 0.85rem 1rem;
+}
+
+.toolbar-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.search-wrap {
+  flex: 1 1 220px;
+  min-width: 180px;
+  max-width: 360px;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.search-wrap .pi-search {
+  position: absolute;
+  left: 0.75rem;
+  color: var(--atlas-text-muted);
+  z-index: 1;
+  pointer-events: none;
+}
+
+.search-wrap input {
+  width: 100%;
+  padding-left: 2.25rem;
+}
+
+.table-card {
+  padding: 0;
+  overflow: hidden;
+}
+
+:host ::ng-deep .users-table .p-datatable-thead > tr > th {
+  background: var(--atlas-surface-2);
+  color: var(--atlas-text);
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+:host ::ng-deep .users-table .p-datatable-tbody > tr > td {
+  vertical-align: middle;
+}
+
+.user-cell {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.user-name {
+  font-weight: 600;
+}
+
+:host ::ng-deep .user-avatar {
+  background: var(--atlas-primary) !important;
+  color: #fff !important;
+  font-weight: 700;
+}
+
+.actions-cell {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 2.5rem 1rem;
+}
+
+.empty-icon {
+  font-size: 2.5rem;
+  color: var(--atlas-primary);
+  opacity: 0.7;
+  margin-bottom: 0.75rem;
+}
+
+.empty-state h3 {
+  font-size: 1.1rem;
+  margin: 0 0 0.35rem;
+  color: var(--atlas-text);
+}
+
+.drawer-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 700;
+  color: var(--atlas-text);
+}
+
+:host ::ng-deep .user-form-drawer.p-drawer {
+  background: var(--atlas-surface);
+}
+
+:host ::ng-deep .user-form-drawer .p-drawer-header {
+  border-bottom: 1px solid var(--atlas-border);
+}
+
+:host ::ng-deep .user-form-drawer .p-drawer-content {
+  padding: 1rem 1.15rem 1.5rem;
+}

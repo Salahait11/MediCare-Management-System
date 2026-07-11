@@ -2,12 +2,9 @@ package com.hms.projectSpringBoot.hospital.controller;
 
 import com.hms.projectSpringBoot.hospital.service.DashboardService;
 import com.hms.projectSpringBoot.util.ApiResponse;
-import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-
-@CrossOrigin
 @RestController
 @RequestMapping("/api/dashboard")
 public class DashboardController {

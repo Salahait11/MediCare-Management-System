@@ -107,8 +107,18 @@ export class AuthService {
 
   getRole(): Observable<Role | null> {
     return this.currentUser$.pipe(
-      map(user => user ? user.role : null)
+      map(user => this.normalizeRole(user?.role))
     );
+  }
+
+  /** Normalize API / storage variants: "ADMIN", "admin", "ROLE_ADMIN" → Role.ADMIN */
+  normalizeRole(role: Role | string | null | undefined): Role | null {
+    if (role == null || role === '') {
+      return null;
+    }
+    const raw = String(role).toUpperCase().replace(/^ROLE_/, '').trim();
+    const match = (Object.values(Role) as string[]).find(r => r === raw);
+    return (match as Role) || null;
   }
 
   getCurrentUser(): Observable<UserModel | null> {
@@ -124,11 +134,11 @@ export class AuthService {
   }
 
   hasAnyRole(roles: string[]): boolean {
-    const user = this.getStoredUser();
-    if (!user || !user.role) {
+    const normalized = this.normalizeRole(this.getStoredUser()?.role);
+    if (!normalized) {
       return false;
     }
-    return roles.map(r => r.toUpperCase()).includes(String(user.role).toUpperCase());
+    return roles.map(r => r.toUpperCase().replace(/^ROLE_/, '')).includes(normalized);
   }
 
   logout(): void {

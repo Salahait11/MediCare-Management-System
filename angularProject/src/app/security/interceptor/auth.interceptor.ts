@@ -24,7 +24,7 @@ export class AuthInterceptor implements HttpInterceptor {
     const isAuthEndpoint =
       req.url.includes('/api/auth/login') || req.url.includes('/api/auth/refresh');
 
-    const jwt = StorageUtil.getFromLocalStorage('jwt');
+    const jwt = this.readJwt();
     let request = req;
     if (jwt && !isAuthEndpoint) {
       request = req.clone({
@@ -34,7 +34,6 @@ export class AuthInterceptor implements HttpInterceptor {
 
     return next.handle(request).pipe(
       catchError((error: HttpErrorResponse) => {
-        // Attempt one silent refresh on 401 (except auth endpoints themselves)
         if (error.status === 401 && !isAuthEndpoint && this.authService.isLoggedIn()) {
           return this.authService.refreshAccessToken().pipe(
             switchMap(ok => {
@@ -43,7 +42,7 @@ export class AuthInterceptor implements HttpInterceptor {
                 this.router.navigate(['/login']);
                 return throwError(() => error);
               }
-              const newToken = StorageUtil.getFromLocalStorage('jwt');
+              const newToken = this.readJwt();
               const retried = req.clone({
                 setHeaders: { Authorization: `Bearer ${newToken}` }
               });
@@ -52,13 +51,24 @@ export class AuthInterceptor implements HttpInterceptor {
           );
         }
 
-        if (error.status === 403) {
-          // Authenticated but not allowed for this resource
-          this.router.navigate(['/welcome']);
-        }
+        // Do NOT redirect on 403 for data APIs (dashboard KPI, etc.) —
+        // let the page show an error instead of bouncing to /welcome.
+        // Only force re-login on hard 401 after refresh failure (above).
 
         return throwError(() => error);
       })
     );
+  }
+
+  /** Normalize JWT from localStorage (string or accidental JSON-wrapped string). */
+  private readJwt(): string | null {
+    const raw = StorageUtil.getFromLocalStorage('jwt');
+    if (raw == null) {
+      return null;
+    }
+    if (typeof raw === 'string') {
+      return raw.replace(/^"|"$/g, '').trim() || null;
+    }
+    return String(raw);
   }
 }

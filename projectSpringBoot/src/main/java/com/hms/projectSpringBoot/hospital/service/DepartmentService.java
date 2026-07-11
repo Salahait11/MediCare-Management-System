@@ -83,13 +83,21 @@ public class DepartmentService {
     public ApiResponse deleteDepartment(int id) {
         ApiResponse apiResponse = new ApiResponse(false);
         try {
-            if (departmentRepository.existsById(id)) {
-                departmentRepository.deleteById(id);
-                apiResponse.setSuccessful(true);
-                apiResponse.setMessage("Department deleted successfully.");
-            } else {
+            Optional<Department> opt = departmentRepository.findById(id);
+            if (opt.isEmpty()) {
                 apiResponse.setMessage("Department not found.");
+                return apiResponse;
             }
+            Department department = opt.get();
+            if (department.getUsers() != null && !department.getUsers().isEmpty()) {
+                apiResponse.setMessage(
+                        "Cannot delete department with assigned staff (" + department.getUsers().size()
+                                + "). Reassign users first.");
+                return apiResponse;
+            }
+            departmentRepository.deleteById(id);
+            apiResponse.setSuccessful(true);
+            apiResponse.setMessage("Department deleted successfully.");
         } catch (Exception e) {
             apiResponse.setMessage("Error deleting department: " + e.getMessage());
         }

@@ -2,6 +2,8 @@ package com.hms.projectSpringBoot.hospital.service;
 
 import com.hms.projectSpringBoot.hospital.entity.Report;
 import com.hms.projectSpringBoot.hospital.repository.ReportRepository;
+import com.hms.projectSpringBoot.security.SecurityUtils;
+import com.hms.projectSpringBoot.security.entity.User;
 import com.hms.projectSpringBoot.util.ApiResponse;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -19,7 +21,13 @@ public class ReportService {
     public ApiResponse getAllReports() {
         ApiResponse apiResponse = new ApiResponse(false);
         try {
-            List<Report> reports = reportRepository.findAll();
+            User current = SecurityUtils.currentUser();
+            List<Report> reports;
+            if (SecurityUtils.isPatient(current) && current.getId() != null) {
+                reports = reportRepository.findByPatientId(current.getId());
+            } else {
+                reports = reportRepository.findAll();
+            }
             apiResponse.setSuccessful(true);
             apiResponse.setMessage("Reports fetched successfully.");
             apiResponse.setData("reports", reports);
@@ -34,13 +42,19 @@ public class ReportService {
         ApiResponse apiResponse = new ApiResponse(false);
         try {
             Optional<Report> report = reportRepository.findById(id);
-            if (report.isPresent()) {
-                apiResponse.setSuccessful(true);
-                apiResponse.setMessage("Report fetched successfully.");
-                apiResponse.setData("report", report.get());
-            } else {
+            if (report.isEmpty()) {
                 apiResponse.setMessage("Report not found.");
+                return apiResponse;
             }
+            Report r = report.get();
+            Long patientId = r.getPatient() != null ? r.getPatient().getId() : null;
+            if (!SecurityUtils.canAccessPatientResource(SecurityUtils.currentUser(), patientId)) {
+                apiResponse.setMessage("Access denied for this report.");
+                return apiResponse;
+            }
+            apiResponse.setSuccessful(true);
+            apiResponse.setMessage("Report fetched successfully.");
+            apiResponse.setData("report", r);
             return apiResponse;
         } catch (Exception e) {
             apiResponse.setMessage(e.getMessage());

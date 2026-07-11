@@ -53,7 +53,7 @@
         </li>
         <li class="menu-title">{{ 'MENU.EDITOR' | t }}</li>
         <li>
-          <a class="menu-link" routerLink="/doappointment" routerLinkActive="active">
+          <a class="menu-link" routerLink="/appointment-list" routerLinkActive="active">
             <i class="fa fa-calendar"></i><span>{{ 'MENU.APPOINTMENT' | t }}</span>
           </a>
         </li>
@@ -163,13 +163,8 @@
         </li>
         <li class="menu-title">{{ 'MENU.EDITOR' | t }}</li>
         <li>
-          <a class="menu-link" routerLink="/doappointment" routerLinkActive="active">
-            <i class="fa fa-plus-circle"></i><span>{{ 'MENU.CREATE_APPOINTMENT' | t }}</span>
-          </a>
-        </li>
-        <li>
           <a class="menu-link" routerLink="/appointment-list" routerLinkActive="active">
-            <i class="fa fa-list"></i><span>{{ 'MENU.ASSIGN_APPOINTMENT' | t }}</span>
+            <i class="fa fa-calendar"></i><span>{{ 'MENU.APPOINTMENT' | t }}</span>
           </a>
         </li>
         <li>
@@ -200,24 +195,14 @@
         </li>
         <li class="menu-title">{{ 'MENU.EDITOR' | t }}</li>
         <li>
-          <a class="menu-link" href="#" (click)="toggleMenu('pha-med', $event)">
+          <a class="menu-link" routerLink="/medicines" routerLinkActive="active">
             <i class="fa fa-medkit"></i><span>{{ 'MENU.MEDICINES' | t }}</span>
-            <i class="fa fa-chevron-right menu-arrow" [class.open]="isOpen('pha-med')"></i>
           </a>
-          <ul class="atlas-submenu" [class.open]="isOpen('pha-med')">
-            <li><a routerLink="/medicines/add" routerLinkActive="active">{{ 'MENU.ADD_MEDICINE' | t }}</a></li>
-            <li><a routerLink="/medicines" routerLinkActive="active">{{ 'MENU.LIST_MEDICINE' | t }}</a></li>
-          </ul>
         </li>
         <li>
-          <a class="menu-link" href="#" (click)="toggleMenu('pha-bill', $event)">
+          <a class="menu-link" routerLink="/medicine-bill-list" routerLinkActive="active">
             <i class="fa fa-file-text"></i><span>{{ 'MENU.MEDICINE_BILLS' | t }}</span>
-            <i class="fa fa-chevron-right menu-arrow" [class.open]="isOpen('pha-bill')"></i>
           </a>
-          <ul class="atlas-submenu" [class.open]="isOpen('pha-bill')">
-            <li><a routerLink="/medicine-bill" routerLinkActive="active">{{ 'MENU.CREATE_BILL' | t }}</a></li>
-            <li><a routerLink="/medicine-bill-list" routerLinkActive="active">{{ 'MENU.LIST_BILLS' | t }}</a></li>
-          </ul>
         </li>
         <li class="menu-title">{{ 'MENU.SETTINGS' | t }}</li>
         <li>
@@ -247,14 +232,9 @@
         </li>
         <li class="menu-title">{{ 'MENU.EDITOR' | t }}</li>
         <li>
-          <a class="menu-link" href="#" (click)="toggleMenu('adm-users', $event)">
+          <a class="menu-link" routerLink="/user-list" routerLinkActive="active">
             <i class="fa fa-users"></i><span>{{ 'MENU.USERS' | t }}</span>
-            <i class="fa fa-chevron-right menu-arrow" [class.open]="isOpen('adm-users')"></i>
           </a>
-          <ul class="atlas-submenu" [class.open]="isOpen('adm-users')">
-            <li><a routerLink="/user-add" routerLinkActive="active">{{ 'MENU.NEW_USER' | t }}</a></li>
-            <li><a routerLink="/user-list" routerLinkActive="active">{{ 'MENU.USER_LIST' | t }}</a></li>
-          </ul>
         </li>
         <li>
           <a class="menu-link" routerLink="/manufacturers" routerLinkActive="active">
@@ -267,14 +247,9 @@
           </a>
         </li>
         <li>
-          <a class="menu-link" href="#" (click)="toggleMenu('adm-appt', $event)">
+          <a class="menu-link" routerLink="/appointment-list" routerLinkActive="active">
             <i class="fa fa-calendar"></i><span>{{ 'MENU.APPOINTMENT' | t }}</span>
-            <i class="fa fa-chevron-right menu-arrow" [class.open]="isOpen('adm-appt')"></i>
           </a>
-          <ul class="atlas-submenu" [class.open]="isOpen('adm-appt')">
-            <li><a routerLink="/doappointment" routerLinkActive="active">{{ 'MENU.CREATE_APPOINTMENT' | t }}</a></li>
-            <li><a routerLink="/appointment-list" routerLinkActive="active">{{ 'MENU.ASSIGN_APPOINTMENT' | t }}</a></li>
-          </ul>
         </li>
         <li class="menu-title">{{ 'MENU.SETTINGS' | t }}</li>
         <li>

@@ -10,7 +10,6 @@ import java.util.Date;
 
 @RestController
 @RequestMapping("/api/prescriptions")
-@CrossOrigin(origins = "*")
 public class PrescriptionController {
 
     @Autowired

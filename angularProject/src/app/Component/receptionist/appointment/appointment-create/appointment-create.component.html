@@ -1,83 +1,171 @@
-<div class="container mt-5">
-  <div class="card">
-    <div class="card-header text-center">
-      <h3>{{ 'APPT.CREATE' | t }}</h3>
-    </div>
-    <div class="card-body">
-      <div *ngIf="availableDates.length > 0">
-        <label><b>{{ 'APPT.AVAILABLE_DATES' | t }}</b></label>
-        <div class="d-flex flex-wrap" style="gap: 10px;">
-          <ng-container *ngFor="let date of availableDates">
-            <button type="button" class="btn btn-outline-primary"
-                    [disabled]="selectedDate && selectedDate !== date"
-                    (click)="onDateSelect(date)">
-              {{ date.toLocaleDateString() }}
-            </button>
-          </ng-container>
-        </div>
-      </div>
-
-      <div *ngIf="selectedDate && availableTimes.length > 0">
-        <label class="mt-3"><b>{{ 'APPT.AVAILABLE_TIMES' | t }}</b></label>
-        <div class="d-flex flex-wrap" style="gap: 10px;">
-          <ng-container *ngFor="let time of availableTimes">
-            <button type="button" class="btn btn-outline-secondary"
-                    [disabled]="selectedTime && selectedTime !== time"
-                    (click)="onTimeSelect(time)">
-              {{ time }}
-            </button>
-          </ng-container>
-        </div>
-      </div>
-
-      <form *ngIf="selectedTime" (ngSubmit)="createAppointment()">
-        <div class="form-row mt-5">
-          <div class="form-group col-md-6">
-            <label for="name">{{ 'APPT.PATIENT_NAME' | t }}</label>
-            <input type="text" class="form-control" id="name" [(ngModel)]="appointmentModel.name" name="name" required>
-          </div>
-          <div class="form-group col-md-6">
-            <label for="email">{{ 'APPT.EMAIL' | t }}</label>
-            <input type="email" class="form-control" id="email" [(ngModel)]="appointmentModel.email" name="email" required>
-          </div>
-        </div>
-
-        <div class="form-row">
-          <div class="form-group col-md-6">
-            <label for="phone">{{ 'APPT.PHONE' | t }}</label>
-            <input type="text" class="form-control" id="phone" [(ngModel)]="appointmentModel.phone" name="phone" required>
-          </div>
-          <div class="form-group col-md-6">
-            <label for="age">{{ 'APPT.AGE' | t }}</label>
-            <input type="number" class="form-control" id="age" [(ngModel)]="appointmentModel.age" name="age" required>
-          </div>
-        </div>
-
-        <div class="form-row">
-          <div class="form-group col-md-6">
-            <label for="gender">{{ 'APPT.GENDER' | t }}</label>
-            <select class="form-control" id="gender" [(ngModel)]="appointmentModel.gender" name="gender" required>
-              <option value="" disabled>{{ 'APPT.SELECT_GENDER' | t }}</option>
-              <option value="Male">{{ 'COMMON.MALE' | t }}</option>
-              <option value="Female">{{ 'COMMON.FEMALE' | t }}</option>
-              <option value="Other">{{ 'COMMON.OTHER' | t }}</option>
-            </select>
-          </div>
-          <div class="form-group col-md-6">
-            <label for="birthday">{{ 'APPT.BIRTHDAY' | t }}</label>
-            <input type="date" class="form-control" id="birthday" [(ngModel)]="appointmentModel.birthday" name="birthday" required>
-          </div>
-        </div>
-
-        <div class="form-group">
-          <label for="notes">{{ 'APPT.DOCTOR_NAME' | t }}</label>
-          <textarea class="form-control" id="notes" [(ngModel)]="appointmentModel.notes" name="notes" rows="3"></textarea>
-        </div>
-
-        <div class="text-center">
-          <button type="submit" class="btn btn-primary">{{ 'APPT.SUBMIT' | t }}</button>
-        </div>
-      </form>
-    </div>
+<div class="user-form appt-form" [class.embedded]="embedded">
+  <div class="form-page-head" *ngIf="!embedded">
+    <h1 class="page-title">{{ 'APPT.CREATE' | t }}</h1>
   </div>
+
+  <div *ngIf="loading" class="p-3">
+    <app-skeleton [lines]="8"></app-skeleton>
+  </div>
+
+  <div class="alert alert-danger" *ngIf="formError && !loading">{{ formError }}</div>
+
+  <form
+    *ngIf="!loading"
+    #f="ngForm"
+    (ngSubmit)="createOrUpdateAppointment(f)"
+    class="user-form-body"
+    novalidate
+  >
+    <!-- Schedule -->
+    <section class="form-section">
+      <h3 class="section-title">{{ 'APPT.SECTION_SCHEDULE' | t }}</h3>
+
+      <!-- Public: chip picker -->
+      <div *ngIf="!embedded" class="chip-block">
+        <label class="block-label">{{ 'APPT.AVAILABLE_DATES' | t }} <span class="req">*</span></label>
+        <div class="chip-row">
+          <button
+            type="button"
+            class="chip-btn"
+            *ngFor="let date of availableDates"
+            [class.active]="selectedDate && selectedDate.getTime() === date.getTime()"
+            (click)="onDateSelect(date)"
+          >
+            {{ date | date: 'mediumDate' }}
+          </button>
+        </div>
+      </div>
+
+      <div *ngIf="!embedded && selectedDate" class="chip-block">
+        <label class="block-label">{{ 'APPT.AVAILABLE_TIMES' | t }} <span class="req">*</span></label>
+        <div class="chip-row">
+          <button
+            type="button"
+            class="chip-btn"
+            *ngFor="let time of availableTimes"
+            [class.active]="selectedTime === time"
+            (click)="onTimeSelect(time)"
+          >
+            {{ time }}
+          </button>
+        </div>
+      </div>
+
+      <!-- Embedded drawer: native inputs -->
+      <div *ngIf="embedded" class="field-grid">
+        <div class="field" [class.field-invalid]="submitted && !dateInput && !selectedDate">
+          <label for="dateInput">{{ 'APPT.DATE' | t }} <span class="req">*</span></label>
+          <input
+            pInputText
+            id="dateInput"
+            name="dateInput"
+            type="date"
+            class="w-100"
+            [(ngModel)]="dateInput"
+            (ngModelChange)="onDateInputChange()"
+            required
+          />
+        </div>
+        <div class="field" [class.field-invalid]="submitted && !timeInput && !selectedTime">
+          <label for="timeInput">{{ 'APPT.TIME' | t }} <span class="req">*</span></label>
+          <select
+            class="form-select w-100"
+            id="timeInput"
+            name="timeInput"
+            [(ngModel)]="timeInput"
+            (ngModelChange)="onTimeInputChange()"
+            required
+          >
+            <option value="" disabled>{{ 'APPT.SELECT_TIME' | t }}</option>
+            <option *ngFor="let time of availableTimes" [value]="time">{{ time }}</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- Patient (shown after time on public, always on embedded) -->
+    <section class="form-section" *ngIf="embedded || selectedTime">
+      <h3 class="section-title">{{ 'APPT.SECTION_PATIENT' | t }}</h3>
+
+      <div class="field" [class.field-invalid]="invalid(f, 'name')">
+        <label for="name">{{ 'APPT.PATIENT_NAME' | t }} <span class="req">*</span></label>
+        <input pInputText id="name" name="name" class="w-100" [(ngModel)]="appointmentModel.name" required minlength="2" />
+        <small class="field-error" *ngIf="invalid(f, 'name')">{{ 'USER.FIELD_REQUIRED' | t }}</small>
+      </div>
+
+      <div class="field-grid">
+        <div class="field" [class.field-invalid]="invalid(f, 'email')">
+          <label for="email">{{ 'APPT.EMAIL' | t }} <span class="req">*</span></label>
+          <input pInputText id="email" name="email" type="email" class="w-100" [(ngModel)]="appointmentModel.email" required email />
+          <small class="field-error" *ngIf="invalid(f, 'email')">{{ 'USER.EMAIL_INVALID' | t }}</small>
+        </div>
+        <div class="field" [class.field-invalid]="invalid(f, 'phone')">
+          <label for="phone">{{ 'APPT.PHONE' | t }} <span class="req">*</span></label>
+          <input pInputText id="phone" name="phone" type="tel" class="w-100" [(ngModel)]="appointmentModel.phone" required />
+        </div>
+      </div>
+
+      <div class="field-grid">
+        <div class="field">
+          <label for="age">{{ 'APPT.AGE' | t }}</label>
+          <input pInputText id="age" name="age" type="number" class="w-100" [(ngModel)]="appointmentModel.age" min="0" max="120" />
+        </div>
+        <div class="field" [class.field-invalid]="invalid(f, 'gender')">
+          <label for="gender">{{ 'APPT.GENDER' | t }} <span class="req">*</span></label>
+          <select class="form-select w-100" id="gender" name="gender" [(ngModel)]="appointmentModel.gender" required>
+            <option value="Male">{{ 'COMMON.MALE' | t }}</option>
+            <option value="Female">{{ 'COMMON.FEMALE' | t }}</option>
+            <option value="Other">{{ 'COMMON.OTHER' | t }}</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="birthday">{{ 'APPT.BIRTHDAY' | t }}</label>
+        <input pInputText id="birthday" name="birthday" type="date" class="w-100" [(ngModel)]="appointmentModel.birthday" />
+      </div>
+
+      <div class="field">
+        <label for="notes">{{ 'APPT.NOTES' | t }}</label>
+        <textarea
+          class="form-select w-100"
+          id="notes"
+          name="notes"
+          rows="3"
+          [(ngModel)]="appointmentModel.notes"
+        ></textarea>
+      </div>
+
+      <!-- Staff only: assign doctor -->
+      <div class="field" *ngIf="embedded && doctors.length">
+        <label for="doctor">{{ 'APPT.ASSIGN_DOCTOR' | t }}</label>
+        <select
+          class="form-select w-100"
+          id="doctor"
+          name="doctor"
+          [ngModel]="selectedDoctorId"
+          (ngModelChange)="selectedDoctorId = $event"
+        >
+          <option [ngValue]="null">{{ 'APPT.NOT_ASSIGNED' | t }}</option>
+          <option *ngFor="let doc of doctors" [ngValue]="doc.id">{{ doc.name }}</option>
+        </select>
+      </div>
+    </section>
+
+    <div class="form-actions" *ngIf="embedded || selectedTime">
+      <p-button
+        type="button"
+        [text]="true"
+        [label]="'COMMON.CANCEL' | t"
+        (onClick)="cancel()"
+        [disabled]="saving"
+      />
+      <p-button
+        type="submit"
+        icon="pi pi-check"
+        [label]="(id ? 'COMMON.UPDATE' : 'APPT.SUBMIT') | t"
+        [loading]="saving"
+      />
+    </div>
+  </form>
 </div>

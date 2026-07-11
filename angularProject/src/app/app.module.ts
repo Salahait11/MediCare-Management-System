@@ -12,7 +12,10 @@ import {
   HTTP_INTERCEPTORS,
   provideHttpClient,
   withFetch,
+  withInterceptorsFromDi,
 } from '@angular/common/http';
+import { providePrimeNG } from 'primeng/config';
+import { atlasPrimeNGConfig } from './core/primeng.config';
 import { LoginComponent } from './Login-Page/login/login.component';
 import { AppointmenthomeComponent } from './Home-Page/appointmenthome/appointmenthome.component';
 import { BodyhomeComponent } from './Home-Page/bodyhome/bodyhome.component';
@@ -76,6 +79,22 @@ import { AppearanceSettingsComponent } from './shared/Settings/appearance-settin
 import { ToastContainerComponent } from './shared/ui/toast-container/toast-container.component';
 import { SkeletonComponent } from './shared/ui/skeleton/skeleton.component';
 import { DashboardComponent } from './shared/dashboard/dashboard.component';
+import { AppShellComponent } from './layout/app-shell/app-shell.component';
+import { AppHeaderComponent } from './layout/app-header/app-header.component';
+import { AppNavMenuComponent } from './layout/app-nav-menu/app-nav-menu.component';
+import { ButtonModule } from 'primeng/button';
+import { DrawerModule } from 'primeng/drawer';
+import { AvatarModule } from 'primeng/avatar';
+import { TooltipModule } from 'primeng/tooltip';
+import { RippleModule } from 'primeng/ripple';
+import { ChartModule } from 'primeng/chart';
+import { TableModule } from 'primeng/table';
+import { TagModule } from 'primeng/tag';
+import { InputTextModule } from 'primeng/inputtext';
+import { SelectModule } from 'primeng/select';
+import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import { ToolbarModule } from 'primeng/toolbar';
+import { DialogModule } from 'primeng/dialog';
 
 @NgModule({
   declarations: [
@@ -85,6 +104,9 @@ import { DashboardComponent } from './shared/dashboard/dashboard.component';
     LanguageSettingsComponent,
     AppearanceSettingsComponent,
     ToastContainerComponent,
+    AppShellComponent,
+    AppHeaderComponent,
+    AppNavMenuComponent,
     SkeletonComponent,
     DashboardComponent,
     NavbarComponent,
@@ -149,10 +171,26 @@ import { DashboardComponent } from './shared/dashboard/dashboard.component';
     BrowserAnimationsModule,
     AppRoutingModule,
     FormsModule,
-    ReactiveFormsModule
+    ReactiveFormsModule,
+    // PrimeNG — B shell, C charts, D Users CRUD pilot
+    ButtonModule,
+    DrawerModule,
+    AvatarModule,
+    TooltipModule,
+    RippleModule,
+    ChartModule,
+    TableModule,
+    TagModule,
+    InputTextModule,
+    SelectModule,
+    ConfirmDialogModule,
+    ToolbarModule,
+    DialogModule
   ],
   providers: [
-    provideHttpClient(withFetch()),
+    // withInterceptorsFromDi() is required so HTTP_INTERCEPTORS (AuthInterceptor) actually run
+    provideHttpClient(withFetch(), withInterceptorsFromDi()),
+    providePrimeNG(atlasPrimeNGConfig),
     AuthService,
     StorageUtil,
     { provide: HTTP_INTERCEPTORS, useClass: AuthInterceptor, multi: true },

@@ -1,0 +1,83 @@
+<header class="app-header shell-header">
+  <div class="header-left">
+    <p-button
+      type="button"
+      [text]="true"
+      [rounded]="true"
+      icon="pi pi-bars"
+      styleClass="shell-icon-btn"
+      (onClick)="toggleSidebar()"
+      [attr.aria-label]="'UI.MENU' | t"
+    />
+
+    <a class="brand-chip" routerLink="/dashboard">
+      <img src="assets/img/logo.png" alt="" />
+      <span class="brand-text">{{ 'BRAND.NAME' | t }}</span>
+    </a>
+  </div>
+
+  <div class="header-actions">
+    <div class="lang-toggle" role="group" [attr.aria-label]="'MENU.LANGUAGE' | t">
+      <p-button
+        type="button"
+        size="small"
+        [outlined]="languageService.currentLang !== 'fr'"
+        [label]="'FR'"
+        (onClick)="switchLang('fr')"
+      />
+      <p-button
+        type="button"
+        size="small"
+        [outlined]="languageService.currentLang !== 'en'"
+        [label]="'EN'"
+        (onClick)="switchLang('en')"
+      />
+    </div>
+
+    <p-button
+      type="button"
+      [text]="true"
+      [rounded]="true"
+      [icon]="theme.isDark ? 'pi pi-sun' : 'pi pi-moon'"
+      styleClass="shell-icon-btn"
+      (onClick)="toggleTheme()"
+      [pTooltip]="theme.isDark ? ('UI.LIGHT' | t) : ('UI.DARK' | t)"
+      tooltipPosition="bottom"
+    />
+
+    <ng-container *ngIf="(authService.getRole() | async) as role">
+      <div class="user-menu-wrap" (click)="$event.stopPropagation()">
+        <button type="button" class="user-chip" (click)="toggleMenu($event)">
+          <p-avatar
+            [label]="(userName() || 'U').charAt(0).toUpperCase()"
+            shape="circle"
+            styleClass="shell-avatar"
+          />
+          <span class="user-meta d-none d-md-flex">
+            <span class="user-name">{{ userName() || ('NAV.PROFILE' | t) }}</span>
+            <span class="user-role">{{ roleLabelKey(role) | t }}</span>
+          </span>
+          <i class="pi pi-chevron-down chevron"></i>
+        </button>
+
+        <div class="atlas-dropdown shell-dropdown" *ngIf="menuOpen">
+          <a [routerLink]="profileLink(role)" (click)="menuOpen = false">
+            <i class="pi pi-user"></i> {{ 'NAV.PROFILE' | t }}
+          </a>
+          <a routerLink="/settings/language" (click)="menuOpen = false">
+            <i class="pi pi-globe"></i> {{ 'MENU.LANGUAGE' | t }}
+          </a>
+          <a routerLink="/settings/appearance" (click)="menuOpen = false">
+            <i class="pi pi-palette"></i> {{ 'UI.APPEARANCE' | t }}
+          </a>
+          <a routerLink="/changepassword" (click)="menuOpen = false">
+            <i class="pi pi-cog"></i> {{ 'NAV.SETTINGS' | t }}
+          </a>
+          <button type="button" class="dropdown-item" (click)="logout()">
+            <i class="pi pi-sign-out"></i> {{ 'NAV.LOGOUT' | t }}
+          </button>
+        </div>
+      </div>
+    </ng-container>
+  </div>
+</header>

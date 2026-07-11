@@ -8,8 +8,10 @@ export class Medicine {
   stock!: number;
   createdAt!: string;
   updatedAt!: string;
-  manufacturer!: {
+  manufacturer?: {
     id: number;
-    name: string;
+    name?: string;
+    /** Backend field */
+    manufacturerName?: string;
   };
 }

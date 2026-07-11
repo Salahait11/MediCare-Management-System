@@ -1,50 +1,221 @@
-<div class="container mt-5">
-  <h2 class="text-center">{{ 'APPT.LIST' | t }}</h2>
-
-  <!-- Search Bar -->
-  <div class="text-center mb-4">
-    <p>{{ 'APPT.SEARCH_LABEL' | t }}</p>
-    <input type="text" [(ngModel)]="searchTerm" [placeholder]="'APPT.SEARCH_PLACEHOLDER' | t" class="form-control" style="width: 300px; display: inline-block;">
-    <button (click)="searchAppointments()" class="btn btn-primary ml-2">{{ 'APPT.SEARCH' | t }}</button>
+<div class="crud-page appt-page">
+  <div class="page-header d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+    <div>
+      <h1 class="page-title mb-1">{{ 'APPT.LIST' | t }}</h1>
+      <p class="text-muted mb-0 small">{{ 'APPT.LIST_HINT' | t }}</p>
+    </div>
+    <p-button
+      type="button"
+      icon="pi pi-plus"
+      [label]="'APPT.ADD' | t"
+      (onClick)="openCreate()"
+    />
   </div>
 
-  <div *ngIf="isLoading" class="text-center">
-    <p>{{ 'APPT.LOADING' | t }}</p>
-  </div>
+  <!-- Toolbar -->
+  <div class="atlas-card crud-toolbar mb-3">
+    <div class="toolbar-row">
+      <span class="p-input-icon-left search-wrap">
+        <i class="pi pi-search"></i>
+        <input
+          pInputText
+          type="search"
+          class="w-100"
+          [(ngModel)]="globalFilter"
+          [placeholder]="'APPT.SEARCH_PLACEHOLDER' | t"
+          autocomplete="off"
+        />
+      </span>
 
-  <div *ngIf="!isLoading && appointments.length === 0" class="text-center">
-    <p>{{ 'APPT.NONE' | t }}</p>
-  </div>
+      <p-select
+        [options]="statusOptions"
+        [(ngModel)]="statusFilter"
+        optionValue="value"
+        [placeholder]="'APPT.FILTER_STATUS' | t"
+        styleClass="status-filter"
+        [style]="{ minWidth: '11rem' }"
+      >
+        <ng-template pTemplate="selectedItem" let-opt>
+          <span *ngIf="opt">{{ opt.labelKey | t }}</span>
+        </ng-template>
+        <ng-template pTemplate="item" let-opt>
+          <span>{{ opt.labelKey | t }}</span>
+        </ng-template>
+      </p-select>
 
-  <div *ngIf="appointments.length > 0">
-    <div class="appointment-table">
-      <div class="appointment-header">
-        <div>{{ 'APPT.PATIENT_NAME' | t }}</div>
-        <div>{{ 'APPT.EMAIL' | t }}</div>
-        <div>{{ 'APPT.PHONE' | t }}</div>
-        <div>{{ 'APPT.DATE' | t }}</div>
-        <div>{{ 'APPT.TIME' | t }}</div>
-        <div>{{ 'APPT.DOCTOR' | t }}</div>
-        <div>{{ 'APPT.ASSIGN_DOCTOR' | t }}</div>
-      </div>
+      <p-button
+        type="button"
+        [text]="true"
+        icon="pi pi-filter-slash"
+        [label]="'USER.CLEAR_FILTERS' | t"
+        (onClick)="clearFilters()"
+        [disabled]="!globalFilter && statusFilter === 'ALL'"
+      />
 
-      <div class="appointment-row" *ngFor="let appointment of filteredAppointments">
-        <div>{{ appointment.name }}</div>
-        <div>{{ appointment.email }}</div>
-        <div>{{ appointment.phone }}</div>
-        <div>{{ appointment.date | date: 'shortDate' }}</div>
-        <div>{{ appointment.time }}</div>
-        <div>{{ appointment.notes }}</div>
-        <div>{{ appointment.doctor.name || ('APPT.NOT_ASSIGNED' | t) }}</div>
-        <div class="assign-doctor">
-          <select class="form-control" (change)="onDoctorSelect(appointment, $event)">
-            <option value="">{{ 'APPT.SELECT_DOCTOR' | t }}</option>
-            <option *ngFor="let doctor of doctors" [value]="doctor.id">{{ doctor.name }}</option>
-          </select>
-          <button (click)="assignDoctor(appointment)" class="btn btn-primary mt-2">{{ 'APPT.ASSIGN' | t }}</button>
-        </div>
-      </div>
-
+      <p-button
+        type="button"
+        [outlined]="true"
+        icon="pi pi-refresh"
+        [label]="'KPI.REFRESH' | t"
+        (onClick)="loadAppointments()"
+        [loading]="loading"
+      />
     </div>
   </div>
+
+  <div class="alert alert-danger" *ngIf="!loading && error">{{ error }}</div>
+
+  <div class="atlas-card p-3" *ngIf="loading">
+    <app-skeleton [lines]="8"></app-skeleton>
+  </div>
+
+  <div class="atlas-card table-card" *ngIf="!loading && !error">
+    <p-table
+      #dt
+      [value]="filteredAppointments"
+      [paginator]="true"
+      [rows]="10"
+      [rowsPerPageOptions]="rowsPerPageOptions"
+      [showCurrentPageReport]="true"
+      [currentPageReportTemplate]="'APPT.PAGE_REPORT' | t"
+      [sortField]="'date'"
+      [sortOrder]="-1"
+      dataKey="id"
+      styleClass="p-datatable-sm p-datatable-striped crud-table"
+      [tableStyle]="{ 'min-width': '60rem' }"
+      [rowHover]="true"
+    >
+      <ng-template pTemplate="header">
+        <tr>
+          <th pSortableColumn="id" style="width: 4.5rem">
+            {{ 'COMMON.ID' | t }} <p-sortIcon field="id" />
+          </th>
+          <th pSortableColumn="name">
+            {{ 'APPT.PATIENT_NAME' | t }} <p-sortIcon field="name" />
+          </th>
+          <th pSortableColumn="email">
+            {{ 'APPT.EMAIL' | t }} <p-sortIcon field="email" />
+          </th>
+          <th pSortableColumn="phone" style="width: 9rem">
+            {{ 'APPT.PHONE' | t }} <p-sortIcon field="phone" />
+          </th>
+          <th pSortableColumn="date" style="width: 8rem">
+            {{ 'APPT.DATE' | t }} <p-sortIcon field="date" />
+          </th>
+          <th pSortableColumn="time" style="width: 6rem">
+            {{ 'APPT.TIME' | t }} <p-sortIcon field="time" />
+          </th>
+          <th style="width: 9rem">{{ 'APPT.STATUS' | t }}</th>
+          <th>{{ 'APPT.DOCTOR' | t }}</th>
+          <th style="width: 9rem; text-align: right">{{ 'COMMON.ACTIONS' | t }}</th>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="body" let-appt>
+        <tr>
+          <td>{{ appt.id }}</td>
+          <td>
+            <div class="entity-cell">
+              <p-avatar
+                [label]="(appt.name || 'P').charAt(0).toUpperCase()"
+                shape="circle"
+                styleClass="entity-avatar"
+              />
+              <span class="entity-name">{{ appt.name }}</span>
+            </div>
+          </td>
+          <td>{{ appt.email }}</td>
+          <td>{{ appt.phone || '—' }}</td>
+          <td>{{ appt.date | date: 'shortDate' }}</td>
+          <td>{{ appt.time || '—' }}</td>
+          <td>
+            <p-tag
+              [value]="statusLabelKey(appt) | t"
+              [severity]="statusSeverity(appt)"
+              [rounded]="true"
+            />
+          </td>
+          <td>
+            <p-tag
+              *ngIf="isAssigned(appt); else noDoc"
+              [value]="doctorName(appt)"
+              severity="info"
+            />
+            <ng-template #noDoc>
+              <span class="text-muted small">{{ 'APPT.NOT_ASSIGNED' | t }}</span>
+            </ng-template>
+          </td>
+          <td class="actions-cell">
+            <p-button
+              type="button"
+              [text]="true"
+              [rounded]="true"
+              icon="pi pi-pencil"
+              (onClick)="openEdit(appt)"
+              [pTooltip]="'COMMON.EDIT' | t"
+              tooltipPosition="top"
+            />
+            <p-button
+              type="button"
+              [text]="true"
+              [rounded]="true"
+              severity="danger"
+              icon="pi pi-trash"
+              (onClick)="confirmDelete(appt)"
+              [pTooltip]="'COMMON.DELETE' | t"
+              tooltipPosition="top"
+            />
+          </td>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="emptymessage">
+        <tr>
+          <td colspan="9">
+            <div class="empty-state">
+              <i class="pi pi-calendar empty-icon"></i>
+              <h3>{{ 'APPT.EMPTY_TITLE' | t }}</h3>
+              <p class="text-muted">{{ 'APPT.EMPTY_HINT' | t }}</p>
+              <p-button
+                type="button"
+                icon="pi pi-plus"
+                [label]="'APPT.ADD' | t"
+                (onClick)="openCreate()"
+              />
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+
+  <!-- Drawer form -->
+  <p-drawer
+    [(visible)]="drawerOpen"
+    position="right"
+    [modal]="true"
+    [dismissible]="true"
+    [closable]="true"
+    styleClass="crud-form-drawer"
+    [style]="{ width: 'min(520px, 100vw)' }"
+    (onHide)="closeDrawer()"
+  >
+    <ng-template pTemplate="header">
+      <div class="drawer-title">
+        <i class="pi" [ngClass]="editAppointmentId ? 'pi-calendar' : 'pi-calendar-plus'"></i>
+        <span>{{ (editAppointmentId ? 'APPT.EDIT' : 'APPT.ADD') | t }}</span>
+      </div>
+    </ng-template>
+
+    <app-appointment-create
+      *ngIf="drawerOpen"
+      [embedded]="true"
+      [appointmentId]="editAppointmentId"
+      [doctors]="doctors"
+      (saved)="onFormSaved()"
+      (cancelled)="closeDrawer()"
+    />
+  </p-drawer>
+
+  <p-confirmDialog />
 </div>

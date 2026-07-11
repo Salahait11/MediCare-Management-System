@@ -22,10 +22,34 @@ export class LayoutService {
       this.mobileOpenSubject.next(!this.mobileOpenSubject.value);
     } else {
       this.sidebarOpenSubject.next(!this.sidebarOpenSubject.value);
+      // After CSS transition, force reflow (Chart.js, grids, etc.)
+      this.notifyContentResize();
     }
+  }
+
+  /**
+   * Dispatch window resize after sidebar width animation so charts/layout
+   * recompute against the new main content width.
+   */
+  notifyContentResize(): void {
+    if (typeof window === 'undefined') {
+      return;
+    }
+    // Mid-transition + after transition (0.25s)
+    setTimeout(() => window.dispatchEvent(new Event('resize')), 50);
+    setTimeout(() => window.dispatchEvent(new Event('resize')), 280);
   }
 
   closeMobile(): void {
     this.mobileOpenSubject.next(false);
+  }
+
+  /** Explicit mobile drawer open/close (PrimeNG p-drawer two-way binding). */
+  setMobileOpen(open: boolean): void {
+    this.mobileOpenSubject.next(!!open);
+  }
+
+  openMobile(): void {
+    this.mobileOpenSubject.next(true);
   }
 }

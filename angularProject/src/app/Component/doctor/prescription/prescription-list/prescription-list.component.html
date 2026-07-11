@@ -1,41 +1,93 @@
-<div class="container">
-    <h2>{{ 'RX.LIST' | t }}</h2>
+<div class="crud-page rx-page">
+  <div class="page-header d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+    <div>
+      <h1 class="page-title mb-1">{{ 'RX.LIST' | t }}</h1>
+      <p class="text-muted mb-0 small">{{ 'RX.LIST_HINT' | t }}</p>
+    </div>
+    <p-button
+      *ngIf="canCreate"
+      type="button"
+      icon="pi pi-plus"
+      [label]="'RX.CREATE' | t"
+      (onClick)="openCreate()"
+    />
+  </div>
 
-    <table class="table">
-        <thead>
-            <tr>
-                <th>{{ 'RX.ID' | t }}</th>
-                <th>{{ 'RX.PATIENT_NAME' | t }}</th>
-                <th>{{ 'RX.MEDICINES' | t }}</th>
-                <th>{{ 'RX.TESTS' | t }}</th>
-                <th>{{ 'RX.NOTES' | t }}</th>
-                <th>{{ 'RX.ACTION' | t }}</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr *ngFor="let prescription of prescriptions">
-                <td>{{ prescription.id }}</td>
-                <td>{{ prescription.user.name }}</td>
-                <td>
-                    <ul>
-                        <li *ngFor="let medicine of prescription.medicine">
-                            {{ medicine.medicineName }} ({{ medicine.medicineStrength }})
-                        </li>
-                    </ul>
-                </td>
-                        <td>
-                            <ul>
-                                <li *ngFor="let test of prescription.test ? [prescription.test] : []">
-                                    {{ test.testName }}
-                                </li>
-                            </ul>
-                        </td>
-                <td>{{ prescription.notes }}</td>
-                <td>
-                    <button class="btn btn-info" (click)="viewPrescription(prescription.id)">{{ 'RX.VIEW' | t }}</button>
-                    <button class="btn btn-secondary" (click)="printPrescription(prescription)">{{ 'RX.PRINT' | t }}</button>
-                </td>
-            </tr>
-        </tbody>
-    </table>
+  <div class="atlas-card crud-toolbar mb-3">
+    <div class="toolbar-row">
+      <span class="p-input-icon-left search-wrap">
+        <i class="pi pi-search"></i>
+        <input pInputText type="search" class="w-100" [(ngModel)]="globalFilter" [placeholder]="'RX.SEARCH_PLACEHOLDER' | t" />
+      </span>
+      <p-button type="button" [text]="true" icon="pi pi-filter-slash" [label]="'USER.CLEAR_FILTERS' | t" (onClick)="clearFilters()" [disabled]="!globalFilter" />
+      <p-button type="button" [outlined]="true" icon="pi pi-refresh" [label]="'KPI.REFRESH' | t" (onClick)="loadPrescriptions()" [loading]="loading" />
+    </div>
+  </div>
+
+  <div class="alert alert-danger" *ngIf="!loading && error">{{ error }}</div>
+  <div class="atlas-card p-3" *ngIf="loading"><app-skeleton [lines]="6"></app-skeleton></div>
+
+  <div class="atlas-card table-card" *ngIf="!loading && !error">
+    <p-table
+      #dt
+      [value]="filtered"
+      [paginator]="true"
+      [rows]="10"
+      [rowsPerPageOptions]="rowsPerPageOptions"
+      [showCurrentPageReport]="true"
+      [currentPageReportTemplate]="'RX.PAGE_REPORT' | t"
+      [sortField]="'id'"
+      [sortOrder]="-1"
+      dataKey="id"
+      styleClass="p-datatable-sm p-datatable-striped crud-table"
+      [tableStyle]="{ 'min-width': '48rem' }"
+      [rowHover]="true"
+    >
+      <ng-template pTemplate="header">
+        <tr>
+          <th pSortableColumn="id" style="width: 4.5rem">{{ 'RX.ID' | t }} <p-sortIcon field="id" /></th>
+          <th>{{ 'RX.PATIENT_NAME' | t }}</th>
+          <th>{{ 'RX.DOCTOR' | t }}</th>
+          <th>{{ 'RX.MEDICINES' | t }}</th>
+          <th pSortableColumn="notes">{{ 'RX.NOTES' | t }} <p-sortIcon field="notes" /></th>
+          <th style="width: 10rem; text-align: right">{{ 'RX.ACTION' | t }}</th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-p>
+        <tr>
+          <td>{{ p.id }}</td>
+          <td>
+            <div class="entity-cell">
+              <p-avatar [label]="patientName(p).charAt(0).toUpperCase()" shape="circle" styleClass="entity-avatar" />
+              <span class="entity-name">{{ patientName(p) }}</span>
+            </div>
+          </td>
+          <td>{{ doctorName(p) }}</td>
+          <td>
+            <p-tag [value]="medicineCount(p) + ''" severity="info" [rounded]="true" />
+            <span class="text-muted small ms-1">{{ medicineNames(p) }}</span>
+          </td>
+          <td class="desc-cell">{{ p.notes || '—' }}</td>
+          <td class="actions-cell">
+            <p-button type="button" [text]="true" [rounded]="true" icon="pi pi-eye" (onClick)="viewPrescription(p.id)" [pTooltip]="'RX.VIEW' | t" />
+            <p-button type="button" [text]="true" [rounded]="true" icon="pi pi-print" (onClick)="printPrescription(p)" [pTooltip]="'RX.PRINT' | t" />
+            <p-button *ngIf="canWrite" type="button" [text]="true" [rounded]="true" severity="danger" icon="pi pi-trash" (onClick)="confirmDelete(p)" [pTooltip]="'RX.DELETE' | t" />
+          </td>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="emptymessage">
+        <tr>
+          <td colspan="6">
+            <div class="empty-state">
+              <i class="pi pi-file-edit empty-icon"></i>
+              <h3>{{ 'RX.EMPTY_TITLE' | t }}</h3>
+              <p class="text-muted">{{ 'RX.EMPTY_HINT' | t }}</p>
+              <p-button *ngIf="canCreate" type="button" icon="pi pi-plus" [label]="'RX.CREATE' | t" (onClick)="openCreate()" />
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+  <p-confirmDialog />
 </div>

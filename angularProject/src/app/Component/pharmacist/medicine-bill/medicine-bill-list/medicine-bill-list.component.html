@@ -1,45 +1,239 @@
-<div class="bill-list-container">
-  <h2 class="text-center">{{ 'BILL.LIST' | t }}</h2>
-
-  <!-- Display a message if there are no bills -->
-  <div *ngIf="bills.length === 0" class="no-bills-message">
-    <p>{{ 'BILL.NO_BILLS' | t }}</p>
+<div class="crud-page bill-page">
+  <div class="page-header d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+    <div>
+      <h1 class="page-title mb-1">{{ 'BILL.LIST' | t }}</h1>
+      <p class="text-muted mb-0 small">{{ 'BILL.LIST_HINT' | t }}</p>
+    </div>
+    <p-button
+      *ngIf="canWrite"
+      type="button"
+      icon="pi pi-plus"
+      [label]="'BILL.CREATE' | t"
+      (onClick)="openCreate()"
+    />
   </div>
 
-  <!-- Table displaying the bills -->
-  <table *ngIf="bills.length > 0" class="table table-bordered table-striped mt-4">
-    <thead>
-    <tr>
-      <th>{{ 'BILL.BILL_ID' | t }}</th>
-      <th>{{ 'BILL.PATIENT_NAME' | t }}</th>
-      <th>{{ 'BILL.PHONE' | t }}</th>
-      <th>{{ 'BILL.EMAIL' | t }}</th>
-      <th>{{ 'BILL.INVOICE_DATE' | t }}</th>
-      <th>{{ 'BILL.TOTAL_MAD' | t }}</th>
-      <th>{{ 'BILL.PAID_SHORT' | t }}</th>
-      <th>{{ 'BILL.BALANCE_SHORT' | t }}</th>
-      <th>{{ 'BILL.STATUS' | t }}</th>
-      <th>{{ 'BILL.DESC' | t }}</th>
-      <th>{{ 'BILL.ACTIONS' | t }}</th>
-    </tr>
-    </thead>
-    <tbody>
-    <tr *ngFor="let bill of bills">
-      <td>{{ bill.id }}</td>
-      <td>{{ bill.name }}</td>
-      <td>{{ bill.phone }}</td>
-      <td>{{ bill.email }}</td>
-      <td>{{ bill.invoiceDate | date: 'yyyy-MM-dd' }}</td>
-      <td>{{ bill.totalAmount | mad }}</td>
-      <td>{{ bill.amountPaid | mad }}</td>
-      <td>{{ bill.balance | mad }}</td>
-      <td>{{ bill.status }}</td>
-      <td>{{ bill.description }}</td>
-      <td>
-        <!-- Print Bill Button -->
-        <button (click)="printBill(bill)" class="btn btn-primary">{{ 'BILL.PRINT' | t }}</button>
-      </td>
-    </tr>
-    </tbody>
-  </table>
+  <div class="atlas-card crud-toolbar mb-3">
+    <div class="toolbar-row">
+      <span class="p-input-icon-left search-wrap">
+        <i class="pi pi-search"></i>
+        <input
+          pInputText
+          type="search"
+          class="w-100"
+          [(ngModel)]="globalFilter"
+          [placeholder]="'BILL.SEARCH_PLACEHOLDER' | t"
+          autocomplete="off"
+        />
+      </span>
+
+      <p-select
+        [options]="statusOptions"
+        [(ngModel)]="statusFilter"
+        optionValue="value"
+        [placeholder]="'BILL.FILTER_STATUS' | t"
+        [style]="{ minWidth: '11rem' }"
+      >
+        <ng-template pTemplate="selectedItem" let-opt>
+          <span *ngIf="opt">{{ opt.labelKey | t }}</span>
+        </ng-template>
+        <ng-template pTemplate="item" let-opt>
+          <span>{{ opt.labelKey | t }}</span>
+        </ng-template>
+      </p-select>
+
+      <p-button
+        type="button"
+        [text]="true"
+        icon="pi pi-filter-slash"
+        [label]="'USER.CLEAR_FILTERS' | t"
+        (onClick)="clearFilters()"
+        [disabled]="!globalFilter && statusFilter === 'ALL'"
+      />
+
+      <p-button
+        type="button"
+        [outlined]="true"
+        icon="pi pi-refresh"
+        [label]="'KPI.REFRESH' | t"
+        (onClick)="loadBills()"
+        [loading]="loading"
+      />
+    </div>
+  </div>
+
+  <div class="alert alert-danger" *ngIf="!loading && error">{{ error }}</div>
+
+  <div class="atlas-card p-3" *ngIf="loading">
+    <app-skeleton [lines]="8"></app-skeleton>
+  </div>
+
+  <div class="atlas-card table-card" *ngIf="!loading && !error">
+    <p-table
+      #dt
+      [value]="filteredBills"
+      [paginator]="true"
+      [rows]="10"
+      [rowsPerPageOptions]="rowsPerPageOptions"
+      [showCurrentPageReport]="true"
+      [currentPageReportTemplate]="'BILL.PAGE_REPORT' | t"
+      [sortField]="'invoiceDate'"
+      [sortOrder]="-1"
+      dataKey="id"
+      styleClass="p-datatable-sm p-datatable-striped crud-table"
+      [tableStyle]="{ 'min-width': '62rem' }"
+      [rowHover]="true"
+    >
+      <ng-template pTemplate="header">
+        <tr>
+          <th pSortableColumn="id" style="width: 4.5rem">
+            {{ 'BILL.BILL_ID' | t }} <p-sortIcon field="id" />
+          </th>
+          <th pSortableColumn="name">
+            {{ 'BILL.PATIENT_NAME' | t }} <p-sortIcon field="name" />
+          </th>
+          <th pSortableColumn="phone" style="width: 9rem">
+            {{ 'BILL.PHONE' | t }} <p-sortIcon field="phone" />
+          </th>
+          <th pSortableColumn="invoiceDate" style="width: 8rem">
+            {{ 'BILL.INVOICE_DATE' | t }} <p-sortIcon field="invoiceDate" />
+          </th>
+          <th pSortableColumn="totalAmount" style="width: 7rem">
+            {{ 'BILL.TOTAL_MAD' | t }} <p-sortIcon field="totalAmount" />
+          </th>
+          <th pSortableColumn="amountPaid" style="width: 7rem">
+            {{ 'BILL.PAID_SHORT' | t }} <p-sortIcon field="amountPaid" />
+          </th>
+          <th pSortableColumn="balance" style="width: 7rem">
+            {{ 'BILL.BALANCE_SHORT' | t }} <p-sortIcon field="balance" />
+          </th>
+          <th pSortableColumn="status" style="width: 8rem">
+            {{ 'BILL.STATUS' | t }} <p-sortIcon field="status" />
+          </th>
+          <th style="width: 11rem; text-align: right">{{ 'BILL.ACTIONS' | t }}</th>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="body" let-bill>
+        <tr>
+          <td>{{ bill.id }}</td>
+          <td>
+            <div class="entity-cell">
+              <p-avatar
+                [label]="(bill.name || 'B').charAt(0).toUpperCase()"
+                shape="circle"
+                styleClass="entity-avatar"
+              />
+              <div>
+                <div class="entity-name">{{ bill.name }}</div>
+                <div class="text-muted small">{{ bill.email || '—' }}</div>
+              </div>
+            </div>
+          </td>
+          <td>{{ bill.phone || '—' }}</td>
+          <td>{{ bill.invoiceDate | date: 'shortDate' }}</td>
+          <td>{{ bill.totalAmount | mad }}</td>
+          <td>{{ bill.amountPaid | mad }}</td>
+          <td>
+            <strong [class.text-danger]="(bill.balance || 0) > 0">{{ bill.balance | mad }}</strong>
+          </td>
+          <td>
+            <p-tag
+              [value]="statusLabelKey(bill) | t"
+              [severity]="statusSeverity(bill)"
+              [rounded]="true"
+            />
+          </td>
+          <td class="actions-cell">
+            <p-button
+              type="button"
+              [text]="true"
+              [rounded]="true"
+              icon="pi pi-print"
+              (onClick)="printBill(bill)"
+              [pTooltip]="'BILL.PRINT' | t"
+              tooltipPosition="top"
+            />
+            <p-button
+              type="button"
+              [text]="true"
+              [rounded]="true"
+              icon="pi pi-file-pdf"
+              (onClick)="viewInvoice(bill)"
+              [pTooltip]="'BILL.EXPORT_PDF' | t"
+              tooltipPosition="top"
+            />
+            <ng-container *ngIf="canWrite">
+              <p-button
+                type="button"
+                [text]="true"
+                [rounded]="true"
+                icon="pi pi-pencil"
+                (onClick)="openEdit(bill)"
+                [pTooltip]="'COMMON.EDIT' | t"
+                tooltipPosition="top"
+              />
+              <p-button
+                type="button"
+                [text]="true"
+                [rounded]="true"
+                severity="danger"
+                icon="pi pi-trash"
+                (onClick)="confirmDelete(bill)"
+                [pTooltip]="'COMMON.DELETE' | t"
+                tooltipPosition="top"
+              />
+            </ng-container>
+          </td>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="emptymessage">
+        <tr>
+          <td colspan="9">
+            <div class="empty-state">
+              <i class="pi pi-wallet empty-icon"></i>
+              <h3>{{ 'BILL.EMPTY_TITLE' | t }}</h3>
+              <p class="text-muted">{{ 'BILL.EMPTY_HINT' | t }}</p>
+              <p-button
+                *ngIf="canWrite"
+                type="button"
+                icon="pi pi-plus"
+                [label]="'BILL.CREATE' | t"
+                (onClick)="openCreate()"
+              />
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+
+  <p-drawer
+    [(visible)]="drawerOpen"
+    position="right"
+    [modal]="true"
+    [dismissible]="true"
+    [closable]="true"
+    styleClass="crud-form-drawer"
+    [style]="{ width: 'min(560px, 100vw)' }"
+    (onHide)="closeDrawer()"
+  >
+    <ng-template pTemplate="header">
+      <div class="drawer-title">
+        <i class="pi" [ngClass]="editBillId ? 'pi-pencil' : 'pi-plus'"></i>
+        <span>{{ (editBillId ? 'BILL.EDIT' : 'BILL.CREATE') | t }}</span>
+      </div>
+    </ng-template>
+
+    <app-medicine-bill-create
+      *ngIf="drawerOpen"
+      [embedded]="true"
+      [billId]="editBillId"
+      (saved)="onFormSaved()"
+      (cancelled)="closeDrawer()"
+    />
+  </p-drawer>
+
+  <p-confirmDialog />
 </div>

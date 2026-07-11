@@ -63,6 +63,8 @@ public class LoginRateLimitFilter extends OncePerRequestFilter {
                         "{\"successful\":false,\"message\":\"Too many login attempts. Please try again later.\"}");
                 return;
             }
+            // Record only after we decide to allow the attempt through.
+            // Failed password still counts (anti brute-force); success does not need double-count.
             attempts.addLast(now);
         }
 

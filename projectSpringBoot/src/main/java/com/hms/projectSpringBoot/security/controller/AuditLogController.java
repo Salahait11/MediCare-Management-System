@@ -2,7 +2,6 @@ package com.hms.projectSpringBoot.security.controller;
 
 import com.hms.projectSpringBoot.security.repository.AuditLogRepository;
 import com.hms.projectSpringBoot.util.ApiResponse;
-import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -10,7 +9,6 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * Admin-only audit trail (last 50 entries).
  */
-@CrossOrigin
 @RestController
 @RequestMapping("/api/audit")
 public class AuditLogController {

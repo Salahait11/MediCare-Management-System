@@ -1,25 +1,45 @@
-import { Component, OnInit } from '@angular/core';
-import { UserModel } from "../user.model";
-import { UserService } from "../user.service";
-import { ApiResponse } from "../../util/api.response.model";
-import { Router } from '@angular/router';
+import { Component, OnInit, ViewChild } from '@angular/core';
+import { Table } from 'primeng/table';
+import { ConfirmationService } from 'primeng/api';
+import { UserModel, Role, UserRoleMap } from '../user.model';
+import { UserService } from '../user.service';
+import { ApiResponse } from '../../util/api.response.model';
+import { ToastService } from '../../core/toast.service';
+import { LanguageService } from '../../core/language.service';
 
 @Component({
   selector: 'app-user-list',
   templateUrl: './user-list.component.html',
-  styleUrls: ['./user-list.component.css']
+  styleUrls: ['./user-list.component.css'],
+  providers: [ConfirmationService]
 })
 export class UserListComponent implements OnInit {
+  @ViewChild('dt') table?: Table;
 
   users: UserModel[] = [];
-  searchTerm: string = '';
-  nameSearchTerm: string = '';
-  currentPage: number = 1;
-  pageSize: number = 5;     // Adjust this value for page size
+  loading = true;
+  error: string | null = null;
+
+  /** Toolbar filters */
+  globalFilter = '';
+  roleFilter: Role | null = null;
+
+  /** Drawer form (Phase D pilot) */
+  drawerOpen = false;
+  editUserId: number | null = null;
+
+  readonly roleOptions = UserRoleMap.map(r => ({
+    labelKey: `ROLE.${r.value}`,
+    value: r.value as Role
+  }));
+
+  readonly rowsPerPageOptions = [5, 10, 20, 50];
 
   constructor(
     private userService: UserService,
-    private router: Router
+    private toast: ToastService,
+    private language: LanguageService,
+    private confirmation: ConfirmationService
   ) {}
 
   ngOnInit(): void {
@@ -27,81 +47,143 @@ export class UserListComponent implements OnInit {
   }
 
   loadUsers(): void {
+    this.loading = true;
+    this.error = null;
     this.userService.findAllUsers().subscribe({
       next: (response: ApiResponse) => {
-        if (response && response.successful) {
-          this.users = response.data['users'];
+        if (response?.successful) {
+          this.users = (response.data?.['users'] as UserModel[]) || [];
         } else {
-          alert(response?.message || 'Not Successful');
+          this.users = [];
+          this.error = response?.message || this.t('USER.LOAD_ERROR');
+          // Empty list is valid when API says "No users found"
+          if (/no users/i.test(this.error)) {
+            this.error = null;
+          }
         }
+        this.loading = false;
       },
-      error: error => {
-        alert(error.error?.message || `An error occurred`);
+      error: err => {
+        this.users = [];
+        this.error = err?.error?.message || this.t('USER.LOAD_ERROR');
+        this.loading = false;
       }
     });
   }
 
-  paginatedUsers(): UserModel[] {
-    // Filter users based on both search terms
-    const filteredUsers = this.users.filter(user => {
-      const matchesRole = this.searchTerm
-        ? user.role.toLowerCase().includes(this.searchTerm.toLowerCase())
-        : true;
+  get filteredUsers(): UserModel[] {
+    let list = this.users;
+    if (this.roleFilter) {
+      list = list.filter(u => String(u.role).toUpperCase() === String(this.roleFilter).toUpperCase());
+    }
+    const q = (this.globalFilter || '').trim().toLowerCase();
+    if (q) {
+      list = list.filter(u => {
+        const hay = [u.name, u.email, u.cell, u.cin, u.role, u.address]
+          .filter(Boolean)
+          .join(' ')
+          .toLowerCase();
+        return hay.includes(q);
+      });
+    }
+    return list;
+  }
 
-      const matchesName = this.nameSearchTerm
-        ? user.name.toLowerCase().includes(this.nameSearchTerm.toLowerCase())
-        : true;
+  openCreate(): void {
+    this.editUserId = null;
+    this.drawerOpen = true;
+  }
 
-      return matchesRole && matchesName;
+  openEdit(user: UserModel): void {
+    this.editUserId = user.id;
+    this.drawerOpen = true;
+  }
+
+  closeDrawer(): void {
+    this.drawerOpen = false;
+    this.editUserId = null;
+  }
+
+  onFormSaved(): void {
+    this.closeDrawer();
+    this.loadUsers();
+  }
+
+  confirmDelete(user: UserModel): void {
+    this.confirmation.confirm({
+      message: this.t('USER.DELETE_CONFIRM', { name: user.name || user.email || String(user.id) }),
+      header: this.t('USER.DELETE'),
+      icon: 'pi pi-exclamation-triangle',
+      acceptButtonStyleClass: 'p-button-danger',
+      rejectButtonStyleClass: 'p-button-text',
+      acceptLabel: this.t('USER.DELETE'),
+      rejectLabel: this.t('COMMON.CANCEL'),
+      accept: () => this.deleteUser(user.id)
     });
-
-    const startIndex = (this.currentPage - 1) * this.pageSize;
-    return filteredUsers.slice(startIndex, startIndex + this.pageSize);
   }
 
-  totalPages(): number[] {
-    const filteredUsers = this.users.filter(user => {
-      const matchesRole = this.searchTerm
-        ? user.role.toLowerCase().includes(this.searchTerm.toLowerCase())
-        : true;
-
-      const matchesName = this.nameSearchTerm
-        ? user.name.toLowerCase().includes(this.nameSearchTerm.toLowerCase())
-        : true;
-
-      return matchesRole && matchesName;
-    });
-
-    const totalPages = Math.ceil(filteredUsers.length / this.pageSize);
-    return Array.from({ length: totalPages }, (_, i) => i + 1);
-  }
-
-  changePage(page: number): void {
-    if (page < 1 || page > this.totalPages().length) return;
-    this.currentPage = page;
-  }
-
-  deleteUser(id: number): void {
+  private deleteUser(id: number): void {
     this.userService.deleteUser(id).subscribe({
       next: (response: ApiResponse) => {
-        if (response && response.successful) {
+        if (response?.successful) {
+          this.toast.success(response.message || this.t('USER.DELETE_OK'));
           this.loadUsers();
-          alert(response?.message || 'Successful');
         } else {
-          alert(response?.message || 'Not Successful');
+          this.toast.error(response?.message || this.t('USER.DELETE_ERROR'));
         }
       },
-      error: error => {
-        alert(error.error?.message || `An error occurred`);
+      error: err => {
+        this.toast.error(err?.error?.message || this.t('USER.DELETE_ERROR'));
       }
     });
   }
 
-  editUser(id: number): void {
-    this.router.navigate(['user-update', id]);
+  clearFilters(): void {
+    this.globalFilter = '';
+    this.roleFilter = null;
+    this.table?.clear();
   }
 
-  // searchUsers() {
-  //
-  // }
+  roleSeverity(role: string | Role | null | undefined): 'success' | 'info' | 'warn' | 'danger' | 'secondary' | 'contrast' {
+    switch (String(role || '').toUpperCase()) {
+      case Role.ADMIN:
+        return 'danger';
+      case Role.DOCTOR:
+        return 'info';
+      case Role.NURSE:
+        return 'success';
+      case Role.PHARMACIST:
+        return 'warn';
+      case Role.LAB:
+        return 'secondary';
+      case Role.RECEPTIONIST:
+        return 'contrast';
+      case Role.PATIENT:
+        return 'success';
+      default:
+        return 'secondary';
+    }
+  }
+
+  /** Status is not in DB — derive a lightweight UI signal (no mock invent: incomplete profile vs active). */
+  userStatus(user: UserModel): 'ACTIVE' | 'INCOMPLETE' {
+    const hasCore = !!(user?.email && user?.name && user?.role);
+    return hasCore ? 'ACTIVE' : 'INCOMPLETE';
+  }
+
+  statusSeverity(user: UserModel): 'success' | 'warn' {
+    return this.userStatus(user) === 'ACTIVE' ? 'success' : 'warn';
+  }
+
+  statusLabelKey(user: UserModel): string {
+    return this.userStatus(user) === 'ACTIVE' ? 'USER.STATUS_ACTIVE' : 'USER.STATUS_INCOMPLETE';
+  }
+
+  roleLabelKey(role: string | Role): string {
+    return `ROLE.${role}`;
+  }
+
+  private t(key: string, params?: Record<string, string | number>): string {
+    return this.language.instant(key, params);
+  }
 }

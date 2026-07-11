@@ -18,7 +18,7 @@ export class DepartmentComponent implements OnInit {
       if (response.successful) {
         this.departments = response.data.departments;
       } else {
-        alert('Error fetching departments: ' + response.message);
+        console.error('Error fetching departments:', response.message);
       }
     });
   }
@@ -39,7 +39,7 @@ export class DepartmentComponent implements OnInit {
       if (response.successful) {
         this.departments = this.departments.filter(dept => dept.id !== id);
       } else {
-        alert('Error deleting department: ' + response.message);
+        console.error('Error deleting department:', response.message);
       }
     });
   }

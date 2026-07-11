@@ -1,32 +1,269 @@
-<div class="container">
-  <h2>{{ 'MED.LIST' | t }}</h2>
-  <table class="table">
-    <thead>
-    <tr>
-      <th>{{ 'MED.ID' | t }}</th>
-      <th>{{ 'COMMON.NAME' | t }}</th>
-      <th>{{ 'MED.DOSAGE' | t }}</th>
-      <th>{{ 'MED.INSTRUCTIONS' | t }}</th>
-      <th>{{ 'MED.STRENGTH_SHORT' | t }}</th>
-      <th>{{ 'MED.PRICE' | t }}</th>
-      <th>{{ 'MED.STOCK' | t }}</th>
-      <th>{{ 'MED.ACTIONS' | t }}</th>
-    </tr>
-    </thead>
-    <tbody>
-    <tr *ngFor="let medicine of medicines">
-      <td>{{ medicine.id }}</td>
-      <td>{{ medicine.medicineName }}</td>
-      <td>{{ medicine.dosageForm }}</td>
-      <td>{{ medicine.instructions }}</td>
-      <td>{{ medicine.medicineStrength }}</td>
-      <td>{{ medicine.price | mad }}</td>
-      <td>{{ medicine.stock }}</td>
-      <td>
-        <button (click)="updateStock(medicine.id)" class="btn btn-warning">{{ 'MED.ADD_STOCK' | t }}</button>
-        <button (click)="navigateToUpdate(medicine.id)" class="btn btn-info">{{ 'MED.UPDATE_BTN' | t }}</button>
-      </td>
-    </tr>
-    </tbody>
-  </table>
+<div class="crud-page med-page">
+  <div class="page-header d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+    <div>
+      <h1 class="page-title mb-1">{{ 'MED.LIST' | t }}</h1>
+      <p class="text-muted mb-0 small">{{ 'MED.LIST_HINT' | t }}</p>
+    </div>
+    <p-button
+      *ngIf="canWrite"
+      type="button"
+      icon="pi pi-plus"
+      [label]="'MED.ADD' | t"
+      (onClick)="openCreate()"
+    />
+  </div>
+
+  <div class="atlas-card crud-toolbar mb-3">
+    <div class="toolbar-row">
+      <span class="p-input-icon-left search-wrap">
+        <i class="pi pi-search"></i>
+        <input
+          pInputText
+          type="search"
+          class="w-100"
+          [(ngModel)]="globalFilter"
+          [placeholder]="'MED.SEARCH_PLACEHOLDER' | t"
+          autocomplete="off"
+        />
+      </span>
+
+      <p-select
+        [options]="stockOptions"
+        [(ngModel)]="stockFilter"
+        optionValue="value"
+        [placeholder]="'MED.FILTER_STOCK' | t"
+        [style]="{ minWidth: '11rem' }"
+      >
+        <ng-template pTemplate="selectedItem" let-opt>
+          <span *ngIf="opt">{{ opt.labelKey | t }}</span>
+        </ng-template>
+        <ng-template pTemplate="item" let-opt>
+          <span>{{ opt.labelKey | t }}</span>
+        </ng-template>
+      </p-select>
+
+      <p-button
+        type="button"
+        [text]="true"
+        icon="pi pi-filter-slash"
+        [label]="'USER.CLEAR_FILTERS' | t"
+        (onClick)="clearFilters()"
+        [disabled]="!globalFilter && stockFilter === 'ALL'"
+      />
+
+      <p-button
+        type="button"
+        [outlined]="true"
+        icon="pi pi-refresh"
+        [label]="'KPI.REFRESH' | t"
+        (onClick)="loadMedicines()"
+        [loading]="loading"
+      />
+    </div>
+  </div>
+
+  <div class="alert alert-danger" *ngIf="!loading && error">{{ error }}</div>
+
+  <div class="atlas-card p-3" *ngIf="loading">
+    <app-skeleton [lines]="8"></app-skeleton>
+  </div>
+
+  <div class="atlas-card table-card" *ngIf="!loading && !error">
+    <p-table
+      #dt
+      [value]="filteredMedicines"
+      [paginator]="true"
+      [rows]="10"
+      [rowsPerPageOptions]="rowsPerPageOptions"
+      [showCurrentPageReport]="true"
+      [currentPageReportTemplate]="'MED.PAGE_REPORT' | t"
+      [sortField]="'medicineName'"
+      [sortOrder]="1"
+      dataKey="id"
+      styleClass="p-datatable-sm p-datatable-striped crud-table"
+      [tableStyle]="{ 'min-width': '58rem' }"
+      [rowHover]="true"
+    >
+      <ng-template pTemplate="header">
+        <tr>
+          <th pSortableColumn="id" style="width: 4.5rem">
+            {{ 'MED.ID' | t }} <p-sortIcon field="id" />
+          </th>
+          <th pSortableColumn="medicineName">
+            {{ 'MED.NAME' | t }} <p-sortIcon field="medicineName" />
+          </th>
+          <th pSortableColumn="dosageForm">
+            {{ 'MED.DOSAGE' | t }} <p-sortIcon field="dosageForm" />
+          </th>
+          <th pSortableColumn="medicineStrength" style="width: 7rem">
+            {{ 'MED.STRENGTH_SHORT' | t }} <p-sortIcon field="medicineStrength" />
+          </th>
+          <th pSortableColumn="price" style="width: 7rem">
+            {{ 'MED.PRICE' | t }} <p-sortIcon field="price" />
+          </th>
+          <th pSortableColumn="stock" style="width: 7rem">
+            {{ 'MED.STOCK' | t }} <p-sortIcon field="stock" />
+          </th>
+          <th style="width: 8rem">{{ 'MED.STATUS' | t }}</th>
+          <th>{{ 'MED.MANUFACTURER' | t }}</th>
+          <th style="width: 10rem; text-align: right">{{ 'MED.ACTIONS' | t }}</th>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="body" let-m>
+        <tr>
+          <td>{{ m.id }}</td>
+          <td>
+            <div class="entity-cell">
+              <p-avatar
+                [label]="(m.medicineName || 'M').charAt(0).toUpperCase()"
+                shape="circle"
+                styleClass="entity-avatar"
+              />
+              <div>
+                <div class="entity-name">{{ m.medicineName }}</div>
+                <div class="text-muted small" *ngIf="m.instructions">{{ m.instructions }}</div>
+              </div>
+            </div>
+          </td>
+          <td>{{ m.dosageForm || '—' }}</td>
+          <td>{{ m.medicineStrength || '—' }}</td>
+          <td>{{ m.price | mad }}</td>
+          <td>
+            <strong [class.text-danger]="isLowStock(m)">{{ m.stock }}</strong>
+          </td>
+          <td>
+            <p-tag
+              [value]="(isLowStock(m) ? 'MED.STATUS_LOW' : 'MED.STATUS_OK') | t"
+              [severity]="isLowStock(m) ? 'warn' : 'success'"
+              [rounded]="true"
+            />
+          </td>
+          <td>{{ manufacturerName(m) }}</td>
+          <td class="actions-cell">
+            <ng-container *ngIf="canWrite">
+              <p-button
+                type="button"
+                [text]="true"
+                [rounded]="true"
+                icon="pi pi-box"
+                (onClick)="openStockDialog(m)"
+                [pTooltip]="'MED.ADD_STOCK' | t"
+                tooltipPosition="top"
+              />
+              <p-button
+                type="button"
+                [text]="true"
+                [rounded]="true"
+                icon="pi pi-pencil"
+                (onClick)="openEdit(m)"
+                [pTooltip]="'COMMON.EDIT' | t"
+                tooltipPosition="top"
+              />
+              <p-button
+                type="button"
+                [text]="true"
+                [rounded]="true"
+                severity="danger"
+                icon="pi pi-trash"
+                (onClick)="confirmDelete(m)"
+                [pTooltip]="'COMMON.DELETE' | t"
+                tooltipPosition="top"
+              />
+            </ng-container>
+            <span *ngIf="!canWrite" class="text-muted small">—</span>
+          </td>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="emptymessage">
+        <tr>
+          <td colspan="9">
+            <div class="empty-state">
+              <i class="pi pi-box empty-icon"></i>
+              <h3>{{ 'MED.EMPTY_TITLE' | t }}</h3>
+              <p class="text-muted">{{ 'MED.EMPTY_HINT' | t }}</p>
+              <p-button
+                *ngIf="canWrite"
+                type="button"
+                icon="pi pi-plus"
+                [label]="'MED.ADD' | t"
+                (onClick)="openCreate()"
+              />
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+
+  <!-- Drawer form -->
+  <p-drawer
+    [(visible)]="drawerOpen"
+    position="right"
+    [modal]="true"
+    [dismissible]="true"
+    [closable]="true"
+    styleClass="crud-form-drawer"
+    [style]="{ width: 'min(520px, 100vw)' }"
+    (onHide)="closeDrawer()"
+  >
+    <ng-template pTemplate="header">
+      <div class="drawer-title">
+        <i class="pi" [ngClass]="editMedicineId ? 'pi-pencil' : 'pi-plus'"></i>
+        <span>{{ (editMedicineId ? 'MED.UPDATE' : 'MED.ADD') | t }}</span>
+      </div>
+    </ng-template>
+
+    <app-medicine-add
+      *ngIf="drawerOpen"
+      [embedded]="true"
+      [medicineId]="editMedicineId"
+      (saved)="onFormSaved()"
+      (cancelled)="closeDrawer()"
+    />
+  </p-drawer>
+
+  <!-- Stock adjust dialog (replaces window.prompt) -->
+  <p-dialog
+    [(visible)]="stockDialogOpen"
+    [header]="'MED.ADD_STOCK' | t"
+    [modal]="true"
+    [style]="{ width: 'min(400px, 92vw)' }"
+    [draggable]="false"
+  >
+    <p class="mb-2" *ngIf="stockTarget">
+      <strong>{{ stockTarget.medicineName }}</strong>
+      — {{ 'MED.STOCK' | t }}: {{ stockTarget.stock }}
+    </p>
+    <label class="d-block mb-1">{{ 'MED.STOCK_QTY' | t }}</label>
+    <input pInputText type="number" class="w-100 mb-3" [(ngModel)]="stockQty" min="1" />
+    <div class="d-flex justify-content-end gap-2">
+      <p-button
+        type="button"
+        [text]="true"
+        [label]="'COMMON.CANCEL' | t"
+        (onClick)="stockDialogOpen = false"
+        [disabled]="stockBusy"
+      />
+      <p-button
+        type="button"
+        severity="danger"
+        [outlined]="true"
+        icon="pi pi-minus"
+        [label]="'MED.STOCK_SUB' | t"
+        (onClick)="applyStock(-1)"
+        [loading]="stockBusy"
+      />
+      <p-button
+        type="button"
+        icon="pi pi-plus"
+        [label]="'MED.STOCK_ADD' | t"
+        (onClick)="applyStock(1)"
+        [loading]="stockBusy"
+      />
+    </div>
+  </p-dialog>
+
+  <p-confirmDialog />
 </div>

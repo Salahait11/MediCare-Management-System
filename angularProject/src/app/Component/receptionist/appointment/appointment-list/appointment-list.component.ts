@@ -1,107 +1,196 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ViewChild } from '@angular/core';
+import { Table } from 'primeng/table';
+import { ConfirmationService } from 'primeng/api';
 import { AppointmentService } from '../appointment.service';
 import { UserService } from '../../../../user/user.service';
-import { AuthService } from '../../../../security/service/auth.service';
 import { AppointmentModel } from '../appointment.model';
 import { UserModel } from '../../../../user/user.model';
 import { ApiResponse } from '../../../../util/api.response.model';
-import {app} from "../../../../../../server";
+import { ToastService } from '../../../../core/toast.service';
+import { LanguageService } from '../../../../core/language.service';
+
+export type ApptStatusFilter = 'ALL' | 'ASSIGNED' | 'UNASSIGNED';
 
 @Component({
   selector: 'app-appointment-list',
   templateUrl: './appointment-list.component.html',
-  styleUrls: ['./appointment-list.component.css'] 
+  styleUrls: ['./appointment-list.component.css'],
+  providers: [ConfirmationService]
 })
-
 export class AppointmentListComponent implements OnInit {
+  @ViewChild('dt') table?: Table;
+
   appointments: AppointmentModel[] = [];
-  filteredAppointments: AppointmentModel[] = [];
   doctors: UserModel[] = [];
-  isLoading = true;
-  searchTerm: string = ''; 
+  loading = true;
+  error: string | null = null;
+
+  globalFilter = '';
+  statusFilter: ApptStatusFilter = 'ALL';
+
+  drawerOpen = false;
+  editAppointmentId: number | null = null;
+
+  readonly statusOptions: { labelKey: string; value: ApptStatusFilter }[] = [
+    { labelKey: 'APPT.FILTER_ALL', value: 'ALL' },
+    { labelKey: 'APPT.FILTER_ASSIGNED', value: 'ASSIGNED' },
+    { labelKey: 'APPT.FILTER_UNASSIGNED', value: 'UNASSIGNED' }
+  ];
+
+  readonly rowsPerPageOptions = [5, 10, 20, 50];
 
   constructor(
     private appointmentService: AppointmentService,
     private userService: UserService,
-    private authService: AuthService
+    private toast: ToastService,
+    private language: LanguageService,
+    private confirmation: ConfirmationService
   ) {}
 
   ngOnInit(): void {
-    this.fetchAppointments();
-    this.fetchDoctors();
+    this.loadAppointments();
+    this.loadDoctors();
   }
 
-  fetchAppointments(): void {
+  loadAppointments(): void {
+    this.loading = true;
+    this.error = null;
     this.appointmentService.getAllAppointments().subscribe({
       next: (response: ApiResponse) => {
-        if (response.successful) {
-          this.appointments = response.data['appointments'];
-          this.filteredAppointments = this.appointments; 
+        if (response?.successful) {
+          this.appointments = (response.data?.['appointments'] as AppointmentModel[]) || [];
         } else {
-          alert(response.message || 'Failed to load appointments');
+          this.appointments = [];
+          const msg = response?.message || this.t('APPT.LOAD_ERROR');
+          if (!/no appointment/i.test(msg || '')) {
+            this.error = msg;
+          }
         }
-        this.isLoading = false;
+        this.loading = false;
       },
-      error: (err) => {
-        console.error(err);
-        alert('Error fetching appointments');
-        this.isLoading = false;
+      error: err => {
+        this.appointments = [];
+        this.error = err?.error?.message || this.t('APPT.LOAD_ERROR');
+        this.loading = false;
       }
     });
   }
 
-  fetchDoctors(): void {
+  loadDoctors(): void {
     this.userService.findUsersByRole('DOCTOR').subscribe({
       next: (response: ApiResponse) => {
-        if (response.successful) {
-          this.doctors = response.data['users'];
-        } else {
-          alert(response.message || 'Failed to load doctors');
+        if (response?.successful) {
+          this.doctors = (response.data?.['users'] as UserModel[]) || [];
         }
       },
-      error: (err: ApiResponse) => {
-        console.error(err);
-        alert('Error fetching doctors');
+      error: () => {
+        /* non-blocking */
       }
     });
   }
 
-  onDoctorSelect(appointment: AppointmentModel, event: any) {
-    const selectedDoctorId = event.target.value;
-    let doctor = new UserModel();
-    doctor.id = selectedDoctorId;
-    appointment.doctor = doctor;
+  get filteredAppointments(): AppointmentModel[] {
+    let list = this.appointments;
+
+    if (this.statusFilter === 'ASSIGNED') {
+      list = list.filter(a => this.isAssigned(a));
+    } else if (this.statusFilter === 'UNASSIGNED') {
+      list = list.filter(a => !this.isAssigned(a));
+    }
+
+    const q = (this.globalFilter || '').trim().toLowerCase();
+    if (q) {
+      list = list.filter(a => {
+        const hay = [
+          a.name,
+          a.email,
+          a.phone,
+          a.notes,
+          a.doctor?.name,
+          a.date ? String(a.date) : '',
+          a.time
+        ]
+          .filter(Boolean)
+          .join(' ')
+          .toLowerCase();
+        return hay.includes(q);
+      });
+    }
+    return list;
   }
 
-  assignDoctor(appointment: AppointmentModel): void {
-    if (!appointment.doctor || !appointment.doctor.id) {
-      alert('Please select a doctor');
-      return;
-    }
-    this.appointmentService.updateAppointment(appointment).subscribe({
+  isAssigned(a: AppointmentModel): boolean {
+    return !!(a?.doctor && a.doctor.id);
+  }
+
+  openCreate(): void {
+    this.editAppointmentId = null;
+    this.drawerOpen = true;
+  }
+
+  openEdit(appt: AppointmentModel): void {
+    this.editAppointmentId = appt.id;
+    this.drawerOpen = true;
+  }
+
+  closeDrawer(): void {
+    this.drawerOpen = false;
+    this.editAppointmentId = null;
+  }
+
+  onFormSaved(): void {
+    this.closeDrawer();
+    this.loadAppointments();
+  }
+
+  confirmDelete(appt: AppointmentModel): void {
+    this.confirmation.confirm({
+      message: this.t('APPT.DELETE_CONFIRM', { name: appt.name || String(appt.id) }),
+      header: this.t('APPT.DELETE'),
+      icon: 'pi pi-exclamation-triangle',
+      acceptButtonStyleClass: 'p-button-danger',
+      rejectButtonStyleClass: 'p-button-text',
+      acceptLabel: this.t('APPT.DELETE'),
+      rejectLabel: this.t('COMMON.CANCEL'),
+      accept: () => this.deleteAppointment(appt.id)
+    });
+  }
+
+  private deleteAppointment(id: number): void {
+    this.appointmentService.deleteAppointment(id).subscribe({
       next: (response: ApiResponse) => {
-        if (response.successful) {
-          alert('Doctor assigned successfully');
-          this.fetchAppointments();
+        if (response?.successful) {
+          this.toast.success(response.message || this.t('APPT.DELETE_OK'));
+          this.loadAppointments();
         } else {
-          alert(response.message || 'Failed to assign doctor');
+          this.toast.error(response?.message || this.t('APPT.DELETE_ERROR'));
         }
       },
-      error: (err) => {
-        console.error(err);
-        alert('Error assigning doctor');
+      error: err => {
+        this.toast.error(err?.error?.message || this.t('APPT.DELETE_ERROR'));
       }
     });
   }
 
-  searchAppointments(): void {
-    if (this.searchTerm) {
-      this.filteredAppointments = this.appointments.filter(appointment =>
-        appointment.name.toLowerCase().includes(this.searchTerm.toLowerCase()) ||
-        (appointment.doctor?.name?.toLowerCase().includes(this.searchTerm.toLowerCase()) || false)
-      );
-    } else {
-      this.filteredAppointments = this.appointments; 
-    }
+  clearFilters(): void {
+    this.globalFilter = '';
+    this.statusFilter = 'ALL';
+    this.table?.clear();
+  }
+
+  statusSeverity(a: AppointmentModel): 'success' | 'warn' {
+    return this.isAssigned(a) ? 'success' : 'warn';
+  }
+
+  statusLabelKey(a: AppointmentModel): string {
+    return this.isAssigned(a) ? 'APPT.STATUS_ASSIGNED' : 'APPT.STATUS_PENDING';
+  }
+
+  doctorName(a: AppointmentModel): string {
+    return a?.doctor?.name || this.t('APPT.NOT_ASSIGNED');
+  }
+
+  private t(key: string, params?: Record<string, string | number>): string {
+    return this.language.instant(key, params);
   }
 }

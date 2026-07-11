@@ -14,5 +14,5 @@ export class AppointmentModel {
   notes!: string;
 
   requestedBy: UserModel = new UserModel();
-  doctor: UserModel = new UserModel();
+  doctor?: UserModel;
 }

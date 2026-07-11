@@ -1,0 +1,128 @@
+.user-form {
+  width: 100%;
+  max-width: 720px;
+}
+
+.user-form.embedded {
+  max-width: 100%;
+}
+
+.form-page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.page-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin: 0;
+  color: var(--atlas-text);
+}
+
+.form-section {
+  margin-bottom: 1.25rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--atlas-border);
+}
+
+.form-section:last-of-type {
+  border-bottom: 0;
+}
+
+.section-title {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--atlas-text-muted);
+  font-weight: 700;
+  margin: 0 0 0.85rem;
+}
+
+.field {
+  margin-bottom: 0.85rem;
+}
+
+.field label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-bottom: 0.3rem;
+  color: var(--atlas-text);
+}
+
+.req {
+  color: var(--atlas-danger, #dc2626);
+}
+
+.hint {
+  font-weight: 400;
+  color: var(--atlas-text-muted);
+  font-size: 0.8rem;
+}
+
+.field-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+@media (max-width: 520px) {
+  .field-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.field-invalid input,
+.field-invalid select,
+.field-invalid :host ::ng-deep .p-inputtext {
+  border-color: var(--atlas-danger, #dc2626) !important;
+}
+
+.field-error {
+  display: block;
+  margin-top: 0.25rem;
+  color: var(--atlas-danger, #dc2626);
+  font-size: 0.78rem;
+}
+
+.role-extra {
+  margin-top: 0.5rem;
+  padding: 0.75rem;
+  border-radius: var(--atlas-radius-sm, 8px);
+  background: var(--atlas-surface-2);
+  border: 1px solid var(--atlas-border);
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  padding-top: 0.75rem;
+  position: sticky;
+  bottom: 0;
+  background: linear-gradient(transparent, var(--atlas-surface) 30%);
+  padding-bottom: 0.25rem;
+}
+
+.w-100 {
+  width: 100%;
+}
+
+/* Align native selects with Aura surfaces */
+.form-select {
+  border: 1px solid var(--atlas-border);
+  background: var(--atlas-surface);
+  color: var(--atlas-text);
+  border-radius: 6px;
+  padding: 0.5rem 0.65rem;
+  min-height: 2.5rem;
+}
+
+.form-select:focus {
+  outline: 2px solid color-mix(in srgb, var(--atlas-primary) 35%, transparent);
+  border-color: var(--atlas-primary);
+}

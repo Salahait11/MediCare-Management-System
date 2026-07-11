@@ -1,37 +1,140 @@
-<div class="report-list">
-    <h2>{{ 'LAB.LIST' | t }}</h2>
+<div class="crud-page report-page">
+  <div class="page-header d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+    <div>
+      <h1 class="page-title mb-1">{{ 'LAB.LIST' | t }}</h1>
+      <p class="text-muted mb-0 small">{{ 'LAB.LIST_HINT' | t }}</p>
+    </div>
+    <p-button
+      *ngIf="canWrite"
+      type="button"
+      icon="pi pi-plus"
+      [label]="'LAB.CREATE' | t"
+      (onClick)="openCreate()"
+    />
+  </div>
 
-    <table class="table">
-        <thead>
-            <tr>
-                <th>{{ 'LAB.ID' | t }}</th>
-                <th>{{ 'LAB.REPORT_NAME' | t }}</th>
-                <th>{{ 'LAB.DESCRIPTION' | t }}</th>
-                <th>{{ 'LAB.SAMPLE_ID' | t }}</th>
-                <th>{{ 'LAB.REPORT_RESULT' | t }}</th>
-                <th>{{ 'LAB.REPORT_INTERP' | t }}</th>
-                <th>{{ 'LAB.TEST_DATE' | t }}</th>
-                <th>{{ 'LAB.ACTIONS' | t }}</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr *ngFor="let report of reports  ">
-                <td>{{ report.id }}</td>
-                <td>{{ report.reportName }}</td>
-                <td>{{ report.description }}</td>
-                <td>{{ report.sampleId }}</td>
-                <td>{{ report.reportResult }}</td>
-                <td>{{ report.interpretation }}</td>
-                <td>{{ report.testDate | date:'short' }}</td>
-                <td>
-                    <div class="row">
-                        <button (click)="deleteReport(report.id)">{{ 'LAB.DELETE' | t }}</button>
-                    </div>
-                    <div class="row">
-                        <a [routerLink]="['/reports', report.id]" class="mt-1">{{ 'LAB.VIEW' | t }}</a>
-                    </div>
-                </td>
-            </tr>
-        </tbody>
-    </table>
+  <div class="atlas-card crud-toolbar mb-3">
+    <div class="toolbar-row">
+      <span class="p-input-icon-left search-wrap">
+        <i class="pi pi-search"></i>
+        <input
+          pInputText
+          type="search"
+          class="w-100"
+          [(ngModel)]="globalFilter"
+          [placeholder]="'LAB.SEARCH_PLACEHOLDER' | t"
+          autocomplete="off"
+        />
+      </span>
+      <p-button
+        type="button"
+        [text]="true"
+        icon="pi pi-filter-slash"
+        [label]="'USER.CLEAR_FILTERS' | t"
+        (onClick)="clearFilters()"
+        [disabled]="!globalFilter"
+      />
+      <p-button
+        type="button"
+        [outlined]="true"
+        icon="pi pi-refresh"
+        [label]="'KPI.REFRESH' | t"
+        (onClick)="loadReports()"
+        [loading]="loading"
+      />
+    </div>
+  </div>
+
+  <div class="alert alert-danger" *ngIf="!loading && error">{{ error }}</div>
+  <div class="atlas-card p-3" *ngIf="loading"><app-skeleton [lines]="6"></app-skeleton></div>
+
+  <div class="atlas-card table-card" *ngIf="!loading && !error">
+    <p-table
+      #dt
+      [value]="filteredReports"
+      [paginator]="true"
+      [rows]="10"
+      [rowsPerPageOptions]="rowsPerPageOptions"
+      [showCurrentPageReport]="true"
+      [currentPageReportTemplate]="'LAB.PAGE_REPORT' | t"
+      [sortField]="'id'"
+      [sortOrder]="-1"
+      dataKey="id"
+      styleClass="p-datatable-sm p-datatable-striped crud-table"
+      [tableStyle]="{ 'min-width': '52rem' }"
+      [rowHover]="true"
+    >
+      <ng-template pTemplate="header">
+        <tr>
+          <th pSortableColumn="id" style="width: 4.5rem">{{ 'LAB.ID' | t }} <p-sortIcon field="id" /></th>
+          <th pSortableColumn="reportName">{{ 'LAB.REPORT_NAME' | t }} <p-sortIcon field="reportName" /></th>
+          <th>{{ 'LAB.SELECT_PATIENT' | t }}</th>
+          <th pSortableColumn="sampleId" style="width: 8rem">{{ 'LAB.SAMPLE_ID' | t }} <p-sortIcon field="sampleId" /></th>
+          <th>{{ 'LAB.REPORT_RESULT' | t }}</th>
+          <th pSortableColumn="testDate" style="width: 8rem">{{ 'LAB.TEST_DATE' | t }} <p-sortIcon field="testDate" /></th>
+          <th style="width: 10rem; text-align: right">{{ 'LAB.ACTIONS' | t }}</th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-r>
+        <tr>
+          <td>{{ r.id }}</td>
+          <td>
+            <div class="entity-cell">
+              <p-avatar [label]="(r.reportName || 'R').charAt(0).toUpperCase()" shape="circle" styleClass="entity-avatar" />
+              <span class="entity-name">{{ r.reportName }}</span>
+            </div>
+          </td>
+          <td>{{ patientName(r) }}</td>
+          <td><p-tag [value]="r.sampleId || '—'" severity="secondary" [rounded]="true" /></td>
+          <td class="desc-cell">{{ r.reportResult || r.description || '—' }}</td>
+          <td>{{ r.testDate | date: 'shortDate' }}</td>
+          <td class="actions-cell">
+            <p-button type="button" [text]="true" [rounded]="true" icon="pi pi-eye" (onClick)="viewReport(r)" [pTooltip]="'LAB.VIEW' | t" />
+            <ng-container *ngIf="canWrite">
+              <p-button type="button" [text]="true" [rounded]="true" icon="pi pi-pencil" (onClick)="openEdit(r)" [pTooltip]="'COMMON.EDIT' | t" />
+              <p-button type="button" [text]="true" [rounded]="true" severity="danger" icon="pi pi-trash" (onClick)="confirmDelete(r)" [pTooltip]="'LAB.DELETE' | t" />
+            </ng-container>
+          </td>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="emptymessage">
+        <tr>
+          <td colspan="7">
+            <div class="empty-state">
+              <i class="pi pi-file empty-icon"></i>
+              <h3>{{ 'LAB.EMPTY_TITLE' | t }}</h3>
+              <p class="text-muted">{{ 'LAB.EMPTY_HINT' | t }}</p>
+              <p-button *ngIf="canWrite" type="button" icon="pi pi-plus" [label]="'LAB.CREATE' | t" (onClick)="openCreate()" />
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+
+  <p-drawer
+    [(visible)]="drawerOpen"
+    position="right"
+    [modal]="true"
+    [dismissible]="true"
+    [closable]="true"
+    styleClass="crud-form-drawer"
+    [style]="{ width: 'min(520px, 100vw)' }"
+    (onHide)="closeDrawer()"
+  >
+    <ng-template pTemplate="header">
+      <div class="drawer-title">
+        <i class="pi" [ngClass]="editReportId ? 'pi-pencil' : 'pi-plus'"></i>
+        <span>{{ (editReportId ? 'LAB.UPDATE' : 'LAB.CREATE') | t }}</span>
+      </div>
+    </ng-template>
+    <app-report-create
+      *ngIf="drawerOpen"
+      [embedded]="true"
+      [reportId]="editReportId"
+      (saved)="onFormSaved()"
+      (cancelled)="closeDrawer()"
+    />
+  </p-drawer>
+  <p-confirmDialog />
 </div>

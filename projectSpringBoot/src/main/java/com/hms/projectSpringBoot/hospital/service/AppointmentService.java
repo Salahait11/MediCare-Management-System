@@ -80,13 +80,16 @@ public class AppointmentService {
     public ApiResponse updateAppointment(Appointment appointment) {
         ApiResponse apiResponse = new ApiResponse(false);
         try {
-            if (appointment.getRequestedBy().getId() != null) {
+            if (appointment.getRequestedBy() != null && appointment.getRequestedBy().getId() != null) {
                 User user = userRepository.findById(appointment.getRequestedBy().getId()).orElse(null);
 
                 if (user == null || user.getRole() == null) {
                     apiResponse.setMessage("User must have a valid role and must exist.");
                     return apiResponse;
                 }
+            }
+            if (appointment.getDoctor() != null && appointment.getDoctor().getId() == null) {
+                appointment.setDoctor(null);
             }
             appointmentRepository.save(appointment);
             apiResponse.setSuccessful(true);

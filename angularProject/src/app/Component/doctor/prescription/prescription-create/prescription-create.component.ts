@@ -8,6 +8,8 @@ import { UserService } from '../../../../user/user.service';
 import { MedicineService } from '../../../pharmacist/medicine/medicine.service';
 import { TestService } from '../../../laboratorist/test/test.service';
 import { ApiResponse } from '../../../../util/api.response.model';
+import { ToastService } from '../../../../core/toast.service';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-prescription-create',
@@ -36,7 +38,9 @@ export class PrescriptionCreateComponent implements OnInit {
     private prescriptionService: PrescriptionService,
     private userService: UserService,
     private medicineService: MedicineService,
-    private testService: TestService
+    private testService: TestService,
+    private toast: ToastService,
+    private router: Router
   ) { }
 
   ngOnInit(): void {
@@ -229,14 +233,13 @@ export class PrescriptionCreateComponent implements OnInit {
 
   createPrescription(prescription: Prescription) {
     this.prescriptionService.createPrescription(prescription).subscribe({
-      next: (newPrescription: Prescription) => {
-        console.log('Prescription created successfully!', newPrescription);
-        alert('Prescription created successfully');
+      next: () => {
+        this.toast.success('Prescription created successfully');
         this.resetForm();
+        this.router.navigate(['/prescriptions']);
       },
-      error: (error) => {
-        console.error('Error creating prescription!', error);
-        alert('Failed to create prescription');
+      error: () => {
+        this.toast.error('Failed to create prescription');
       }
     });
   }

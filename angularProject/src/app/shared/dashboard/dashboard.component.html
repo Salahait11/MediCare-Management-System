@@ -7,9 +7,18 @@
         <span *ngIf="role"> · {{ ('ROLE.' + role) | t }}</span>
       </p>
     </div>
-    <button type="button" class="btn btn-outline-primary btn-sm" (click)="load()" [disabled]="loading">
-      <i class="fa fa-refresh"></i> {{ 'KPI.REFRESH' | t }}
-    </button>
+    <div class="d-flex align-items-center gap-2">
+      <!-- Phase B smoke: PrimeNG Aura button -->
+      <p-button
+        type="button"
+        size="small"
+        icon="pi pi-refresh"
+        [label]="'KPI.REFRESH' | t"
+        [outlined]="true"
+        [loading]="loading"
+        (onClick)="load()"
+      />
+    </div>
   </div>
 
   <app-skeleton *ngIf="loading" [lines]="6"></app-skeleton>
@@ -31,6 +40,24 @@
         <div class="kpi-value">{{ card.value }}</div>
       </div>
     </button>
+  </div>
+
+  <!-- Phase C — Chart.js via PrimeNG (data from API only) -->
+  <div class="charts-grid" *ngIf="!loading && !error && chartViews.length">
+    <div class="atlas-card chart-card" *ngFor="let chart of chartViews">
+      <h5 class="chart-title">{{ chart.titleKey | t }}</h5>
+      <p class="chart-hint text-muted" *ngIf="chartsRaw?.source === 'database'">
+        {{ 'CHART.SOURCE_DB' | t }}
+      </p>
+      <div class="chart-canvas-wrap">
+        <p-chart
+          [type]="chart.type"
+          [data]="chart.data"
+          [options]="chart.options"
+          [style]="{ width: '100%', height: '100%' }"
+        />
+      </div>
+    </div>
   </div>
 
   <div class="atlas-card p-3 mt-4" *ngIf="!loading && quickLinks.length">

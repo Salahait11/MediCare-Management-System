@@ -16,7 +16,6 @@ import {
 import { AuthGuard } from './security/guard/authguard.guard';
 import { RoleGuard } from './security/guard/role.guard';
 import { WelcomepageComponent } from './Login-Page/welcomepage/welcomepage.component';
-import { UserFormComponent } from "./user/user-form/user-form.component";
 import { UserListComponent } from "./user/user-list/user-list.component";
 import { RegisterComponent } from './Login-Page/register/register.component';
 import { AppointmentCreateComponent } from './Component/receptionist/appointment/appointment-create/appointment-create.component';
@@ -37,8 +36,6 @@ import {
   EditprofilerecepComponent
 } from "./Component/receptionist/ReceptionistProfile/editprofilerecep/editprofilerecep.component";
 import { AppointmentListComponent } from './Component/receptionist/appointment/appointment-list/appointment-list.component';
-import { DepartmentUpdateComponent } from "./Component/admin/department/department-update/department-update.component";
-import { DepartmentAddComponent } from "./Component/admin/department/department-add/department-add.component";
 import { DepartmentListComponent } from "./Component/admin/department/department-list/department-list.component";
 import {
   ManufacturerListComponent
@@ -50,11 +47,6 @@ import {
   ManufacturerAddComponent
 } from "./Component/admin/manufacturer/manufacturer-add/manufacturer-add.component";
 import { MedicineListComponent } from "./Component/pharmacist/medicine/medicine-list/medicine-list.component";
-import { MedicineAddComponent } from "./Component/pharmacist/medicine/medicine-add/medicine-add.component";
-import { MedicineUpdateComponent } from "./Component/pharmacist/medicine/medicine-update/medicine-update.component";
-import {
-  MedicineBillCreateComponent
-} from "./Component/pharmacist/medicine-bill/medicine-bill-create/medicine-bill-create.component";
 import {
   MedicineBillPdfComponent
 } from "./Component/pharmacist/medicine-bill/medicine-bill-pdf/medicine-bill-pdf.component";
@@ -224,51 +216,27 @@ const routes: Routes = [
     data: { roles: R.MEDICAL }
   },
 
-  // ---- Admin: users ----
-  {
-    path: 'user-add',
-    component: UserFormComponent,
-    canActivate: [AuthGuard, RoleGuard],
-    data: { roles: R.ADMIN }
-  },
-  {
-    path: 'user-update/:id',
-    component: UserFormComponent,
-    canActivate: [AuthGuard, RoleGuard],
-    data: { roles: R.ADMIN }
-  },
+  // ---- Admin: users (add/edit via Drawer on user-list — Phase D) ----
   {
     path: 'user-list',
     component: UserListComponent,
     canActivate: [AuthGuard, RoleGuard],
     data: { roles: R.ADMIN }
   },
-  {
-    path: 'userForm',
-    component: UserFormComponent,
-    canActivate: [AuthGuard, RoleGuard],
-    data: { roles: R.ADMIN }
-  },
+  // Legacy deep-links → list (form is Drawer-only)
+  { path: 'user-add', redirectTo: 'user-list', pathMatch: 'full' },
+  { path: 'user-update/:id', redirectTo: 'user-list', pathMatch: 'full' },
+  { path: 'userForm', redirectTo: 'user-list', pathMatch: 'full' },
 
-  // ---- Admin: departments ----
+  // ---- Admin: departments (add/edit via Drawer — Phase E.3) ----
   {
     path: 'departments',
     component: DepartmentListComponent,
     canActivate: [AuthGuard, RoleGuard],
     data: { roles: R.ADMIN }
   },
-  {
-    path: 'departments/add',
-    component: DepartmentAddComponent,
-    canActivate: [AuthGuard, RoleGuard],
-    data: { roles: R.ADMIN }
-  },
-  {
-    path: 'departments/update/:id',
-    component: DepartmentUpdateComponent,
-    canActivate: [AuthGuard, RoleGuard],
-    data: { roles: R.ADMIN }
-  },
+  { path: 'departments/add', redirectTo: 'departments', pathMatch: 'full' },
+  { path: 'departments/update/:id', redirectTo: 'departments', pathMatch: 'full' },
 
   // ---- Auth (public) ----
   { path: 'login', component: LoginComponent },
@@ -309,30 +277,17 @@ const routes: Routes = [
     canActivate: [AuthGuard, RoleGuard],
     data: { roles: ['ADMIN', 'PHARMACIST', 'DOCTOR'] }
   },
-  {
-    path: 'medicines/add',
-    component: MedicineAddComponent,
-    canActivate: [AuthGuard, RoleGuard],
-    data: { roles: R.PHARMA }
-  },
-  {
-    path: 'medicines/update/:id',
-    component: MedicineUpdateComponent,
-    canActivate: [AuthGuard, RoleGuard],
-    data: { roles: R.PHARMA }
-  },
-  {
-    path: 'medicine-bill',
-    component: MedicineBillCreateComponent,
-    canActivate: [AuthGuard, RoleGuard],
-    data: { roles: R.PHARMA }
-  },
+  // Form is Drawer-only on list (Phase E.2)
+  { path: 'medicines/add', redirectTo: 'medicines', pathMatch: 'full' },
+  { path: 'medicines/update/:id', redirectTo: 'medicines', pathMatch: 'full' },
   {
     path: 'medicine-bill-list',
     component: MedicineBillListComponent,
     canActivate: [AuthGuard, RoleGuard],
     data: { roles: ['ADMIN', 'PHARMACIST', 'DOCTOR'] }
   },
+  // Form is Drawer-only on list (Phase E.2b)
+  { path: 'medicine-bill', redirectTo: 'medicine-bill-list', pathMatch: 'full' },
   {
     path: 'medicine-bill/invoice/:id',
     component: MedicineBillPdfComponent,
@@ -340,25 +295,15 @@ const routes: Routes = [
     data: { roles: ['ADMIN', 'PHARMACIST', 'DOCTOR', 'PATIENT'] }
   },
 
-  // ---- Laboratory ----
+  // ---- Laboratory (list + drawer; create/update redirect) ----
   {
     path: 'reports',
     component: ReportListComponent,
     canActivate: [AuthGuard, RoleGuard],
     data: { roles: ['ADMIN', 'LAB', 'DOCTOR', 'PATIENT'] }
   },
-  {
-    path: 'reports/create',
-    component: ReportCreateComponent,
-    canActivate: [AuthGuard, RoleGuard],
-    data: { roles: R.LAB }
-  },
-  {
-    path: 'reports/update/:id',
-    component: ReportUpdateComponent,
-    canActivate: [AuthGuard, RoleGuard],
-    data: { roles: R.LAB }
-  },
+  { path: 'reports/create', redirectTo: 'reports', pathMatch: 'full' },
+  { path: 'reports/update/:id', redirectTo: 'reports', pathMatch: 'full' },
   {
     path: 'reports/:id',
     component: ReportViewComponent,

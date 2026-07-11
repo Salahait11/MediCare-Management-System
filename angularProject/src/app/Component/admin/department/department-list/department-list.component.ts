@@ -1,45 +1,143 @@
-import { Component, OnInit } from '@angular/core';
-import { Router } from '@angular/router';
+import { Component, OnInit, ViewChild } from '@angular/core';
+import { Table } from 'primeng/table';
+import { ConfirmationService } from 'primeng/api';
 import { DepartmentService } from '../department.service';
 import { DepartmentModel } from '../department.model';
+import { ApiResponse } from '../../../../util/api.response.model';
+import { ToastService } from '../../../../core/toast.service';
+import { LanguageService } from '../../../../core/language.service';
 
 @Component({
   selector: 'app-department-list',
-  templateUrl: './department-list.component.html'
+  templateUrl: './department-list.component.html',
+  styleUrls: ['./department-list.component.css'],
+  providers: [ConfirmationService]
 })
 export class DepartmentListComponent implements OnInit {
-  departments: DepartmentModel[] = [];
+  @ViewChild('dt') table?: Table;
 
-  constructor(private departmentService: DepartmentService, private router: Router) {}
+  departments: DepartmentModel[] = [];
+  loading = true;
+  error: string | null = null;
+
+  globalFilter = '';
+
+  drawerOpen = false;
+  editDepartmentId: number | null = null;
+
+  readonly rowsPerPageOptions = [5, 10, 20, 50];
+
+  constructor(
+    private departmentService: DepartmentService,
+    private toast: ToastService,
+    private language: LanguageService,
+    private confirmation: ConfirmationService
+  ) {}
 
   ngOnInit(): void {
-    this.departmentService.getDepartments().subscribe(response => {
-      if (response.successful) {
-        this.departments = response.data.departments;
-      } else {
-        alert('Error fetching departments: ' + response.message);
+    this.loadDepartments();
+  }
+
+  loadDepartments(): void {
+    this.loading = true;
+    this.error = null;
+    this.departmentService.getDepartments().subscribe({
+      next: (response: ApiResponse) => {
+        if (response?.successful) {
+          this.departments =
+            (response.data?.['departments'] as DepartmentModel[]) ||
+            (response.data?.departments as DepartmentModel[]) ||
+            [];
+        } else {
+          this.departments = [];
+          const msg = response?.message || this.t('DEPT.LOAD_ERROR');
+          if (!/no department/i.test(msg || '')) {
+            this.error = msg;
+          }
+        }
+        this.loading = false;
+      },
+      error: err => {
+        this.departments = [];
+        this.error = err?.error?.message || this.t('DEPT.LOAD_ERROR');
+        this.loading = false;
       }
     });
   }
 
-  // Navigate to Add Department page
-  navigateToAddDepartment(): void {
-    this.router.navigate(['/departments/add']);
+  get filteredDepartments(): DepartmentModel[] {
+    const q = (this.globalFilter || '').trim().toLowerCase();
+    if (!q) {
+      return this.departments;
+    }
+    return this.departments.filter(d => {
+      const hay = [d.departmentName, d.description, String(d.id ?? '')]
+        .filter(Boolean)
+        .join(' ')
+        .toLowerCase();
+      return hay.includes(q);
+    });
   }
 
-  // Navigate to Edit/Update Department page
-  editDepartment(id: number): void {
-    this.router.navigate([`/departments/update/${id}`]);
+  staffCount(d: DepartmentModel): number {
+    return Array.isArray(d?.users) ? d.users.length : 0;
   }
 
-  // Delete Department
-  deleteDepartment(id: number): void {
-    this.departmentService.deleteDepartment(id).subscribe(response => {
-      if (response.successful) {
-        this.departments = this.departments.filter(dept => dept.id !== id);
-      } else {
-        alert('Error deleting department: ' + response.message);
+  openCreate(): void {
+    this.editDepartmentId = null;
+    this.drawerOpen = true;
+  }
+
+  openEdit(dept: DepartmentModel): void {
+    this.editDepartmentId = dept.id;
+    this.drawerOpen = true;
+  }
+
+  closeDrawer(): void {
+    this.drawerOpen = false;
+    this.editDepartmentId = null;
+  }
+
+  onFormSaved(): void {
+    this.closeDrawer();
+    this.loadDepartments();
+  }
+
+  confirmDelete(dept: DepartmentModel): void {
+    this.confirmation.confirm({
+      message: this.t('DEPT.DELETE_CONFIRM', { name: dept.departmentName || String(dept.id) }),
+      header: this.t('DEPT.DELETE'),
+      icon: 'pi pi-exclamation-triangle',
+      acceptButtonStyleClass: 'p-button-danger',
+      rejectButtonStyleClass: 'p-button-text',
+      acceptLabel: this.t('DEPT.DELETE'),
+      rejectLabel: this.t('COMMON.CANCEL'),
+      accept: () => this.deleteDepartment(dept.id)
+    });
+  }
+
+  private deleteDepartment(id: number): void {
+    this.departmentService.deleteDepartment(id).subscribe({
+      next: (response: ApiResponse) => {
+        if (response?.successful) {
+          this.toast.success(response.message || this.t('DEPT.DELETE_OK'));
+          this.loadDepartments();
+        } else {
+          this.toast.error(response?.message || this.t('DEPT.DELETE_ERROR'));
+        }
+      },
+      error: err => {
+        this.toast.error(err?.error?.message || this.t('DEPT.DELETE_ERROR'));
       }
     });
+  }
+
+  clearFilters(): void {
+    this.globalFilter = '';
+    this.table?.clear();
+  }
+
+  private t(key: string, params?: Record<string, string | number>): string {
+    return this.language.instant(key, params);
   }
 }

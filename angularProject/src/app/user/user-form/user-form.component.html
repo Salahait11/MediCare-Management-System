@@ -1,157 +1,240 @@
-<div class="container mt-5">
-  <div class="row">
-    <div class="col-sm-4 col-3">
-      <h4 class="page-title">{{ 'USER.ADD' | t }}</h4>
-    </div>
+<div class="user-form" [class.embedded]="embedded">
+  <div class="form-page-head" *ngIf="!embedded">
+    <h1 class="page-title">{{ (id ? 'USER.EDIT' : 'USER.ADD') | t }}</h1>
+    <p-button
+      type="button"
+      [text]="true"
+      icon="pi pi-arrow-left"
+      [label]="'USER.BACK_LIST' | t"
+      (onClick)="cancel()"
+    />
   </div>
-  <form (ngSubmit)="createOrUpdateUser()" class="needs-validation" novalidate>
-    <input [(ngModel)]="user.id" id="id" name="id" type="hidden" />
-    <div class="form-group">
-      <label for="name">{{ 'USER.NAME' | t }}</label>
-      <input [(ngModel)]="user.name" class="form-control" id="name" name="name" type="text" />
-    </div>
-    <div class="form-group">
-      <label for="email">{{ 'USER.EMAIL' | t }}</label>
-      <input [(ngModel)]="user.email" class="form-control" id="email" name="email" type="email" />
-    </div>
-    <div class="form-group">
-      <label for="password">{{ 'USER.PASSWORD' | t }}</label>
-      <input [(ngModel)]="user.password" class="form-control" id="password" name="password" type="password" />
-    </div>
-    <div class="form-group">
-      <label for="cell">{{ 'USER.PHONE' | t }}</label>
-      <input
-        [(ngModel)]="user.cell"
-        class="form-control"
-        id="cell"
-        name="cell"
-        type="tel"
-        placeholder="+212 6XX-XXXXXX"
-      />
-    </div>
-    <div class="form-group">
-      <label for="cin">{{ 'USER.CIN' | t }}</label>
-      <input
-        [(ngModel)]="user.cin"
-        class="form-control"
-        id="cin"
-        name="cin"
-        type="text"
-        placeholder="AB123456"
-      />
-    </div>
-    <div class="form-group">
-      <label for="amoNumber">{{ 'USER.AMO' | t }}</label>
-      <input
-        [(ngModel)]="user.amoNumber"
-        class="form-control"
-        id="amoNumber"
-        name="amoNumber"
-        type="text"
-        placeholder="AMO / CNSS (optionnel)"
-      />
-    </div>
-    <div class="form-group">
-      <label for="age">{{ 'USER.AGE' | t }}</label>
-      <input [(ngModel)]="user.age" class="form-control" id="age" name="age" type="number" />
-    </div>
 
-    <div class="form-group">
-      <label for="gender">{{ 'USER.GENDER' | t }}</label>
-      <select [(ngModel)]="user.gender" class="form-control" id="gender" name="gender">
-        <option value="male">{{ 'COMMON.MALE' | t }}</option>
-        <option value="female">{{ 'COMMON.FEMALE' | t }}</option>
-        <option value="other">{{ 'COMMON.OTHER' | t }}</option>
-      </select>
-    </div>
+  <div *ngIf="loading" class="p-3">
+    <app-skeleton [lines]="10"></app-skeleton>
+  </div>
 
-    <div class="form-group">
-      <label for="birthday">{{ 'USER.BIRTHDAY' | t }}</label>
-      <input [(ngModel)]="user.birthday" class="form-control" id="birthday" name="birthday" type="date" />
-    </div>
-    <div class="form-group">
-      <label for="address">{{ 'USER.ADDRESS' | t }}</label>
-      <input
-        [(ngModel)]="user.address"
-        class="form-control"
-        id="address"
-        name="address"
-        type="text"
-        placeholder="Casablanca, Rabat, Marrakech…"
-      />
-    </div>
-    <div class="form-group">
-      <label for="preferredLanguage">{{ 'USER.LANG' | t }}</label>
-      <select [(ngModel)]="user.preferredLanguage" class="form-control" id="preferredLanguage" name="preferredLanguage">
-        <option value="fr">Français</option>
-        <option value="en">English</option>
-      </select>
-    </div>
-    <div class="form-group">
-      <label for="image">{{ 'USER.IMAGE' | t }}</label>
-      <input class="form-control" id="image" name="image" type="file" (change)="onImagePicked($event)" />
-    </div>
-    <div class="form-group">
-      <label>{{ 'USER.ROLE' | t }}</label>
-      <select [(ngModel)]="user.role" class="form-control" name="role">
-        <option *ngFor="let option of userRoleOptions" [value]="option.value">{{ option.label }}</option>
-      </select>
-    </div>
-    <div *ngIf="isDoctor()">
-      <div class="form-group">
-        <label for="doctorDegree">{{ 'USER.DOCTOR_DEGREE' | t }}</label>
-        <input [(ngModel)]="user.doctorDegree" class="form-control" id="doctorDegree" name="doctorDegree" type="text" />
-      </div>
-      <div class="form-group">
-        <label for="doctorSpeciality">{{ 'USER.DOCTOR_SPECIALITY' | t }}</label>
+  <div class="alert alert-danger" *ngIf="formError && !loading">{{ formError }}</div>
+
+  <form
+    *ngIf="!loading"
+    #f="ngForm"
+    (ngSubmit)="createOrUpdateUser(f)"
+    class="user-form-body"
+    novalidate
+  >
+    <input [(ngModel)]="user.id" name="id" type="hidden" />
+
+    <section class="form-section">
+      <h3 class="section-title">{{ 'USER.SECTION_IDENTITY' | t }}</h3>
+
+      <div class="field" [class.field-invalid]="invalid(f, 'name')">
+        <label for="name">{{ 'USER.NAME' | t }} <span class="req">*</span></label>
         <input
-          [(ngModel)]="user.doctorSpeciality"
-          class="form-control"
-          id="doctorSpeciality"
-          name="doctorSpeciality"
-          type="text"
+          pInputText
+          id="name"
+          name="name"
+          class="w-100"
+          [(ngModel)]="user.name"
+          required
+          minlength="2"
+          autocomplete="name"
+        />
+        <small class="field-error" *ngIf="invalid(f, 'name')">{{ 'USER.FIELD_REQUIRED' | t }}</small>
+      </div>
+
+      <div class="field" [class.field-invalid]="invalid(f, 'email')">
+        <label for="email">{{ 'USER.EMAIL' | t }} <span class="req">*</span></label>
+        <input
+          pInputText
+          id="email"
+          name="email"
+          type="email"
+          class="w-100"
+          [(ngModel)]="user.email"
+          required
+          email
+          autocomplete="email"
+        />
+        <small class="field-error" *ngIf="invalid(f, 'email')">{{ 'USER.EMAIL_INVALID' | t }}</small>
+      </div>
+
+      <div class="field" [class.field-invalid]="submitted && !id && !user.password">
+        <label for="password">
+          {{ 'USER.PASSWORD' | t }}
+          <span class="req" *ngIf="!id">*</span>
+          <span class="hint" *ngIf="id"> ({{ 'USER.PASSWORD_KEEP' | t }})</span>
+        </label>
+        <input
+          pInputText
+          id="password"
+          name="password"
+          type="password"
+          class="w-100"
+          [(ngModel)]="user.password"
+          [required]="!id"
+          autocomplete="new-password"
+        />
+        <small class="field-error" *ngIf="submitted && !id && !user.password">
+          {{ 'USER.PASSWORD_REQUIRED' | t }}
+        </small>
+      </div>
+
+      <div class="field-grid">
+        <div class="field">
+          <label for="cell">{{ 'USER.PHONE' | t }}</label>
+          <input
+            pInputText
+            id="cell"
+            name="cell"
+            type="tel"
+            class="w-100"
+            [(ngModel)]="user.cell"
+            placeholder="+212 6XX-XXXXXX"
+          />
+        </div>
+        <div class="field">
+          <label for="cin">{{ 'USER.CIN' | t }}</label>
+          <input pInputText id="cin" name="cin" class="w-100" [(ngModel)]="user.cin" placeholder="AB123456" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="amoNumber">{{ 'USER.AMO' | t }}</label>
+        <input
+          pInputText
+          id="amoNumber"
+          name="amoNumber"
+          class="w-100"
+          [(ngModel)]="user.amoNumber"
+          placeholder="AMO / CNSS"
         />
       </div>
-      <div class="form-group">
-        <label for="doctorLicense">{{ 'USER.DOCTOR_LICENSE' | t }}</label>
+    </section>
+
+    <section class="form-section">
+      <h3 class="section-title">{{ 'USER.SECTION_PROFILE' | t }}</h3>
+
+      <div class="field-grid">
+        <div class="field">
+          <label for="age">{{ 'USER.AGE' | t }}</label>
+          <input pInputText id="age" name="age" type="number" class="w-100" [(ngModel)]="user.age" min="0" max="120" />
+        </div>
+        <div class="field" [class.field-invalid]="invalid(f, 'gender')">
+          <label for="gender">{{ 'USER.GENDER' | t }} <span class="req">*</span></label>
+          <select
+            class="form-select w-100"
+            id="gender"
+            name="gender"
+            [(ngModel)]="user.gender"
+            required
+          >
+            <option value="male">{{ 'COMMON.MALE' | t }}</option>
+            <option value="female">{{ 'COMMON.FEMALE' | t }}</option>
+            <option value="other">{{ 'COMMON.OTHER' | t }}</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="birthday">{{ 'USER.BIRTHDAY' | t }}</label>
+        <input pInputText id="birthday" name="birthday" type="date" class="w-100" [(ngModel)]="user.birthday" />
+      </div>
+
+      <div class="field">
+        <label for="address">{{ 'USER.ADDRESS' | t }}</label>
         <input
-          [(ngModel)]="user.doctorLicense"
-          class="form-control"
-          id="doctorLicense"
-          name="doctorLicense"
-          type="text"
+          pInputText
+          id="address"
+          name="address"
+          class="w-100"
+          [(ngModel)]="user.address"
+          placeholder="Casablanca, Rabat…"
         />
       </div>
-      <div class="form-group">
-        <label for="department">{{ 'USER.DEPARTMENT' | t }}</label>
-        <select [(ngModel)]="user.departmentId" class="form-control" id="department" name="department">
-          <option *ngFor="let department of departments" [value]="department.id">
-            {{ department.departmentName }}
+
+      <div class="field-grid">
+        <div class="field">
+          <label for="preferredLanguage">{{ 'USER.LANG' | t }}</label>
+          <select class="form-select w-100" id="preferredLanguage" name="preferredLanguage" [(ngModel)]="user.preferredLanguage">
+            <option value="fr">Français</option>
+            <option value="en">English</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="image">{{ 'USER.IMAGE' | t }}</label>
+          <input class="form-control form-control-sm" id="image" name="image" type="file" accept="image/*" (change)="onImagePicked($event)" />
+        </div>
+      </div>
+    </section>
+
+    <section class="form-section">
+      <h3 class="section-title">{{ 'USER.SECTION_ROLE' | t }}</h3>
+
+      <div class="field" [class.field-invalid]="invalid(f, 'role')">
+        <label for="role">{{ 'USER.ROLE' | t }} <span class="req">*</span></label>
+        <select class="form-select w-100" id="role" name="role" [(ngModel)]="user.role" required>
+          <option *ngFor="let option of userRoleOptions" [ngValue]="option.value">
+            {{ ('ROLE.' + option.value) | t }}
           </option>
         </select>
+        <small class="field-error" *ngIf="invalid(f, 'role')">{{ 'USER.FIELD_REQUIRED' | t }}</small>
       </div>
-    </div>
-    <div *ngIf="isNurse()">
-      <div class="form-group">
-        <label for="nurseDegree">{{ 'USER.NURSE_DEGREE' | t }}</label>
-        <input [(ngModel)]="user.nurseDegree" class="form-control" id="nurseDegree" name="nurseDegree" type="text" />
-      </div>
-      <div class="form-group">
-        <label for="nurseSpeciality">{{ 'USER.NURSE_SPECIALITY' | t }}</label>
-        <input
-          [(ngModel)]="user.nurseSpeciality"
-          class="form-control"
-          id="nurseSpeciality"
-          name="nurseSpeciality"
-          type="text"
-        />
-      </div>
-      <div class="form-group">
-        <label for="nurseLicense">{{ 'USER.NURSE_LICENSE' | t }}</label>
-        <input [(ngModel)]="user.nurseLicense" class="form-control" id="nurseLicense" name="nurseLicense" type="text" />
-      </div>
-    </div>
 
-    <button class="btn btn-primary m-3" type="submit">{{ 'USER.SAVE' | t }}</button>
+      <div *ngIf="isDoctor()" class="role-extra">
+        <div class="field">
+          <label for="doctorDegree">{{ 'USER.DOCTOR_DEGREE' | t }}</label>
+          <input pInputText id="doctorDegree" name="doctorDegree" class="w-100" [(ngModel)]="user.doctorDegree" />
+        </div>
+        <div class="field">
+          <label for="doctorSpeciality">{{ 'USER.DOCTOR_SPECIALITY' | t }}</label>
+          <input pInputText id="doctorSpeciality" name="doctorSpeciality" class="w-100" [(ngModel)]="user.doctorSpeciality" />
+        </div>
+        <div class="field">
+          <label for="doctorLicense">{{ 'USER.DOCTOR_LICENSE' | t }}</label>
+          <input pInputText id="doctorLicense" name="doctorLicense" class="w-100" [(ngModel)]="user.doctorLicense" />
+        </div>
+        <div class="field">
+          <label for="department">{{ 'USER.DEPARTMENT' | t }}</label>
+          <select class="form-select w-100" id="department" name="department" [(ngModel)]="user.departmentId">
+            <option [ngValue]="undefined">—</option>
+            <option *ngFor="let department of departments" [ngValue]="department.id">
+              {{ department.departmentName }}
+            </option>
+          </select>
+        </div>
+      </div>
+
+      <div *ngIf="isNurse()" class="role-extra">
+        <div class="field">
+          <label for="nurseDegree">{{ 'USER.NURSE_DEGREE' | t }}</label>
+          <input pInputText id="nurseDegree" name="nurseDegree" class="w-100" [(ngModel)]="user.nurseDegree" />
+        </div>
+        <div class="field">
+          <label for="nurseSpeciality">{{ 'USER.NURSE_SPECIALITY' | t }}</label>
+          <input pInputText id="nurseSpeciality" name="nurseSpeciality" class="w-100" [(ngModel)]="user.nurseSpeciality" />
+        </div>
+        <div class="field">
+          <label for="nurseLicense">{{ 'USER.NURSE_LICENSE' | t }}</label>
+          <input pInputText id="nurseLicense" name="nurseLicense" class="w-100" [(ngModel)]="user.nurseLicense" />
+        </div>
+      </div>
+    </section>
+
+    <div class="form-actions">
+      <p-button
+        type="button"
+        [text]="true"
+        [label]="'COMMON.CANCEL' | t"
+        (onClick)="cancel()"
+        [disabled]="saving"
+      />
+      <p-button
+        type="submit"
+        icon="pi pi-check"
+        [label]="'USER.SAVE' | t"
+        [loading]="saving"
+      />
+    </div>
   </form>
 </div>

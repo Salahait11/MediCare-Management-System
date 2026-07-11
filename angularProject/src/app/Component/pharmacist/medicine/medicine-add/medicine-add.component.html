@@ -1,42 +1,124 @@
-<div class="container">
-  <h2>{{ 'MED.ADD' | t }}</h2>
-  <form (ngSubmit)="onSubmit()">
-    <div class="form-group">
-      <label for="medicineName">{{ 'MED.NAME' | t }}</label>
-      <input type="text" id="medicineName" [(ngModel)]="medicine.medicineName" name="medicineName" required
-        class="form-control" />
-    </div>
-    <div class="form-group">
-      <label for="dosageForm">{{ 'MED.DOSAGE' | t }}</label>
-      <input type="text" id="dosageForm" [(ngModel)]="medicine.dosageForm" name="dosageForm" required
-        class="form-control" />
-    </div>
-    <div class="form-group">
-      <label for="instructions">{{ 'MED.INSTRUCTIONS' | t }}</label>
-      <textarea id="instructions" [(ngModel)]="medicine.instructions" name="instructions" required
-        class="form-control"></textarea>
-    </div>
-    <div class="form-group">
-      <label for="medicineStrength">{{ 'MED.STRENGTH' | t }}</label>
-      <input type="text" id="medicineStrength" [(ngModel)]="medicine.medicineStrength" name="medicineStrength" required
-        class="form-control" />
-    </div>
-    <div class="form-group">
-      <label for="price">{{ 'MED.PRICE_MAD' | t }}</label>
-      <input type="number" id="price" [(ngModel)]="medicine.price" name="price" required class="form-control" />
-    </div>
-    <div class="form-group">
-      <label for="stock">{{ 'MED.STOCK' | t }}</label>
-      <input type="number" id="stock" [(ngModel)]="medicine.stock" name="stock" required class="form-control" />
-    </div>
+<div class="user-form med-form" [class.embedded]="embedded">
+  <div class="form-page-head" *ngIf="!embedded">
+    <h1 class="page-title">{{ (id ? 'MED.UPDATE' : 'MED.ADD') | t }}</h1>
+  </div>
 
-    <div class="form-group">
-      <label for="manufacturer">{{ 'MED.MANUFACTURER' | t }}:</label>
-      <select [(ngModel)]="medicine.manufacturer.id" class="form-control" id="manufacturer" name="manufacturer">
-        <option *ngFor="let manufacturer of manufacturers" [value]="manufacturer.id">{{ manufacturer.manufacturerName }}</option>
-      </select>
-    </div>
+  <div *ngIf="loading" class="p-3">
+    <app-skeleton [lines]="8"></app-skeleton>
+  </div>
 
-    <button type="submit" class="btn btn-primary">{{ 'MED.ADD_BTN' | t }}</button>
+  <div class="alert alert-danger" *ngIf="formError && !loading">{{ formError }}</div>
+
+  <form *ngIf="!loading" #f="ngForm" (ngSubmit)="createOrUpdate(f)" class="user-form-body" novalidate>
+    <section class="form-section">
+      <h3 class="section-title">{{ 'MED.SECTION_INFO' | t }}</h3>
+
+      <div class="field" [class.field-invalid]="invalid(f, 'medicineName')">
+        <label for="medicineName">{{ 'MED.NAME' | t }} <span class="req">*</span></label>
+        <input
+          pInputText
+          id="medicineName"
+          name="medicineName"
+          class="w-100"
+          [(ngModel)]="medicine.medicineName"
+          required
+          minlength="2"
+        />
+        <small class="field-error" *ngIf="invalid(f, 'medicineName')">{{ 'USER.FIELD_REQUIRED' | t }}</small>
+      </div>
+
+      <div class="field-grid">
+        <div class="field" [class.field-invalid]="invalid(f, 'dosageForm')">
+          <label for="dosageForm">{{ 'MED.DOSAGE' | t }} <span class="req">*</span></label>
+          <input pInputText id="dosageForm" name="dosageForm" class="w-100" [(ngModel)]="medicine.dosageForm" required />
+        </div>
+        <div class="field" [class.field-invalid]="invalid(f, 'medicineStrength')">
+          <label for="medicineStrength">{{ 'MED.STRENGTH_SHORT' | t }} <span class="req">*</span></label>
+          <input
+            pInputText
+            id="medicineStrength"
+            name="medicineStrength"
+            class="w-100"
+            [(ngModel)]="medicine.medicineStrength"
+            required
+          />
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="instructions">{{ 'MED.INSTRUCTIONS' | t }}</label>
+        <textarea
+          class="form-select w-100"
+          id="instructions"
+          name="instructions"
+          rows="3"
+          [(ngModel)]="medicine.instructions"
+        ></textarea>
+      </div>
+    </section>
+
+    <section class="form-section">
+      <h3 class="section-title">{{ 'MED.SECTION_STOCK' | t }}</h3>
+
+      <div class="field-grid">
+        <div class="field" [class.field-invalid]="invalid(f, 'price')">
+          <label for="price">{{ 'MED.PRICE_MAD' | t }} <span class="req">*</span></label>
+          <input
+            pInputText
+            id="price"
+            name="price"
+            type="number"
+            class="w-100"
+            [(ngModel)]="medicine.price"
+            required
+            min="0"
+          />
+        </div>
+        <div class="field" [class.field-invalid]="invalid(f, 'stock')">
+          <label for="stock">{{ 'MED.STOCK' | t }} <span class="req">*</span></label>
+          <input
+            pInputText
+            id="stock"
+            name="stock"
+            type="number"
+            class="w-100"
+            [(ngModel)]="medicine.stock"
+            required
+            min="0"
+          />
+        </div>
+      </div>
+
+      <div class="field" [class.field-invalid]="submitted && !manufacturerId">
+        <label for="manufacturer">{{ 'MED.MANUFACTURER' | t }} <span class="req">*</span></label>
+        <select
+          class="form-select w-100"
+          id="manufacturer"
+          name="manufacturer"
+          [(ngModel)]="manufacturerId"
+          required
+        >
+          <option [ngValue]="null" disabled>{{ 'MED.SELECT_MANUFACTURER' | t }}</option>
+          <option *ngFor="let m of manufacturers" [ngValue]="m.id">{{ m.manufacturerName }}</option>
+        </select>
+        <small class="field-error" *ngIf="submitted && !manufacturerId">{{ 'MED.MANUFACTURER_REQUIRED' | t }}</small>
+      </div>
+    </section>
+
+    <div class="form-actions">
+      <p-button
+        type="button"
+        [text]="true"
+        [label]="'COMMON.CANCEL' | t"
+        (onClick)="cancel()"
+        [disabled]="saving"
+      />
+      <p-button
+        type="submit"
+        icon="pi pi-check"
+        [label]="(id ? 'COMMON.UPDATE' : 'MED.ADD_BTN') | t"
+        [loading]="saving"
+      />
+    </div>
   </form>
 </div>

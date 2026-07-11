@@ -37,6 +37,24 @@ export interface DashboardKpis {
   openAppointments?: number;
 }
 
+/** Series from GET /api/dashboard/kpis → data.charts (DB-backed, no mock). */
+export interface ChartSeries {
+  labels: string[];
+  values: number[];
+}
+
+export interface DashboardCharts {
+  appointmentsByMonth?: ChartSeries;
+  usersByRole?: ChartSeries;
+  staffByDepartment?: ChartSeries;
+  revenueByMonth?: ChartSeries;
+  prescriptionsByMonth?: ChartSeries;
+  stockHealth?: ChartSeries;
+  activitySnapshot?: ChartSeries;
+  monthsWindow?: number;
+  source?: string;
+}
+
 @Injectable({ providedIn: 'root' })
 export class DashboardService {
   private base = `${environment.apiBaseUrl}/api/dashboard`;

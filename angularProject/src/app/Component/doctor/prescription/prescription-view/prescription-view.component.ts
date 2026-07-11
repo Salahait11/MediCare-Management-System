@@ -24,8 +24,12 @@ export class PrescriptionViewComponent implements OnInit {
 
   fetchPrescription(id: number): void {
     this.prescriptionService.getPrescriptionById(id).subscribe({
-      next: (prescription: Prescription) => {
-        this.prescription = prescription;
+      next: (response: ApiResponse) => {
+        if (response?.successful && response.data?.['prescription']) {
+          this.prescription = response.data['prescription'] as Prescription;
+        } else if ((response as any)?.id) {
+          this.prescription = response as unknown as Prescription;
+        }
       },
       error: (error) => {
         console.error('Error fetching prescription:', error);

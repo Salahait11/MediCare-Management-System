@@ -2,6 +2,8 @@ package com.hms.projectSpringBoot.hospital.service;
 
 import com.hms.projectSpringBoot.hospital.entity.Prescription;
 import com.hms.projectSpringBoot.hospital.repository.PrescriptionRepository;
+import com.hms.projectSpringBoot.security.SecurityUtils;
+import com.hms.projectSpringBoot.security.entity.User;
 import com.hms.projectSpringBoot.util.ApiResponse;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -20,7 +22,13 @@ public class PrescriptionService {
     public ApiResponse getAllPrescriptions() {
         ApiResponse apiResponse = new ApiResponse(false);
         try {
-            List<Prescription> prescriptions = prescriptionRepository.findAll();
+            User current = SecurityUtils.currentUser();
+            List<Prescription> prescriptions;
+            if (SecurityUtils.isPatient(current) && current.getId() != null) {
+                prescriptions = prescriptionRepository.findByPatient_Id(current.getId());
+            } else {
+                prescriptions = prescriptionRepository.findAll();
+            }
             apiResponse.setSuccessful(true);
             apiResponse.setMessage("Prescriptions fetched successfully.");
             apiResponse.setData("prescriptions", prescriptions);
@@ -36,6 +44,11 @@ public class PrescriptionService {
             Prescription prescription = prescriptionRepository.findById(id).orElse(null);
             if (prescription == null) {
                 apiResponse.setMessage("Prescription not found.");
+                return apiResponse;
+            }
+            Long patientId = prescription.getPatient() != null ? prescription.getPatient().getId() : null;
+            if (!SecurityUtils.canAccessPatientResource(SecurityUtils.currentUser(), patientId)) {
+                apiResponse.setMessage("Access denied for this prescription.");
                 return apiResponse;
             }
             apiResponse.setSuccessful(true);

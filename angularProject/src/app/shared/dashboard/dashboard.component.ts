@@ -1,8 +1,16 @@
-import { Component, OnInit } from '@angular/core';
-import { DashboardKpis, DashboardService } from './dashboard.service';
+import { Component, OnDestroy, OnInit } from '@angular/core';
+import {
+  ChartSeries,
+  DashboardCharts,
+  DashboardKpis,
+  DashboardService
+} from './dashboard.service';
 import { AuthService } from '../../security/service/auth.service';
 import { Role } from '../../user/user.model';
 import { Router } from '@angular/router';
+import { LanguageService } from '../../core/language.service';
+import { ThemeService } from '../../core/theme.service';
+import { Subscription } from 'rxjs';
 
 export interface KpiCard {
   key: string;
@@ -13,24 +21,38 @@ export interface KpiCard {
   link?: string;
 }
 
+export interface DashboardChartView {
+  id: string;
+  titleKey: string;
+  type: 'bar' | 'line' | 'doughnut' | 'pie';
+  data: any;
+  options: any;
+}
+
 @Component({
   selector: 'app-dashboard',
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.css'
 })
-export class DashboardComponent implements OnInit {
+export class DashboardComponent implements OnInit, OnDestroy {
   loading = true;
   error: string | null = null;
   kpis: DashboardKpis | null = null;
+  chartsRaw: DashboardCharts | null = null;
   cards: KpiCard[] = [];
   quickLinks: { labelKey: string; path: string; icon: string }[] = [];
+  chartViews: DashboardChartView[] = [];
   role: string | null = null;
   userName = '';
+
+  private subs = new Subscription();
 
   constructor(
     private dashboardService: DashboardService,
     private authService: AuthService,
-    private router: Router
+    private router: Router,
+    private languageService: LanguageService,
+    private theme: ThemeService
   ) {}
 
   ngOnInit(): void {
@@ -38,6 +60,25 @@ export class DashboardComponent implements OnInit {
     this.role = user?.role ? String(user.role) : null;
     this.userName = user?.name || '';
     this.load();
+    // Rebuild chart labels/colors when lang or theme changes (same API data)
+    this.subs.add(
+      this.languageService.dict$.subscribe(() => {
+        if (this.chartsRaw && !this.loading) {
+          this.buildCharts();
+        }
+      })
+    );
+    this.subs.add(
+      this.theme.theme$.subscribe(() => {
+        if (this.chartsRaw && !this.loading) {
+          this.buildCharts();
+        }
+      })
+    );
+  }
+
+  ngOnDestroy(): void {
+    this.subs.unsubscribe();
   }
 
   load(): void {
@@ -47,18 +88,22 @@ export class DashboardComponent implements OnInit {
       next: res => {
         if (res?.successful && res.data?.['kpis']) {
           this.kpis = res.data['kpis'] as DashboardKpis;
+          this.chartsRaw = (res.data['charts'] as DashboardCharts) || null;
           this.role = this.kpis.role || this.role;
           this.userName = this.kpis.userName || this.userName;
           this.buildCards();
           this.buildQuickLinks();
+          this.buildCharts();
         } else {
           this.error = res?.message || 'KPI error';
+          this.chartViews = [];
         }
         this.loading = false;
       },
       error: err => {
         this.error = err?.error?.message || 'Cannot load KPIs';
         this.loading = false;
+        this.chartViews = [];
       }
     });
   }
@@ -150,33 +195,34 @@ export class DashboardComponent implements OnInit {
     const role = (this.role || '').toUpperCase();
     const map: Record<string, { labelKey: string; path: string; icon: string }[]> = {
       ADMIN: [
-        { labelKey: 'MENU.USER_LIST', path: '/user-list', icon: 'fa-users' },
-        { labelKey: 'MENU.DEPARTMENTS', path: '/departments', icon: 'fa-hospital-o' },
-        { labelKey: 'MENU.ASSIGN_APPOINTMENT', path: '/appointment-list', icon: 'fa-calendar' },
-        { labelKey: 'UI.APPEARANCE', path: '/settings/appearance', icon: 'fa-paint-brush' }
+        { labelKey: 'MENU.USERS', path: '/user-list', icon: 'fa-users' },
+        { labelKey: 'MENU.APPOINTMENT', path: '/appointment-list', icon: 'fa-calendar' },
+        { labelKey: 'MENU.MEDICINES', path: '/medicines', icon: 'fa-medkit' },
+        { labelKey: 'MENU.DEPARTMENTS', path: '/departments', icon: 'fa-hospital-o' }
       ],
       DOCTOR: [
-        { labelKey: 'MENU.CREATE_PRESCRIPTION', path: '/prescriptions/create', icon: 'fa-plus' },
-        { labelKey: 'MENU.PRESCRIPTION_LIST', path: '/prescriptions', icon: 'fa-list' },
-        { labelKey: 'MENU.APPOINTMENT', path: '/doappointment', icon: 'fa-calendar' }
+        { labelKey: 'MENU.APPOINTMENT', path: '/appointment-list', icon: 'fa-calendar' },
+        { labelKey: 'MENU.PRESCRIPTION', path: '/prescriptions', icon: 'fa-file-text' },
+        { labelKey: 'MENU.REPORTS', path: '/reports', icon: 'fa-flask' }
       ],
       PHARMACIST: [
-        { labelKey: 'MENU.ADD_MEDICINE', path: '/medicines/add', icon: 'fa-plus' },
-        { labelKey: 'MENU.CREATE_BILL', path: '/medicine-bill', icon: 'fa-file-text' },
-        { labelKey: 'MENU.LIST_BILLS', path: '/medicine-bill-list', icon: 'fa-list' }
+        { labelKey: 'MENU.MEDICINES', path: '/medicines', icon: 'fa-medkit' },
+        { labelKey: 'MENU.MEDICINE_BILLS', path: '/medicine-bill-list', icon: 'fa-list' },
+        { labelKey: 'MENU.MANUFACTURERS', path: '/manufacturers', icon: 'fa-industry' }
       ],
       LAB: [
-        { labelKey: 'MENU.CREATE_REPORT', path: '/reports/create', icon: 'fa-plus' },
         { labelKey: 'MENU.TESTS', path: '/tests', icon: 'fa-flask' },
-        { labelKey: 'MENU.LIST_REPORT', path: '/reports', icon: 'fa-list' }
+        { labelKey: 'MENU.REPORTS', path: '/reports', icon: 'fa-list' }
       ],
       RECEPTIONIST: [
-        { labelKey: 'MENU.CREATE_APPOINTMENT', path: '/doappointment', icon: 'fa-plus' },
-        { labelKey: 'MENU.ASSIGN_APPOINTMENT', path: '/appointment-list', icon: 'fa-list' }
+        { labelKey: 'MENU.APPOINTMENT', path: '/appointment-list', icon: 'fa-calendar' },
+        { labelKey: 'MENU.DEPARTMENTS', path: '/departmentR', icon: 'fa-hospital-o' },
+        { labelKey: 'MENU.PROFILE', path: '/receptionist-profile', icon: 'fa-user' }
       ],
       NURSE: [
         { labelKey: 'MENU.APPOINTMENT', path: '/appointment-list', icon: 'fa-calendar' },
-        { labelKey: 'NAV.PROFILE', path: '/nurseprofile', icon: 'fa-user' }
+        { labelKey: 'MENU.PRESCRIPTION', path: '/prescriptions', icon: 'fa-file-text-o' },
+        { labelKey: 'MENU.PROFILE', path: '/nurseprofile', icon: 'fa-user' }
       ],
       PATIENT: [
         { labelKey: 'MENU.APPOINTMENT', path: '/doappointment', icon: 'fa-calendar' },
@@ -185,6 +231,272 @@ export class DashboardComponent implements OnInit {
       ]
     };
     this.quickLinks = map[role] || [];
+  }
+
+  /**
+   * Phase C — pick 2–3 charts per role from API series only.
+   */
+  private buildCharts(): void {
+    const raw = this.chartsRaw;
+    if (!raw) {
+      this.chartViews = [];
+      return;
+    }
+    const role = (this.role || '').toUpperCase();
+    const views: DashboardChartView[] = [];
+
+    const pushLine = (id: string, titleKey: string, series?: ChartSeries, datasetLabelKey?: string) => {
+      if (!series?.labels?.length) {
+        return;
+      }
+      views.push({
+        id,
+        titleKey,
+        type: 'line',
+        data: this.lineData(series, datasetLabelKey || titleKey),
+        options: this.cartesianOptions()
+      });
+    };
+
+    const pushBar = (id: string, titleKey: string, series?: ChartSeries, datasetLabelKey?: string) => {
+      if (!series?.labels?.length) {
+        return;
+      }
+      views.push({
+        id,
+        titleKey,
+        type: 'bar',
+        data: this.barData(series, datasetLabelKey || titleKey),
+        options: this.cartesianOptions()
+      });
+    };
+
+    const pushDoughnut = (
+      id: string,
+      titleKey: string,
+      series?: ChartSeries,
+      labelMap?: (label: string) => string
+    ) => {
+      if (!series?.labels?.length) {
+        return;
+      }
+      views.push({
+        id,
+        titleKey,
+        type: 'doughnut',
+        data: this.doughnutData(series, labelMap),
+        options: this.doughnutOptions()
+      });
+    };
+
+    switch (role) {
+      case Role.ADMIN:
+        pushLine('appt', 'CHART.APPOINTMENTS_MONTH', raw.appointmentsByMonth, 'KPI.APPOINTMENTS');
+        pushDoughnut('roles', 'CHART.USERS_BY_ROLE', raw.usersByRole, l => this.roleLabel(l));
+        pushBar('rev', 'CHART.REVENUE_MONTH', raw.revenueByMonth, 'KPI.REVENUE');
+        break;
+      case Role.DOCTOR:
+        pushLine('appt', 'CHART.MY_APPOINTMENTS_MONTH', raw.appointmentsByMonth, 'KPI.MY_APPOINTMENTS');
+        pushBar('rx', 'CHART.PRESCRIPTIONS_MONTH', raw.prescriptionsByMonth, 'KPI.PRESCRIPTIONS');
+        pushDoughnut('act', 'CHART.ACTIVITY', raw.activitySnapshot, l => this.activityLabel(l));
+        break;
+      case Role.PHARMACIST:
+        pushBar('rev', 'CHART.REVENUE_MONTH', raw.revenueByMonth, 'KPI.REVENUE');
+        pushDoughnut('stock', 'CHART.STOCK_HEALTH', raw.stockHealth, l => this.stockLabel(l));
+        pushBar('act', 'CHART.ACTIVITY', raw.activitySnapshot, 'CHART.ACTIVITY');
+        break;
+      case Role.LAB:
+        pushDoughnut('act', 'CHART.ACTIVITY', raw.activitySnapshot, l => this.activityLabel(l));
+        pushBar('staff', 'CHART.STAFF_BY_DEPT', raw.staffByDepartment);
+        pushDoughnut('roles', 'CHART.USERS_BY_ROLE', raw.usersByRole, l => this.roleLabel(l));
+        break;
+      case Role.RECEPTIONIST:
+      case Role.NURSE:
+        pushLine('appt', 'CHART.APPOINTMENTS_MONTH', raw.appointmentsByMonth, 'KPI.APPOINTMENTS');
+        pushBar('staff', 'CHART.STAFF_BY_DEPT', raw.staffByDepartment);
+        pushDoughnut('roles', 'CHART.USERS_BY_ROLE', raw.usersByRole, l => this.roleLabel(l));
+        break;
+      case Role.PATIENT:
+        pushLine('appt', 'CHART.MY_APPOINTMENTS_MONTH', raw.appointmentsByMonth, 'KPI.MY_APPOINTMENTS');
+        pushDoughnut('act', 'CHART.MY_ACTIVITY', raw.activitySnapshot, l => this.activityLabel(l));
+        pushBar('rx', 'CHART.PRESCRIPTIONS_MONTH', raw.prescriptionsByMonth, 'KPI.PRESCRIPTIONS');
+        break;
+      default:
+        pushLine('appt', 'CHART.APPOINTMENTS_MONTH', raw.appointmentsByMonth, 'KPI.APPOINTMENTS');
+        pushDoughnut('act', 'CHART.ACTIVITY', raw.activitySnapshot, l => this.activityLabel(l));
+    }
+
+    // Cap at 3 charts
+    this.chartViews = views.slice(0, 3);
+  }
+
+  private lineData(series: ChartSeries, datasetLabelKey: string): any {
+    const labels = series.labels.map(l => this.formatMonthLabel(l));
+    return {
+      labels,
+      datasets: [
+        {
+          label: this.t(datasetLabelKey),
+          data: series.values.map(v => Number(v) || 0),
+          fill: true,
+          tension: 0.35,
+          borderColor: '#0d9488',
+          backgroundColor: 'rgba(13, 148, 136, 0.15)',
+          pointBackgroundColor: '#0d9488',
+          pointRadius: 4
+        }
+      ]
+    };
+  }
+
+  private barData(series: ChartSeries, datasetLabelKey: string): any {
+    const labels = series.labels.map(l => {
+      if (/^\d{4}-\d{2}$/.test(l)) {
+        return this.formatMonthLabel(l);
+      }
+      return this.activityLabel(l) || this.roleLabel(l) || l;
+    });
+    const palette = this.palette(labels.length);
+    return {
+      labels,
+      datasets: [
+        {
+          label: this.t(datasetLabelKey),
+          data: series.values.map(v => Number(v) || 0),
+          backgroundColor: palette,
+          borderRadius: 6,
+          maxBarThickness: 42
+        }
+      ]
+    };
+  }
+
+  private doughnutData(series: ChartSeries, labelMap?: (label: string) => string): any {
+    const labels = series.labels.map(l => (labelMap ? labelMap(l) : l));
+    const values = series.values.map(v => Number(v) || 0);
+    return {
+      labels,
+      datasets: [
+        {
+          data: values,
+          backgroundColor: this.palette(labels.length),
+          borderWidth: 0,
+          hoverOffset: 6
+        }
+      ]
+    };
+  }
+
+  private cartesianOptions(): any {
+    const dark = this.theme.isDark;
+    const tick = dark ? '#94a3b8' : '#64748b';
+    const grid = dark ? 'rgba(148, 163, 184, 0.15)' : 'rgba(148, 163, 184, 0.25)';
+    return {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: {
+          labels: { color: tick, boxWidth: 12, font: { size: 11 } }
+        }
+      },
+      scales: {
+        x: {
+          ticks: { color: tick, maxRotation: 0, autoSkip: true },
+          grid: { color: grid }
+        },
+        y: {
+          beginAtZero: true,
+          ticks: { color: tick, precision: 0 },
+          grid: { color: grid }
+        }
+      }
+    };
+  }
+
+  private doughnutOptions(): any {
+    const dark = this.theme.isDark;
+    const tick = dark ? '#94a3b8' : '#64748b';
+    return {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: {
+          position: 'bottom',
+          labels: { color: tick, boxWidth: 12, font: { size: 11 }, padding: 12 }
+        }
+      }
+    };
+  }
+
+  private palette(n: number): string[] {
+    const base = [
+      '#0d9488',
+      '#0284c7',
+      '#7c3aed',
+      '#ea580c',
+      '#16a34a',
+      '#db2777',
+      '#ca8a04',
+      '#475569'
+    ];
+    const out: string[] = [];
+    for (let i = 0; i < n; i++) {
+      out.push(base[i % base.length]);
+    }
+    return out;
+  }
+
+  private formatMonthLabel(ym: string): string {
+    if (!/^\d{4}-\d{2}$/.test(ym)) {
+      return ym;
+    }
+    const [y, m] = ym.split('-').map(Number);
+    const locale = this.languageService.currentLang === 'en' ? 'en-GB' : 'fr-MA';
+    try {
+      return new Intl.DateTimeFormat(locale, { month: 'short', year: '2-digit' }).format(
+        new Date(y, m - 1, 1)
+      );
+    } catch {
+      return ym;
+    }
+  }
+
+  private roleLabel(code: string): string {
+    const key = `ROLE.${code}`;
+    const translated = this.t(key);
+    return translated === key ? code : translated;
+  }
+
+  private activityLabel(code: string): string {
+    const map: Record<string, string> = {
+      APPOINTMENTS: 'KPI.APPOINTMENTS',
+      PRESCRIPTIONS: 'KPI.PRESCRIPTIONS',
+      REPORTS: 'KPI.REPORTS',
+      TESTS: 'KPI.TESTS',
+      BILLS: 'KPI.BILLS',
+      MEDICINES: 'KPI.MEDICINES',
+      LOW_STOCK: 'KPI.LOW_STOCK',
+      PATIENTS: 'KPI.PATIENTS',
+      DOCTORS: 'KPI.DOCTORS',
+      REVENUE_UNITS: 'KPI.REVENUE'
+    };
+    const key = map[code];
+    return key ? this.t(key) : code;
+  }
+
+  private stockLabel(code: string): string {
+    if (code === 'OK') {
+      return this.t('CHART.STOCK_OK');
+    }
+    if (code === 'LOW') {
+      return this.t('KPI.LOW_STOCK');
+    }
+    return code;
+  }
+
+  /** Lightweight resolve via LanguageService (same source as pipe t). */
+  private t(key: string): string {
+    return this.languageService.instant(key);
   }
 
   go(path?: string): void {
@@ -207,10 +519,12 @@ function c(
 
 function formatMad(n: number): string {
   try {
-    return new Intl.NumberFormat('fr-MA', {
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0
-    }).format(n || 0) + ' MAD';
+    return (
+      new Intl.NumberFormat('fr-MA', {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 0
+      }).format(n || 0) + ' MAD'
+    );
   } catch {
     return `${n || 0} MAD`;
   }

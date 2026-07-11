@@ -12,7 +12,6 @@ import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/bills")
-@CrossOrigin(origins = "*")
 public class BillController {
 
     @Autowired

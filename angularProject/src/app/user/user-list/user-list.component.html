@@ -1,70 +1,214 @@
-<div class="container mt-5">
-  <div class="row">
-    <div class="col-12">
-      <h2 class="mb-4">{{ 'USER.LIST' | t }}</h2>
+<div class="users-page">
+  <div class="page-header d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+    <div>
+      <h1 class="page-title mb-1">{{ 'USER.LIST' | t }}</h1>
+      <p class="text-muted mb-0 small">{{ 'USER.LIST_HINT' | t }}</p>
+    </div>
+    <p-button
+      type="button"
+      icon="pi pi-plus"
+      [label]="'USER.ADD' | t"
+      (onClick)="openCreate()"
+    />
+  </div>
 
-      <div>
-        <div class="mb-4">
-          <input
-            type="text"
-            [(ngModel)]="searchTerm"
-            [placeholder]="'USER.SEARCH_ROLE' | t"
-            class="form-control"
-            style="width: 300px; display: inline-block"
-          />
-        </div>
-        <div class="mb-4">
-          <input
-            type="text"
-            [(ngModel)]="nameSearchTerm"
-            [placeholder]="'USER.SEARCH_NAME' | t"
-            class="form-control"
-            style="width: 300px; display: inline-block"
-          />
-        </div>
-      </div>
+  <!-- Toolbar: search + role filter -->
+  <div class="atlas-card users-toolbar mb-3">
+    <div class="toolbar-row">
+      <span class="p-input-icon-left search-wrap">
+        <i class="pi pi-search"></i>
+        <input
+          pInputText
+          type="search"
+          class="w-100"
+          [(ngModel)]="globalFilter"
+          [placeholder]="'USER.SEARCH_PLACEHOLDER' | t"
+          autocomplete="off"
+        />
+      </span>
 
-      <table class="table table-striped">
-        <thead class="thead-dark">
-          <tr>
-            <th>{{ 'USER.ID' | t }}</th>
-            <th>{{ 'USER.NAME' | t }}</th>
-            <th>{{ 'USER.EMAIL' | t }}</th>
-            <th>{{ 'USER.ROLE' | t }}</th>
-            <th>{{ 'USER.ACTIONS' | t }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr *ngFor="let user of paginatedUsers()">
-            <td>{{ user.id }}</td>
-            <td>{{ user.name }}</td>
-            <td>{{ user.email }}</td>
-            <td>{{ user.role }}</td>
-            <td>
-              <button class="btn btn-primary btn-sm mr-2" (click)="editUser(user.id)">
-                {{ 'USER.EDIT' | t }}
-              </button>
-              <button class="btn btn-danger btn-sm" (click)="deleteUser(user.id)">
-                {{ 'USER.DELETE' | t }}
-              </button>
-            </td>
-          </tr>
-        </tbody>
-      </table>
+      <p-select
+        [options]="roleOptions"
+        [(ngModel)]="roleFilter"
+        optionValue="value"
+        [placeholder]="'USER.FILTER_ROLE' | t"
+        [showClear]="true"
+        styleClass="role-filter"
+        [style]="{ minWidth: '11rem' }"
+      >
+        <ng-template pTemplate="selectedItem" let-opt>
+          <span *ngIf="opt">{{ opt.labelKey | t }}</span>
+        </ng-template>
+        <ng-template pTemplate="item" let-opt>
+          <span>{{ opt.labelKey | t }}</span>
+        </ng-template>
+      </p-select>
 
-      <nav aria-label="Page navigation">
-        <ul class="pagination justify-content-center">
-          <li class="page-item" [class.disabled]="currentPage === 1">
-            <a class="page-link" (click)="changePage(currentPage - 1)">{{ 'USER.PREV' | t }}</a>
-          </li>
-          <li class="page-item" *ngFor="let page of totalPages()" [class.active]="page === currentPage">
-            <a class="page-link" (click)="changePage(page)">{{ page }}</a>
-          </li>
-          <li class="page-item" [class.disabled]="currentPage === totalPages().length">
-            <a class="page-link" (click)="changePage(currentPage + 1)">{{ 'USER.NEXT' | t }}</a>
-          </li>
-        </ul>
-      </nav>
+      <p-button
+        type="button"
+        [text]="true"
+        icon="pi pi-filter-slash"
+        [label]="'USER.CLEAR_FILTERS' | t"
+        (onClick)="clearFilters()"
+        [disabled]="!globalFilter && !roleFilter"
+      />
+
+      <p-button
+        type="button"
+        [outlined]="true"
+        icon="pi pi-refresh"
+        [label]="'KPI.REFRESH' | t"
+        (onClick)="loadUsers()"
+        [loading]="loading"
+      />
     </div>
   </div>
+
+  <div class="alert alert-danger" *ngIf="!loading && error">{{ error }}</div>
+
+  <!-- Loading skeleton -->
+  <div class="atlas-card p-3" *ngIf="loading">
+    <app-skeleton [lines]="8"></app-skeleton>
+  </div>
+
+  <!-- Table -->
+  <div class="atlas-card table-card" *ngIf="!loading && !error">
+    <p-table
+      #dt
+      [value]="filteredUsers"
+      [paginator]="true"
+      [rows]="10"
+      [rowsPerPageOptions]="rowsPerPageOptions"
+      [showCurrentPageReport]="true"
+      [currentPageReportTemplate]="'USER.PAGE_REPORT' | t"
+      [sortField]="'name'"
+      [sortOrder]="1"
+      dataKey="id"
+      styleClass="p-datatable-sm p-datatable-striped users-table"
+      [tableStyle]="{ 'min-width': '56rem' }"
+      [rowHover]="true"
+    >
+      <ng-template pTemplate="header">
+        <tr>
+          <th pSortableColumn="id" style="width: 5rem">
+            {{ 'USER.ID' | t }} <p-sortIcon field="id" />
+          </th>
+          <th pSortableColumn="name">
+            {{ 'USER.NAME' | t }} <p-sortIcon field="name" />
+          </th>
+          <th pSortableColumn="email">
+            {{ 'USER.EMAIL' | t }} <p-sortIcon field="email" />
+          </th>
+          <th pSortableColumn="role" style="width: 10rem">
+            {{ 'USER.ROLE' | t }} <p-sortIcon field="role" />
+          </th>
+          <th style="width: 8rem">{{ 'USER.STATUS' | t }}</th>
+          <th pSortableColumn="cell" style="width: 10rem">
+            {{ 'USER.PHONE' | t }} <p-sortIcon field="cell" />
+          </th>
+          <th style="width: 9rem; text-align: right">{{ 'USER.ACTIONS' | t }}</th>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="body" let-user>
+        <tr>
+          <td>{{ user.id }}</td>
+          <td>
+            <div class="user-cell">
+              <p-avatar
+                [label]="(user.name || 'U').charAt(0).toUpperCase()"
+                shape="circle"
+                styleClass="user-avatar"
+                size="normal"
+              />
+              <span class="user-name">{{ user.name }}</span>
+            </div>
+          </td>
+          <td>{{ user.email }}</td>
+          <td>
+            <p-tag
+              [value]="roleLabelKey(user.role) | t"
+              [severity]="roleSeverity(user.role)"
+            />
+          </td>
+          <td>
+            <p-tag
+              [value]="statusLabelKey(user) | t"
+              [severity]="statusSeverity(user)"
+              [rounded]="true"
+            />
+          </td>
+          <td>{{ user.cell || '—' }}</td>
+          <td class="actions-cell">
+            <p-button
+              type="button"
+              [text]="true"
+              [rounded]="true"
+              icon="pi pi-pencil"
+              (onClick)="openEdit(user)"
+              [pTooltip]="'USER.EDIT' | t"
+              tooltipPosition="top"
+            />
+            <p-button
+              type="button"
+              [text]="true"
+              [rounded]="true"
+              severity="danger"
+              icon="pi pi-trash"
+              (onClick)="confirmDelete(user)"
+              [pTooltip]="'USER.DELETE' | t"
+              tooltipPosition="top"
+            />
+          </td>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="emptymessage">
+        <tr>
+          <td colspan="7">
+            <div class="empty-state">
+              <i class="pi pi-users empty-icon"></i>
+              <h3>{{ 'USER.EMPTY_TITLE' | t }}</h3>
+              <p class="text-muted">{{ 'USER.EMPTY_HINT' | t }}</p>
+              <p-button
+                type="button"
+                icon="pi pi-plus"
+                [label]="'USER.ADD' | t"
+                (onClick)="openCreate()"
+              />
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+
+  <!-- Drawer: full user form (Phase D) -->
+  <p-drawer
+    [(visible)]="drawerOpen"
+    position="right"
+    [modal]="true"
+    [dismissible]="true"
+    [closable]="true"
+    styleClass="user-form-drawer"
+    [style]="{ width: 'min(520px, 100vw)' }"
+    (onHide)="closeDrawer()"
+  >
+    <ng-template pTemplate="header">
+      <div class="drawer-title">
+        <i class="pi" [ngClass]="editUserId ? 'pi-user-edit' : 'pi-user-plus'"></i>
+        <span>{{ (editUserId ? 'USER.EDIT' : 'USER.ADD') | t }}</span>
+      </div>
+    </ng-template>
+
+    <app-user-form
+      *ngIf="drawerOpen"
+      [embedded]="true"
+      [userId]="editUserId"
+      (saved)="onFormSaved()"
+      (cancelled)="closeDrawer()"
+    />
+  </p-drawer>
+
+  <p-confirmDialog />
 </div>

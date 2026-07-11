@@ -1,23 +1,12 @@
 <app-toast-container></app-toast-container>
 
-<!-- Authenticated shell -->
+<!-- Authenticated shell (Phase B) -->
 <ng-container *ngIf="authService.isAuthenticated$ | async">
-  <div class="app-shell">
-    <app-navbar></app-navbar>
-    <div
-      class="sidebar-backdrop"
-      [class.show]="layout.mobileOpen$ | async"
-      (click)="layout.closeMobile()"
-    ></div>
-    <app-sidebar></app-sidebar>
-    <main
-      class="app-main route-host"
-      [class.expanded]="!(layout.sidebarOpen$ | async)"
-      [@routeAnimations]="prepareRoute(authOutlet)"
-    >
+  <app-shell>
+    <div class="route-host" [@routeAnimations]="prepareRoute(authOutlet)">
       <router-outlet #authOutlet="outlet"></router-outlet>
-    </main>
-  </div>
+    </div>
+  </app-shell>
 </ng-container>
 
 <!-- Public shell -->

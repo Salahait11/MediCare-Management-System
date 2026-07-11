@@ -1,14 +1,61 @@
-<div class="container">
-  <h2>{{ 'DEPT.ADD' | t }}</h2>
-  <form (ngSubmit)="onSubmit(departmentForm)" #departmentForm="ngForm">
-    <div class="form-group">
-      <label for="departmentName">{{ 'DEPT.NAME' | t }}:</label>
-      <input type="text" id="departmentName" name="departmentName" ngModel required class="form-control">
+<div class="user-form dept-form" [class.embedded]="embedded">
+  <div class="form-page-head" *ngIf="!embedded">
+    <h1 class="page-title">{{ (id ? 'DEPT.UPDATE' : 'DEPT.ADD') | t }}</h1>
+  </div>
+
+  <div *ngIf="loading" class="p-3">
+    <app-skeleton [lines]="5"></app-skeleton>
+  </div>
+
+  <div class="alert alert-danger" *ngIf="formError && !loading">{{ formError }}</div>
+
+  <form *ngIf="!loading" #f="ngForm" (ngSubmit)="createOrUpdate(f)" class="user-form-body" novalidate>
+    <section class="form-section">
+      <h3 class="section-title">{{ 'DEPT.SECTION_INFO' | t }}</h3>
+
+      <div class="field" [class.field-invalid]="invalid(f, 'departmentName')">
+        <label for="departmentName">{{ 'DEPT.NAME' | t }} <span class="req">*</span></label>
+        <input
+          pInputText
+          id="departmentName"
+          name="departmentName"
+          class="w-100"
+          [(ngModel)]="department.departmentName"
+          required
+          minlength="2"
+        />
+        <small class="field-error" *ngIf="invalid(f, 'departmentName')">{{ 'USER.FIELD_REQUIRED' | t }}</small>
+      </div>
+
+      <div class="field" [class.field-invalid]="invalid(f, 'description')">
+        <label for="description">{{ 'DEPT.DESC' | t }} <span class="req">*</span></label>
+        <textarea
+          class="form-select w-100"
+          id="description"
+          name="description"
+          rows="4"
+          [(ngModel)]="department.description"
+          required
+          minlength="2"
+        ></textarea>
+        <small class="field-error" *ngIf="invalid(f, 'description')">{{ 'USER.FIELD_REQUIRED' | t }}</small>
+      </div>
+    </section>
+
+    <div class="form-actions">
+      <p-button
+        type="button"
+        [text]="true"
+        [label]="'COMMON.CANCEL' | t"
+        (onClick)="cancel()"
+        [disabled]="saving"
+      />
+      <p-button
+        type="submit"
+        icon="pi pi-check"
+        [label]="(id ? 'COMMON.UPDATE' : 'DEPT.ADD') | t"
+        [loading]="saving"
+      />
     </div>
-    <div class="form-group">
-      <label for="description">{{ 'DEPT.DESC' | t }}:</label>
-      <textarea id="description" name="description" ngModel required class="form-control"></textarea>
-    </div>
-    <button type="submit" [disabled]="departmentForm.invalid" class="btn btn-primary">{{ 'DEPT.ADD' | t }}</button>
   </form>
 </div>
