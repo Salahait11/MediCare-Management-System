@@ -1,14 +1,14 @@
 /* General Styles */
 body {
-    font-family: Arial, sans-serif;
-    background-color: #f4f4f4;
+    
+    background-color: var(--surface-card);
     margin: 0;
     padding: 0;
 }
 
 /* Form Container Styling */
 form {
-    background: #ffffff;
+    background: var(--surface-card)fff;
     border-radius: 8px;
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
     padding: 20px;
@@ -31,7 +31,7 @@ form {
 }
 
 .form-select:focus {
-    border-color: #007bff;
+    border-color: var(--primary-color);
     box-shadow: 0 0 5px rgba(0, 123, 255, 0.25);
 }
 
@@ -45,14 +45,14 @@ form {
 }
 
 .form-control:focus {
-    border-color: #007bff;
+    border-color: var(--primary-color);
     box-shadow: 0 0 5px rgba(0, 123, 255, 0.25);
 }
 
 /* Form Button Styling */
 .btn {
-    background-color: #007bff;
-    color: #fff;
+    background-color: var(--primary-color);
+    color: var(--surface-card);
     border: none;
     border-radius: 6px;
     padding: 15px;
@@ -62,7 +62,7 @@ form {
 }
 
 .btn:hover {
-    background-color: #0056b3;
+    background-color: var(--primary-color);
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
 }
 
@@ -73,3 +73,4 @@ form {
         max-width: 100%;
     }
 }
+

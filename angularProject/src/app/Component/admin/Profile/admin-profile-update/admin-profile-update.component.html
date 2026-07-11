@@ -1,76 +1,71 @@
-<div class="main-wrapper mt-5">
-  <div class="page-wrapper">
-    <div class="content">
-      <div class="row">
-        <div class="col-md-8 offset-md-2">
-          <div class="card">
-            <div class="card-header">
-              <h4 class="card-title mb-0">{{ 'PROFILE.EDIT_ADMIN' | t }}</h4>
-            </div>
-            <div class="card-body">
-              <div class="alert alert-success" *ngIf="message">{{ message }}</div>
-              <div class="alert alert-danger" *ngIf="error">{{ error }}</div>
+<div class="crud-page mt-5">
+  <div class="page-header mb-4">
+    <h1 class="page-title">{{ 'PROFILE.EDIT_ADMIN' | t }}</h1>
+  </div>
 
-              <form (ngSubmit)="save()" #profileForm="ngForm">
-                <div class="mb-3">
-                  <label class="form-label">{{ 'PROFILE.NAME' | t }}</label>
-                  <input class="form-control" name="name" [(ngModel)]="user.name" required />
-                </div>
-                <div class="mb-3">
-                  <label class="form-label">{{ 'PROFILE.EMAIL' | t }}</label>
-                  <input class="form-control" type="email" name="email" [(ngModel)]="user.email" required />
-                </div>
-                <div class="mb-3">
-                  <label class="form-label">{{ 'PROFILE.PHONE_212' | t }}</label>
-                  <input class="form-control" type="tel" name="cell" [(ngModel)]="user.cell" placeholder="+212 6XX-XXXXXX" />
-                </div>
-                <div class="mb-3">
-                  <label class="form-label">{{ 'PROFILE.CIN' | t }}</label>
-                  <input class="form-control" type="text" name="cin" [(ngModel)]="user.cin" placeholder="AB123456" />
-                </div>
-                <div class="mb-3">
-                  <label class="form-label">{{ 'PROFILE.AMO_OPT' | t }}</label>
-                  <input class="form-control" type="text" name="amoNumber" [(ngModel)]="user.amoNumber" />
-                </div>
-                <div class="mb-3">
-                  <label class="form-label">{{ 'PROFILE.AGE' | t }}</label>
-                  <input class="form-control" type="number" name="age" [(ngModel)]="user.age" />
-                </div>
-                <div class="mb-3">
-                  <label class="form-label">{{ 'PROFILE.GENDER' | t }}</label>
-                  <input class="form-control" name="gender" [(ngModel)]="user.gender" />
-                </div>
-                <div class="mb-3">
-                  <label class="form-label">{{ 'PROFILE.ADDRESS' | t }}</label>
-                  <input class="form-control" name="address" [(ngModel)]="user.address" placeholder="Casablanca, Maroc" />
-                </div>
-                <div class="mb-3">
-                  <label class="form-label">{{ 'PROFILE.LANG_PREF' | t }}</label>
-                  <select class="form-control" name="preferredLanguage" [(ngModel)]="user.preferredLanguage">
-                    <option value="fr">{{ 'SETTINGS.LANG_FR' | t }}</option>
-                    <option value="en">{{ 'SETTINGS.LANG_EN' | t }}</option>
-                  </select>
-                </div>
-                <div class="mb-3">
-                  <label class="form-label">{{ 'PROFILE.NEW_PASSWORD' | t }}</label>
-                  <input
-                    class="form-control"
-                    type="password"
-                    name="password"
-                    [(ngModel)]="user.password"
-                    [placeholder]="'PROFILE.PASSWORD_HINT' | t"
-                  />
-                </div>
+  <div class="atlas-card p-4 mx-auto" style="max-width: 600px;">
+    <p-message severity="success" [text]="message" styleClass="w-100 mb-3" *ngIf="message"></p-message>
+    <p-message severity="error" [text]="error || ''" styleClass="w-100 mb-3" *ngIf="error"></p-message>
 
-                <button class="btn btn-primary me-2" type="submit" [disabled]="saving || profileForm.invalid">
-                  {{ saving ? ('PROFILE.SAVING' | t) : ('PROFILE.SAVE' | t) }}
-                </button>
-                <a routerLink="/adminprofile" class="btn btn-secondary">{{ 'COMMON.CANCEL' | t }}</a>
-              </form>
-            </div>
-          </div>
+    <form (ngSubmit)="save()" #profileForm="ngForm" class="user-form-body">
+      <section class="form-section">
+        <div class="field">
+          <label>{{ 'PROFILE.NAME' | t }}</label>
+          <input pInputText class="w-100" name="name" [(ngModel)]="user.name" required />
         </div>
+        <div class="field">
+          <label>{{ 'PROFILE.EMAIL' | t }}</label>
+          <input pInputText class="w-100" type="email" name="email" [(ngModel)]="user.email" required />
+        </div>
+        <div class="field">
+          <label>{{ 'PROFILE.PHONE_212' | t }}</label>
+          <input pInputText class="w-100" type="tel" name="cell" [(ngModel)]="user.cell" placeholder="+212 6XX-XXXXXX" />
+        </div>
+        <div class="field">
+          <label>{{ 'PROFILE.CIN' | t }}</label>
+          <input pInputText class="w-100" type="text" name="cin" [(ngModel)]="user.cin" placeholder="AB123456" />
+        </div>
+        <div class="field">
+          <label>{{ 'PROFILE.AMO_OPT' | t }}</label>
+          <input pInputText class="w-100" type="text" name="amoNumber" [(ngModel)]="user.amoNumber" />
+        </div>
+        <div class="field">
+          <label>{{ 'PROFILE.AGE' | t }}</label>
+          <input pInputText class="w-100" type="number" name="age" [(ngModel)]="user.age" />
+        </div>
+        <div class="field">
+          <label>{{ 'PROFILE.GENDER' | t }}</label>
+          <input pInputText class="w-100" name="gender" [(ngModel)]="user.gender" />
+        </div>
+        <div class="field">
+          <label>{{ 'PROFILE.ADDRESS' | t }}</label>
+          <input pInputText class="w-100" name="address" [(ngModel)]="user.address" placeholder="Casablanca, Maroc" />
+        </div>
+        <div class="field">
+          <label>{{ 'PROFILE.LANG_PREF' | t }}</label>
+          <select pInputText class="w-100" name="preferredLanguage" [(ngModel)]="user.preferredLanguage">
+            <option value="fr">{{ 'SETTINGS.LANG_FR' | t }}</option>
+            <option value="en">{{ 'SETTINGS.LANG_EN' | t }}</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>{{ 'PROFILE.NEW_PASSWORD' | t }}</label>
+          <input
+            pInputText class="w-100"
+            type="password"
+            name="password"
+            [(ngModel)]="user.password"
+            [placeholder]="'PROFILE.PASSWORD_HINT' | t"
+          />
+        </div>
+      </section>
+
+      <div class="form-actions mt-4">
+        <p-button type="button" [text]="true" [label]="'COMMON.CANCEL' | t" routerLink="/adminprofile" [disabled]="saving"></p-button>
+        <p-button type="submit" icon="pi pi-check" [label]="saving ? ('PROFILE.SAVING' | t) : ('PROFILE.SAVE' | t)" [loading]="saving" [disabled]="profileForm.invalid"></p-button>
       </div>
-    </div>
+    </form>
   </div>
 </div>
+
+

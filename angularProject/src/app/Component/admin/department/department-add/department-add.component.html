@@ -7,7 +7,7 @@
     <app-skeleton [lines]="5"></app-skeleton>
   </div>
 
-  <div class="alert alert-danger" *ngIf="formError && !loading">{{ formError }}</div>
+  <p-message severity="error" [text]="formError || ''" styleClass="w-100 mb-3" *ngIf="formError && !loading"></p-message>
 
   <form *ngIf="!loading" #f="ngForm" (ngSubmit)="createOrUpdate(f)" class="user-form-body" novalidate>
     <section class="form-section">
@@ -30,7 +30,7 @@
       <div class="field" [class.field-invalid]="invalid(f, 'description')">
         <label for="description">{{ 'DEPT.DESC' | t }} <span class="req">*</span></label>
         <textarea
-          class="form-select w-100"
+          pInputText class="w-100"
           id="description"
           name="description"
           rows="4"
@@ -59,3 +59,5 @@
     </div>
   </form>
 </div>
+
+

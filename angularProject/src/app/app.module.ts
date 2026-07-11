@@ -90,6 +90,8 @@ import { SelectModule } from 'primeng/select';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ToolbarModule } from 'primeng/toolbar';
 import { DialogModule } from 'primeng/dialog';
+import { MessageModule } from 'primeng/message';
+import { TextareaModule } from 'primeng/textarea';
 
 @NgModule({
   declarations: [
@@ -175,7 +177,9 @@ import { DialogModule } from 'primeng/dialog';
     SelectModule,
     ConfirmDialogModule,
     ToolbarModule,
-    DialogModule
+    DialogModule,
+    MessageModule,
+    TextareaModule
   ],
   providers: [
     // withInterceptorsFromDi() is required so HTTP_INTERCEPTORS (AuthInterceptor) actually run

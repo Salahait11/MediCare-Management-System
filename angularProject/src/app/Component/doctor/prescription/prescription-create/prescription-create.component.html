@@ -4,7 +4,7 @@
     <!-- Select Patient -->
     <div class="form-group">
         <label for="patient">{{ 'RX.SELECT_PATIENT' | t }}:</label>
-        <select class="form-control" [(ngModel)]="selectedUser" (change)="onUserSelect()">
+        <select pInputText class="w-100" [(ngModel)]="selectedUser" (change)="onUserSelect()">
             <option *ngFor="let patient of patients" [value]="patient">
                 {{ patient.name }}
             </option>
@@ -23,7 +23,7 @@
     <!-- Select Medicines -->
     <div class="form-group">
         <label for="medicines">{{ 'RX.SELECT_MEDICINES' | t }}:</label>
-        <select class="form-control" [(ngModel)]="selectedMedicine" (change)="onMedicineSelect()">
+        <select pInputText class="w-100" [(ngModel)]="selectedMedicine" (change)="onMedicineSelect()">
             <option *ngFor="let medicine of medicines" [ngValue]="medicine">
                 {{ medicine.medicineName }}
             </option>
@@ -43,7 +43,7 @@
     <!-- Select Tests -->
     <div class="form-group">
         <label for="tests">{{ 'RX.SELECT_TESTS' | t }}:</label>
-        <select class="form-control" [(ngModel)]="selectedTest" (change)="onTestSelect()">
+        <select pInputText class="w-100" [(ngModel)]="selectedTest" (change)="onTestSelect()">
             <option *ngFor="let test of tests" [ngValue]="test">
                 {{ test.testName }}
             </option>
@@ -68,9 +68,10 @@
     <!-- Notes -->
     <div class="form-group">
         <label for="notes">{{ 'RX.NOTES' | t }}:</label>
-        <textarea class="form-control" [(ngModel)]="prescription.notes"></textarea>
+        <textarea pInputText class="w-100" [(ngModel)]="prescription.notes"></textarea>
     </div>
 
     <!-- Create Prescription Button -->
     <button class="btn btn-primary" (click)="createPrescription(prescription)">{{ 'RX.CREATE' | t }}</button>
 </div>
+

@@ -431,13 +431,13 @@ export class DashboardComponent implements OnInit, OnDestroy {
   private palette(n: number): string[] {
     const base = [
       '#0d9488',
-      '#0284c7',
-      '#7c3aed',
-      '#ea580c',
-      '#16a34a',
-      '#db2777',
-      '#ca8a04',
-      '#475569'
+      '#2dd4bf',
+      '#0f766e',
+      '#5eead4',
+      '#115e59',
+      '#99f6e4',
+      '#134e4a',
+      '#14b8a6'
     ];
     const out: string[] = [];
     for (let i = 0; i < n; i++) {

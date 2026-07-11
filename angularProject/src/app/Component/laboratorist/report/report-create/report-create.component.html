@@ -3,21 +3,21 @@
     <h1 class="page-title">{{ (id ? 'LAB.UPDATE' : 'LAB.CREATE') | t }}</h1>
   </div>
   <div *ngIf="loading" class="p-3"><app-skeleton [lines]="6"></app-skeleton></div>
-  <div class="alert alert-danger" *ngIf="formError && !loading">{{ formError }}</div>
+  <p-message severity="error" [text]="formError || ''" styleClass="w-100 mb-3" *ngIf="formError && !loading"></p-message>
 
   <form *ngIf="!loading" #f="ngForm" (ngSubmit)="createOrUpdate(f)" novalidate>
     <section class="form-section">
       <h3 class="section-title">{{ 'LAB.PATIENT_DETAILS' | t }}</h3>
       <div class="field">
         <label>{{ 'LAB.SELECT_PATIENT' | t }} <span class="req">*</span></label>
-        <select class="form-select w-100" name="patient" [(ngModel)]="selectedPatientId" required>
+        <select pInputText class="w-100" name="patient" [(ngModel)]="selectedPatientId" required>
           <option [ngValue]="null" disabled>—</option>
           <option *ngFor="let u of patients" [ngValue]="u.id">{{ u.name }} ({{ u.email }})</option>
         </select>
       </div>
       <div class="field">
         <label>{{ 'LAB.SELECT_TEST' | t }} <span class="req">*</span></label>
-        <select class="form-select w-100" name="test" [(ngModel)]="selectedTestId" (ngModelChange)="onTestChange()" required>
+        <select pInputText class="w-100" name="test" [(ngModel)]="selectedTestId" (ngModelChange)="onTestChange()" required>
           <option [ngValue]="null" disabled>—</option>
           <option *ngFor="let t of tests" [ngValue]="t.id">{{ t.testName }}</option>
         </select>
@@ -28,7 +28,7 @@
       </div>
       <div class="field">
         <label>{{ 'LAB.STANDARD_RESULT' | t }}</label>
-        <select class="form-select w-100" name="reportResult" [(ngModel)]="reportResult">
+        <select pInputText class="w-100" name="reportResult" [(ngModel)]="reportResult">
           <option value="">—</option>
           <option *ngFor="let r of reportResults" [value]="r">{{ r }}</option>
         </select>
@@ -43,7 +43,7 @@
       </div>
       <div class="field">
         <label>{{ 'LAB.INTERPRETATION' | t }}</label>
-        <textarea class="form-select w-100" name="interpretation" rows="3" [(ngModel)]="interpretation"></textarea>
+        <textarea pInputTextarea class="w-100" name="interpretation" rows="3" [(ngModel)]="interpretation"></textarea>
       </div>
     </section>
     <div class="form-actions">
@@ -52,3 +52,5 @@
     </div>
   </form>
 </div>
+
+

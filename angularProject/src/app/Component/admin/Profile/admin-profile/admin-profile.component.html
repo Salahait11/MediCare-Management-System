@@ -1,62 +1,66 @@
-<div class="main-wrapper mt-5">
-  <div class="page-wrapper">
-    <div class="content">
-      <div class="row">
-        <div class="col-md-8 offset-md-2">
-          <div class="card" *ngIf="user; else noUser">
-            <div class="card-body text-center">
-              <img
-                class="rounded-circle mb-3"
-                [src]="user.image || 'assets/img/user.jpg'"
-                alt="Avatar"
-                width="120"
-                height="120"
-                style="object-fit: cover"
-              />
-              <h3>{{ user.name }}</h3>
-              <p class="text-muted mb-4">{{ user.role }}</p>
+<div class="crud-page profile-page mt-5">
+  <div class="page-header d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+    <div>
+      <h1 class="page-title mb-1">{{ 'PROFILE.TITLE' | t }}</h1>
+      <p class="text-muted mb-0 small">Admin Profile</p>
+    </div>
+    <div class="d-flex gap-2">
+      <p-button type="button" routerLink="/welcome" icon="pi pi-arrow-left" [label]="'PROFILE.BACK' | t" [outlined]="true"></p-button>
+      <p-button type="button" routerLink="/adminprofileedit" icon="pi pi-pencil" [label]="'PROFILE.EDIT' | t"></p-button>
+    </div>
+  </div>
 
-              <ul class="list-group list-group-flush text-start">
-                <li class="list-group-item">
-                  <strong>{{ 'PROFILE.EMAIL' | t }}:</strong> {{ user.email }}
-                </li>
-                <li class="list-group-item">
-                  <strong>{{ 'PROFILE.PHONE' | t }}:</strong> {{ user.cell || '—' }}
-                </li>
-                <li class="list-group-item">
-                  <strong>{{ 'PROFILE.CIN' | t }}:</strong> {{ user.cin || '—' }}
-                </li>
-                <li class="list-group-item">
-                  <strong>{{ 'PROFILE.AMO' | t }}:</strong> {{ user.amoNumber || '—' }}
-                </li>
-                <li class="list-group-item">
-                  <strong>{{ 'PROFILE.AGE' | t }}:</strong> {{ user.age || '—' }}
-                </li>
-                <li class="list-group-item">
-                  <strong>{{ 'PROFILE.GENDER' | t }}:</strong> {{ user.gender || '—' }}
-                </li>
-                <li class="list-group-item">
-                  <strong>{{ 'PROFILE.ADDRESS' | t }}:</strong> {{ user.address || '—' }}
-                </li>
-                <li class="list-group-item">
-                  <strong>{{ 'PROFILE.LANG' | t }}:</strong> {{ user.preferredLanguage || 'fr' }}
-                </li>
-              </ul>
+  <div class="atlas-card profile-card" *ngIf="user; else noUser">
+    <div class="profile-hero">
+      <p-avatar
+        [image]="user.image || 'assets/img/user.jpg'"
+        shape="circle"
+        size="xlarge"
+        styleClass="profile-avatar"
+      />
+      <div class="profile-hero-text">
+        <h2 class="profile-name">{{ user.name || '—' }}</h2>
+        <p-tag [value]="user.role || 'ADMIN'" severity="info" [rounded]="true" />
+      </div>
+    </div>
 
-              <div class="mt-4">
-                <a routerLink="/adminprofileedit" class="btn btn-primary me-2">{{ 'PROFILE.EDIT' | t }}</a>
-                <a routerLink="/welcome" class="btn btn-secondary">{{ 'PROFILE.BACK' | t }}</a>
-              </div>
-            </div>
-          </div>
-
-          <ng-template #noUser>
-            <div class="alert alert-warning">
-              <a routerLink="/login">{{ 'NAV.LOGIN' | t }}</a>
-            </div>
-          </ng-template>
-        </div>
+    <div class="profile-grid">
+      <div class="profile-field">
+        <span class="field-label">{{ 'PROFILE.EMAIL' | t }}</span>
+        <span class="field-value">{{ user.email || '—' }}</span>
+      </div>
+      <div class="profile-field">
+        <span class="field-label">{{ 'PROFILE.PHONE' | t }}</span>
+        <span class="field-value">{{ user.cell || '—' }}</span>
+      </div>
+      <div class="profile-field">
+        <span class="field-label">{{ 'PROFILE.CIN' | t }}</span>
+        <span class="field-value">{{ user.cin || '—' }}</span>
+      </div>
+      <div class="profile-field">
+        <span class="field-label">{{ 'PROFILE.AMO' | t }}</span>
+        <span class="field-value">{{ user.amoNumber || '—' }}</span>
+      </div>
+      <div class="profile-field">
+        <span class="field-label">{{ 'PROFILE.AGE' | t }}</span>
+        <span class="field-value">{{ user.age || '—' }}</span>
+      </div>
+      <div class="profile-field">
+        <span class="field-label">{{ 'PROFILE.GENDER' | t }}</span>
+        <span class="field-value">{{ user.gender || '—' }}</span>
+      </div>
+      <div class="profile-field profile-field-wide">
+        <span class="field-label">{{ 'PROFILE.ADDRESS' | t }}</span>
+        <span class="field-value">{{ user.address || '—' }}</span>
+      </div>
+      <div class="profile-field">
+        <span class="field-label">{{ 'PROFILE.LANG' | t }}</span>
+        <span class="field-value">{{ user.preferredLanguage || 'fr' }}</span>
       </div>
     </div>
   </div>
+
+  <ng-template #noUser>
+    <p-message severity="warn" [text]="'NAV.LOGIN' | t" styleClass="w-100"></p-message>
+  </ng-template>
 </div>

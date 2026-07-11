@@ -3,9 +3,9 @@
   position: relative;
   min-height: 100vh;
   overflow: hidden;
-  background: var(--atlas-bg);
-  color: var(--atlas-text);
-  font-family: var(--atlas-font);
+  background: var(--surface-card);
+  color: var(--text-color);
+  
 }
 
 .auth-bg {
@@ -63,37 +63,37 @@
   align-items: center;
   gap: 0.65rem;
   text-decoration: none;
-  color: var(--atlas-text);
+  color: var(--text-color);
   font-weight: 700;
 }
 
 .logo-mark {
   width: 2.5rem;
   height: 2.5rem;
-  border-radius: 12px;
+  border-radius: 4px;
   display: grid;
   place-items: center;
-  background: var(--atlas-surface);
-  border: 1px solid var(--atlas-border);
+  background: var(--surface-card);
+  border: 1px solid var(--surface-border);
 }
 
 .auth-top-actions {
   display: inline-flex;
   gap: 0.35rem;
   padding: 0.25rem;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--atlas-surface) 80%, transparent);
-  border: 1px solid var(--atlas-border);
+  border-radius: 2px;
+  background: var(--surface-card);
+  border: 1px solid var(--surface-border);
 }
 
 .pill {
   border: 0;
   background: transparent;
-  color: var(--atlas-text-muted);
+  color: var(--text-color-secondary);
   min-height: 2rem;
   min-width: 2rem;
   padding: 0 0.65rem;
-  border-radius: 999px;
+  border-radius: 2px;
   font-size: 0.75rem;
   font-weight: 700;
   cursor: pointer;
@@ -101,8 +101,8 @@
 
 .pill.on,
 .pill:hover {
-  background: var(--atlas-primary);
-  color: #fff;
+  background: var(--primary-color);
+  color: var(--surface-card);
 }
 
 .auth-main {
@@ -121,13 +121,13 @@
   display: inline-flex;
   margin: 0 0 0.85rem;
   padding: 0.3rem 0.7rem;
-  border-radius: 999px;
+  border-radius: 2px;
   font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--atlas-primary-dark, #0f766e);
-  background: var(--atlas-primary-soft);
+  color: var(--primary-color);
+  background: var(--primary-50);
 }
 
 .side-title {
@@ -140,7 +140,7 @@
 
 .side-copy {
   margin: 0 0 1.25rem;
-  color: var(--atlas-text-muted);
+  color: var(--text-color-secondary);
   line-height: 1.6;
 }
 
@@ -157,24 +157,24 @@
   align-items: center;
   gap: 0.65rem;
   padding: 0.75rem 0.9rem;
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--atlas-surface) 88%, transparent);
-  border: 1px solid var(--atlas-border);
+  border-radius: 4px;
+  background: var(--surface-card);
+  border: 1px solid var(--surface-border);
   font-weight: 600;
   font-size: 0.9rem;
 }
 
 .side-list .pi {
-  color: var(--atlas-primary);
+  color: var(--primary-color);
 }
 
 .auth-card {
-  background: var(--atlas-surface);
-  border: 1px solid var(--atlas-border);
-  border-radius: 20px;
+  background: var(--surface-card);
+  border: 1px solid var(--surface-border);
+  border-radius: 4px;
   box-shadow:
-    0 1px 2px rgba(15, 23, 42, 0.04),
-    0 18px 48px rgba(15, 23, 42, 0.08);
+    0 1px 2px rgba(26, 22, 20, 0.06),
+    0 18px 48px rgba(26, 22, 20, 0.12);
   padding: 1.5rem 1.5rem 1.35rem;
   width: 100%;
 }
@@ -187,7 +187,7 @@
 
 .card-intro p {
   margin: 0 0 1.1rem;
-  color: var(--atlas-text-muted);
+  color: var(--text-color-secondary);
   font-size: 0.9rem;
 }
 
@@ -215,9 +215,9 @@
   min-height: 2.65rem;
   padding: 0.6rem 0.8rem !important;
   border-radius: 11px !important;
-  border: 1px solid var(--atlas-border) !important;
-  background: var(--atlas-surface-2) !important;
-  color: var(--atlas-text) !important;
+  border: 1px solid var(--surface-border) !important;
+  background: var(--surface-ground) !important;
+  color: var(--text-color) !important;
   font-size: 0.92rem;
 }
 
@@ -231,41 +231,41 @@
 .select:focus,
 .area:focus {
   outline: none !important;
-  border-color: var(--atlas-primary) !important;
-  box-shadow: 0 0 0 3px var(--atlas-primary-soft) !important;
-  background: var(--atlas-surface) !important;
+  border-color: var(--primary-color) !important;
+  box-shadow: 0 0 0 3px var(--primary-50) !important;
+  background: var(--surface-card) !important;
 }
 
 .field.bad input,
 .field.bad .select {
-  border-color: var(--atlas-danger) !important;
+  border-color: var(--red-500) !important;
 }
 
 .file {
   width: 100%;
   font-size: 0.85rem;
-  color: var(--atlas-text-muted);
+  color: var(--text-color-secondary);
 }
 
 .banner {
   display: flex;
   gap: 0.5rem;
   padding: 0.7rem 0.8rem;
-  border-radius: 12px;
+  border-radius: 4px;
   margin-bottom: 0.85rem;
   font-size: 0.88rem;
 }
 
 .banner.error {
-  background: color-mix(in srgb, var(--atlas-danger) 10%, var(--atlas-surface));
-  color: var(--atlas-danger);
-  border: 1px solid color-mix(in srgb, var(--atlas-danger) 25%, var(--atlas-border));
+  background: color-mix(in srgb, var(--red-500) 10%, var(--surface-card));
+  color: var(--red-500);
+  border: 1px solid color-mix(in srgb, var(--red-500) 25%, var(--surface-border));
 }
 
 .banner.ok {
-  background: color-mix(in srgb, var(--atlas-success) 12%, var(--atlas-surface));
+  background: color-mix(in srgb, var(--atlas-success) 12%, var(--surface-card));
   color: var(--atlas-success);
-  border: 1px solid color-mix(in srgb, var(--atlas-success) 25%, var(--atlas-border));
+  border: 1px solid color-mix(in srgb, var(--atlas-success) 25%, var(--surface-border));
 }
 
 .btn-auth {
@@ -273,16 +273,16 @@
   min-height: 2.9rem;
   margin-top: 0.2rem;
   border: 0;
-  border-radius: 12px;
-  background: linear-gradient(135deg, #0d9488 0%, #0f766e 100%);
-  color: #fff;
+  border-radius: 4px;
+  background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-color) 100%);
+  color: var(--surface-card);
   font-weight: 700;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
   cursor: pointer;
-  box-shadow: 0 10px 24px rgba(13, 148, 136, 0.28);
+  box-shadow: 0 10px 24px rgba(13, 92, 99, 0.4);
 }
 
 .btn-auth:disabled {
@@ -293,14 +293,14 @@
 .card-foot {
   margin-top: 1.1rem;
   padding-top: 1rem;
-  border-top: 1px solid var(--atlas-border);
+  border-top: 1px solid var(--surface-border);
   text-align: center;
-  color: var(--atlas-text-muted);
+  color: var(--text-color-secondary);
   font-size: 0.9rem;
 }
 
 .card-foot a {
-  color: var(--atlas-primary);
+  color: var(--primary-color);
   font-weight: 700;
   text-decoration: none;
 }
@@ -324,3 +324,6 @@
     display: none;
   }
 }
+
+
+

@@ -1,40 +1,79 @@
-<!-- nurse-profile.component.html -->
-<div class="main-wrapper mt-5">
-    <div class="page-wrapper">
-        <div class="row">
-            <div class="tab-pane show active" id="about-cont">
-                <div class="row">
-                    <div class="profile-container" *ngIf="profile">
-                        <img [src]="profile.avatar" src="" alt="Avatar" class="avatar">
-                        <h1>{{ profile.name }}</h1>
-                        <p>{{ profile.specialization }}</p>
-                        <ul>
-                            <li><strong>{{ 'PROFILE.PHONE' | t }}:</strong> {{ profile.phone }}</li>
-                            <li><strong>{{ 'PROFILE.EMAIL' | t }}:</strong> {{ profile.email }}</li>
-                            <li><strong>{{ 'PROFILE.BIRTHDAY' | t }}:</strong> {{ profile.birthday }}</li>
-                            <li><strong>{{ 'PROFILE.ADDRESS' | t }}:</strong> {{ profile.address }}</li>
-                            <li><strong>{{ 'PROFILE.GENDER' | t }}:</strong> {{ profile.gender }}</li>
-                            <li><strong>{{ 'PROFILE.LICENSE' | t }}:</strong> {{ profile.licenseNumber }}</li>
-                        </ul>
-
-                        <h4>{{ 'PROFILE.EDUCATION' | t }}</h4>
-                        <ul>
-                            <li *ngFor="let edu of profile.education">
-                                {{ edu.degree }} {{ 'PROFILE.FROM' | t }} {{ edu.institution }} ({{ edu.startYear }} - {{ edu.endYear }})
-                            </li>
-                        </ul>
-
-                        <h4>{{ 'PROFILE.EXPERIENCE' | t }}</h4>
-                        <ul>
-                            <li *ngFor="let exp of profile.experience">
-                                {{ exp.position }} ({{ exp.startDate }} - {{ exp.endDate }})
-                            </li>
-                        </ul>
-
-                        <button><a routerLink="/nurseprofileedit">{{ 'PROFILE.EDIT' | t }}</a></button>
-                    </div>
-                </div>
-            </div>
-        </div>
+<div class="crud-page profile-page mt-5">
+  <div class="page-header d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+    <div>
+      <h1 class="page-title mb-1">{{ 'PROFILE.TITLE' | t }}</h1>
+      <p class="text-muted mb-0 small">Nurse Profile</p>
     </div>
+    <div class="d-flex gap-2">
+      <p-button type="button" routerLink="/nurseprofileedit" icon="pi pi-pencil" [label]="'PROFILE.EDIT' | t"></p-button>
+    </div>
+  </div>
+
+  <div class="atlas-card profile-card" *ngIf="profile">
+    <div class="profile-hero">
+      <p-avatar
+        [image]="profile.avatar || 'assets/img/user.jpg'"
+        shape="circle"
+        size="xlarge"
+        styleClass="profile-avatar"
+      />
+      <div class="profile-hero-text">
+        <h2 class="profile-name">{{ profile.name || '—' }}</h2>
+        <p-tag [value]="profile.specialization || 'NURSE'" severity="info" [rounded]="true" />
+      </div>
+    </div>
+
+    <div class="profile-grid">
+      <div class="profile-field">
+        <span class="field-label">{{ 'PROFILE.EMAIL' | t }}</span>
+        <span class="field-value">{{ profile.email || '—' }}</span>
+      </div>
+      <div class="profile-field">
+        <span class="field-label">{{ 'PROFILE.PHONE' | t }}</span>
+        <span class="field-value">{{ profile.phone || '—' }}</span>
+      </div>
+      <div class="profile-field">
+        <span class="field-label">{{ 'PROFILE.BIRTHDAY' | t }}</span>
+        <span class="field-value">{{ profile.birthday || '—' }}</span>
+      </div>
+      <div class="profile-field">
+        <span class="field-label">{{ 'PROFILE.GENDER' | t }}</span>
+        <span class="field-value">{{ profile.gender || '—' }}</span>
+      </div>
+      <div class="profile-field profile-field-wide">
+        <span class="field-label">{{ 'PROFILE.ADDRESS' | t }}</span>
+        <span class="field-value">{{ profile.address || '—' }}</span>
+      </div>
+      <div class="profile-field">
+        <span class="field-label">{{ 'PROFILE.LICENSE' | t }}</span>
+        <span class="field-value">{{ profile.licenseNumber || '—' }}</span>
+      </div>
+    </div>
+
+    <hr class="my-4" />
+
+    <div class="row">
+      <div class="col-md-6 mb-4 mb-md-0">
+        <h3 class="mb-3" style="font-size: 1.1rem; font-weight: 700; color: var(--atlas-text);">{{ 'PROFILE.EDUCATION' | t }}</h3>
+        <ul class="list-group list-group-flush" *ngIf="profile.education?.length; else noEdu">
+          <li class="list-group-item bg-transparent px-0 border-bottom-0 mb-2" *ngFor="let edu of profile.education">
+            <strong>{{ edu.degree }}</strong><br />
+            <span class="text-muted" style="font-size: 0.85rem;">{{ edu.institution }} ({{ edu.startYear }} - {{ edu.endYear }})</span>
+          </li>
+        </ul>
+        <ng-template #noEdu><p class="text-muted small">—</p></ng-template>
+      </div>
+      
+      <div class="col-md-6">
+        <h3 class="mb-3" style="font-size: 1.1rem; font-weight: 700; color: var(--atlas-text);">{{ 'PROFILE.EXPERIENCE' | t }}</h3>
+        <ul class="list-group list-group-flush" *ngIf="profile.experience?.length; else noExp">
+          <li class="list-group-item bg-transparent px-0 border-bottom-0 mb-2" *ngFor="let exp of profile.experience">
+            <strong>{{ exp.position }}</strong><br />
+            <span class="text-muted" style="font-size: 0.85rem;">{{ exp.startDate }} - {{ exp.endDate }}</span>
+          </li>
+        </ul>
+        <ng-template #noExp><p class="text-muted small">—</p></ng-template>
+      </div>
+    </div>
+  </div>
 </div>

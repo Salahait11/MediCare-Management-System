@@ -26,7 +26,7 @@
     <p-button type="button" icon="pi pi-plus" [label]="'APPT.PUBLIC_BOOK_ANOTHER' | t" (onClick)="bookAnother()" />
   </div>
 
-  <div class="alert alert-danger" *ngIf="formError && !loading">{{ formError }}</div>
+  <p-message severity="error" [text]="formError || ''" styleClass="w-100 mb-3" *ngIf="formError && !loading"></p-message>
 
   <div class="atlas-card form-card" *ngIf="!loading && !(successMessage && !embedded)">
     <form #f="ngForm" (ngSubmit)="createOrUpdateAppointment(f)" class="user-form-body" novalidate>
@@ -83,7 +83,7 @@
           <div class="field" [class.field-invalid]="submitted && !timeInput && !selectedTime">
             <label for="timeInput">{{ 'APPT.TIME' | t }} <span class="req">*</span></label>
             <select
-              class="form-select w-100"
+              pInputText class="w-100"
               id="timeInput"
               name="timeInput"
               [(ngModel)]="timeInput"
@@ -126,7 +126,7 @@
           </div>
           <div class="field" [class.field-invalid]="invalid(f, 'gender')">
             <label for="gender">{{ 'APPT.GENDER' | t }} <span class="req">*</span></label>
-            <select class="form-select w-100" id="gender" name="gender" [(ngModel)]="appointmentModel.gender" required>
+            <select pInputText class="w-100" id="gender" name="gender" [(ngModel)]="appointmentModel.gender" required>
               <option *ngFor="let g of genderOptions" [value]="g.value">{{ g.labelKey | t }}</option>
             </select>
           </div>
@@ -140,7 +140,7 @@
         <div class="field">
           <label for="notes">{{ 'APPT.NOTES' | t }}</label>
           <textarea
-            class="form-select w-100"
+            pInputText class="w-100"
             id="notes"
             name="notes"
             rows="3"
@@ -153,7 +153,7 @@
         <div class="field" *ngIf="embedded && doctors.length">
           <label for="doctor">{{ 'APPT.ASSIGN_DOCTOR' | t }}</label>
           <select
-            class="form-select w-100"
+            pInputText class="w-100"
             id="doctor"
             name="doctor"
             [ngModel]="selectedDoctorId"
@@ -183,3 +183,5 @@
     </form>
   </div>
 </div>
+
+

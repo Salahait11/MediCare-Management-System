@@ -1,45 +1,45 @@
-<div class="mt-5 edit-profile-container" *ngIf="profile">
-  <div class="row">
-    <div class="col-sm-5 col-5">
-      <h4 class="page-title">{{ 'PROFILE.EDIT' | t }}</h4>
-    </div>
-    <div class="col-sm-7 col-7 text-right m-b-20">
-      <a routerLink="/nurseprofile" class="btn btn-primary btn-rounded float-end text-white m-1">
-        <i class="fa fa-arrow-left"></i>
-        <span> {{ 'PROFILE.BACK' | t }}</span>
-      </a>
-    </div>
+<div class="crud-page mt-5" *ngIf="profile">
+  <div class="page-header mb-4">
+    <h1 class="page-title">{{ 'PROFILE.EDIT' | t }}</h1>
   </div>
 
-  <form (ngSubmit)="updateProfile()">
-    <div class="form-group">
-      <label for="name">{{ 'PROFILE.NAME' | t }}</label>
-      <input id="name" [(ngModel)]="profile.name" type="text" name="name" required />
-    </div>
-    <div class="form-group">
-      <label for="specialization">{{ 'USER.NURSE_SPECIALITY' | t }}</label>
-      <input id="specialization" [(ngModel)]="profile.specialization" type="text" name="specialization" required />
-    </div>
-    <div class="form-group">
-      <label for="phone">{{ 'PROFILE.PHONE' | t }}</label>
-      <input id="phone" [(ngModel)]="profile.phone" type="text" name="phone" required />
-    </div>
-    <div class="form-group">
-      <label for="email">{{ 'PROFILE.EMAIL' | t }}</label>
-      <input id="email" [(ngModel)]="profile.email" type="email" name="email" required />
-    </div>
-    <div class="form-group">
-      <label for="birthday">{{ 'USER.BIRTHDAY' | t }}</label>
-      <input id="birthday" [(ngModel)]="profile.birthday" type="date" name="birthday" />
-    </div>
-    <div class="form-group">
-      <label for="address">{{ 'PROFILE.ADDRESS' | t }}</label>
-      <input id="address" [(ngModel)]="profile.address" type="text" name="address" />
-    </div>
-    <div class="form-group">
-      <label for="gender">{{ 'PROFILE.GENDER' | t }}</label>
-      <input id="gender" [(ngModel)]="profile.gender" type="text" name="gender" />
-    </div>
-    <button type="submit" class="btn btn-primary">{{ 'PROFILE.SAVE_CHANGES' | t }}</button>
-  </form>
+  <div class="atlas-card p-4 mx-auto" style="max-width: 600px;">
+    <form (ngSubmit)="updateProfile()" #f="ngForm" class="user-form-body">
+      <section class="form-section">
+        <div class="field">
+          <label for="name">{{ 'PROFILE.NAME' | t }} <span class="req">*</span></label>
+          <input pInputText id="name" class="w-100" [(ngModel)]="profile.name" type="text" name="name" required />
+        </div>
+        <div class="field">
+          <label for="specialization">{{ 'USER.NURSE_SPECIALITY' | t }} <span class="req">*</span></label>
+          <input pInputText id="specialization" class="w-100" [(ngModel)]="profile.specialization" type="text" name="specialization" required />
+        </div>
+        <div class="field">
+          <label for="phone">{{ 'PROFILE.PHONE' | t }} <span class="req">*</span></label>
+          <input pInputText id="phone" class="w-100" [(ngModel)]="profile.phone" type="text" name="phone" required />
+        </div>
+        <div class="field">
+          <label for="email">{{ 'PROFILE.EMAIL' | t }} <span class="req">*</span></label>
+          <input pInputText id="email" class="w-100" [(ngModel)]="profile.email" type="email" name="email" required />
+        </div>
+        <div class="field">
+          <label for="birthday">{{ 'USER.BIRTHDAY' | t }}</label>
+          <input pInputText id="birthday" class="w-100" [(ngModel)]="profile.birthday" type="date" name="birthday" />
+        </div>
+        <div class="field">
+          <label for="address">{{ 'PROFILE.ADDRESS' | t }}</label>
+          <input pInputText id="address" class="w-100" [(ngModel)]="profile.address" type="text" name="address" />
+        </div>
+        <div class="field">
+          <label for="gender">{{ 'PROFILE.GENDER' | t }}</label>
+          <input pInputText id="gender" class="w-100" [(ngModel)]="profile.gender" type="text" name="gender" />
+        </div>
+      </section>
+
+      <div class="form-actions mt-4">
+        <p-button type="button" [text]="true" [label]="'PROFILE.BACK' | t" routerLink="/nurseprofile"></p-button>
+        <p-button type="submit" icon="pi pi-check" [label]="'PROFILE.SAVE_CHANGES' | t" [disabled]="f.invalid"></p-button>
+      </div>
+    </form>
+  </div>
 </div>

@@ -23,14 +23,40 @@
 .p-datatable {
   border-radius: var(--atlas-radius);
   overflow: hidden;
+  box-shadow: var(--atlas-shadow-sm);
+  border: 1px solid var(--atlas-border);
+}
+
+.p-datatable .p-datatable-wrapper {
+  border-radius: var(--atlas-radius) var(--atlas-radius) 0 0;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .p-datatable .p-datatable-thead > tr > th {
   background: var(--atlas-surface-2);
   color: var(--atlas-text-muted);
-  font-size: 0.8rem;
+  font-size: 0.78rem;
+  font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.04em;
+  padding: 1rem;
+  border-bottom: 2px solid var(--atlas-border);
+}
+
+.p-datatable .p-datatable-tbody > tr > td {
+  padding: 0.85rem 1rem;
+  font-size: 0.95rem;
+  border-bottom: 1px solid var(--atlas-border);
+  color: var(--atlas-text);
+}
+
+.p-datatable .p-datatable-tbody > tr:last-child > td {
+  border-bottom: none;
+}
+
+.p-datatable .p-datatable-tbody > tr:hover {
+  background: rgba(13, 148, 136, 0.04) !important;
 }
 
 // Dialogs / drawers
@@ -43,6 +69,24 @@
 .p-tag {
   border-radius: 999px;
   font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+[data-theme="dark"] .p-tag.p-tag-success {
+  background-color: rgba(22, 163, 74, 0.2);
+  color: #4ade80;
+}
+[data-theme="dark"] .p-tag.p-tag-warning {
+  background-color: rgba(217, 119, 6, 0.2);
+  color: #fbbf24;
+}
+[data-theme="dark"] .p-tag.p-tag-danger {
+  background-color: rgba(220, 38, 38, 0.2);
+  color: #f87171;
+}
+[data-theme="dark"] .p-tag.p-tag-info {
+  background-color: rgba(2, 132, 199, 0.2);
+  color: #38bdf8;
 }
 
 // Inputs
@@ -51,6 +95,24 @@
 .p-textarea,
 .p-password input {
   border-radius: var(--atlas-radius-sm);
+  font-size: 0.95rem;
+  padding: 0.6rem 0.75rem;
+  transition: box-shadow 0.2s, border-color 0.2s;
+}
+
+.p-inputtext:enabled:focus,
+.p-select:not(.p-disabled).p-focus {
+  border-color: var(--atlas-primary);
+  box-shadow: 0 0 0 0.15rem var(--atlas-primary-soft);
+}
+
+/* Labels hierarchy */
+.field label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--atlas-text-muted);
+  margin-bottom: 0.35rem;
+  display: block;
 }
 
 // Toast z-index au-dessus du header

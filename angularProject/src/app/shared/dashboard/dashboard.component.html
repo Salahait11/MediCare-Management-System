@@ -23,14 +23,13 @@
 
   <app-skeleton *ngIf="loading" [lines]="6"></app-skeleton>
 
-  <div class="alert alert-danger" *ngIf="!loading && error">{{ error }}</div>
+  <p-message severity="error" [text]="error || ''" styleClass="w-100 mb-3" *ngIf="!loading && error"></p-message>
 
   <div class="kpi-grid" *ngIf="!loading && !error && cards.length">
     <button
       type="button"
-      class="kpi-card"
-      *ngFor="let card of cards"
-      [class]="'kpi-card tone-' + card.tone"
+      *ngFor="let card of cards; let i = index"
+      [class]="'kpi-card tone-' + card.tone + (i === 0 ? ' highlight' : '')"
       (click)="go(card.link)"
       [disabled]="!card.link"
     >
@@ -69,3 +68,4 @@
     </div>
   </div>
 </div>
+

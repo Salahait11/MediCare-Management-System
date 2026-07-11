@@ -1,7 +1,7 @@
 /* General styles */
 body {
-    font-family: Arial, sans-serif;
-    background-color: #f4f4f4;
+    
+    background-color: var(--surface-card);
     margin: 0;
     padding: 0;
 }
@@ -14,7 +14,7 @@ body {
 
 .head h1 {
     font-size: 2rem;
-    color: #333;
+    color: var(--text-color);
     margin: 0;
     font-weight: bold;
 }
@@ -24,7 +24,7 @@ body {
 }
 
 .head h6 a {
-    color: #007bff;
+    color: var(--primary-color);
     text-decoration: none;
 }
 
@@ -41,8 +41,8 @@ body {
 
 /* Department Header Styling */
 .dashboard .department {
-    background-color: #007bff;
-    color: #fff;
+    background-color: var(--primary-color);
+    color: var(--surface-card);
     padding: 10px;
     border-radius: 8px;
     margin-bottom: 20px;
@@ -66,7 +66,7 @@ body {
 .card {
     display: flex;
     flex-direction: row;
-    background-color: #fff;
+    background-color: var(--surface-card);
     border-radius: 8px;
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
     overflow: hidden;
@@ -113,13 +113,13 @@ body {
 
 .card-info h2 {
     font-size: 1.4rem;
-    color: #333;
+    color: var(--text-color);
     margin: 0 0 10px;
 }
 
 .card-info p {
     margin: 5px 0;
-    color: #555;
+    color: var(--text-color-secondary);
 }
 
 /* Card Buttons Styling */
@@ -133,8 +133,8 @@ body {
 
 /* Button Styling */
 .card-buttons button {
-    background-color: #007bff;
-    color: #fff;
+    background-color: var(--primary-color);
+    color: var(--surface-card);
     border: none;
     border-radius: 4px;
     padding: 10px;
@@ -143,7 +143,7 @@ body {
 }
 
 .card-buttons button:hover {
-    background-color: #0056b3;
+    background-color: var(--primary-color);
 }
 
 /* Responsive Design */

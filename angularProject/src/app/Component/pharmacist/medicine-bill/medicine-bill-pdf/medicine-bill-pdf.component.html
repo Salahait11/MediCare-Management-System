@@ -33,5 +33,6 @@
 
   <button (click)="generatePDF()" class="btn btn-success mt-3">{{ 'BILL.EXPORT_PDF' | t }}</button>
 
-  <div *ngIf="apiError" class="alert alert-danger">{{ apiError }}</div>
+  <p-message severity="error" [text]="apiError || ''" styleClass="w-100 mb-3" *ngIf="apiError"></p-message>
 </div>
+

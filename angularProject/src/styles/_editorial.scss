@@ -1,0 +1,350 @@
+// ============================================================
+// Atlas Editorial Design System (Direction C)
+// For Public External Pages (Home, Login, Register, etc.)
+// ============================================================
+
+:root {
+  // Light Theme Colors
+  --ed-paper: #F7F3EE;
+  --ed-paper-alt: #F1EBE2;
+  --ed-ink: #1A1614;
+  --ed-ink-muted: #5C5650;
+  --ed-terracotta: #B4532A;
+  --ed-terracotta-hover: #9A4522;
+  --ed-teal: #0D5C63;
+  --ed-teal-hover: #0A484E;
+  --ed-teal-soft: rgba(13, 92, 99, 0.12);
+  --ed-border: #E4DCCF;
+  --ed-border-strong: #D2C6B4;
+  --ed-surface: #FFFFFF;
+  --ed-success: #3F7856;
+  --ed-danger: #A83B32;
+
+  // Typography Scale
+  --ed-font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --ed-font-body: 'Inter', system-ui, sans-serif;
+  
+  --ed-hero-h1: clamp(2.75rem, 5vw, 4rem);
+  --ed-section-h2: clamp(1.75rem, 3vw, 2.5rem);
+  --ed-card-title: 1.5rem;
+  --ed-body-large: 1.125rem;
+  --ed-body: 1rem;
+  --ed-small: 0.875rem;
+  --ed-label: 0.8125rem;
+
+  // Spacing & Layout
+  --ed-section-gap: 6rem;
+}
+
+[data-theme="dark"] {
+  // Dark Theme Colors (Independent variables)
+  --ed-paper: #161311;
+  --ed-paper-alt: #1D1916;
+  --ed-ink: #F1EBE2;
+  --ed-ink-muted: #B8AEA0;
+  --ed-terracotta: #D97B4F;
+  --ed-terracotta-hover: #E48F68;
+  --ed-teal: #3E9BA3;
+  --ed-teal-hover: #57ADB4;
+  --ed-teal-soft: rgba(62, 155, 163, 0.15);
+  --ed-border: #332D27;
+  --ed-border-strong: #453D34;
+  --ed-surface: #1F1B18;
+  --ed-success: #6FAE85;
+  --ed-danger: #D97062;
+}
+
+/* =======================================
+   Base HTML/Body Scoping for Editorial
+   ======================================= */
+.public-route-host {
+  background: var(--ed-paper) !important;
+  color: var(--ed-ink) !important;
+  font-family: var(--ed-font-body);
+  transition: background 0.2s ease, color 0.2s ease;
+  position: relative;
+}
+
+/* Typography Classes */
+.public-route-host h1,
+.public-route-host h2,
+.public-route-host h3,
+.ed-display {
+  font-family: var(--ed-font-display);
+  color: var(--ed-ink);
+}
+
+.ed-h1 {
+  font-family: var(--ed-font-display);
+  font-size: var(--ed-hero-h1);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  font-weight: 500;
+  margin-bottom: 1.5rem;
+  color: var(--ed-ink);
+}
+
+.ed-h2 {
+  font-family: var(--ed-font-display);
+  font-size: var(--ed-section-h2);
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  font-weight: 500;
+  margin-bottom: 1.5rem;
+  color: var(--ed-ink);
+}
+
+.ed-body-large {
+  font-size: var(--ed-body-large);
+  line-height: 1.6;
+  font-weight: 400;
+  color: var(--ed-ink-muted);
+}
+
+.ed-label {
+  font-size: var(--ed-label);
+  line-height: 1.4;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--ed-ink-muted);
+}
+
+.ed-text-terracotta {
+  color: var(--ed-terracotta) !important;
+}
+
+.ed-text-teal {
+  color: var(--ed-teal) !important;
+}
+
+/* Care Mark Signature */
+.ed-care-mark {
+  display: inline-block;
+  margin-bottom: 1.5rem;
+}
+.ed-care-mark::before {
+  content: "";
+  display: block;
+  width: 40px;
+  height: 2px;
+  background: var(--ed-terracotta);
+  margin-bottom: 4px;
+}
+.ed-care-mark::after {
+  content: "";
+  display: block;
+  width: 25px;
+  height: 1px;
+  background: var(--ed-terracotta);
+}
+
+/* Components */
+.ed-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--ed-teal);
+  color: var(--ed-paper);
+  border: none;
+  padding: 0.85rem 1.75rem;
+  border-radius: 2px;
+  font-size: 1rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition: all 180ms ease-out;
+  cursor: pointer;
+}
+.ed-btn-primary:hover {
+  background: var(--ed-teal-hover);
+  color: var(--ed-paper);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px -6px rgba(13, 92, 99, 0.4);
+}
+
+.ed-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  color: var(--ed-terracotta);
+  border: 1px solid var(--ed-terracotta);
+  padding: 0.85rem 1.75rem;
+  border-radius: 2px;
+  font-size: 1rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition: all 180ms ease-out;
+  cursor: pointer;
+}
+.ed-btn-secondary:hover {
+  background: var(--ed-terracotta);
+  color: var(--ed-paper);
+  transform: translateY(-2px);
+}
+
+/* Auth / Service Cards */
+.ed-card {
+  background: var(--ed-surface);
+  border: 1px solid var(--ed-border);
+  border-left: 3px solid var(--ed-teal);
+  border-radius: 4px;
+  box-shadow: 0 24px 48px -12px rgba(26, 22, 20, 0.12), 0 4px 12px rgba(26, 22, 20, 0.06);
+  padding: 2.5rem;
+  transition: all 180ms ease-out;
+}
+[data-theme="dark"] .ed-card {
+  box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.4);
+}
+
+.ed-service-card {
+  background: transparent;
+  border-top: 1px solid var(--ed-border);
+  padding: 1.5rem 0;
+  transition: border-color 180ms ease-out;
+}
+.ed-service-card:hover {
+  border-top-color: var(--ed-terracotta);
+}
+.ed-service-card .ed-service-num {
+  font-size: var(--ed-label);
+  color: var(--ed-terracotta);
+  font-weight: 500;
+  margin-bottom: 0.5rem;
+  display: block;
+}
+
+/* Form Inputs */
+.ed-input-wrap {
+  margin-bottom: 1.25rem;
+}
+.ed-input-wrap label {
+  display: block;
+  font-size: var(--ed-label);
+  color: var(--ed-ink-muted);
+  text-transform: uppercase;
+  margin-bottom: 0.5rem;
+  font-weight: 500;
+}
+.ed-input {
+  width: 100%;
+  background: var(--ed-surface);
+  border: 1px solid var(--ed-border);
+  color: var(--ed-ink);
+  padding: 0.75rem 1rem;
+  border-radius: 2px;
+  font-family: var(--ed-font-body);
+  transition: border-color 180ms ease-out, box-shadow 180ms ease-out;
+}
+.ed-input:focus {
+  outline: none;
+  border-color: var(--ed-teal);
+  box-shadow: 0 0 0 2px rgba(13, 92, 99, 0.1);
+}
+
+/* Background Elements */
+.ed-organic-wave {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.08;
+  color: var(--ed-teal);
+  overflow: hidden;
+}
+[data-theme="dark"] .ed-organic-wave {
+  opacity: 0.10;
+}
+.ed-paper-texture {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 10;
+  opacity: 0.03;
+  background-image: url('data:image/svg+xml,%3Csvg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"%3E%3Cfilter id="noiseFilter"%3E%3CfeTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="3" stitchTiles="stitch"/%3E%3C/filter%3E%3Crect width="100%25" height="100%25" filter="url(%23noiseFilter)" opacity="0.4"/%3E%3C/svg%3E');
+}
+[data-theme="dark"] .ed-paper-texture {
+  opacity: 0.05;
+}
+
+/* Sections */
+.ed-section {
+  position: relative;
+  z-index: 1;
+  padding: var(--ed-section-gap) 0;
+}
+@media (max-width: 767.98px) {
+  .ed-section {
+    padding: 3rem 0;
+  }
+}
+
+/* Grids */
+.ed-grid-login {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 3rem;
+  align-items: center;
+}
+@media (min-width: 1024px) {
+  .ed-grid-login {
+    grid-template-columns: 7fr 5fr;
+  }
+}
+
+.ed-grid-register {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 3rem;
+  align-items: center;
+}
+@media (min-width: 1024px) {
+  .ed-grid-register {
+    grid-template-columns: 5fr 7fr;
+  }
+}
+
+.ed-grid-home-hero {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 3rem;
+  align-items: center;
+}
+@media (min-width: 1024px) {
+  .ed-grid-home-hero {
+    grid-template-columns: 8fr 4fr;
+  }
+}
+
+/* Layout overrides for mobile (content before form) */
+@media (max-width: 1023px) {
+  .ed-grid-register .ed-form-col {
+    order: 2;
+  }
+  .ed-grid-register .ed-content-col {
+    order: 1;
+  }
+}
+
+/* Footer */
+.ed-footer {
+  background: var(--ed-ink);
+  color: var(--ed-paper);
+  padding: 4rem 0 2rem;
+  position: relative;
+  z-index: 1;
+}
+.ed-footer a {
+  color: var(--ed-ink-muted);
+  transition: color 180ms ease-out;
+}
+.ed-footer a:hover {
+  color: var(--ed-terracotta);
+}
+.ed-footer .ed-care-mark::before,
+.ed-footer .ed-care-mark::after {
+  background: var(--ed-terracotta);
+}

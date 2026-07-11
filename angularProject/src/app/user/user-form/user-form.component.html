@@ -14,7 +14,7 @@
     <app-skeleton [lines]="10"></app-skeleton>
   </div>
 
-  <div class="alert alert-danger" *ngIf="formError && !loading">{{ formError }}</div>
+  <p-message severity="error" [text]="formError || ''" styleClass="w-100 mb-3" *ngIf="formError && !loading"></p-message>
 
   <form
     *ngIf="!loading"
@@ -123,7 +123,7 @@
         <div class="field" [class.field-invalid]="invalid(f, 'gender')">
           <label for="gender">{{ 'USER.GENDER' | t }} <span class="req">*</span></label>
           <select
-            class="form-select w-100"
+            pInputText class="w-100"
             id="gender"
             name="gender"
             [(ngModel)]="user.gender"
@@ -156,7 +156,7 @@
       <div class="field-grid">
         <div class="field">
           <label for="preferredLanguage">{{ 'USER.LANG' | t }}</label>
-          <select class="form-select w-100" id="preferredLanguage" name="preferredLanguage" [(ngModel)]="user.preferredLanguage">
+          <select pInputText class="w-100" id="preferredLanguage" name="preferredLanguage" [(ngModel)]="user.preferredLanguage">
             <option value="fr">Français</option>
             <option value="en">English</option>
           </select>
@@ -173,7 +173,7 @@
 
       <div class="field" [class.field-invalid]="invalid(f, 'role')">
         <label for="role">{{ 'USER.ROLE' | t }} <span class="req">*</span></label>
-        <select class="form-select w-100" id="role" name="role" [(ngModel)]="user.role" required>
+        <select pInputText class="w-100" id="role" name="role" [(ngModel)]="user.role" required>
           <option *ngFor="let option of userRoleOptions" [ngValue]="option.value">
             {{ ('ROLE.' + option.value) | t }}
           </option>
@@ -196,7 +196,7 @@
         </div>
         <div class="field">
           <label for="department">{{ 'USER.DEPARTMENT' | t }}</label>
-          <select class="form-select w-100" id="department" name="department" [(ngModel)]="user.departmentId">
+          <select pInputText class="w-100" id="department" name="department" [(ngModel)]="user.departmentId">
             <option [ngValue]="undefined">—</option>
             <option *ngFor="let department of departments" [ngValue]="department.id">
               {{ department.departmentName }}
@@ -238,3 +238,5 @@
     </div>
   </form>
 </div>
+
+

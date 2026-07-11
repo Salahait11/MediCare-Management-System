@@ -3,28 +3,29 @@
   <form (ngSubmit)="onSubmit()">
     <div class="form-group">
       <label for="medicineName">{{ 'MED.NAME' | t }}</label>
-      <input type="text" id="medicineName" [(ngModel)]="medicine.medicineName" name="medicineName" required class="form-control" />
+      <input type="text" id="medicineName" [(ngModel)]="medicine.medicineName" name="medicineName" required pInputText class="w-100" />
     </div>
     <div class="form-group">
       <label for="dosageForm">{{ 'MED.DOSAGE' | t }}</label>
-      <input type="text" id="dosageForm" [(ngModel)]="medicine.dosageForm" name="dosageForm" required class="form-control" />
+      <input type="text" id="dosageForm" [(ngModel)]="medicine.dosageForm" name="dosageForm" required pInputText class="w-100" />
     </div>
     <div class="form-group">
       <label for="instructions">{{ 'MED.INSTRUCTIONS' | t }}</label>
-      <textarea id="instructions" [(ngModel)]="medicine.instructions" name="instructions" required class="form-control"></textarea>
+      <textarea id="instructions" [(ngModel)]="medicine.instructions" name="instructions" required pInputText class="w-100"></textarea>
     </div>
     <div class="form-group">
       <label for="medicineStrength">{{ 'MED.STRENGTH' | t }}</label>
-      <input type="text" id="medicineStrength" [(ngModel)]="medicine.medicineStrength" name="medicineStrength" required class="form-control" />
+      <input type="text" id="medicineStrength" [(ngModel)]="medicine.medicineStrength" name="medicineStrength" required pInputText class="w-100" />
     </div>
     <div class="form-group">
       <label for="price">{{ 'MED.PRICE' | t }}</label>
-      <input type="number" id="price" [(ngModel)]="medicine.price" name="price" required class="form-control" />
+      <input type="number" id="price" [(ngModel)]="medicine.price" name="price" required pInputText class="w-100" />
     </div>
     <div class="form-group">
       <label for="stock">{{ 'MED.STOCK' | t }}</label>
-      <input type="number" id="stock" [(ngModel)]="medicine.stock" name="stock" required class="form-control" />
+      <input type="number" id="stock" [(ngModel)]="medicine.stock" name="stock" required pInputText class="w-100" />
     </div>
     <button type="submit" class="btn btn-primary">{{ 'MED.UPDATE' | t }}</button>
   </form>
 </div>
+

@@ -2,10 +2,9 @@
   position: sticky;
   top: 0;
   z-index: 50;
-  background: color-mix(in srgb, var(--atlas-surface) 92%, transparent);
-  backdrop-filter: blur(14px);
-  border-bottom: 1px solid var(--atlas-border);
-  color: var(--atlas-text);
+  background: var(--surface-card);
+  border-bottom: 1px solid var(--surface-border);
+  color: var(--text-color);
 }
 
 .wrap {
@@ -16,10 +15,10 @@
 
 .pub-top {
   display: none;
-  border-bottom: 1px solid var(--atlas-border);
-  background: var(--atlas-surface-2);
+  border-bottom: 1px solid var(--surface-border);
+  background: var(--surface-ground);
   font-size: 0.78rem;
-  color: var(--atlas-text-muted);
+  color: var(--text-color-secondary);
 }
 
 .top-row {
@@ -41,7 +40,7 @@
 }
 
 .pub-top a:hover {
-  color: var(--atlas-primary);
+  color: var(--primary-color);
 }
 
 .pub-top i {
@@ -62,7 +61,7 @@
   align-items: center;
   gap: 0.6rem;
   text-decoration: none;
-  color: var(--atlas-text);
+  color: var(--text-color);
   font-weight: 750;
   letter-spacing: -0.02em;
   white-space: nowrap;
@@ -77,9 +76,9 @@
   width: 2.5rem;
   height: 2.5rem;
   border-radius: 10px;
-  border: 1px solid var(--atlas-border);
-  background: var(--atlas-surface);
-  color: var(--atlas-text);
+  border: 1px solid var(--surface-border);
+  background: var(--surface-card);
+  color: var(--text-color);
   cursor: pointer;
 }
 
@@ -99,18 +98,18 @@
 
 .links a {
   text-decoration: none;
-  color: var(--atlas-text-muted);
+  color: var(--text-color-secondary);
   font-weight: 600;
   font-size: 0.9rem;
   padding: 0.45rem 0.7rem;
-  border-radius: 999px;
+  border-radius: 2px;
   transition: color 0.15s, background 0.15s;
 }
 
 .links a:hover,
 .links a.active {
-  color: var(--atlas-primary);
-  background: var(--atlas-primary-soft);
+  color: var(--primary-color);
+  background: var(--primary-50);
 }
 
 .actions {
@@ -122,28 +121,28 @@
 .seg {
   display: inline-flex;
   padding: 0.18rem;
-  border-radius: 999px;
-  border: 1px solid var(--atlas-border);
-  background: var(--atlas-surface-2);
+  border-radius: 2px;
+  border: 1px solid var(--surface-border);
+  background: var(--surface-ground);
 }
 
 .seg button,
 .icon-btn {
   border: 0;
   background: transparent;
-  color: var(--atlas-text-muted);
+  color: var(--text-color-secondary);
   min-height: 1.9rem;
   min-width: 1.9rem;
-  border-radius: 999px;
+  border-radius: 2px;
   font-size: 0.72rem;
   font-weight: 700;
   cursor: pointer;
 }
 
 .seg button.on {
-  background: var(--atlas-surface);
-  color: var(--atlas-text);
-  box-shadow: var(--atlas-shadow-sm);
+  background: var(--surface-card);
+  color: var(--text-color);
+  box-shadow: 0 12px 24px -6px rgba(26, 22, 20, 0.08);
 }
 
 .cta,
@@ -153,32 +152,32 @@
   justify-content: center;
   min-height: 2.35rem;
   padding: 0 0.95rem;
-  border-radius: 999px;
+  border-radius: 2px;
   font-size: 0.86rem;
   font-weight: 700;
   text-decoration: none;
 }
 
 .cta {
-  background: linear-gradient(135deg, #0d9488, #0f766e);
-  color: #fff;
+  background: var(--primary-color);
+  color: var(--surface-card);
   box-shadow: 0 8px 18px rgba(13, 148, 136, 0.25);
 }
 
 .ghost {
-  border: 1px solid var(--atlas-border);
-  color: var(--atlas-text);
-  background: var(--atlas-surface);
+  border: 1px solid var(--surface-border);
+  color: var(--text-color);
+  background: var(--surface-card);
 }
 
 .cta:hover {
   filter: brightness(1.05);
-  color: #fff;
+  color: var(--surface-card);
 }
 
 .ghost:hover {
-  border-color: var(--atlas-primary);
-  color: var(--atlas-primary);
+  border-color: var(--primary-color);
+  color: var(--primary-color);
 }
 
 @media (min-width: 992px) {
@@ -203,10 +202,10 @@
     align-items: stretch;
     gap: 0.75rem;
     padding: 0.9rem 1.25rem 1.1rem;
-    background: var(--atlas-surface);
-    border: 1px solid var(--atlas-border);
-    border-radius: 16px;
-    box-shadow: var(--atlas-shadow);
+    background: var(--surface-card);
+    border: 1px solid var(--surface-border);
+    border-radius: 4px;
+    box-shadow: 0 24px 48px -12px rgba(26, 22, 20, 0.12);
   }
 
   .menu.open {
@@ -227,3 +226,5 @@
     flex: 1;
   }
 }
+
+

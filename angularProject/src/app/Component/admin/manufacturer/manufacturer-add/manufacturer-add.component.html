@@ -7,7 +7,7 @@
     <app-skeleton [lines]="5"></app-skeleton>
   </div>
 
-  <div class="alert alert-danger" *ngIf="formError && !loading">{{ formError }}</div>
+  <p-message severity="error" [text]="formError || ''" styleClass="w-100 mb-3" *ngIf="formError && !loading"></p-message>
 
   <form *ngIf="!loading" #f="ngForm" (ngSubmit)="createOrUpdate(f)" class="user-form-body" novalidate>
     <section class="form-section">

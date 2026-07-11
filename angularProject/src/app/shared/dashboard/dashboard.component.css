@@ -6,8 +6,8 @@
 
 .kpi-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 1.25rem;
 }
 
 .kpi-card {
@@ -34,6 +34,36 @@
   transform: translateY(-2px);
   box-shadow: var(--atlas-shadow);
   border-color: var(--atlas-primary);
+}
+
+.kpi-card.highlight {
+  background: var(--atlas-primary);
+  color: #fff;
+  border-color: var(--atlas-primary-dark);
+}
+
+[data-theme="dark"] .kpi-card.highlight {
+  background: var(--atlas-primary-dark);
+}
+
+.kpi-card.highlight .kpi-icon {
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+}
+
+.kpi-card.highlight .kpi-label {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.kpi-card.highlight .kpi-value {
+  color: #fff;
+  font-size: 1.6rem;
+}
+
+@media (min-width: 768px) {
+  .kpi-card.highlight {
+    grid-column: span 2;
+  }
 }
 
 .kpi-icon {

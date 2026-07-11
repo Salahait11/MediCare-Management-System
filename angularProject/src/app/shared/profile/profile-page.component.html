@@ -13,7 +13,7 @@
     />
   </div>
 
-  <div class="alert alert-danger" *ngIf="!loading && error && !user">{{ error }}</div>
+  <p-message severity="error" [text]="error || ''" styleClass="w-100 mb-3" *ngIf="!loading && error && !user"></p-message>
 
   <div class="atlas-card p-3" *ngIf="loading">
     <app-skeleton [lines]="8"></app-skeleton>
@@ -124,7 +124,7 @@
       </div>
     </ng-template>
 
-    <div class="alert alert-danger" *ngIf="formError">{{ formError }}</div>
+    <p-message severity="error" [text]="formError || ''" styleClass="w-100 mb-3" *ngIf="formError"></p-message>
 
     <form #f="ngForm" (ngSubmit)="save(f)" class="profile-form" novalidate>
       <section class="form-section">
@@ -236,3 +236,4 @@
     </form>
   </p-drawer>
 </div>
+

@@ -64,7 +64,7 @@
     </div>
   </div>
 
-  <div class="alert alert-danger" *ngIf="!loading && error">{{ error }}</div>
+  <p-message severity="error" [text]="error || ''" styleClass="w-100 mb-3" *ngIf="!loading && error"></p-message>
 
   <!-- Loading skeleton -->
   <div class="atlas-card p-3" *ngIf="loading">
@@ -212,3 +212,4 @@
 
   <p-confirmDialog />
 </div>
+

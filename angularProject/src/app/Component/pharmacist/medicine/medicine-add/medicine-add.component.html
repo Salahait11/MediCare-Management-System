@@ -7,7 +7,7 @@
     <app-skeleton [lines]="8"></app-skeleton>
   </div>
 
-  <div class="alert alert-danger" *ngIf="formError && !loading">{{ formError }}</div>
+  <p-message severity="error" [text]="formError || ''" styleClass="w-100 mb-3" *ngIf="formError && !loading"></p-message>
 
   <form *ngIf="!loading" #f="ngForm" (ngSubmit)="createOrUpdate(f)" class="user-form-body" novalidate>
     <section class="form-section">
@@ -48,7 +48,7 @@
       <div class="field">
         <label for="instructions">{{ 'MED.INSTRUCTIONS' | t }}</label>
         <textarea
-          class="form-select w-100"
+          pInputText class="w-100"
           id="instructions"
           name="instructions"
           rows="3"
@@ -92,7 +92,7 @@
       <div class="field" [class.field-invalid]="submitted && !manufacturerId">
         <label for="manufacturer">{{ 'MED.MANUFACTURER' | t }} <span class="req">*</span></label>
         <select
-          class="form-select w-100"
+          pInputText class="w-100"
           id="manufacturer"
           name="manufacturer"
           [(ngModel)]="manufacturerId"
@@ -122,3 +122,5 @@
     </div>
   </form>
 </div>
+
+

@@ -1,22 +1,23 @@
 <div class="board mt-5">
-  <header class="department mb-5 mt-3">
-    <h1 style="color: darkslategray">{{ 'DEPT.ALL' | t }}</h1>
+  <header class="department mb-5 mt-3 text-center">
+    <h1>{{ 'DEPT.ALL' | t }}</h1>
+    
   </header>
   <section class="departments">
     <div class="card">
-      <a routerLink="/childdepart" style="color: black">{{ 'DEPT.CHILD' | t }}</a>
+      <a routerLink="/childdepart" style="color: var(--text-color); text-decoration: none; font-weight: 500;">{{ 'DEPT.CHILD' | t }}</a>
     </div>
     <div class="card">
-      <a routerLink="/generaldepart" style="color: black">{{ 'DEPT.SURGERY' | t }}</a>
+      <a routerLink="/generaldepart" style="color: var(--text-color); text-decoration: none; font-weight: 500;">{{ 'DEPT.SURGERY' | t }}</a>
     </div>
     <div class="card">
-      <a routerLink="/orthodepart" style="color: black">{{ 'DEPT.ORTHO' | t }}</a>
+      <a routerLink="/orthodepart" style="color: var(--text-color); text-decoration: none; font-weight: 500;">{{ 'DEPT.ORTHO' | t }}</a>
     </div>
     <div class="card">
-      <a routerLink="/neurodepart" style="color: black">{{ 'DEPT.NEURO' | t }}</a>
+      <a routerLink="/neurodepart" style="color: var(--text-color); text-decoration: none; font-weight: 500;">{{ 'DEPT.NEURO' | t }}</a>
     </div>
     <div class="card">
-      <a routerLink="/cardiac" style="color: black">{{ 'DEPT.CARDIAC' | t }}</a>
+      <a routerLink="/cardiac" style="color: var(--text-color); text-decoration: none; font-weight: 500;">{{ 'DEPT.CARDIAC' | t }}</a>
     </div>
   </section>
 </div>

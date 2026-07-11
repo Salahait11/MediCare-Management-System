@@ -1,7 +1,6 @@
 .lp {
-  background: var(--atlas-bg);
-  color: var(--atlas-text);
-  font-family: var(--atlas-font);
+  background: var(--surface-card);
+  color: var(--text-color);
 }
 
 .wrap {
@@ -15,20 +14,18 @@
   display: inline-flex;
   align-items: center;
   padding: 0.28rem 0.7rem;
-  border-radius: 999px;
+  border-radius: 2px;
   font-size: 0.72rem;
   font-weight: 750;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: var(--atlas-primary-dark, #0f766e);
-  background: var(--atlas-primary-soft);
+  color: var(--primary-color);
+  background: var(--primary-50);
 }
 
 .hero {
   padding: 3.25rem 0 2.5rem;
-  background:
-    radial-gradient(ellipse 60% 50% at 100% 0%, rgba(13, 148, 136, 0.12), transparent 55%),
-    var(--atlas-bg);
+  background: var(--surface-card);
 }
 
 .hero-grid {
@@ -51,14 +48,14 @@
   margin: 0 0 0.75rem;
   font-size: 1.12rem;
   line-height: 1.5;
-  color: var(--atlas-text-muted);
+  color: var(--text-color-secondary);
   max-width: 40ch;
 }
 
 .text {
   margin: 0 0 1.4rem;
   line-height: 1.65;
-  color: var(--atlas-text-muted);
+  color: var(--text-color-secondary);
   max-width: 48ch;
   font-size: 0.97rem;
 }
@@ -77,38 +74,38 @@
   justify-content: center;
   min-height: 2.9rem;
   padding: 0 1.2rem;
-  border-radius: 999px;
+  border-radius: 2px;
   font-weight: 750;
   font-size: 0.92rem;
   text-decoration: none;
 }
 
 .btn-solid {
-  background: linear-gradient(135deg, #0d9488, #0f766e);
-  color: #fff;
+  background: var(--primary-color);
+  color: var(--surface-card);
   box-shadow: 0 12px 28px rgba(13, 148, 136, 0.28);
 }
 
 .btn-solid.on-dark {
-  background: #fff;
-  color: #0f766e;
+  background: var(--surface-card);
+  color: var(--primary-color);
   box-shadow: none;
 }
 
 .btn-line {
-  border: 1px solid var(--atlas-border);
-  color: var(--atlas-text);
-  background: var(--atlas-surface);
+  border: 1px solid var(--surface-border);
+  color: var(--text-color);
+  background: var(--surface-card);
 }
 
 .btn-solid:hover {
   filter: brightness(1.04);
-  color: #fff;
+  color: var(--surface-card);
 }
 
 .btn-line:hover {
-  border-color: var(--atlas-primary);
-  color: var(--atlas-primary);
+  border-color: var(--primary-color);
+  color: var(--primary-color);
 }
 
 .trust {
@@ -126,11 +123,11 @@
   gap: 0.4rem;
   font-size: 0.86rem;
   font-weight: 600;
-  color: var(--atlas-text-muted);
+  color: var(--text-color-secondary);
 }
 
 .trust .pi {
-  color: var(--atlas-primary);
+  color: var(--primary-color);
 }
 
 .hero-visual {
@@ -139,12 +136,12 @@
 
 .photo-frame {
   position: relative;
-  border-radius: 24px;
+  border-radius: 4px;
   overflow: hidden;
-  border: 1px solid var(--atlas-border);
+  border: 1px solid var(--surface-border);
   box-shadow: 0 24px 60px rgba(15, 23, 42, 0.12);
   aspect-ratio: 5 / 4;
-  background: var(--atlas-surface-2);
+  background: var(--surface-ground);
 }
 
 .photo-frame img {
@@ -159,23 +156,22 @@
   left: 1rem;
   bottom: 1rem;
   padding: 0.85rem 1rem;
-  border-radius: 14px;
-  background: color-mix(in srgb, var(--atlas-surface) 92%, transparent);
-  border: 1px solid var(--atlas-border);
-  backdrop-filter: blur(10px);
-  box-shadow: var(--atlas-shadow);
+  border-radius: 4px;
+  background: var(--surface-card);
+  border: 1px solid var(--surface-border);
+  box-shadow: 0 24px 48px -12px rgba(26, 22, 20, 0.12);
 }
 
 .float-card strong {
   display: block;
   font-size: 1.05rem;
-  color: var(--atlas-primary);
+  color: var(--primary-color);
   margin-bottom: 0.15rem;
 }
 
 .float-card span {
   font-size: 0.78rem;
-  color: var(--atlas-text-muted);
+  color: var(--text-color-secondary);
 }
 
 .strip {
@@ -192,26 +188,26 @@
   display: flex;
   gap: 0.9rem;
   padding: 1.2rem;
-  border-radius: 18px;
-  background: var(--atlas-surface);
-  border: 1px solid var(--atlas-border);
-  box-shadow: var(--atlas-shadow-sm);
+  border-radius: 4px;
+  background: var(--surface-card);
+  border: 1px solid var(--surface-border);
+  box-shadow: 0 12px 24px -6px rgba(26, 22, 20, 0.08);
 }
 
 .info.accent {
-  background: linear-gradient(145deg, color-mix(in srgb, var(--atlas-primary) 10%, var(--atlas-surface)), var(--atlas-surface));
-  border-color: color-mix(in srgb, var(--atlas-primary) 28%, var(--atlas-border));
+  background: linear-gradient(145deg, color-mix(in srgb, var(--primary-color) 10%, var(--surface-card)), var(--surface-card));
+  border-color: color-mix(in srgb, var(--primary-color) 28%, var(--surface-border));
 }
 
 .info-icon {
   width: 2.6rem;
   height: 2.6rem;
-  border-radius: 12px;
+  border-radius: 4px;
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  background: var(--atlas-primary-soft);
-  color: var(--atlas-primary);
+  background: var(--primary-50);
+  color: var(--primary-color);
   font-size: 1.05rem;
 }
 
@@ -225,7 +221,7 @@
   margin: 0 0 0.25rem;
   font-size: 0.88rem;
   line-height: 1.45;
-  color: var(--atlas-text-muted);
+  color: var(--text-color-secondary);
 }
 
 .info .muted {
@@ -235,15 +231,15 @@
 .info a {
   font-size: 0.86rem;
   font-weight: 700;
-  color: var(--atlas-primary);
+  color: var(--primary-color);
   text-decoration: none;
 }
 
 .services {
   padding: 2.75rem 0;
-  background: var(--atlas-surface);
-  border-top: 1px solid var(--atlas-border);
-  border-bottom: 1px solid var(--atlas-border);
+  background: var(--surface-card);
+  border-top: 1px solid var(--surface-border);
+  border-bottom: 1px solid var(--surface-border);
 }
 
 .sec-head {
@@ -266,21 +262,21 @@
 
 .svc {
   padding: 1.2rem;
-  border-radius: 16px;
-  background: var(--atlas-surface-2);
-  border: 1px solid var(--atlas-border);
+  border-radius: 4px;
+  background: var(--surface-ground);
+  border: 1px solid var(--surface-border);
   transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
 }
 
 .svc:hover {
   transform: translateY(-2px);
-  border-color: color-mix(in srgb, var(--atlas-primary) 35%, var(--atlas-border));
-  box-shadow: var(--atlas-shadow-sm);
+  border-color: color-mix(in srgb, var(--primary-color) 35%, var(--surface-border));
+  box-shadow: 0 12px 24px -6px rgba(26, 22, 20, 0.08);
 }
 
 .svc .pi {
   font-size: 1.25rem;
-  color: var(--atlas-primary);
+  color: var(--primary-color);
   margin-bottom: 0.7rem;
 }
 
@@ -292,7 +288,7 @@
 
 .svc p {
   margin: 0;
-  color: var(--atlas-text-muted);
+  color: var(--text-color-secondary);
   font-size: 0.86rem;
   line-height: 1.45;
 }
@@ -307,15 +303,15 @@
   gap: 1.5rem;
   align-items: center;
   padding: 1.6rem;
-  border-radius: 22px;
-  background: var(--atlas-surface);
-  border: 1px solid var(--atlas-border);
-  box-shadow: var(--atlas-shadow-sm);
+  border-radius: 4px;
+  background: var(--surface-card);
+  border: 1px solid var(--surface-border);
+  box-shadow: 0 12px 24px -6px rgba(26, 22, 20, 0.08);
 }
 
 .pricing-copy p {
   margin: 0.7rem 0 0;
-  color: var(--atlas-text-muted);
+  color: var(--text-color-secondary);
   line-height: 1.6;
   max-width: 42ch;
 }
@@ -331,18 +327,18 @@
   align-items: center;
   gap: 1rem;
   padding: 0.95rem 1.05rem;
-  border-radius: 14px;
-  background: var(--atlas-surface-2);
-  border: 1px solid var(--atlas-border);
+  border-radius: 4px;
+  background: var(--surface-ground);
+  border: 1px solid var(--surface-border);
 }
 
 .price.featured {
-  background: color-mix(in srgb, var(--atlas-primary) 10%, var(--atlas-surface));
-  border-color: color-mix(in srgb, var(--atlas-primary) 30%, var(--atlas-border));
+  background: color-mix(in srgb, var(--primary-color) 10%, var(--surface-card));
+  border-color: color-mix(in srgb, var(--primary-color) 30%, var(--surface-border));
 }
 
 .price strong {
-  color: var(--atlas-primary);
+  color: var(--primary-color);
   font-size: 1.15rem;
   font-weight: 800;
   white-space: nowrap;
@@ -365,11 +361,9 @@
   justify-content: space-between;
   gap: 1.1rem;
   padding: 1.6rem 1.75rem;
-  border-radius: 22px;
-  background:
-    radial-gradient(circle at 100% 0%, rgba(255, 255, 255, 0.12), transparent 40%),
-    linear-gradient(125deg, #0f766e 0%, #0d9488 55%, #0369a1 120%);
-  color: #fff;
+  border-radius: 4px;
+  background: var(--primary-color);
+  color: var(--surface-card);
 }
 
 .cta-row h2 {
@@ -410,3 +404,5 @@
     padding-top: 2rem;
   }
 }
+
+
