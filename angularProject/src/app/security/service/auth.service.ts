@@ -75,6 +75,12 @@ export class AuthService {
     this.currentUserSubject.next(null);
   }
 
+  /** Refresh the in-memory session user (e.g. after profile edit). */
+  updateSessionUser(user: UserModel): void {
+    StorageUtil.saveToLocalStorage('sessionUser', user);
+    this.currentUserSubject.next(user);
+  }
+
   getAuthToken(): string | null {
     return StorageUtil.getFromLocalStorage('jwt');
   }

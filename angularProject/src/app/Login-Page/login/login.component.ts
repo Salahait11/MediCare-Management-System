@@ -25,15 +25,19 @@ export class LoginComponent {
 
   onSubmit() {
     if (this.loginForm.valid) {
+      this.errorMessage = null;
       const { email, password } = this.loginForm.value;
       this.authService.login(email, password)
         .subscribe({
-          next: res => {
-            console.log('success', res);
-            this.router.navigate(['/welcome']);
+          next: success => {
+            if (success) {
+              this.router.navigate(['/welcome']);
+            } else {
+              this.errorMessage = 'Invalid login credentials';
+            }
           },
-          error: error => {
-            this.errorMessage = 'Invalid login credentials';
+          error: () => {
+            this.errorMessage = 'Cannot reach the server. Please try again.';
           }
         });
     } else {

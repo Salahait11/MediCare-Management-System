@@ -1,1 +1,44 @@
-<p>admin-profile works!</p>
+<div class="main-wrapper mt-5">
+  <div class="page-wrapper">
+    <div class="content">
+      <div class="row">
+        <div class="col-md-8 offset-md-2">
+          <div class="card" *ngIf="user; else noUser">
+            <div class="card-body text-center">
+              <img
+                class="rounded-circle mb-3"
+                [src]="user.image || 'assets/img/user.jpg'"
+                alt="Avatar"
+                width="120"
+                height="120"
+                style="object-fit: cover;"
+              />
+              <h3>{{ user.name }}</h3>
+              <p class="text-muted mb-4">{{ user.role }}</p>
+
+              <ul class="list-group list-group-flush text-start">
+                <li class="list-group-item"><strong>Email:</strong> {{ user.email }}</li>
+                <li class="list-group-item"><strong>Phone:</strong> {{ user.cell || '—' }}</li>
+                <li class="list-group-item"><strong>Age:</strong> {{ user.age || '—' }}</li>
+                <li class="list-group-item"><strong>Gender:</strong> {{ user.gender || '—' }}</li>
+                <li class="list-group-item"><strong>Address:</strong> {{ user.address || '—' }}</li>
+              </ul>
+
+              <div class="mt-4">
+                <a routerLink="/adminprofileedit" class="btn btn-primary me-2">Edit Profile</a>
+                <a routerLink="/welcome" class="btn btn-secondary">Back</a>
+              </div>
+            </div>
+          </div>
+
+          <ng-template #noUser>
+            <div class="alert alert-warning">
+              No profile loaded. Please
+              <a routerLink="/login">log in</a> again.
+            </div>
+          </ng-template>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

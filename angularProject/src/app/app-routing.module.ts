@@ -71,6 +71,8 @@ import { PrescriptionCreateComponent } from './Component/doctor/prescription/pre
 import { PrescriptionListComponent } from './Component/doctor/prescription/prescription-list/prescription-list.component';
 import { PrescriptionViewComponent } from './Component/doctor/prescription/prescription-view/prescription-view.component';
 import { DepartmentComponent } from './Component/receptionist/department/department.component';
+import { AdminProfileComponent } from './Component/admin/Profile/admin-profile/admin-profile.component';
+import { AdminProfileUpdateComponent } from './Component/admin/Profile/admin-profile-update/admin-profile-update.component';
 
 const routes: Routes = [
 
@@ -115,8 +117,13 @@ const routes: Routes = [
 
   // Profile Part
 
-
-  // Doctor
+  // Admin
+  {
+    path: 'adminprofile', component: AdminProfileComponent, canActivate: [AuthGuard]
+  },
+  {
+    path: 'adminprofileedit', component: AdminProfileUpdateComponent, canActivate: [AuthGuard]
+  },
 
   // Nurse
   {

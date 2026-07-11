@@ -1,1 +1,61 @@
-<p>admin-profile-update works!</p>
+<div class="main-wrapper mt-5">
+  <div class="page-wrapper">
+    <div class="content">
+      <div class="row">
+        <div class="col-md-8 offset-md-2">
+          <div class="card">
+            <div class="card-header">
+              <h4 class="card-title mb-0">Edit Admin Profile</h4>
+            </div>
+            <div class="card-body">
+              <div class="alert alert-success" *ngIf="message">{{ message }}</div>
+              <div class="alert alert-danger" *ngIf="error">{{ error }}</div>
+
+              <form (ngSubmit)="save()" #profileForm="ngForm">
+                <div class="mb-3">
+                  <label class="form-label">Name</label>
+                  <input class="form-control" name="name" [(ngModel)]="user.name" required />
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Email</label>
+                  <input class="form-control" type="email" name="email" [(ngModel)]="user.email" required />
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Phone (cell)</label>
+                  <input class="form-control" type="number" name="cell" [(ngModel)]="user.cell" />
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Age</label>
+                  <input class="form-control" type="number" name="age" [(ngModel)]="user.age" />
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Gender</label>
+                  <input class="form-control" name="gender" [(ngModel)]="user.gender" />
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Address</label>
+                  <input class="form-control" name="address" [(ngModel)]="user.address" />
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">New password (optional)</label>
+                  <input
+                    class="form-control"
+                    type="password"
+                    name="password"
+                    [(ngModel)]="user.password"
+                    placeholder="Leave blank to keep / reset to demo password on save"
+                  />
+                </div>
+
+                <button class="btn btn-primary me-2" type="submit" [disabled]="saving || profileForm.invalid">
+                  {{ saving ? 'Saving...' : 'Save' }}
+                </button>
+                <a routerLink="/adminprofile" class="btn btn-secondary">Cancel</a>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
