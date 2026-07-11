@@ -4,7 +4,7 @@ import { CLINIC } from '../../core/branding';
 @Component({
   selector: 'app-bodyhome',
   templateUrl: './bodyhome.component.html',
-  styleUrl: './bodyhome.component.css'
+  styleUrls: ['./bodyhome.component.css']
 })
 export class BodyhomeComponent {
   clinic = CLINIC;

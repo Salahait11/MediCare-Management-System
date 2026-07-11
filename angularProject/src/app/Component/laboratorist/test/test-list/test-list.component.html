@@ -1,30 +1,202 @@
-<div class="container">
-    <h2>{{ 'TEST.LIST' | t }}</h2>
-    <div *ngIf="errorMessage" class="alert alert-danger">{{ errorMessage }}</div>
-    <table class="table table-bordered">
-        <thead>
-            <tr>
-                <th>{{ 'TEST.ID' | t }}</th>
-                <th>{{ 'TEST.NAME' | t }}</th>
-                <th>{{ 'TEST.DESC' | t }}</th>
-                <th>{{ 'TEST.RESULT' | t }}</th>
-                <th>{{ 'TEST.INSTRUCTIONS' | t }}</th>
-                <th>{{ 'TEST.ACTIONS' | t }}</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr *ngFor="let test of tests">
-                <td>{{ test.id }}</td>
-                <td>{{ test.testName }}</td>
-                <td>{{ test.description }}</td>
-                <td>{{ test.result }}</td>
-                <td>{{ test.instructions }}</td>
-                <td>
-                    <button class="btn btn-danger" (click)="deleteTest(test.id)">{{ 'TEST.DELETE' | t }}</button>
-                    <a (click)="updateTest(test.id)" class="btn btn-warning">{{ 'TEST.EDIT' | t }}</a>
-                </td>
-            </tr>
-        </tbody>
-    </table>
-    <a routerLink="/tests/create" class="btn btn-primary">{{ 'TEST.CREATE_NEW' | t }}</a>
+<div class="crud-page test-page">
+  <div class="page-header d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+    <div>
+      <h1 class="page-title mb-1">{{ 'TEST.LIST' | t }}</h1>
+      <p class="text-muted mb-0 small">{{ (canWrite ? 'TEST.LIST_HINT' : 'TEST.LIST_HINT_READONLY') | t }}</p>
+    </div>
+    <p-button
+      *ngIf="canWrite"
+      type="button"
+      icon="pi pi-plus"
+      [label]="'TEST.CREATE_NEW' | t"
+      (onClick)="openCreate()"
+    />
+  </div>
+
+  <div class="atlas-card crud-toolbar mb-3">
+    <div class="toolbar-row">
+      <span class="p-input-icon-left search-wrap">
+        <i class="pi pi-search"></i>
+        <input
+          pInputText
+          type="search"
+          class="w-100"
+          [(ngModel)]="globalFilter"
+          [placeholder]="'TEST.SEARCH_PLACEHOLDER' | t"
+          autocomplete="off"
+        />
+      </span>
+
+      <p-button
+        type="button"
+        [text]="true"
+        icon="pi pi-filter-slash"
+        [label]="'USER.CLEAR_FILTERS' | t"
+        (onClick)="clearFilters()"
+        [disabled]="!globalFilter"
+      />
+
+      <p-button
+        type="button"
+        [outlined]="true"
+        icon="pi pi-refresh"
+        [label]="'KPI.REFRESH' | t"
+        (onClick)="loadTests()"
+        [loading]="loading"
+      />
+    </div>
+  </div>
+
+  <div class="alert alert-danger" *ngIf="!loading && error">{{ error }}</div>
+
+  <div class="atlas-card p-3" *ngIf="loading">
+    <app-skeleton [lines]="6"></app-skeleton>
+  </div>
+
+  <div class="atlas-card table-card" *ngIf="!loading && !error">
+    <p-table
+      #dt
+      [value]="filteredTests"
+      [paginator]="true"
+      [rows]="10"
+      [rowsPerPageOptions]="rowsPerPageOptions"
+      [showCurrentPageReport]="true"
+      [currentPageReportTemplate]="'TEST.PAGE_REPORT' | t"
+      [sortField]="'testName'"
+      [sortOrder]="1"
+      dataKey="id"
+      styleClass="p-datatable-sm p-datatable-striped crud-table"
+      [tableStyle]="{ 'min-width': '52rem' }"
+      [rowHover]="true"
+    >
+      <ng-template pTemplate="header">
+        <tr>
+          <th pSortableColumn="id" style="width: 5rem">
+            {{ 'TEST.ID' | t }} <p-sortIcon field="id" />
+          </th>
+          <th pSortableColumn="testName">
+            {{ 'TEST.NAME' | t }} <p-sortIcon field="testName" />
+          </th>
+          <th pSortableColumn="description">
+            {{ 'TEST.DESC' | t }} <p-sortIcon field="description" />
+          </th>
+          <th pSortableColumn="result">
+            {{ 'TEST.RESULT' | t }} <p-sortIcon field="result" />
+          </th>
+          <th pSortableColumn="instructions">
+            {{ 'TEST.INSTRUCTIONS' | t }} <p-sortIcon field="instructions" />
+          </th>
+          <th style="width: 9rem; text-align: right">{{ 'TEST.ACTIONS' | t }}</th>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="body" let-test>
+        <tr>
+          <td>{{ test.id }}</td>
+          <td>
+            <div class="entity-cell">
+              <p-avatar
+                [label]="(test.testName || 'T').charAt(0).toUpperCase()"
+                shape="circle"
+                styleClass="entity-avatar"
+              />
+              <span class="entity-name">{{ test.testName }}</span>
+            </div>
+          </td>
+          <td>
+            <span class="desc-cell">{{ test.description || '—' }}</span>
+          </td>
+          <td>
+            <p-tag
+              *ngIf="test.result; else noResult"
+              [value]="test.result"
+              severity="info"
+              [rounded]="true"
+              styleClass="result-tag"
+            />
+            <ng-template #noResult>
+              <span class="text-muted">—</span>
+            </ng-template>
+          </td>
+          <td>
+            <span class="desc-cell">{{ test.instructions || '—' }}</span>
+          </td>
+          <td class="actions-cell">
+            <ng-container *ngIf="canWrite; else readOnlyActions">
+              <p-button
+                type="button"
+                [text]="true"
+                [rounded]="true"
+                icon="pi pi-pencil"
+                (onClick)="openEdit(test)"
+                [pTooltip]="'TEST.EDIT' | t"
+                tooltipPosition="top"
+              />
+              <p-button
+                type="button"
+                [text]="true"
+                [rounded]="true"
+                severity="danger"
+                icon="pi pi-trash"
+                (onClick)="confirmDelete(test)"
+                [pTooltip]="'TEST.DELETE' | t"
+                tooltipPosition="top"
+              />
+            </ng-container>
+            <ng-template #readOnlyActions>
+              <span class="text-muted small">—</span>
+            </ng-template>
+          </td>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="emptymessage">
+        <tr>
+          <td colspan="6">
+            <div class="empty-state">
+              <i class="pi pi-flask empty-icon"></i>
+              <h3>{{ 'TEST.EMPTY_TITLE' | t }}</h3>
+              <p class="text-muted">{{ 'TEST.EMPTY_HINT' | t }}</p>
+              <p-button
+                *ngIf="canWrite"
+                type="button"
+                icon="pi pi-plus"
+                [label]="'TEST.CREATE_NEW' | t"
+                (onClick)="openCreate()"
+              />
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+
+  <p-drawer
+    *ngIf="canWrite"
+    [(visible)]="drawerOpen"
+    position="right"
+    [modal]="true"
+    [dismissible]="true"
+    [closable]="true"
+    styleClass="crud-form-drawer"
+    [style]="{ width: 'min(520px, 100vw)' }"
+    (onHide)="closeDrawer()"
+  >
+    <ng-template pTemplate="header">
+      <div class="drawer-title">
+        <i class="pi" [ngClass]="editTestId ? 'pi-pencil' : 'pi-plus'"></i>
+        <span>{{ (editTestId ? 'TEST.UPDATE' : 'TEST.CREATE') | t }}</span>
+      </div>
+    </ng-template>
+
+    <app-test-create
+      *ngIf="drawerOpen"
+      [embedded]="true"
+      [testId]="editTestId"
+      (saved)="onFormSaved()"
+      (cancelled)="closeDrawer()"
+    />
+  </p-drawer>
+
+  <p-confirmDialog />
 </div>

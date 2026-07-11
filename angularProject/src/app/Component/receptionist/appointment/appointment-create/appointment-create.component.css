@@ -4,8 +4,72 @@
   max-width: 720px;
 }
 
+.appt-form.public-page {
+  max-width: 720px;
+  margin: 2rem auto 3rem;
+  padding: 0 1.15rem;
+  box-sizing: border-box;
+}
+
 .appt-form.embedded {
   max-width: 100%;
+}
+
+.public-hero {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.35rem;
+}
+
+.public-hero-icon {
+  width: 3.1rem;
+  height: 3.1rem;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--atlas-primary-soft);
+  color: var(--atlas-primary);
+  font-size: 1.25rem;
+  flex-shrink: 0;
+}
+
+.form-card {
+  padding: 1.4rem 1.45rem 1.55rem;
+  border-radius: 18px;
+  border: 1px solid var(--atlas-border);
+  background: var(--atlas-surface);
+  box-shadow: 0 12px 36px rgba(15, 23, 42, 0.06);
+}
+
+.success-panel {
+  text-align: center;
+  padding: 2.75rem 1.5rem;
+  border-radius: 18px;
+  border: 1px solid var(--atlas-border);
+  background: var(--atlas-surface);
+}
+
+.success-icon {
+  font-size: 2.6rem;
+  color: var(--atlas-success, #16a34a);
+  margin-bottom: 0.75rem;
+}
+
+.success-panel h2 {
+  font-size: 1.25rem;
+  font-weight: 750;
+  margin: 0 0 0.5rem;
+  color: var(--atlas-text);
+}
+
+.chip-btn {
+  border-radius: 999px !important;
+}
+
+.chip-btn.active {
+  box-shadow: 0 6px 16px rgba(13, 148, 136, 0.25);
 }
 
 .form-page-head {

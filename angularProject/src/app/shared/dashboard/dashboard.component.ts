@@ -164,7 +164,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
           c('open', 'KPI.OPEN_APPOINTMENTS', k.openAppointments ?? k.appointments, 'fa-calendar-check-o', 'warning', '/appointment-list'),
           c('doctors', 'KPI.DOCTORS', k.doctors, 'fa-user-md', 'info'),
           c('patients', 'KPI.PATIENTS', k.patients, 'fa-heartbeat', 'success'),
-          c('departments', 'KPI.DEPARTMENTS', k.departments, 'fa-hospital-o', 'info', '/departmentR')
+          c('departments', 'KPI.DEPARTMENTS', k.departments, 'fa-hospital-o', 'info', '/departments')
         ];
         break;
       case Role.NURSE:
@@ -216,7 +216,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
       ],
       RECEPTIONIST: [
         { labelKey: 'MENU.APPOINTMENT', path: '/appointment-list', icon: 'fa-calendar' },
-        { labelKey: 'MENU.DEPARTMENTS', path: '/departmentR', icon: 'fa-hospital-o' },
+        { labelKey: 'MENU.DEPARTMENTS', path: '/departments', icon: 'fa-hospital-o' },
         { labelKey: 'MENU.PROFILE', path: '/receptionist-profile', icon: 'fa-user' }
       ],
       NURSE: [

@@ -23,29 +23,11 @@ import { SalarysettingsComponent } from "./shared/Settings/salarysettings/salary
 import { LeavetypeComponent } from "./shared/Settings/leavetype/leavetype.component";
 import { ChngpassComponent } from "./shared/Settings/chngpass/chngpass.component";
 import { AdminpayrollComponent } from "./shared/payroll/adminpayroll.component";
-import { MyprofilenrsComponent } from "./Component/nurse/NurseProfile/myprofilenrs/myprofilenrs.component";
-import { EditprofilenrsComponent } from "./Component/nurse/NurseProfile/editprofilenrs/editprofilenrs.component";
-import { MyprofilepntComponent } from "./Component/patient/PatientProfile/myprofilepnt/myprofilepnt.component";
-import {
-  EditprofilepntComponent
-} from "./Component/patient/PatientProfile/editprofilepnt/editprofilepnt.component";
-import {
-  MyprofilerecepComponent
-} from "./Component/receptionist/ReceptionistProfile/myprofilerecep/myprofilerecep.component";
-import {
-  EditprofilerecepComponent
-} from "./Component/receptionist/ReceptionistProfile/editprofilerecep/editprofilerecep.component";
 import { AppointmentListComponent } from './Component/receptionist/appointment/appointment-list/appointment-list.component';
 import { DepartmentListComponent } from "./Component/admin/department/department-list/department-list.component";
 import {
   ManufacturerListComponent
 } from "./Component/admin/manufacturer/manufacturer-list/manufacturer-list.component";
-import {
-  ManufacturerUpdateComponent
-} from "./Component/admin/manufacturer/manufacturer-update/manufacturer-update.component";
-import {
-  ManufacturerAddComponent
-} from "./Component/admin/manufacturer/manufacturer-add/manufacturer-add.component";
 import { MedicineListComponent } from "./Component/pharmacist/medicine/medicine-list/medicine-list.component";
 import {
   MedicineBillPdfComponent
@@ -56,19 +38,15 @@ import {
 import { ReportCreateComponent } from './Component/laboratorist/report/report-create/report-create.component';
 import { ReportListComponent } from './Component/laboratorist/report/report-list/report-list.component';
 import { ReportUpdateComponent } from './Component/laboratorist/report/report-update/report-update.component';
-import { TestCreateComponent } from './Component/laboratorist/test/test-create/test-create.component';
 import { TestListComponent } from './Component/laboratorist/test/test-list/test-list.component';
-import { TestUpdateComponent } from './Component/laboratorist/test/test-update/test-update.component';
 import { ReportViewComponent } from './Component/laboratorist/report/report-view/report-view.component';
 import { PrescriptionCreateComponent } from './Component/doctor/prescription/prescription-create/prescription-create.component';
 import { PrescriptionListComponent } from './Component/doctor/prescription/prescription-list/prescription-list.component';
 import { PrescriptionViewComponent } from './Component/doctor/prescription/prescription-view/prescription-view.component';
-import { DepartmentComponent } from './Component/receptionist/department/department.component';
-import { AdminProfileComponent } from './Component/admin/Profile/admin-profile/admin-profile.component';
-import { AdminProfileUpdateComponent } from './Component/admin/Profile/admin-profile-update/admin-profile-update.component';
 import { LanguageSettingsComponent } from './shared/Settings/language-settings/language-settings.component';
 import { AppearanceSettingsComponent } from './shared/Settings/appearance-settings/appearance-settings.component';
 import { DashboardComponent } from './shared/dashboard/dashboard.component';
+import { ProfilePageComponent } from './shared/profile/profile-page.component';
 
 /** Role shortcuts for route data */
 const R = {
@@ -88,55 +66,35 @@ const R = {
 
 const routes: Routes = [
 
-  // ---- Profiles (role-scoped) ----
+  // ---- Profiles (unified PrimeNG page + Drawer; real User API) ----
   {
     path: 'adminprofile',
-    component: AdminProfileComponent,
+    component: ProfilePageComponent,
     canActivate: [AuthGuard, RoleGuard],
-    data: { roles: R.ADMIN }
+    data: { roles: R.ADMIN, hintKey: 'PROFILE.ADMIN_HINT' }
   },
-  {
-    path: 'adminprofileedit',
-    component: AdminProfileUpdateComponent,
-    canActivate: [AuthGuard, RoleGuard],
-    data: { roles: R.ADMIN }
-  },
+  { path: 'adminprofileedit', redirectTo: 'adminprofile', pathMatch: 'full' },
   {
     path: 'nurseprofile',
-    component: MyprofilenrsComponent,
+    component: ProfilePageComponent,
     canActivate: [AuthGuard, RoleGuard],
-    data: { roles: R.NURSE }
+    data: { roles: R.NURSE, hintKey: 'PROFILE.NURSE_HINT' }
   },
-  {
-    path: 'nurseprofileedit',
-    component: EditprofilenrsComponent,
-    canActivate: [AuthGuard, RoleGuard],
-    data: { roles: R.NURSE }
-  },
+  { path: 'nurseprofileedit', redirectTo: 'nurseprofile', pathMatch: 'full' },
   {
     path: 'patientprofile',
-    component: MyprofilepntComponent,
+    component: ProfilePageComponent,
     canActivate: [AuthGuard, RoleGuard],
-    data: { roles: R.PATIENT }
+    data: { roles: R.PATIENT, hintKey: 'PROFILE.PATIENT_HINT' }
   },
-  {
-    path: 'patientprofileedit',
-    component: EditprofilepntComponent,
-    canActivate: [AuthGuard, RoleGuard],
-    data: { roles: R.PATIENT }
-  },
+  { path: 'patientprofileedit', redirectTo: 'patientprofile', pathMatch: 'full' },
   {
     path: 'receptionist-profile',
-    component: MyprofilerecepComponent,
+    component: ProfilePageComponent,
     canActivate: [AuthGuard, RoleGuard],
-    data: { roles: R.RECEPTION }
+    data: { roles: R.RECEPTION, hintKey: 'PROFILE.RECEPTIONIST_HINT' }
   },
-  {
-    path: 'receptionist-profile-edit',
-    component: EditprofilerecepComponent,
-    canActivate: [AuthGuard, RoleGuard],
-    data: { roles: R.RECEPTION }
-  },
+  { path: 'receptionist-profile-edit', redirectTo: 'receptionist-profile', pathMatch: 'full' },
 
   // ---- Public marketing / home ----
   { path: 'cardiac', component: CardiacdepartmentComponent },
@@ -209,12 +167,8 @@ const routes: Routes = [
   // Public appointment form (landing) + staff create
   { path: 'doappointment', component: AppointmentCreateComponent },
 
-  {
-    path: 'departmentR',
-    component: DepartmentComponent,
-    canActivate: [AuthGuard, RoleGuard],
-    data: { roles: R.MEDICAL }
-  },
+  // Legacy MEDICAL departments view → unified PrimeNG list (read-only for non-ADMIN)
+  { path: 'departmentR', redirectTo: 'departments', pathMatch: 'full' },
 
   // ---- Admin: users (add/edit via Drawer on user-list — Phase D) ----
   {
@@ -228,12 +182,12 @@ const routes: Routes = [
   { path: 'user-update/:id', redirectTo: 'user-list', pathMatch: 'full' },
   { path: 'userForm', redirectTo: 'user-list', pathMatch: 'full' },
 
-  // ---- Admin: departments (add/edit via Drawer — Phase E.3) ----
+  // ---- Departments (PrimeNG): MEDICAL can read; write UI/API = ADMIN only ----
   {
     path: 'departments',
     component: DepartmentListComponent,
     canActivate: [AuthGuard, RoleGuard],
-    data: { roles: R.ADMIN }
+    data: { roles: R.MEDICAL }
   },
   { path: 'departments/add', redirectTo: 'departments', pathMatch: 'full' },
   { path: 'departments/update/:id', redirectTo: 'departments', pathMatch: 'full' },
@@ -250,25 +204,16 @@ const routes: Routes = [
     data: { roles: R.MEDICAL }
   },
 
-  // ---- Manufacturers (admin + pharmacist read/write UI) ----
+  // ---- Manufacturers (PrimeNG): ADMIN write, PHARMACIST read ----
   {
     path: 'manufacturers',
     component: ManufacturerListComponent,
     canActivate: [AuthGuard, RoleGuard],
     data: { roles: ['ADMIN', 'PHARMACIST'] }
   },
-  {
-    path: 'manufacturers/add',
-    component: ManufacturerAddComponent,
-    canActivate: [AuthGuard, RoleGuard],
-    data: { roles: R.ADMIN }
-  },
-  {
-    path: 'manufacturers/update/:id',
-    component: ManufacturerUpdateComponent,
-    canActivate: [AuthGuard, RoleGuard],
-    data: { roles: R.ADMIN }
-  },
+  // Form is Drawer-only on list
+  { path: 'manufacturers/add', redirectTo: 'manufacturers', pathMatch: 'full' },
+  { path: 'manufacturers/update/:id', redirectTo: 'manufacturers', pathMatch: 'full' },
 
   // ---- Pharmacy ----
   {
@@ -310,24 +255,15 @@ const routes: Routes = [
     canActivate: [AuthGuard, RoleGuard],
     data: { roles: ['ADMIN', 'LAB', 'DOCTOR', 'PATIENT'] }
   },
+  // ---- Lab tests (PrimeNG): ADMIN+LAB write, DOCTOR read ----
   {
     path: 'tests',
     component: TestListComponent,
     canActivate: [AuthGuard, RoleGuard],
     data: { roles: ['ADMIN', 'LAB', 'DOCTOR'] }
   },
-  {
-    path: 'tests/create',
-    component: TestCreateComponent,
-    canActivate: [AuthGuard, RoleGuard],
-    data: { roles: R.LAB }
-  },
-  {
-    path: 'tests/update/:id',
-    component: TestUpdateComponent,
-    canActivate: [AuthGuard, RoleGuard],
-    data: { roles: R.LAB }
-  },
+  { path: 'tests/create', redirectTo: 'tests', pathMatch: 'full' },
+  { path: 'tests/update/:id', redirectTo: 'tests', pathMatch: 'full' },
 
   // ---- Prescriptions (doctor) ----
   {

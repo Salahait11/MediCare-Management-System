@@ -1,26 +1,88 @@
-<div class="container">
-  <h2>{{ 'MFG.ADD' | t }}</h2>
-  <form (ngSubmit)="onSubmit()">
-    <div class="form-group">
-      <label for="manufacturerName">{{ 'MFG.NAME' | t }}</label>
-      <input type="text" id="manufacturerName" [(ngModel)]="manufacturer.manufacturerName" name="manufacturerName" class="form-control" required>
-    </div>
+<div class="user-form mfg-form" [class.embedded]="embedded">
+  <div class="form-page-head" *ngIf="!embedded">
+    <h1 class="page-title">{{ (id ? 'MFG.UPDATE' : 'MFG.ADD') | t }}</h1>
+  </div>
 
-    <div class="form-group">
-      <label for="address">{{ 'MFG.ADDRESS' | t }}</label>
-      <input type="text" id="address" [(ngModel)]="manufacturer.address" name="address" class="form-control" required>
-    </div>
+  <div *ngIf="loading" class="p-3">
+    <app-skeleton [lines]="5"></app-skeleton>
+  </div>
 
-    <div class="form-group">
-      <label for="contactNumber">{{ 'MFG.CONTACT' | t }}</label>
-      <input type="text" id="contactNumber" [(ngModel)]="manufacturer.contactNumber" name="contactNumber" class="form-control" required>
-    </div>
+  <div class="alert alert-danger" *ngIf="formError && !loading">{{ formError }}</div>
 
-    <div class="form-group">
-      <label for="email">{{ 'MFG.EMAIL' | t }}</label>
-      <input type="email" id="email" [(ngModel)]="manufacturer.email" name="email" class="form-control" required>
-    </div>
+  <form *ngIf="!loading" #f="ngForm" (ngSubmit)="createOrUpdate(f)" class="user-form-body" novalidate>
+    <section class="form-section">
+      <h3 class="section-title">{{ 'MFG.SECTION_INFO' | t }}</h3>
 
-    <button type="submit" class="btn btn-success mt-3">{{ 'MFG.ADD' | t }}</button>
+      <div class="field" [class.field-invalid]="invalid(f, 'manufacturerName')">
+        <label for="manufacturerName">{{ 'MFG.NAME' | t }} <span class="req">*</span></label>
+        <input
+          pInputText
+          id="manufacturerName"
+          name="manufacturerName"
+          class="w-100"
+          [(ngModel)]="manufacturer.manufacturerName"
+          required
+          minlength="2"
+        />
+        <small class="field-error" *ngIf="invalid(f, 'manufacturerName')">{{ 'USER.FIELD_REQUIRED' | t }}</small>
+      </div>
+
+      <div class="field" [class.field-invalid]="invalid(f, 'address')">
+        <label for="address">{{ 'MFG.ADDRESS' | t }} <span class="req">*</span></label>
+        <input
+          pInputText
+          id="address"
+          name="address"
+          class="w-100"
+          [(ngModel)]="manufacturer.address"
+          required
+        />
+        <small class="field-error" *ngIf="invalid(f, 'address')">{{ 'USER.FIELD_REQUIRED' | t }}</small>
+      </div>
+
+      <div class="field" [class.field-invalid]="invalid(f, 'contactNumber')">
+        <label for="contactNumber">{{ 'MFG.CONTACT' | t }} <span class="req">*</span></label>
+        <input
+          pInputText
+          id="contactNumber"
+          name="contactNumber"
+          class="w-100"
+          [(ngModel)]="manufacturer.contactNumber"
+          required
+        />
+        <small class="field-error" *ngIf="invalid(f, 'contactNumber')">{{ 'USER.FIELD_REQUIRED' | t }}</small>
+      </div>
+
+      <div class="field" [class.field-invalid]="invalid(f, 'email')">
+        <label for="email">{{ 'MFG.EMAIL' | t }} <span class="req">*</span></label>
+        <input
+          pInputText
+          type="email"
+          id="email"
+          name="email"
+          class="w-100"
+          [(ngModel)]="manufacturer.email"
+          required
+          email
+        />
+        <small class="field-error" *ngIf="invalid(f, 'email')">{{ 'USER.EMAIL_INVALID' | t }}</small>
+      </div>
+    </section>
+
+    <div class="form-actions">
+      <p-button
+        type="button"
+        [text]="true"
+        [label]="'COMMON.CANCEL' | t"
+        (onClick)="cancel()"
+        [disabled]="saving"
+      />
+      <p-button
+        type="submit"
+        icon="pi pi-check"
+        [label]="(id ? 'COMMON.UPDATE' : 'MFG.ADD') | t"
+        [loading]="saving"
+      />
+    </div>
   </form>
 </div>

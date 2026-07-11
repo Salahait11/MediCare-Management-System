@@ -1,0 +1,161 @@
+.crud-page {
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+
+.page-title {
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--atlas-text);
+  margin: 0;
+}
+
+.profile-card {
+  padding: 1.5rem;
+}
+
+.profile-hero {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--atlas-border);
+}
+
+.profile-hero-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.profile-name {
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin: 0;
+  color: var(--atlas-text);
+}
+
+:host ::ng-deep .profile-avatar {
+  width: 5rem !important;
+  height: 5rem !important;
+}
+
+.profile-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 1rem 1.25rem;
+}
+
+.profile-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.profile-field-wide {
+  grid-column: 1 / -1;
+}
+
+.field-label {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-weight: 700;
+  color: var(--atlas-text-muted);
+}
+
+.field-value {
+  font-size: 0.95rem;
+  color: var(--atlas-text);
+  font-weight: 500;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 2.5rem 1rem;
+}
+
+.empty-icon {
+  font-size: 2.5rem;
+  color: var(--atlas-primary);
+  opacity: 0.7;
+  margin-bottom: 0.75rem;
+}
+
+.drawer-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 700;
+  color: var(--atlas-text);
+}
+
+.form-section {
+  margin-bottom: 1rem;
+}
+
+.section-title {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--atlas-text-muted);
+  font-weight: 700;
+  margin: 0 0 0.85rem;
+}
+
+.field {
+  margin-bottom: 0.85rem;
+}
+
+.field label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-bottom: 0.3rem;
+  color: var(--atlas-text);
+}
+
+.req {
+  color: var(--atlas-danger, #dc2626);
+}
+
+.field-invalid input {
+  border-color: var(--atlas-danger, #dc2626) !important;
+}
+
+.field-error {
+  display: block;
+  margin-top: 0.25rem;
+  color: var(--atlas-danger, #dc2626);
+  font-size: 0.78rem;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  padding-top: 0.75rem;
+  position: sticky;
+  bottom: 0;
+  background: linear-gradient(transparent, var(--atlas-surface) 30%);
+  padding-bottom: 0.25rem;
+}
+
+.w-100 {
+  width: 100%;
+}
+
+:host ::ng-deep .crud-form-drawer.p-drawer {
+  background: var(--atlas-surface);
+}
+
+:host ::ng-deep .crud-form-drawer .p-drawer-header {
+  border-bottom: 1px solid var(--atlas-border);
+}
+
+:host ::ng-deep .crud-form-drawer .p-drawer-content {
+  padding: 1rem 1.15rem 1.5rem;
+}

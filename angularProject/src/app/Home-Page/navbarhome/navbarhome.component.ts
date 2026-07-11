@@ -6,10 +6,11 @@ import { ThemeService } from '../../core/theme.service';
 @Component({
   selector: 'app-navbarhome',
   templateUrl: './navbarhome.component.html',
-  styleUrl: './navbarhome.component.css'
+  styleUrls: ['./navbarhome.component.css']
 })
 export class NavbarhomeComponent {
   clinic = CLINIC;
+  mobileOpen = false;
 
   constructor(
     public languageService: LanguageService,
@@ -22,5 +23,9 @@ export class NavbarhomeComponent {
 
   toggleTheme(): void {
     this.theme.toggle();
+  }
+
+  closeMobile(): void {
+    this.mobileOpen = false;
   }
 }

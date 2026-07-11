@@ -31,6 +31,57 @@ a:hover {
   color: var(--atlas-primary-dark);
 }
 
+/* ---- Phase F: accessibility focus ---- */
+:focus-visible {
+  outline: 2px solid var(--atlas-primary);
+  outline-offset: 2px;
+}
+
+button:focus:not(:focus-visible),
+a:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* Prefer reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Public shell host (login landing outside auth shell) */
+.public-route-host {
+  min-height: calc(100vh - 120px);
+  background: var(--atlas-bg);
+  color: var(--atlas-text);
+}
+
+.public-route-host.auth-bleed {
+  min-height: 100vh;
+}
+
+/* Skip link for keyboard users */
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0.5rem;
+  z-index: 2000;
+  background: var(--atlas-primary);
+  color: #fff;
+  padding: 0.5rem 0.85rem;
+  border-radius: 8px;
+  font-weight: 700;
+}
+
+.skip-link:focus {
+  left: 0.75rem;
+}
+
 // ---- Authenticated shell (existing) ----
 // Content offset follows sidebar: open = sidebar width, collapsed = 0
 .app-shell {

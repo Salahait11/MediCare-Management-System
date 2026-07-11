@@ -1,0 +1,238 @@
+<div class="crud-page profile-page">
+  <div class="page-header d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+    <div>
+      <h1 class="page-title mb-1">{{ 'PROFILE.TITLE' | t }}</h1>
+      <p class="text-muted mb-0 small">{{ hintKey | t }}</p>
+    </div>
+    <p-button
+      *ngIf="user && !loading"
+      type="button"
+      icon="pi pi-pencil"
+      [label]="'PROFILE.EDIT' | t"
+      (onClick)="openEdit()"
+    />
+  </div>
+
+  <div class="alert alert-danger" *ngIf="!loading && error && !user">{{ error }}</div>
+
+  <div class="atlas-card p-3" *ngIf="loading">
+    <app-skeleton [lines]="8"></app-skeleton>
+  </div>
+
+  <div class="atlas-card profile-card" *ngIf="!loading && user">
+    <div class="profile-hero">
+      <p-avatar
+        [image]="avatarUrl(user)"
+        shape="circle"
+        size="xlarge"
+        styleClass="profile-avatar"
+      />
+      <div class="profile-hero-text">
+        <h2 class="profile-name">{{ user.name || '—' }}</h2>
+        <p-tag [value]="user.role || '—'" severity="info" [rounded]="true" />
+      </div>
+    </div>
+
+    <div class="profile-grid">
+      <div class="profile-field">
+        <span class="field-label">{{ 'PROFILE.EMAIL' | t }}</span>
+        <span class="field-value">{{ user.email || '—' }}</span>
+      </div>
+      <div class="profile-field">
+        <span class="field-label">{{ 'PROFILE.PHONE' | t }}</span>
+        <span class="field-value">{{ user.cell || '—' }}</span>
+      </div>
+      <div class="profile-field">
+        <span class="field-label">{{ 'PROFILE.CIN' | t }}</span>
+        <span class="field-value">{{ user.cin || '—' }}</span>
+      </div>
+      <div class="profile-field">
+        <span class="field-label">{{ 'PROFILE.AMO' | t }}</span>
+        <span class="field-value">{{ user.amoNumber || '—' }}</span>
+      </div>
+      <div class="profile-field">
+        <span class="field-label">{{ 'PROFILE.AGE' | t }}</span>
+        <span class="field-value">{{ user.age || '—' }}</span>
+      </div>
+      <div class="profile-field">
+        <span class="field-label">{{ 'PROFILE.GENDER' | t }}</span>
+        <span class="field-value">{{ user.gender || '—' }}</span>
+      </div>
+      <div class="profile-field profile-field-wide">
+        <span class="field-label">{{ 'PROFILE.ADDRESS' | t }}</span>
+        <span class="field-value">{{ user.address || '—' }}</span>
+      </div>
+      <div class="profile-field">
+        <span class="field-label">{{ 'PROFILE.LANG' | t }}</span>
+        <span class="field-value">{{ user.preferredLanguage || 'fr' }}</span>
+      </div>
+
+      <!-- Nurse-specific -->
+      <ng-container *ngIf="isNurse">
+        <div class="profile-field">
+          <span class="field-label">{{ 'PROFILE.DEGREE' | t }}</span>
+          <span class="field-value">{{ user.nurseDegree || '—' }}</span>
+        </div>
+        <div class="profile-field">
+          <span class="field-label">{{ 'PROFILE.SPECIALIZATION' | t }}</span>
+          <span class="field-value">{{ user.nurseSpeciality || '—' }}</span>
+        </div>
+        <div class="profile-field">
+          <span class="field-label">{{ 'PROFILE.LICENSE' | t }}</span>
+          <span class="field-value">{{ user.nurseLicense || '—' }}</span>
+        </div>
+      </ng-container>
+
+      <!-- Doctor-specific (if ever routed here) -->
+      <ng-container *ngIf="isDoctor">
+        <div class="profile-field">
+          <span class="field-label">{{ 'PROFILE.DEGREE' | t }}</span>
+          <span class="field-value">{{ user.doctorDegree || '—' }}</span>
+        </div>
+        <div class="profile-field">
+          <span class="field-label">{{ 'PROFILE.SPECIALIZATION' | t }}</span>
+          <span class="field-value">{{ user.doctorSpeciality || '—' }}</span>
+        </div>
+        <div class="profile-field">
+          <span class="field-label">{{ 'PROFILE.LICENSE' | t }}</span>
+          <span class="field-value">{{ user.doctorLicense || '—' }}</span>
+        </div>
+      </ng-container>
+    </div>
+  </div>
+
+  <div class="atlas-card empty-state" *ngIf="!loading && !user">
+    <i class="pi pi-user empty-icon"></i>
+    <h3>{{ 'PROFILE.EMPTY_TITLE' | t }}</h3>
+    <p class="text-muted">{{ 'PROFILE.EMPTY_HINT' | t }}</p>
+  </div>
+
+  <p-drawer
+    [(visible)]="drawerOpen"
+    position="right"
+    [modal]="true"
+    [dismissible]="true"
+    [closable]="true"
+    styleClass="crud-form-drawer"
+    [style]="{ width: 'min(480px, 100vw)' }"
+    (onHide)="closeDrawer()"
+  >
+    <ng-template pTemplate="header">
+      <div class="drawer-title">
+        <i class="pi pi-user-edit"></i>
+        <span>{{ 'PROFILE.EDIT' | t }}</span>
+      </div>
+    </ng-template>
+
+    <div class="alert alert-danger" *ngIf="formError">{{ formError }}</div>
+
+    <form #f="ngForm" (ngSubmit)="save(f)" class="profile-form" novalidate>
+      <section class="form-section">
+        <h3 class="section-title">{{ 'PROFILE.SECTION_PERSONAL' | t }}</h3>
+
+        <div class="field" [class.field-invalid]="invalid(f, 'name')">
+          <label for="name">{{ 'PROFILE.NAME' | t }} <span class="req">*</span></label>
+          <input pInputText id="name" name="name" class="w-100" [(ngModel)]="editUser.name" required minlength="2" />
+          <small class="field-error" *ngIf="invalid(f, 'name')">{{ 'USER.FIELD_REQUIRED' | t }}</small>
+        </div>
+
+        <div class="field" [class.field-invalid]="invalid(f, 'email')">
+          <label for="email">{{ 'PROFILE.EMAIL' | t }} <span class="req">*</span></label>
+          <input pInputText type="email" id="email" name="email" class="w-100" [(ngModel)]="editUser.email" required email />
+          <small class="field-error" *ngIf="invalid(f, 'email')">{{ 'USER.EMAIL_INVALID' | t }}</small>
+        </div>
+
+        <div class="field">
+          <label for="cell">{{ 'PROFILE.PHONE_212' | t }}</label>
+          <input pInputText id="cell" name="cell" class="w-100" [(ngModel)]="editUser.cell" placeholder="+212 6XX-XXXXXX" />
+        </div>
+
+        <div class="field">
+          <label for="cin">{{ 'PROFILE.CIN' | t }}</label>
+          <input pInputText id="cin" name="cin" class="w-100" [(ngModel)]="editUser.cin" placeholder="AB123456" />
+        </div>
+
+        <div class="field">
+          <label for="amoNumber">{{ 'PROFILE.AMO_OPT' | t }}</label>
+          <input pInputText id="amoNumber" name="amoNumber" class="w-100" [(ngModel)]="editUser.amoNumber" />
+        </div>
+
+        <div class="field">
+          <label for="age">{{ 'PROFILE.AGE' | t }}</label>
+          <input pInputText type="number" id="age" name="age" class="w-100" [(ngModel)]="editUser.age" />
+        </div>
+
+        <div class="field">
+          <label for="gender">{{ 'PROFILE.GENDER' | t }}</label>
+          <p-select
+            inputId="gender"
+            name="gender"
+            [options]="genderOptions"
+            optionLabel="label"
+            optionValue="value"
+            [(ngModel)]="editUser.gender"
+            styleClass="w-100"
+            [placeholder]="'PROFILE.GENDER' | t"
+          />
+        </div>
+
+        <div class="field">
+          <label for="address">{{ 'PROFILE.ADDRESS' | t }}</label>
+          <input pInputText id="address" name="address" class="w-100" [(ngModel)]="editUser.address" />
+        </div>
+
+        <div class="field">
+          <label for="preferredLanguage">{{ 'PROFILE.LANG_PREF' | t }}</label>
+          <p-select
+            inputId="preferredLanguage"
+            name="preferredLanguage"
+            [options]="langOptions"
+            optionLabel="label"
+            optionValue="value"
+            [(ngModel)]="editUser.preferredLanguage"
+            styleClass="w-100"
+          />
+        </div>
+
+        <ng-container *ngIf="isNurse">
+          <div class="field">
+            <label for="nurseDegree">{{ 'PROFILE.DEGREE' | t }}</label>
+            <input pInputText id="nurseDegree" name="nurseDegree" class="w-100" [(ngModel)]="editUser.nurseDegree" />
+          </div>
+          <div class="field">
+            <label for="nurseSpeciality">{{ 'PROFILE.SPECIALIZATION' | t }}</label>
+            <input pInputText id="nurseSpeciality" name="nurseSpeciality" class="w-100" [(ngModel)]="editUser.nurseSpeciality" />
+          </div>
+          <div class="field">
+            <label for="nurseLicense">{{ 'PROFILE.LICENSE' | t }}</label>
+            <input pInputText id="nurseLicense" name="nurseLicense" class="w-100" [(ngModel)]="editUser.nurseLicense" />
+          </div>
+        </ng-container>
+
+        <div class="field">
+          <label for="password">{{ 'PROFILE.NEW_PASSWORD' | t }}</label>
+          <input
+            pInputText
+            type="password"
+            id="password"
+            name="password"
+            class="w-100"
+            [(ngModel)]="editUser.password"
+            [placeholder]="'PROFILE.PASSWORD_HINT' | t"
+            autocomplete="new-password"
+          />
+        </div>
+      </section>
+
+      <div class="form-actions">
+        <p-button type="button" [text]="true" [label]="'COMMON.CANCEL' | t" (onClick)="closeDrawer()" [disabled]="saving" />
+        <p-button
+          type="submit"
+          icon="pi pi-check"
+          [label]="saving ? ('PROFILE.SAVING' | t) : ('PROFILE.SAVE' | t)"
+          [loading]="saving"
+        />
+      </div>
+    </form>
+  </p-drawer>
+</div>

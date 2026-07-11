@@ -1,97 +1,161 @@
-/* patient-profile.component.css */
-/* General reset and base styles */
-body {
-    margin: 0;
-    font-family: Arial, sans-serif;
-    color: #333;
-    background-color: #f4f4f4;
+.crud-page {
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  box-sizing: border-box;
 }
 
-.main-wrapper {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    height: 130vh;
+.page-title {
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--atlas-text);
+  margin: 0;
 }
 
-.page-wrapper {
-    background: #fff;
-    border-radius: 8px;
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-    max-width: 900px;
-    width: 100%;
-    padding: 20px;
-    box-sizing: border-box;
+.profile-card {
+  padding: 1.5rem;
 }
 
-.profile-container {
-    text-align: center;
+.profile-hero {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--atlas-border);
 }
 
-.avatar {
-    width: 120px;
-    height: 120px;
-    border-radius: 50%;
-    object-fit: cover;
-    border: 4px solid #007bff;
-    margin-bottom: 20px;
+.profile-hero-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
 }
 
-h1 {
-    font-size: 24px;
-    margin: 10px 0;
+.profile-name {
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin: 0;
+  color: var(--atlas-text);
 }
 
-p {
-    font-size: 16px;
-    color: #555;
-    margin-bottom: 20px;
+:host ::ng-deep .profile-avatar {
+  width: 5rem !important;
+  height: 5rem !important;
 }
 
-ul {
-    list-style-type: none;
-    padding: 0;
-    margin: 20px 0;
+.profile-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 1rem 1.25rem;
 }
 
-li {
-    font-size: 14px;
-    margin-bottom: 10px;
+.profile-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
 }
 
-strong {
-    font-weight: 600;
+.profile-field-wide {
+  grid-column: 1 / -1;
 }
 
-h4 {
-    font-size: 18px;
-    margin-top: 20px;
-    border-bottom: 2px solid #007bff;
-    padding-bottom: 5px;
-    color: #007bff;
+.field-label {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-weight: 700;
+  color: var(--atlas-text-muted);
 }
 
-button {
-    background-color: #007bff;
-    color: #fff;
-    border: none;
-    border-radius: 5px;
-    padding: 10px 20px;
-    font-size: 16px;
-    cursor: pointer;
-    transition: background-color 0.3s ease;
+.field-value {
+  font-size: 0.95rem;
+  color: var(--atlas-text);
+  font-weight: 500;
 }
 
-button:hover {
-    background-color: #0056b3;
+.empty-state {
+  text-align: center;
+  padding: 2.5rem 1rem;
 }
 
-a {
-    text-decoration: none;
-    color: #fff;
+.empty-icon {
+  font-size: 2.5rem;
+  color: var(--atlas-primary);
+  opacity: 0.7;
+  margin-bottom: 0.75rem;
 }
 
-a:hover {
-    text-decoration: none;
-    color: #e0e0e0;
+.drawer-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 700;
+  color: var(--atlas-text);
+}
+
+.form-section {
+  margin-bottom: 1rem;
+}
+
+.section-title {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--atlas-text-muted);
+  font-weight: 700;
+  margin: 0 0 0.85rem;
+}
+
+.field {
+  margin-bottom: 0.85rem;
+}
+
+.field label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-bottom: 0.3rem;
+  color: var(--atlas-text);
+}
+
+.req {
+  color: var(--atlas-danger, #dc2626);
+}
+
+.field-invalid input {
+  border-color: var(--atlas-danger, #dc2626) !important;
+}
+
+.field-error {
+  display: block;
+  margin-top: 0.25rem;
+  color: var(--atlas-danger, #dc2626);
+  font-size: 0.78rem;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  padding-top: 0.75rem;
+  position: sticky;
+  bottom: 0;
+  background: linear-gradient(transparent, var(--atlas-surface) 30%);
+  padding-bottom: 0.25rem;
+}
+
+.w-100 {
+  width: 100%;
+}
+
+:host ::ng-deep .crud-form-drawer.p-drawer {
+  background: var(--atlas-surface);
+}
+
+:host ::ng-deep .crud-form-drawer .p-drawer-header {
+  border-bottom: 1px solid var(--atlas-border);
+}
+
+:host ::ng-deep .crud-form-drawer .p-drawer-content {
+  padding: 1rem 1.15rem 1.5rem;
 }

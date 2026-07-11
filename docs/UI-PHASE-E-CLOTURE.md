@@ -43,7 +43,8 @@
 | ADMIN only UI+API write | OK |
 | GET public inchangé | OK |
 | Redirects add/update | OK |
-| `/departmentR` hors scope | OK |
+| `/departmentR` → redirect `/departments` + MEDICAL read-only | **Corrigé** (menu fix post-E) |
+| Bootstrap `DepartmentComponent` supprimé | **Corrigé** |
 | **Delete avec personnel rattaché** | **Corrigé** — message clair sans 500 (`Cannot delete department with assigned staff…`) |
 
 ---

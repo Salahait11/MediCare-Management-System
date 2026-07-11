@@ -136,7 +136,12 @@ public class UserService implements UserDetailsService {
                 user.setImage(oldUser.getImage());
             }
 
-            user.setPassword(new BCryptPasswordEncoder(12).encode(user.getPassword()));
+            // Empty/blank password on update = keep existing hash (profile edit without password change)
+            if (user.getPassword() == null || user.getPassword().isBlank()) {
+                user.setPassword(oldUser.getPassword());
+            } else {
+                user.setPassword(new BCryptPasswordEncoder(12).encode(user.getPassword()));
+            }
             userRepository.save(user);
 
             response.setData("user", user);

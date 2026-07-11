@@ -1,9 +1,10 @@
+<a class="skip-link" href="#main-content">{{ 'A11Y.SKIP' | t }}</a>
 <app-toast-container></app-toast-container>
 
 <!-- Authenticated shell (Phase B) -->
 <ng-container *ngIf="authService.isAuthenticated$ | async">
   <app-shell>
-    <div class="route-host" [@routeAnimations]="prepareRoute(authOutlet)">
+    <div id="main-content" class="route-host" tabindex="-1" [@routeAnimations]="prepareRoute(authOutlet)">
       <router-outlet #authOutlet="outlet"></router-outlet>
     </div>
   </app-shell>
@@ -11,9 +12,15 @@
 
 <!-- Public shell -->
 <ng-container *ngIf="!(authService.isAuthenticated$ | async)">
-  <app-navbarhome></app-navbarhome>
-  <div class="public-route-host" [@routeAnimations]="prepareRoute(publicOutlet)">
+  <app-navbarhome *ngIf="showPublicChrome"></app-navbarhome>
+  <div
+    id="main-content"
+    class="public-route-host"
+    [class.auth-bleed]="!showPublicChrome"
+    tabindex="-1"
+    [@routeAnimations]="prepareRoute(publicOutlet)"
+  >
     <router-outlet #publicOutlet="outlet"></router-outlet>
   </div>
-  <app-footerhome></app-footerhome>
+  <app-footerhome *ngIf="showPublicChrome"></app-footerhome>
 </ng-container>

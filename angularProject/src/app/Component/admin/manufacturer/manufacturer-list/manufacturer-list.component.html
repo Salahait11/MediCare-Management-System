@@ -1,33 +1,189 @@
-<!-- manufacturer-list.component.html -->
-<div class="container">
-  <div class="d-flex justify-content-between align-items-center mb-3">
-    <h2>{{ 'MFG.LIST' | t }}</h2>
-    <button class="btn btn-primary" routerLink="/manufacturers/add">{{ 'MFG.ADD' | t }}</button>
+<div class="crud-page mfg-page">
+  <div class="page-header d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+    <div>
+      <h1 class="page-title mb-1">{{ 'MFG.LIST' | t }}</h1>
+      <p class="text-muted mb-0 small">{{ (canWrite ? 'MFG.LIST_HINT' : 'MFG.LIST_HINT_READONLY') | t }}</p>
+    </div>
+    <p-button
+      *ngIf="canWrite"
+      type="button"
+      icon="pi pi-plus"
+      [label]="'MFG.ADD' | t"
+      (onClick)="openCreate()"
+    />
   </div>
 
-  <table class="table table-striped">
-    <thead>
-    <tr>
-      <th>#</th>
-      <th>{{ 'MFG.NAME' | t }}</th>
-      <th>{{ 'MFG.ADDRESS' | t }}</th>
-      <th>{{ 'MFG.CONTACT' | t }}</th>
-      <th>{{ 'MFG.EMAIL' | t }}</th>
-      <th class="text-right">{{ 'MFG.ACTIONS' | t }}</th>
-    </tr>
-    </thead>
-    <tbody>
-    <tr *ngFor="let manufacturer of manufacturers; let i = index">
-      <td>{{ i + 1 }}</td>
-      <td>{{ manufacturer.manufacturerName }}</td>
-      <td>{{ manufacturer.address }}</td>
-      <td>{{ manufacturer.contactNumber }}</td>
-      <td>{{ manufacturer.email }}</td>
-      <td class="text-right">
-        <button class="btn btn-warning btn-sm me-2" (click)="editManufacturer(manufacturer.id)">{{ 'MFG.EDIT' | t }}</button>
-        <button class="btn btn-danger btn-sm" (click)="deleteManufacturer(manufacturer.id)">{{ 'MFG.DELETE' | t }}</button>
-      </td>
-    </tr>
-    </tbody>
-  </table>
+  <div class="atlas-card crud-toolbar mb-3">
+    <div class="toolbar-row">
+      <span class="p-input-icon-left search-wrap">
+        <i class="pi pi-search"></i>
+        <input
+          pInputText
+          type="search"
+          class="w-100"
+          [(ngModel)]="globalFilter"
+          [placeholder]="'MFG.SEARCH_PLACEHOLDER' | t"
+          autocomplete="off"
+        />
+      </span>
+
+      <p-button
+        type="button"
+        [text]="true"
+        icon="pi pi-filter-slash"
+        [label]="'USER.CLEAR_FILTERS' | t"
+        (onClick)="clearFilters()"
+        [disabled]="!globalFilter"
+      />
+
+      <p-button
+        type="button"
+        [outlined]="true"
+        icon="pi pi-refresh"
+        [label]="'KPI.REFRESH' | t"
+        (onClick)="loadManufacturers()"
+        [loading]="loading"
+      />
+    </div>
+  </div>
+
+  <div class="alert alert-danger" *ngIf="!loading && error">{{ error }}</div>
+
+  <div class="atlas-card p-3" *ngIf="loading">
+    <app-skeleton [lines]="6"></app-skeleton>
+  </div>
+
+  <div class="atlas-card table-card" *ngIf="!loading && !error">
+    <p-table
+      #dt
+      [value]="filteredManufacturers"
+      [paginator]="true"
+      [rows]="10"
+      [rowsPerPageOptions]="rowsPerPageOptions"
+      [showCurrentPageReport]="true"
+      [currentPageReportTemplate]="'MFG.PAGE_REPORT' | t"
+      [sortField]="'manufacturerName'"
+      [sortOrder]="1"
+      dataKey="id"
+      styleClass="p-datatable-sm p-datatable-striped crud-table"
+      [tableStyle]="{ 'min-width': '48rem' }"
+      [rowHover]="true"
+    >
+      <ng-template pTemplate="header">
+        <tr>
+          <th pSortableColumn="id" style="width: 5rem">
+            {{ 'MFG.ID' | t }} <p-sortIcon field="id" />
+          </th>
+          <th pSortableColumn="manufacturerName">
+            {{ 'MFG.NAME' | t }} <p-sortIcon field="manufacturerName" />
+          </th>
+          <th pSortableColumn="address">
+            {{ 'MFG.ADDRESS' | t }} <p-sortIcon field="address" />
+          </th>
+          <th pSortableColumn="contactNumber">
+            {{ 'MFG.CONTACT' | t }} <p-sortIcon field="contactNumber" />
+          </th>
+          <th pSortableColumn="email">
+            {{ 'MFG.EMAIL' | t }} <p-sortIcon field="email" />
+          </th>
+          <th style="width: 9rem; text-align: right">{{ 'MFG.ACTIONS' | t }}</th>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="body" let-m>
+        <tr>
+          <td>{{ m.id }}</td>
+          <td>
+            <div class="entity-cell">
+              <p-avatar
+                [label]="(m.manufacturerName || 'M').charAt(0).toUpperCase()"
+                shape="circle"
+                styleClass="entity-avatar"
+              />
+              <span class="entity-name">{{ m.manufacturerName }}</span>
+            </div>
+          </td>
+          <td>
+            <span class="desc-cell">{{ m.address || '—' }}</span>
+          </td>
+          <td>{{ m.contactNumber || '—' }}</td>
+          <td>{{ m.email || '—' }}</td>
+          <td class="actions-cell">
+            <ng-container *ngIf="canWrite; else readOnlyActions">
+              <p-button
+                type="button"
+                [text]="true"
+                [rounded]="true"
+                icon="pi pi-pencil"
+                (onClick)="openEdit(m)"
+                [pTooltip]="'MFG.EDIT' | t"
+                tooltipPosition="top"
+              />
+              <p-button
+                type="button"
+                [text]="true"
+                [rounded]="true"
+                severity="danger"
+                icon="pi pi-trash"
+                (onClick)="confirmDelete(m)"
+                [pTooltip]="'MFG.DELETE' | t"
+                tooltipPosition="top"
+              />
+            </ng-container>
+            <ng-template #readOnlyActions>
+              <span class="text-muted small">—</span>
+            </ng-template>
+          </td>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="emptymessage">
+        <tr>
+          <td colspan="6">
+            <div class="empty-state">
+              <i class="pi pi-building empty-icon"></i>
+              <h3>{{ 'MFG.EMPTY_TITLE' | t }}</h3>
+              <p class="text-muted">{{ 'MFG.EMPTY_HINT' | t }}</p>
+              <p-button
+                *ngIf="canWrite"
+                type="button"
+                icon="pi pi-plus"
+                [label]="'MFG.ADD' | t"
+                (onClick)="openCreate()"
+              />
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+
+  <p-drawer
+    *ngIf="canWrite"
+    [(visible)]="drawerOpen"
+    position="right"
+    [modal]="true"
+    [dismissible]="true"
+    [closable]="true"
+    styleClass="crud-form-drawer"
+    [style]="{ width: 'min(480px, 100vw)' }"
+    (onHide)="closeDrawer()"
+  >
+    <ng-template pTemplate="header">
+      <div class="drawer-title">
+        <i class="pi" [ngClass]="editManufacturerId ? 'pi-pencil' : 'pi-plus'"></i>
+        <span>{{ (editManufacturerId ? 'MFG.UPDATE' : 'MFG.ADD') | t }}</span>
+      </div>
+    </ng-template>
+
+    <app-manufacturer-add
+      *ngIf="drawerOpen"
+      [embedded]="true"
+      [manufacturerId]="editManufacturerId"
+      (saved)="onFormSaved()"
+      (cancelled)="closeDrawer()"
+    />
+  </p-drawer>
+
+  <p-confirmDialog />
 </div>

@@ -6,6 +6,8 @@ import { DepartmentModel } from '../department.model';
 import { ApiResponse } from '../../../../util/api.response.model';
 import { ToastService } from '../../../../core/toast.service';
 import { LanguageService } from '../../../../core/language.service';
+import { AuthService } from '../../../../security/service/auth.service';
+import { Role } from '../../../../user/user.model';
 
 @Component({
   selector: 'app-department-list',
@@ -25,16 +27,22 @@ export class DepartmentListComponent implements OnInit {
   drawerOpen = false;
   editDepartmentId: number | null = null;
 
+  /** Write actions (drawer create/edit/delete) — ADMIN only; MEDICAL sees read-only list. */
+  canWrite = false;
+
   readonly rowsPerPageOptions = [5, 10, 20, 50];
 
   constructor(
     private departmentService: DepartmentService,
     private toast: ToastService,
     private language: LanguageService,
-    private confirmation: ConfirmationService
+    private confirmation: ConfirmationService,
+    private authService: AuthService
   ) {}
 
   ngOnInit(): void {
+    const role = String(this.authService.getStoredUser()?.role || '').toUpperCase();
+    this.canWrite = role === Role.ADMIN;
     this.loadDepartments();
   }
 
@@ -84,11 +92,17 @@ export class DepartmentListComponent implements OnInit {
   }
 
   openCreate(): void {
+    if (!this.canWrite) {
+      return;
+    }
     this.editDepartmentId = null;
     this.drawerOpen = true;
   }
 
   openEdit(dept: DepartmentModel): void {
+    if (!this.canWrite) {
+      return;
+    }
     this.editDepartmentId = dept.id;
     this.drawerOpen = true;
   }
@@ -104,6 +118,9 @@ export class DepartmentListComponent implements OnInit {
   }
 
   confirmDelete(dept: DepartmentModel): void {
+    if (!this.canWrite) {
+      return;
+    }
     this.confirmation.confirm({
       message: this.t('DEPT.DELETE_CONFIRM', { name: dept.departmentName || String(dept.id) }),
       header: this.t('DEPT.DELETE'),

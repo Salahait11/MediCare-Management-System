@@ -1,50 +1,118 @@
-<div class="main-wrapper account-wrapper bg-white">
-  <div class="account-page">
-    <div class="account-center">
-      <div class="account-box">
-        <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="form-signin">
-          <div class="account-logo">
-            <a routerLink="/home"><img src="assets/img/logo-dark.png" alt="Logo" /></a>
-            <p class="text-center mt-2 mb-0 text-primary fw-semibold">{{ 'BRAND.NAME' | t }}</p>
-          </div>
-
-          <!-- Language on login -->
-          <div class="text-center mb-3">
-            <div class="btn-group btn-group-sm" role="group">
-              <button type="button" class="btn"
-                [class.btn-primary]="languageService.currentLang === 'fr'"
-                [class.btn-outline-primary]="languageService.currentLang !== 'fr'"
-                (click)="switchLang('fr')">FR</button>
-              <button type="button" class="btn"
-                [class.btn-primary]="languageService.currentLang === 'en'"
-                [class.btn-outline-primary]="languageService.currentLang !== 'en'"
-                (click)="switchLang('en')">EN</button>
-            </div>
-          </div>
-
-          <div class="form-group">
-            <label for="email">{{ 'LOGIN.EMAIL' | t }}</label>
-            <input id="email" type="email" formControlName="email" autofocus class="form-control" />
-          </div>
-          <div class="form-group">
-            <label for="password">{{ 'LOGIN.PASSWORD' | t }}</label>
-            <input id="password" type="password" formControlName="password" class="form-control" />
-          </div>
-          <div class="form-group text-right">
-            <a href="#">{{ 'LOGIN.FORGOT' | t }}</a>
-          </div>
-          <div class="form-group text-center" *ngIf="errorMessage">
-            <div class="alert alert-danger" role="alert">{{ errorMessage }}</div>
-          </div>
-          <div class="form-group text-center">
-            <button type="submit" class="btn btn-primary account-btn">{{ 'LOGIN.SUBMIT' | t }}</button>
-          </div>
-          <div class="text-center register-link">
-            {{ 'LOGIN.NO_ACCOUNT' | t }}
-            <a routerLink="/register">{{ 'LOGIN.REGISTER' | t }}</a>
-          </div>
-        </form>
-      </div>
-    </div>
+<div class="auth-screen">
+  <div class="auth-bg" aria-hidden="true">
+    <div class="auth-blob auth-blob-a"></div>
+    <div class="auth-blob auth-blob-b"></div>
+    <div class="auth-grid"></div>
   </div>
+
+  <header class="auth-top">
+    <a routerLink="/home" class="auth-logo">
+      <span class="logo-mark"><img src="assets/img/logo.png" alt="" width="28" height="28" /></span>
+      <span class="logo-text">{{ 'BRAND.NAME' | t }}</span>
+    </a>
+    <div class="auth-top-actions" role="group" [attr.aria-label]="'UI.LANGUAGE' | t">
+      <button type="button" class="pill" [class.on]="languageService.currentLang === 'fr'" (click)="switchLang('fr')" [attr.aria-pressed]="languageService.currentLang === 'fr'">FR</button>
+      <button type="button" class="pill" [class.on]="languageService.currentLang === 'en'" (click)="switchLang('en')" [attr.aria-pressed]="languageService.currentLang === 'en'">EN</button>
+      <button type="button" class="pill icon" (click)="toggleTheme()" [attr.aria-label]="'UI.THEME' | t">
+        <i class="pi" [class.pi-sun]="theme.isDark" [class.pi-moon]="!theme.isDark" aria-hidden="true"></i>
+      </button>
+    </div>
+  </header>
+
+  <main class="auth-main">
+    <section class="auth-side" aria-hidden="true">
+      <p class="side-kicker">{{ 'HOME.ABOUT_BADGE' | t }}</p>
+      <h1 class="side-title">{{ 'BRAND.TAGLINE' | t }}</h1>
+      <p class="side-copy">{{ 'HOME.ABOUT_TEXT' | t }}</p>
+      <div class="side-stats">
+        <div class="stat">
+          <strong>24/7</strong>
+          <span>{{ 'HOME.POINT_HOURS' | t }}</span>
+        </div>
+        <div class="stat">
+          <strong>MAD</strong>
+          <span>{{ 'HOME.POINT_PRICES' | t }}</span>
+        </div>
+        <div class="stat">
+          <strong>AMO</strong>
+          <span>{{ 'HOME.POINT_STAFF' | t }}</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="auth-card" aria-labelledby="login-heading">
+      <div class="card-intro">
+        <h2 id="login-heading">{{ 'LOGIN.TITLE' | t }}</h2>
+        <p>{{ 'LOGIN.SUBTITLE' | t }}</p>
+      </div>
+
+      <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="auth-form" novalidate>
+        <div class="field" [class.bad]="showEmailError">
+          <label for="email">{{ 'LOGIN.EMAIL' | t }}</label>
+          <div class="control">
+            <i class="pi pi-envelope" aria-hidden="true"></i>
+            <input
+              pInputText
+              id="email"
+              type="email"
+              formControlName="email"
+              autocomplete="username"
+              [placeholder]="'LOGIN.EMAIL_PH' | t"
+              [attr.aria-invalid]="showEmailError"
+              [attr.aria-describedby]="showEmailError ? 'email-error' : null"
+            />
+          </div>
+          <small id="email-error" class="err" *ngIf="showEmailError">{{ 'LOGIN.EMAIL_INVALID' | t }}</small>
+        </div>
+
+        <div class="field" [class.bad]="showPasswordError">
+          <label for="password">{{ 'LOGIN.PASSWORD' | t }}</label>
+          <div class="control">
+            <i class="pi pi-lock" aria-hidden="true"></i>
+            <input
+              pInputText
+              id="password"
+              [type]="showPassword ? 'text' : 'password'"
+              formControlName="password"
+              autocomplete="current-password"
+              [placeholder]="'LOGIN.PASSWORD_PH' | t"
+              [attr.aria-invalid]="showPasswordError"
+              [attr.aria-describedby]="showPasswordError ? 'password-error' : null"
+            />
+            <button
+              type="button"
+              class="eye"
+              (click)="showPassword = !showPassword"
+              [attr.aria-label]="showPassword ? ('LOGIN.HIDE_PASSWORD' | t) : ('LOGIN.SHOW_PASSWORD' | t)"
+            >
+              <i class="pi" [class.pi-eye-slash]="showPassword" [class.pi-eye]="!showPassword" aria-hidden="true"></i>
+            </button>
+          </div>
+          <small id="password-error" class="err" *ngIf="showPasswordError">{{ 'LOGIN.PASSWORD_REQUIRED' | t }}</small>
+        </div>
+
+        <div class="banner error" role="alert" *ngIf="errorMessage">
+          <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
+          <span>{{ errorMessage }}</span>
+        </div>
+
+        <button type="submit" class="btn-auth" [disabled]="loading">
+          <i class="pi pi-sign-in" *ngIf="!loading" aria-hidden="true"></i>
+          <i class="pi pi-spin pi-spinner" *ngIf="loading" aria-hidden="true"></i>
+          {{ loading ? ('LOGIN.SUBMITTING' | t) : ('LOGIN.SUBMIT' | t) }}
+        </button>
+      </form>
+
+      <div class="card-foot">
+        <p>
+          {{ 'LOGIN.NO_ACCOUNT' | t }}
+          <a routerLink="/register">{{ 'LOGIN.REGISTER' | t }}</a>
+        </p>
+        <a routerLink="/home" class="back">
+          <i class="pi pi-arrow-left" aria-hidden="true"></i>
+          {{ 'LOGIN.BACK_HOME' | t }}
+        </a>
+      </div>
+    </section>
+  </main>
 </div>

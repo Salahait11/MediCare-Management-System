@@ -4,8 +4,6 @@ import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
-import { NavbarComponent } from './Login-Page/navbar/navbar.component';
-import { SidebarComponent } from './Login-Page/sidebar/sidebar.component';
 import { ActivitiesComponent } from './shared/activities/activities.component';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import {
@@ -49,10 +47,8 @@ import { MyprofilenrsComponent } from './Component/nurse/NurseProfile/myprofilen
 import { AppointmentListComponent } from './Component/receptionist/appointment/appointment-list/appointment-list.component';
 import { DepartmentListComponent } from './Component/admin/department/department-list/department-list.component';
 import { DepartmentAddComponent } from './Component/admin/department/department-add/department-add.component';
-import { DepartmentUpdateComponent } from './Component/admin/department/department-update/department-update.component';
 import { ManufacturerAddComponent } from './Component/admin/manufacturer/manufacturer-add/manufacturer-add.component';
 import { ManufacturerListComponent } from './Component/admin/manufacturer/manufacturer-list/manufacturer-list.component';
-import { ManufacturerUpdateComponent } from './Component/admin/manufacturer/manufacturer-update/manufacturer-update.component';
 import { MedicineAddComponent } from './Component/pharmacist/medicine/medicine-add/medicine-add.component';
 import { MedicineListComponent } from './Component/pharmacist/medicine/medicine-list/medicine-list.component';
 import { MedicineUpdateComponent } from './Component/pharmacist/medicine/medicine-update/medicine-update.component';
@@ -64,14 +60,12 @@ import { ReportCreateComponent } from './Component/laboratorist/report/report-cr
 import { ReportListComponent } from './Component/laboratorist/report/report-list/report-list.component';
 import { TestCreateComponent } from './Component/laboratorist/test/test-create/test-create.component';
 import { TestListComponent } from './Component/laboratorist/test/test-list/test-list.component';
-import { TestUpdateComponent } from './Component/laboratorist/test/test-update/test-update.component';
 import { AdminProfileComponent } from './Component/admin/Profile/admin-profile/admin-profile.component';
 import { AdminProfileUpdateComponent } from './Component/admin/Profile/admin-profile-update/admin-profile-update.component';
 import { ReportViewComponent } from './Component/laboratorist/report/report-view/report-view.component';
 import { PrescriptionCreateComponent } from './Component/doctor/prescription/prescription-create/prescription-create.component';
 import { PrescriptionListComponent } from './Component/doctor/prescription/prescription-list/prescription-list.component';
 import { PrescriptionViewComponent } from './Component/doctor/prescription/prescription-view/prescription-view.component';
-import { DepartmentComponent } from './Component/receptionist/department/department.component';
 import { TranslatePipe } from './core/translate.pipe';
 import { MadCurrencyPipe } from './core/mad-currency.pipe';
 import { LanguageSettingsComponent } from './shared/Settings/language-settings/language-settings.component';
@@ -79,6 +73,7 @@ import { AppearanceSettingsComponent } from './shared/Settings/appearance-settin
 import { ToastContainerComponent } from './shared/ui/toast-container/toast-container.component';
 import { SkeletonComponent } from './shared/ui/skeleton/skeleton.component';
 import { DashboardComponent } from './shared/dashboard/dashboard.component';
+import { ProfilePageComponent } from './shared/profile/profile-page.component';
 import { AppShellComponent } from './layout/app-shell/app-shell.component';
 import { AppHeaderComponent } from './layout/app-header/app-header.component';
 import { AppNavMenuComponent } from './layout/app-nav-menu/app-nav-menu.component';
@@ -109,8 +104,7 @@ import { DialogModule } from 'primeng/dialog';
     AppNavMenuComponent,
     SkeletonComponent,
     DashboardComponent,
-    NavbarComponent,
-    SidebarComponent,
+    ProfilePageComponent,
     ActivitiesComponent,
     LoginComponent,
     AppointmenthomeComponent,
@@ -142,10 +136,8 @@ import { DialogModule } from 'primeng/dialog';
     AppointmentListComponent,
     DepartmentListComponent,
     DepartmentAddComponent,
-    DepartmentUpdateComponent,
     ManufacturerAddComponent,
     ManufacturerListComponent,
-    ManufacturerUpdateComponent,
     MedicineAddComponent,
     MedicineListComponent,
     MedicineUpdateComponent,
@@ -157,14 +149,12 @@ import { DialogModule } from 'primeng/dialog';
     ReportListComponent,
     TestCreateComponent,
     TestListComponent,
-    TestUpdateComponent,
     AdminProfileComponent,
     AdminProfileUpdateComponent,
     ReportViewComponent,
     PrescriptionCreateComponent,
     PrescriptionListComponent,
     PrescriptionViewComponent,
-    DepartmentComponent,
   ],
   imports: [
     BrowserModule,

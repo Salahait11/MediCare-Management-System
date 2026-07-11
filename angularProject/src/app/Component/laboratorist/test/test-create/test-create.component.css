@@ -1,0 +1,91 @@
+.test-form {
+  width: 100%;
+  max-width: 640px;
+}
+
+.test-form.embedded {
+  max-width: 100%;
+}
+
+.form-page-head {
+  margin-bottom: 1rem;
+}
+
+.page-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin: 0;
+  color: var(--atlas-text);
+}
+
+.form-section {
+  margin-bottom: 1.25rem;
+  padding-bottom: 0.5rem;
+}
+
+.section-title {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--atlas-text-muted);
+  font-weight: 700;
+  margin: 0 0 0.85rem;
+}
+
+.field {
+  margin-bottom: 0.85rem;
+}
+
+.field label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-bottom: 0.3rem;
+  color: var(--atlas-text);
+}
+
+.req {
+  color: var(--atlas-danger, #dc2626);
+}
+
+.field-invalid input,
+.field-invalid textarea {
+  border-color: var(--atlas-danger, #dc2626) !important;
+}
+
+.field-error {
+  display: block;
+  margin-top: 0.25rem;
+  color: var(--atlas-danger, #dc2626);
+  font-size: 0.78rem;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  padding-top: 0.75rem;
+  position: sticky;
+  bottom: 0;
+  background: linear-gradient(transparent, var(--atlas-surface) 30%);
+  padding-bottom: 0.25rem;
+}
+
+.w-100 {
+  width: 100%;
+}
+
+.form-select {
+  border: 1px solid var(--atlas-border);
+  background: var(--atlas-surface);
+  color: var(--atlas-text);
+  border-radius: 6px;
+  padding: 0.5rem 0.65rem;
+  width: 100%;
+  resize: vertical;
+}
+
+.form-select:focus {
+  outline: 2px solid color-mix(in srgb, var(--atlas-primary) 35%, transparent);
+  border-color: var(--atlas-primary);
+}

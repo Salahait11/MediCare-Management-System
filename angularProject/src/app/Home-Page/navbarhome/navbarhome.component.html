@@ -1,85 +1,52 @@
-<!-- Clinique Atlas Santé — public topbar + navbar -->
-
-<div class="container-fluid bg-light ps-5 pe-0 d-none d-lg-block">
-  <div class="row gx-0">
-    <div class="col-md-6 text-center text-lg-start mb-2 mb-lg-0">
-      <div class="d-inline-flex align-items-center">
-        <small class="py-2">
-          <i class="far fa-clock text-primary me-2"></i>{{ 'NAV.HOURS' | t }}
-        </small>
-      </div>
-    </div>
-    <div class="col-md-6 text-center text-lg-end">
-      <div class="position-relative d-inline-flex align-items-center bg-primary text-white top-shape px-5">
-        <div class="me-3 pe-3 border-end py-2">
-          <p class="m-0">
-            <i class="fa fa-envelope-open me-2"></i>{{ clinic.domain }}
-          </p>
-        </div>
-        <div class="py-2">
-          <p class="m-0">
-            <i class="fa fa-phone-alt me-2"></i>{{ clinic.phone }}
-          </p>
-        </div>
-      </div>
+<header class="pub-header">
+  <div class="pub-top">
+    <div class="wrap top-row">
+      <span><i class="pi pi-clock" aria-hidden="true"></i> {{ 'NAV.HOURS' | t }}</span>
+      <span class="top-right">
+        <a [href]="'mailto:' + clinic.email"><i class="pi pi-envelope" aria-hidden="true"></i> {{ clinic.email }}</a>
+        <a [href]="'tel:' + clinic.phone"><i class="pi pi-phone" aria-hidden="true"></i> {{ clinic.phone }}</a>
+      </span>
     </div>
   </div>
-</div>
 
-<nav class="navbar navbar-expand-lg bg-white navbar-light shadow-sm px-5 py-3 py-lg-0">
-  <a routerLink="/home" class="navbar-brand p-0">
-    <h1 class="m-0 text-primary">
-      <img src="assets/img/logo-dark.png" style="height: 50px; width: 50px" alt="" />
-      {{ 'BRAND.NAME' | t }}
-    </h1>
-  </a>
-  <button
-    class="navbar-toggler"
-    type="button"
-    data-bs-toggle="collapse"
-    data-bs-target="#navbarCollapse"
-  >
-    <span class="navbar-toggler-icon"></span>
-  </button>
-  <div class="collapse navbar-collapse" id="navbarCollapse">
-    <div class="navbar-nav ms-auto py-0">
-      <a routerLink="/home" class="nav-item nav-link">{{ 'NAV.HOME' | t }}</a>
-      <a routerLink="/doctorshome" class="nav-item nav-link">{{ 'NAV.DOCTORS' | t }}</a>
-      <a routerLink="/departmenthome" class="nav-item nav-link">{{ 'NAV.DEPARTMENTS' | t }}</a>
-      <a routerLink="/doappointment" class="nav-item nav-link">{{ 'NAV.APPOINTMENT' | t }}</a>
-      <a href="#footerhome" class="nav-item nav-link">{{ 'NAV.CONTACT' | t }}</a>
-    </div>
+  <nav class="pub-nav" aria-label="Main">
+    <div class="wrap nav-row">
+      <a routerLink="/home" class="brand">
+        <img src="assets/img/logo.png" alt="" width="34" height="34" />
+        <span>{{ 'BRAND.NAME' | t }}</span>
+      </a>
 
-    <!-- Language + theme (public) -->
-    <div class="btn-group ms-2" role="group" aria-label="Language">
       <button
         type="button"
-        class="btn btn-sm"
-        [class.btn-primary]="languageService.currentLang === 'fr'"
-        [class.btn-outline-primary]="languageService.currentLang !== 'fr'"
-        (click)="switchLang('fr')"
+        class="burger"
+        (click)="mobileOpen = !mobileOpen"
+        [attr.aria-expanded]="mobileOpen"
+        aria-controls="pub-menu"
+        [attr.aria-label]="mobileOpen ? ('NAV.CLOSE_MENU' | t) : ('NAV.OPEN_MENU' | t)"
       >
-        FR
+        <i class="pi" [class.pi-times]="mobileOpen" [class.pi-bars]="!mobileOpen" aria-hidden="true"></i>
       </button>
-      <button
-        type="button"
-        class="btn btn-sm"
-        [class.btn-primary]="languageService.currentLang === 'en'"
-        [class.btn-outline-primary]="languageService.currentLang !== 'en'"
-        (click)="switchLang('en')"
-      >
-        EN
-      </button>
-    </div>
-    <button type="button" class="btn btn-sm btn-outline-secondary ms-2" (click)="toggleTheme()" [title]="'UI.THEME' | t">
-      <i class="fa" [class.fa-sun-o]="theme.isDark" [class.fa-moon-o]="!theme.isDark"></i>
-    </button>
 
-    <a routerLink="/doappointment" class="btn btn-primary py-2 px-4 ms-3">
-      {{ 'NAV.APPOINTMENT' | t }}
-    </a>
-    <a routerLink="/login" class="btn btn-primary py-2 px-4 ms-2">
-      {{ 'NAV.LOGIN' | t }}
-    </a>
-  </div>
-</nav>
+      <div id="pub-menu" class="menu" [class.open]="mobileOpen">
+        <div class="links">
+          <a routerLink="/home" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" (click)="closeMobile()">{{ 'NAV.HOME' | t }}</a>
+          <a routerLink="/doctorshome" routerLinkActive="active" (click)="closeMobile()">{{ 'NAV.DOCTORS' | t }}</a>
+          <a routerLink="/departmenthome" routerLinkActive="active" (click)="closeMobile()">{{ 'NAV.DEPARTMENTS' | t }}</a>
+          <a routerLink="/doappointment" routerLinkActive="active" (click)="closeMobile()">{{ 'NAV.APPOINTMENT' | t }}</a>
+          <a href="#footerhome" (click)="closeMobile()">{{ 'NAV.CONTACT' | t }}</a>
+        </div>
+        <div class="actions">
+          <div class="seg" role="group" [attr.aria-label]="'UI.LANGUAGE' | t">
+            <button type="button" [class.on]="languageService.currentLang === 'fr'" (click)="switchLang('fr')">FR</button>
+            <button type="button" [class.on]="languageService.currentLang === 'en'" (click)="switchLang('en')">EN</button>
+          </div>
+          <button type="button" class="icon-btn" (click)="toggleTheme()" [attr.aria-label]="'UI.THEME' | t">
+            <i class="pi" [class.pi-sun]="theme.isDark" [class.pi-moon]="!theme.isDark" aria-hidden="true"></i>
+          </button>
+          <a routerLink="/doappointment" class="cta" (click)="closeMobile()">{{ 'NAV.APPOINTMENT' | t }}</a>
+          <a routerLink="/login" class="ghost" (click)="closeMobile()">{{ 'NAV.LOGIN' | t }}</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+</header>

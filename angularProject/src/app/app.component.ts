@@ -1,5 +1,6 @@
-import { Component, OnInit } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { Component, OnDestroy, OnInit } from '@angular/core';
+import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
+import { Subscription, filter } from 'rxjs';
 import { AuthService } from './security/service/auth.service';
 import { LanguageService } from './core/language.service';
 import { ThemeService } from './core/theme.service';
@@ -13,14 +14,18 @@ import { routeAnimations } from './core/route-animations';
   styleUrl: './app.component.css',
   animations: [routeAnimations]
 })
-export class AppComponent implements OnInit {
+export class AppComponent implements OnInit, OnDestroy {
   title = CLINIC.name;
+  /** Hide public marketing chrome on full-bleed auth pages. */
+  showPublicChrome = true;
+  private sub?: Subscription;
 
   constructor(
     protected authService: AuthService,
     private languageService: LanguageService,
     private themeService: ThemeService,
-    public layout: LayoutService
+    public layout: LayoutService,
+    private router: Router
   ) {}
 
   ngOnInit(): void {
@@ -29,6 +34,19 @@ export class AppComponent implements OnInit {
     if (typeof document !== 'undefined') {
       document.title = CLINIC.name;
     }
+    this.updatePublicChrome(this.router.url);
+    this.sub = this.router.events
+      .pipe(filter((e): e is NavigationEnd => e instanceof NavigationEnd))
+      .subscribe(e => this.updatePublicChrome(e.urlAfterRedirects || e.url));
+  }
+
+  ngOnDestroy(): void {
+    this.sub?.unsubscribe();
+  }
+
+  private updatePublicChrome(url: string): void {
+    const path = (url || '').split('?')[0];
+    this.showPublicChrome = !['/login', '/register'].includes(path);
   }
 
   prepareRoute(outlet: RouterOutlet | null): string {

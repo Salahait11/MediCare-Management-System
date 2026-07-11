@@ -1,26 +1,86 @@
-<div class="container">
-    <h2>{{ 'TEST.CREATE' | t }}</h2>
-    <form (ngSubmit)="createTest()">
-        <div class="form-group">
-            <label for="testName">{{ 'TEST.NAME' | t }}:</label>
-            <input type="text" id="testName" [(ngModel)]="test.testName" name="testName" required
-                class="form-control" />
-        </div>
-        <div class="form-group">
-            <label for="description">{{ 'TEST.DESC' | t }}:</label>
-            <textarea id="description" [(ngModel)]="test.description" name="description" required
-                class="form-control"></textarea>
-        </div>
-        <div class="form-group">
-            <label for="result">{{ 'TEST.RESULT_LIST' | t }}:</label>
-            <textarea id="result" [(ngModel)]="test.result" name="result" required
-                class="form-control"></textarea>
-        </div>
-        <div class="form-group">
-            <label for="instructions">{{ 'TEST.INSTRUCTIONS' | t }}:</label>
-            <textarea id="instructions" [(ngModel)]="test.instructions" name="instructions" required
-                class="form-control"></textarea>
-        </div>
-        <button type="submit" class="btn btn-primary">{{ 'TEST.CREATE' | t }}</button>
-    </form>
+<div class="user-form test-form" [class.embedded]="embedded">
+  <div class="form-page-head" *ngIf="!embedded">
+    <h1 class="page-title">{{ (id ? 'TEST.UPDATE' : 'TEST.CREATE') | t }}</h1>
+  </div>
+
+  <div *ngIf="loading" class="p-3">
+    <app-skeleton [lines]="6"></app-skeleton>
+  </div>
+
+  <div class="alert alert-danger" *ngIf="formError && !loading">{{ formError }}</div>
+
+  <form *ngIf="!loading" #f="ngForm" (ngSubmit)="createOrUpdate(f)" class="user-form-body" novalidate>
+    <section class="form-section">
+      <h3 class="section-title">{{ 'TEST.SECTION_INFO' | t }}</h3>
+
+      <div class="field" [class.field-invalid]="invalid(f, 'testName')">
+        <label for="testName">{{ 'TEST.NAME' | t }} <span class="req">*</span></label>
+        <input
+          pInputText
+          id="testName"
+          name="testName"
+          class="w-100"
+          [(ngModel)]="test.testName"
+          required
+          minlength="2"
+        />
+        <small class="field-error" *ngIf="invalid(f, 'testName')">{{ 'USER.FIELD_REQUIRED' | t }}</small>
+      </div>
+
+      <div class="field" [class.field-invalid]="invalid(f, 'description')">
+        <label for="description">{{ 'TEST.DESC' | t }} <span class="req">*</span></label>
+        <textarea
+          class="form-select w-100"
+          id="description"
+          name="description"
+          rows="3"
+          [(ngModel)]="test.description"
+          required
+        ></textarea>
+        <small class="field-error" *ngIf="invalid(f, 'description')">{{ 'USER.FIELD_REQUIRED' | t }}</small>
+      </div>
+
+      <div class="field" [class.field-invalid]="invalid(f, 'result')">
+        <label for="result">{{ 'TEST.RESULT_LIST' | t }} <span class="req">*</span></label>
+        <textarea
+          class="form-select w-100"
+          id="result"
+          name="result"
+          rows="2"
+          [(ngModel)]="test.result"
+          required
+        ></textarea>
+        <small class="field-error" *ngIf="invalid(f, 'result')">{{ 'USER.FIELD_REQUIRED' | t }}</small>
+      </div>
+
+      <div class="field" [class.field-invalid]="invalid(f, 'instructions')">
+        <label for="instructions">{{ 'TEST.INSTRUCTIONS' | t }} <span class="req">*</span></label>
+        <textarea
+          class="form-select w-100"
+          id="instructions"
+          name="instructions"
+          rows="3"
+          [(ngModel)]="test.instructions"
+          required
+        ></textarea>
+        <small class="field-error" *ngIf="invalid(f, 'instructions')">{{ 'USER.FIELD_REQUIRED' | t }}</small>
+      </div>
+    </section>
+
+    <div class="form-actions">
+      <p-button
+        type="button"
+        [text]="true"
+        [label]="'COMMON.CANCEL' | t"
+        (onClick)="cancel()"
+        [disabled]="saving"
+      />
+      <p-button
+        type="submit"
+        icon="pi pi-check"
+        [label]="(id ? 'COMMON.UPDATE' : 'TEST.CREATE') | t"
+        [loading]="saving"
+      />
+    </div>
+  </form>
 </div>

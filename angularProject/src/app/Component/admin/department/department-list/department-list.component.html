@@ -2,9 +2,10 @@
   <div class="page-header d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
     <div>
       <h1 class="page-title mb-1">{{ 'DEPT.LIST' | t }}</h1>
-      <p class="text-muted mb-0 small">{{ 'DEPT.LIST_HINT' | t }}</p>
+      <p class="text-muted mb-0 small">{{ (canWrite ? 'DEPT.LIST_HINT' : 'DEPT.LIST_HINT_READONLY') | t }}</p>
     </div>
     <p-button
+      *ngIf="canWrite"
       type="button"
       icon="pi pi-plus"
       [label]="'DEPT.ADD' | t"
@@ -108,25 +109,30 @@
             />
           </td>
           <td class="actions-cell">
-            <p-button
-              type="button"
-              [text]="true"
-              [rounded]="true"
-              icon="pi pi-pencil"
-              (onClick)="openEdit(dept)"
-              [pTooltip]="'DEPT.EDIT' | t"
-              tooltipPosition="top"
-            />
-            <p-button
-              type="button"
-              [text]="true"
-              [rounded]="true"
-              severity="danger"
-              icon="pi pi-trash"
-              (onClick)="confirmDelete(dept)"
-              [pTooltip]="'DEPT.DELETE' | t"
-              tooltipPosition="top"
-            />
+            <ng-container *ngIf="canWrite; else readOnlyActions">
+              <p-button
+                type="button"
+                [text]="true"
+                [rounded]="true"
+                icon="pi pi-pencil"
+                (onClick)="openEdit(dept)"
+                [pTooltip]="'DEPT.EDIT' | t"
+                tooltipPosition="top"
+              />
+              <p-button
+                type="button"
+                [text]="true"
+                [rounded]="true"
+                severity="danger"
+                icon="pi pi-trash"
+                (onClick)="confirmDelete(dept)"
+                [pTooltip]="'DEPT.DELETE' | t"
+                tooltipPosition="top"
+              />
+            </ng-container>
+            <ng-template #readOnlyActions>
+              <span class="text-muted small">—</span>
+            </ng-template>
           </td>
         </tr>
       </ng-template>
@@ -139,6 +145,7 @@
               <h3>{{ 'DEPT.EMPTY_TITLE' | t }}</h3>
               <p class="text-muted">{{ 'DEPT.EMPTY_HINT' | t }}</p>
               <p-button
+                *ngIf="canWrite"
                 type="button"
                 icon="pi pi-plus"
                 [label]="'DEPT.ADD' | t"
@@ -152,6 +159,7 @@
   </div>
 
   <p-drawer
+    *ngIf="canWrite"
     [(visible)]="drawerOpen"
     position="right"
     [modal]="true"

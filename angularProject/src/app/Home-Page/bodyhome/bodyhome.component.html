@@ -1,251 +1,130 @@
-<!-- Landing — Clinique Atlas Santé (Casablanca) -->
+<main class="lp">
+  <!-- Hero -->
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <span class="badge">{{ 'HOME.ABOUT_BADGE' | t }} · {{ clinic.city }}</span>
+        <h1>{{ 'HOME.ABOUT_TITLE' | t }}</h1>
+        <p class="lead">{{ 'HOME.ABOUT_SUB' | t }}</p>
+        <p class="text">{{ 'HOME.ABOUT_TEXT' | t }}</p>
+        <div class="hero-actions">
+          <a routerLink="/doappointment" class="btn-solid">{{ 'HOME.CTA_APPOINTMENT' | t }}</a>
+          <a routerLink="/login" class="btn-line">{{ 'NAV.LOGIN' | t }}</a>
+        </div>
+        <ul class="trust">
+          <li><i class="pi pi-verified" aria-hidden="true"></i>{{ 'HOME.POINT_AWARD' | t }}</li>
+          <li><i class="pi pi-users" aria-hidden="true"></i>{{ 'HOME.POINT_STAFF' | t }}</li>
+          <li><i class="pi pi-clock" aria-hidden="true"></i>{{ 'HOME.POINT_HOURS' | t }}</li>
+        </ul>
+      </div>
 
-<div class="container-fluid py-5 wow fadeInUp" data-wow-delay="0.1s">
-  <div class="container">
-    <div class="row g-5">
-      <div class="col-lg-7">
-        <div class="section-title mb-4">
-          <h5 class="position-relative d-inline-block text-primary text-uppercase">
-            {{ 'HOME.ABOUT_BADGE' | t }}
-          </h5>
-          <h1 class="display-5 mb-0">{{ 'HOME.ABOUT_TITLE' | t }}</h1>
-        </div>
-        <h4 class="text-body fst-italic mb-4">{{ 'HOME.ABOUT_SUB' | t }}</h4>
-        <p class="mb-4">{{ 'HOME.ABOUT_TEXT' | t }}</p>
-        <div class="row g-3">
-          <div class="col-sm-6 wow zoomIn" data-wow-delay="0.3s">
-            <h5 class="mb-3">
-              <i class="fa fa-check-circle text-primary me-3"></i>{{ 'HOME.POINT_AWARD' | t }}
-            </h5>
-            <h5 class="mb-3">
-              <i class="fa fa-check-circle text-primary me-3"></i>{{ 'HOME.POINT_STAFF' | t }}
-            </h5>
+      <div class="hero-visual">
+        <div class="photo-frame">
+          <img src="assets/img/about.jpg" [alt]="'BRAND.NAME' | t" width="640" height="520" loading="eager" />
+          <div class="float-card">
+            <strong>{{ clinic.phone }}</strong>
+            <span>{{ 'HOME.CALL_APPT' | t }}</span>
           </div>
-          <div class="col-sm-6 wow zoomIn" data-wow-delay="0.6s">
-            <h5 class="mb-3">
-              <i class="fa fa-check-circle text-primary me-3"></i>{{ 'HOME.POINT_HOURS' | t }}
-            </h5>
-            <h5 class="mb-3">
-              <i class="fa fa-check-circle text-primary me-3"></i>{{ 'HOME.POINT_PRICES' | t }}
-            </h5>
-          </div>
-        </div>
-        <a routerLink="/doappointment" class="btn btn-primary py-3 px-5 mt-4 wow zoomIn" data-wow-delay="0.6s">
-          {{ 'HOME.CTA_APPOINTMENT' | t }}
-        </a>
-      </div>
-      <div class="col-lg-5" style="min-height: 500px">
-        <div class="position-relative h-100">
-          <img
-            class="position-absolute w-100 h-100 rounded wow zoomIn"
-            data-wow-delay="0.9s"
-            src="assets/img/about.jpg"
-            style="object-fit: cover"
-            alt="Clinique Atlas Santé"
-          />
         </div>
       </div>
     </div>
-  </div>
-</div>
+  </section>
 
-<div class="container-fluid banner m-5">
-  <div class="container">
-    <div class="row">
-      <div class="col-lg-4 wow zoomIn" data-wow-delay="0.1s">
-        <div class="bg-primary d-flex flex-column p-5" style="height: 300px">
-          <h3 class="text-white mb-3">{{ 'HOME.OPENING' | t }}</h3>
-          <div class="d-flex justify-content-between text-white mb-3">
-            <h6 class="text-white mb-0">{{ 'HOME.MON_FRI' | t }}</h6>
-            <p class="mb-0">08:00 – 20:00</p>
-          </div>
-          <div class="d-flex justify-content-between text-white mb-3">
-            <h6 class="text-white mb-0">{{ 'HOME.SAT' | t }}</h6>
-            <p class="mb-0">08:00 – 18:00</p>
-          </div>
-          <div class="d-flex justify-content-between text-white mb-3">
-            <h6 class="text-white mb-0">{{ 'HOME.SUN' | t }}</h6>
-            <p class="mb-0">{{ 'HOME.EMERGENCY_HOURS' | t }}</p>
-          </div>
-          <a class="btn btn-light" routerLink="/doappointment">{{ 'HOME.MAKE_APPT' | t }}</a>
+  <!-- Info strip -->
+  <section class="strip">
+    <div class="wrap strip-grid">
+      <article class="info">
+        <div class="info-icon"><i class="pi pi-calendar" aria-hidden="true"></i></div>
+        <div>
+          <h2>{{ 'HOME.OPENING' | t }}</h2>
+          <p>{{ 'HOME.MON_FRI' | t }} 08:00–20:00 · {{ 'HOME.SAT' | t }} 08:00–18:00</p>
+          <p class="muted">{{ 'HOME.SUN' | t }} — {{ 'HOME.EMERGENCY_HOURS' | t }}</p>
         </div>
-      </div>
-      <div class="col-lg-4 wow zoomIn" data-wow-delay="0.3s">
-        <div class="bg-dark d-flex flex-column p-5" style="height: 300px">
-          <h3 class="text-white mb-3">{{ 'HOME.FIND_DOCTOR' | t }}</h3>
-          <select class="form-select bg-light border-0 mb-3" style="height: 40px">
-            <option selected>{{ 'HOME.SELECT_SERVICE' | t }}</option>
-            <option>{{ 'HOME.DEPT_PEDIATRICS' | t }}</option>
-            <option>{{ 'HOME.DEPT_SURGERY' | t }}</option>
-            <option>{{ 'HOME.DEPT_DENTAL' | t }}</option>
-            <option>{{ 'HOME.DEPT_CARDIO' | t }}</option>
-          </select>
-          <a class="btn btn-light" routerLink="/doctorshome">{{ 'HOME.SEARCH_DOCTOR' | t }}</a>
+      </article>
+      <article class="info">
+        <div class="info-icon"><i class="pi pi-search" aria-hidden="true"></i></div>
+        <div>
+          <h2>{{ 'HOME.FIND_DOCTOR' | t }}</h2>
+          <p>{{ 'HOME.CERTIFIED' | t }}</p>
+          <a routerLink="/doctorshome">{{ 'HOME.SEARCH_DOCTOR' | t }} →</a>
         </div>
-      </div>
-      <div class="col-lg-4 wow zoomIn" data-wow-delay="0.6s">
-        <div class="bg-secondary d-flex flex-column p-5" style="height: 300px">
-          <h3 class="text-white mb-3">{{ 'HOME.MAKE_APPT' | t }}</h3>
-          <p class="text-white">{{ 'BRAND.TAGLINE' | t }}</p>
-          <h2 class="text-white mb-0">{{ clinic.phone }}</h2>
+      </article>
+      <article class="info accent">
+        <div class="info-icon"><i class="pi pi-heart" aria-hidden="true"></i></div>
+        <div>
+          <h2>{{ 'HOME.MAKE_APPT' | t }}</h2>
+          <p>{{ 'BRAND.TAGLINE' | t }}</p>
+          <a routerLink="/doappointment">{{ 'HOME.CTA_APPOINTMENT' | t }} →</a>
         </div>
-      </div>
+      </article>
     </div>
-  </div>
-</div>
+  </section>
 
-<div class="container-fluid bg-primary bg-appointment my-5 wow fadeInUp" data-wow-delay="0.1s">
-  <div class="container">
-    <div class="row gx-5">
-      <div class="col-lg-6 py-5">
-        <div class="py-5">
-          <h1 class="display-5 text-white mb-4">{{ 'HOME.CERTIFIED' | t }}</h1>
-          <p class="text-white mb-0">{{ 'HOME.CERTIFIED_TEXT' | t }}</p>
-        </div>
-      </div>
-      <div class="col-lg-6">
-        <div
-          class="appointment-form h-100 d-flex flex-column justify-content-center text-center p-5 wow zoomIn"
-          data-wow-delay="0.6s"
-        >
-          <h1 class="text-white mb-4">{{ 'HOME.MAKE_APPT' | t }}</h1>
-          <a routerLink="/doappointment" class="btn btn-dark w-100 py-3">
-            {{ 'HOME.CTA_APPOINTMENT' | t }}
-          </a>
-        </div>
+  <!-- Services -->
+  <section class="services">
+    <div class="wrap">
+      <header class="sec-head">
+        <span class="eyebrow">{{ 'HOME.SERVICES_BADGE' | t }}</span>
+        <h2>{{ 'HOME.SERVICES_TITLE' | t }}</h2>
+      </header>
+      <div class="svc-grid">
+        <article class="svc">
+          <i class="pi pi-heart" aria-hidden="true"></i>
+          <h3>{{ 'HOME.DEPT_CARDIO' | t }}</h3>
+          <p>{{ 'HOME.POINT_AWARD' | t }}</p>
+        </article>
+        <article class="svc">
+          <i class="pi pi-users" aria-hidden="true"></i>
+          <h3>{{ 'HOME.SVC_PEDIATRICS' | t }}</h3>
+          <p>{{ 'HOME.POINT_STAFF' | t }}</p>
+        </article>
+        <article class="svc">
+          <i class="pi pi-flask" aria-hidden="true"></i>
+          <h3>{{ 'HOME.SVC_LAB' | t }}</h3>
+          <p>{{ 'HOME.POINT_PRICES' | t }}</p>
+        </article>
+        <article class="svc">
+          <i class="pi pi-shield" aria-hidden="true"></i>
+          <h3>{{ 'HOME.SVC_NEURO' | t }}</h3>
+          <p>{{ 'HOME.CERTIFIED' | t }}</p>
+        </article>
       </div>
     </div>
-  </div>
-</div>
+  </section>
 
-<div class="container-fluid py-5 wow fadeInUp" data-wow-delay="0.1s" id="service">
-  <div class="container" style="margin-top: 50px">
-    <div class="row g-5 mb-5">
-      <div class="col-lg-5 wow zoomIn" data-wow-delay="0.3s" style="min-height: 400px">
-        <div class="position-relative h-100 rounded overflow-hidden">
-          <img class="position-absolute w-100 h-100" src="assets/img/before.jpg" style="object-fit: cover" alt="" />
-        </div>
+  <!-- Pricing -->
+  <section class="pricing">
+    <div class="wrap pricing-panel">
+      <div class="pricing-copy">
+        <span class="eyebrow">{{ 'HOME.PRICING_BADGE' | t }}</span>
+        <h2>{{ 'HOME.PRICING_TITLE' | t }}</h2>
+        <p>{{ 'HOME.PRICING_TEXT' | t }}</p>
       </div>
-      <div class="col-lg-7">
-        <div class="section-title mb-5">
-          <h5 class="position-relative d-inline-block text-primary text-uppercase">
-            {{ 'HOME.SERVICES_BADGE' | t }}
-          </h5>
-          <h1 class="display-5 mb-0">{{ 'HOME.SERVICES_TITLE' | t }}</h1>
+      <div class="prices">
+        <div class="price">
+          <span>{{ 'HOME.PLAN_CONSULT' | t }}</span>
+          <strong>250 <small>MAD</small></strong>
         </div>
-        <div class="row g-5">
-          <div class="col-md-6 service-item wow zoomIn" data-wow-delay="0.6s">
-            <div class="rounded-top overflow-hidden">
-              <img class="img-fluid" src="assets/img/service-1.jpg" alt="" />
-            </div>
-            <div class="position-relative bg-light rounded-bottom text-center p-4">
-              <h5 class="m-0">{{ 'HOME.SVC_DENTAL' | t }}</h5>
-            </div>
-          </div>
-          <div class="col-md-6 service-item wow zoomIn" data-wow-delay="0.9s">
-            <div class="rounded-top overflow-hidden">
-              <img class="img-fluid" src="assets/img/service-2.jpg" alt="" />
-            </div>
-            <div class="position-relative bg-light rounded-bottom text-center p-4">
-              <h5 class="m-0">{{ 'HOME.SVC_LAB' | t }}</h5>
-            </div>
-          </div>
+        <div class="price">
+          <span>{{ 'HOME.PLAN_LAB' | t }}</span>
+          <strong>180 <small>MAD</small></strong>
+        </div>
+        <div class="price featured">
+          <span>{{ 'HOME.PLAN_CHECKUP' | t }}</span>
+          <strong>890 <small>MAD</small></strong>
         </div>
       </div>
     </div>
-    <div class="row g-5 wow fadeInUp" data-wow-delay="0.1s">
-      <div class="col-lg-7">
-        <div class="row g-5">
-          <div class="col-md-6 service-item wow zoomIn" data-wow-delay="0.3s">
-            <div class="rounded-top overflow-hidden">
-              <img class="img-fluid" src="assets/img/service-3.jpg" alt="" />
-            </div>
-            <div class="position-relative bg-light rounded-bottom text-center p-4">
-              <h5 class="m-0">{{ 'HOME.SVC_NEURO' | t }}</h5>
-            </div>
-          </div>
-          <div class="col-md-6 service-item wow zoomIn" data-wow-delay="0.6s">
-            <div class="rounded-top overflow-hidden">
-              <img class="img-fluid" src="assets/img/service-4.jpg" alt="" />
-            </div>
-            <div class="position-relative bg-light rounded-bottom text-center p-4">
-              <h5 class="m-0">{{ 'HOME.SVC_PEDIATRICS' | t }}</h5>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="col-lg-5 service-item wow zoomIn" data-wow-delay="0.9s">
-        <div
-          class="position-relative bg-primary rounded h-100 d-flex flex-column align-items-center justify-content-center text-center p-4"
-        >
-          <h3 class="text-white mb-3">{{ 'HOME.MAKE_APPT' | t }}</h3>
-          <p class="text-white mb-3">{{ clinic.city }}, {{ clinic.country }}</p>
-          <h2 class="text-white mb-0">{{ clinic.phone }}</h2>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
+  </section>
 
-<div class="container-fluid bg-offer my-5 py-5 wow fadeInUp" data-wow-delay="0.1s">
-  <div class="container py-5">
-    <div class="row justify-content-center">
-      <div class="col-lg-7 wow zoomIn" data-wow-delay="0.6s">
-        <div class="offer-text text-center rounded p-5">
-          <h1 class="display-5 text-white">{{ 'HOME.OFFER_TITLE' | t }}</h1>
-          <p class="text-white mb-4">{{ 'HOME.OFFER_TEXT' | t }}</p>
-          <a routerLink="/doappointment" class="btn btn-dark py-3 px-5 me-3">{{ 'NAV.APPOINTMENT' | t }}</a>
-          <a routerLink="/departmenthome" class="btn btn-light py-3 px-5">{{ 'NAV.DEPARTMENTS' | t }}</a>
-        </div>
+  <!-- CTA -->
+  <section class="cta-band">
+    <div class="wrap cta-row">
+      <div>
+        <h2>{{ 'HOME.OFFER_TITLE' | t }}</h2>
+        <p>{{ 'HOME.OFFER_TEXT' | t }}</p>
       </div>
+      <a routerLink="/doappointment" class="btn-solid on-dark">{{ 'HOME.CTA_APPOINTMENT' | t }}</a>
     </div>
-  </div>
-</div>
-
-<div class="container-fluid py-5 wow fadeInUp" data-wow-delay="0.1s" id="pricing">
-  <div class="container" style="margin-top: 50px">
-    <div class="row g-5">
-      <div class="col-lg-6">
-        <div class="section-title mb-4">
-          <h5 class="position-relative d-inline-block text-primary text-uppercase">
-            {{ 'HOME.PRICING_BADGE' | t }}
-          </h5>
-          <h1 class="display-5 mb-0">{{ 'HOME.PRICING_TITLE' | t }}</h1>
-        </div>
-        <p class="mb-4">{{ 'HOME.PRICING_TEXT' | t }}</p>
-        <h5 class="text-uppercase text-primary wow fadeInUp" data-wow-delay="0.3s">
-          {{ 'HOME.CALL_APPT' | t }}
-        </h5>
-        <h1 class="wow fadeInUp" data-wow-delay="0.6s">{{ clinic.phone }}</h1>
-      </div>
-      <div class="col-lg-6">
-        <div class="row g-4">
-          <div class="col-md-4">
-            <div class="price-item pb-4 h-100">
-              <div class="position-relative text-center bg-light border-bottom border-primary py-5 p-3">
-                <h4>{{ 'HOME.PLAN_CHECKUP' | t }}</h4>
-                <h2 class="text-primary">{{ 850 | mad }}</h2>
-              </div>
-            </div>
-          </div>
-          <div class="col-md-4">
-            <div class="price-item pb-4 h-100">
-              <div class="position-relative text-center bg-light border-bottom border-primary py-5 p-3">
-                <h4>{{ 'HOME.PLAN_LAB' | t }}</h4>
-                <h2 class="text-primary">{{ 250 | mad }}</h2>
-              </div>
-            </div>
-          </div>
-          <div class="col-md-4">
-            <div class="price-item pb-4 h-100">
-              <div class="position-relative text-center bg-light border-bottom border-primary py-5 p-3">
-                <h4>{{ 'HOME.PLAN_CONSULT' | t }}</h4>
-                <h2 class="text-primary">{{ 300 | mad }}</h2>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
+  </section>
+</main>

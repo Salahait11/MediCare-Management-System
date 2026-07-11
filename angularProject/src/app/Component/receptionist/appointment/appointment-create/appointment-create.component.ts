@@ -46,6 +46,14 @@ export class AppointmentCreateComponent implements OnInit, OnChanges {
   saving = false;
   submitted = false;
   formError: string | null = null;
+  /** Public page: show success panel after submit. */
+  successMessage: string | null = null;
+
+  readonly genderOptions = [
+    { labelKey: 'COMMON.MALE', value: 'Male' },
+    { labelKey: 'COMMON.FEMALE', value: 'Female' },
+    { labelKey: 'COMMON.OTHER', value: 'Other' }
+  ];
 
   constructor(
     private appointmentService: AppointmentService,
@@ -60,6 +68,36 @@ export class AppointmentCreateComponent implements OnInit, OnChanges {
       this.applyEmbeddedId();
     } else {
       this.resetForm();
+      this.prefillFromSession();
+    }
+  }
+
+  /** Prefill patient fields when logged-in user books via /doappointment. */
+  private prefillFromSession(): void {
+    if (!this.authService.isLoggedIn()) {
+      return;
+    }
+    const u = this.authService.getStoredUser();
+    if (!u) {
+      return;
+    }
+    if (u.name) {
+      this.appointmentModel.name = u.name;
+    }
+    if (u.email) {
+      this.appointmentModel.email = u.email;
+    }
+    if (u.cell) {
+      this.appointmentModel.phone = u.cell;
+    }
+    if (u.age != null) {
+      this.appointmentModel.age = u.age;
+    }
+    if (u.gender) {
+      const g = String(u.gender);
+      const mapped =
+        /female|f|femme/i.test(g) ? 'Female' : /male|m|homme/i.test(g) ? 'Male' : 'Other';
+      this.appointmentModel.gender = mapped;
     }
   }
 
@@ -89,6 +127,7 @@ export class AppointmentCreateComponent implements OnInit, OnChanges {
     this.availableTimes = [];
     this.submitted = false;
     this.formError = null;
+    this.successMessage = null;
     this.generateAvailableTimes();
   }
 
@@ -250,14 +289,19 @@ export class AppointmentCreateComponent implements OnInit, OnChanges {
       next: (response: ApiResponse) => {
         this.saving = false;
         if (response?.successful) {
-          this.toast.success(response.message || this.t('APPT.SAVE_OK'));
+          const okMsg = response.message || this.t('APPT.SAVE_OK');
+          this.toast.success(okMsg);
           if (this.embedded) {
             this.saved.emit();
           } else {
+            this.successMessage = okMsg;
             this.resetForm();
-            form.resetForm();
+            form.resetForm({ gender: 'Male' });
             this.appointmentModel = new AppointmentModel();
             this.appointmentModel.gender = 'Male';
+            this.prefillFromSession();
+            // Keep success banner after reset
+            this.successMessage = okMsg;
           }
         } else {
           this.formError = response?.message || this.t('APPT.SAVE_ERROR');
@@ -270,6 +314,14 @@ export class AppointmentCreateComponent implements OnInit, OnChanges {
         this.toast.error(this.formError!);
       }
     });
+  }
+
+  bookAnother(): void {
+    this.successMessage = null;
+  }
+
+  genderLabel(opt: { labelKey: string; value: string }): string {
+    return this.t(opt.labelKey);
   }
 
   cancel(): void {
