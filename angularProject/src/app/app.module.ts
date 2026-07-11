@@ -1,57 +1,47 @@
-import {NgModule} from '@angular/core';
-import {BrowserModule, provideClientHydration} from '@angular/platform-browser';
+import { NgModule } from '@angular/core';
+import { BrowserModule } from '@angular/platform-browser';
 
-import {AppRoutingModule} from './app-routing.module';
-import {AppComponent} from './app.component';
-import {NavbarComponent} from './Login-Page/navbar/navbar.component';
-import {SidebarComponent} from './Login-Page/sidebar/sidebar.component';
-import {ActivitiesComponent} from './shared/activities/activities.component';
-import {FormsModule, ReactiveFormsModule} from '@angular/forms';
+import { AppRoutingModule } from './app-routing.module';
+import { AppComponent } from './app.component';
+import { NavbarComponent } from './Login-Page/navbar/navbar.component';
+import { SidebarComponent } from './Login-Page/sidebar/sidebar.component';
+import { ActivitiesComponent } from './shared/activities/activities.component';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import {
   HTTP_INTERCEPTORS,
-  HttpClientModule,
   provideHttpClient,
   withFetch,
-  withInterceptorsFromDi
 } from '@angular/common/http';
-import {LoginComponent} from './Login-Page/login/login.component';
-import {AppointmenthomeComponent} from './Home-Page/appointmenthome/appointmenthome.component';
-import {BodyhomeComponent} from './Home-Page/bodyhome/bodyhome.component';
-import {FooterhomeComponent} from './Home-Page/footerhome/footerhome.component';
-import {NavbarhomeComponent} from './Home-Page/navbarhome/navbarhome.component';
-import {DepartmenthomeComponent} from './Home-Page/departmenthome/departmenthome.component';
-import {DoctorshomeComponent} from './Home-Page/DoctorsDepartment/doctorshome/doctorshome.component';
-import {ChilddepartmentComponent} from './Home-Page/DoctorsDepartment/childdepartment/childdepartment.component';
-import {GeneraldepartmentComponent} from './Home-Page/DoctorsDepartment/generaldepartment/generaldepartment.component';
-import {
-  OrthopedicsdepartmentComponent
-} from './Home-Page/DoctorsDepartment/orthopedicsdepartment/orthopedicsdepartment.component';
-import {NeurodepartmentComponent} from './Home-Page/DoctorsDepartment/neurodepartment/neurodepartment.component';
-import {CardiacdepartmentComponent} from './Home-Page/DoctorsDepartment/cardiacdepartment/cardiacdepartment.component';
-import {WelcomepageComponent} from './Login-Page/welcomepage/welcomepage.component';
-import {UserFormComponent} from './user/user-form/user-form.component';
-import {UserListComponent} from './user/user-list/user-list.component';
-import {AuthInterceptor} from "./security/interceptor/auth.interceptor";
-import {StorageUtil} from "./util/storage.util";
-import {AuthService} from "./security/service/auth.service";
-import {RegisterComponent} from './Login-Page/register/register.component';
-import {AppointmentCreateComponent} from './Component/receptionist/appointment/appointment-create/appointment-create.component';
-import {SalarysettingsComponent} from "./shared/Settings/salarysettings/salarysettings.component";
-import {LeavetypeComponent} from "./shared/Settings/leavetype/leavetype.component";
-import {ChngpassComponent} from "./shared/Settings/chngpass/chngpass.component";
-import {AdminpayrollComponent} from "./shared/payroll/adminpayroll.component";
-import {
-  EditprofilerecepComponent
-} from "./Component/receptionist/ReceptionistProfile/editprofilerecep/editprofilerecep.component";
-import {
-  MyprofilerecepComponent
-} from "./Component/receptionist/ReceptionistProfile/myprofilerecep/myprofilerecep.component";
-import {
-  EditprofilepntComponent
-} from "./Component/patient/PatientProfile/editprofilepnt/editprofilepnt.component";
-import {MyprofilepntComponent} from "./Component/patient/PatientProfile/myprofilepnt/myprofilepnt.component";
-import {EditprofilenrsComponent} from "./Component/nurse/NurseProfile/editprofilenrs/editprofilenrs.component";
-import {MyprofilenrsComponent} from "./Component/nurse/NurseProfile/myprofilenrs/myprofilenrs.component";
+import { LoginComponent } from './Login-Page/login/login.component';
+import { AppointmenthomeComponent } from './Home-Page/appointmenthome/appointmenthome.component';
+import { BodyhomeComponent } from './Home-Page/bodyhome/bodyhome.component';
+import { FooterhomeComponent } from './Home-Page/footerhome/footerhome.component';
+import { NavbarhomeComponent } from './Home-Page/navbarhome/navbarhome.component';
+import { DepartmenthomeComponent } from './Home-Page/departmenthome/departmenthome.component';
+import { DoctorshomeComponent } from './Home-Page/DoctorsDepartment/doctorshome/doctorshome.component';
+import { ChilddepartmentComponent } from './Home-Page/DoctorsDepartment/childdepartment/childdepartment.component';
+import { GeneraldepartmentComponent } from './Home-Page/DoctorsDepartment/generaldepartment/generaldepartment.component';
+import { OrthopedicsdepartmentComponent } from './Home-Page/DoctorsDepartment/orthopedicsdepartment/orthopedicsdepartment.component';
+import { NeurodepartmentComponent } from './Home-Page/DoctorsDepartment/neurodepartment/neurodepartment.component';
+import { CardiacdepartmentComponent } from './Home-Page/DoctorsDepartment/cardiacdepartment/cardiacdepartment.component';
+import { WelcomepageComponent } from './Login-Page/welcomepage/welcomepage.component';
+import { UserFormComponent } from './user/user-form/user-form.component';
+import { UserListComponent } from './user/user-list/user-list.component';
+import { AuthInterceptor } from './security/interceptor/auth.interceptor';
+import { StorageUtil } from './util/storage.util';
+import { AuthService } from './security/service/auth.service';
+import { RegisterComponent } from './Login-Page/register/register.component';
+import { AppointmentCreateComponent } from './Component/receptionist/appointment/appointment-create/appointment-create.component';
+import { SalarysettingsComponent } from './shared/Settings/salarysettings/salarysettings.component';
+import { LeavetypeComponent } from './shared/Settings/leavetype/leavetype.component';
+import { ChngpassComponent } from './shared/Settings/chngpass/chngpass.component';
+import { AdminpayrollComponent } from './shared/payroll/adminpayroll.component';
+import { EditprofilerecepComponent } from './Component/receptionist/ReceptionistProfile/editprofilerecep/editprofilerecep.component';
+import { MyprofilerecepComponent } from './Component/receptionist/ReceptionistProfile/myprofilerecep/myprofilerecep.component';
+import { EditprofilepntComponent } from './Component/patient/PatientProfile/editprofilepnt/editprofilepnt.component';
+import { MyprofilepntComponent } from './Component/patient/PatientProfile/myprofilepnt/myprofilepnt.component';
+import { EditprofilenrsComponent } from './Component/nurse/NurseProfile/editprofilenrs/editprofilenrs.component';
+import { MyprofilenrsComponent } from './Component/nurse/NurseProfile/myprofilenrs/myprofilenrs.component';
 import { AppointmentListComponent } from './Component/receptionist/appointment/appointment-list/appointment-list.component';
 import { DepartmentListComponent } from './Component/admin/department/department-list/department-list.component';
 import { DepartmentAddComponent } from './Component/admin/department/department-add/department-add.component';
@@ -139,21 +129,13 @@ import { DepartmentComponent } from './Component/receptionist/department/departm
     PrescriptionViewComponent,
     DepartmentComponent,
   ],
-  imports: [
-    BrowserModule,
-    AppRoutingModule,
-    FormsModule,
-    ReactiveFormsModule,
-    
-  ],
+  imports: [BrowserModule, AppRoutingModule, FormsModule, ReactiveFormsModule],
   providers: [
-    provideClientHydration(),
     provideHttpClient(withFetch()),
     AuthService,
     StorageUtil,
-    {provide: HTTP_INTERCEPTORS, useClass: AuthInterceptor, multi: true}
+    { provide: HTTP_INTERCEPTORS, useClass: AuthInterceptor, multi: true },
   ],
-  bootstrap: [AppComponent]
+  bootstrap: [AppComponent],
 })
-export class AppModule {
-}
+export class AppModule {}
