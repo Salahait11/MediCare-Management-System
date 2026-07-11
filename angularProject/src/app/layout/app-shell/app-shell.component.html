@@ -6,7 +6,7 @@
 
   <!-- Desktop sidebar -->
   <aside
-    class="app-sidebar shell-sidebar d-none d-lg-block"
+    class="app-sidebar shell-sidebar d-none d-lg-flex"
     [class.collapsed]="!(layout.sidebarOpen$ | async)"
     id="sidebar"
     [attr.aria-hidden]="(layout.sidebarOpen$ | async) ? null : 'true'"
