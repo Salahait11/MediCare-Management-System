@@ -1,29 +1,50 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, HostListener } from '@angular/core';
 import { AuthService } from '../../security/service/auth.service';
 import { Router } from '@angular/router';
 import { Role } from '../../user/user.model';
 import { AppLang, LanguageService } from '../../core/language.service';
+import { ThemeService } from '../../core/theme.service';
+import { LayoutService } from '../../core/layout.service';
 
 @Component({
   selector: 'app-navbar',
   templateUrl: './navbar.component.html',
   styleUrls: ['./navbar.component.css']
 })
-export class NavbarComponent implements OnInit {
+export class NavbarComponent {
+  menuOpen = false;
 
   constructor(
     protected authService: AuthService,
     private router: Router,
-    public languageService: LanguageService
-  ) { }
+    public languageService: LanguageService,
+    public theme: ThemeService,
+    public layout: LayoutService
+  ) {}
 
-  ngOnInit(): void {}
+  @HostListener('document:click')
+  onDocClick(): void {
+    this.menuOpen = false;
+  }
+
+  toggleMenu(event: Event): void {
+    event.stopPropagation();
+    this.menuOpen = !this.menuOpen;
+  }
 
   switchLang(lang: AppLang): void {
     this.languageService.setLanguage(lang);
   }
 
-  logout() {
+  toggleTheme(): void {
+    this.theme.toggle();
+  }
+
+  toggleSidebar(): void {
+    this.layout.toggleSidebar();
+  }
+
+  logout(): void {
     this.authService.logout();
     this.router.navigate(['/login']);
   }
@@ -33,6 +54,21 @@ export class NavbarComponent implements OnInit {
       return 'ROLE.ADMIN';
     }
     return `ROLE.${role}`;
+  }
+
+  profileLink(role: Role | string | null): string {
+    switch (role) {
+      case Role.ADMIN:
+        return '/adminprofile';
+      case Role.NURSE:
+        return '/nurseprofile';
+      case Role.PATIENT:
+        return '/patientprofile';
+      case Role.RECEPTIONIST:
+        return '/receptionist-profile';
+      default:
+        return '/welcome';
+    }
   }
 
   protected readonly Role = Role;

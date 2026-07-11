@@ -468,14 +468,16 @@ Estimation totale indicative : **8–10 semaines**.
 
 | Tâche | Statut |
 |-------|--------|
-| Design system (couleurs, typo, cards, boutons) | ☐ |
-| Shell layout (sidebar Angular, topbar, responsive) | ☐ |
-| Suppression jQuery / plugins inutiles | ☐ |
-| `routerLink` partout | ☐ |
-| Dashboard Admin (users, RDV, CA, stock) | ☐ |
-| Dashboard par rôle (médecin, réception, pharma, labo, patient) | ☐ |
-| Toasts + empty states + loaders | ☐ |
-| Retirer menus morts (payroll…) ou les finir | ☐ |
+| Design system (couleurs, typo, cards, boutons) | ✅ |
+| Shell layout (sidebar Angular, topbar, responsive) | ✅ |
+| Suppression jQuery / plugins inutiles (Bootstrap 5 only) | ✅ |
+| Dark mode + page Apparence | ✅ |
+| Toasts modernes + skeleton + empty states | ✅ |
+| Sidebar Angular (plus de slimscroll / display:none jQuery) | ✅ |
+| Landing RDV branché vers `/doappointment` | ✅ |
+| Retirer menus morts (payroll / salary / leave → redirect) | ✅ |
+| `routerLink` pages médecins / navigation SPA | ✅ (partiel restes possibles) |
+| Dashboard KPI admin / rôles | ☐ (phase suivante) |
 
 **Critère de fin P2 :** captures d’écran dignes d’un mémoire 2026.
 

@@ -50,7 +50,7 @@
       <a href="#footerhome" class="nav-item nav-link">{{ 'NAV.CONTACT' | t }}</a>
     </div>
 
-    <!-- Language switcher (public) -->
+    <!-- Language + theme (public) -->
     <div class="btn-group ms-2" role="group" aria-label="Language">
       <button
         type="button"
@@ -71,6 +71,9 @@
         EN
       </button>
     </div>
+    <button type="button" class="btn btn-sm btn-outline-secondary ms-2" (click)="toggleTheme()" [title]="'UI.THEME' | t">
+      <i class="fa" [class.fa-sun-o]="theme.isDark" [class.fa-moon-o]="!theme.isDark"></i>
+    </button>
 
     <a routerLink="/doappointment" class="btn btn-primary py-2 px-4 ms-3">
       {{ 'NAV.APPOINTMENT' | t }}

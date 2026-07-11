@@ -4,96 +4,23 @@
   style="margin-top: 90px"
 >
   <div class="container">
-    <div class="row gx-5">
+    <div class="row gx-5 align-items-center">
       <div class="col-lg-6 py-5">
-        <div class="py-5">
+        <div class="py-4">
           <h1 class="display-5 text-white mb-4">{{ 'HOME.CERTIFIED' | t }}</h1>
           <p class="text-white mb-0">{{ 'HOME.CERTIFIED_TEXT' | t }}</p>
         </div>
       </div>
-      <div class="col-lg-6">
-        <div
-          class="appointment-form h-100 d-flex flex-column justify-content-center text-center p-5 wow zoomIn"
-          data-wow-delay="0.6s"
-        >
-          <h1 class="text-white mb-4">{{ 'APPT.MAKE' | t }}</h1>
-          <form (ngSubmit)="onSubmit()">
-            <div class="row g-3">
-              <div class="col-12 col-sm-6">
-                <div class="form-group">
-                  <label class="text-white">{{ 'APPT.DEPT_NAME' | t }}</label>
-                  <select
-                    class="form-select bg-light border-0"
-                    style="height: 55px"
-                    [(ngModel)]="selectedDepartmentId"
-                    name="departmentId"
-                  >
-                    <option [ngValue]="null">{{ 'APPT.SELECT_SERVICE' | t }}</option>
-                    <option *ngFor="let department of departments" [value]="department.id">
-                      {{ department.name }}
-                    </option>
-                  </select>
-                </div>
-              </div>
-              <div class="col-12 col-sm-6">
-                <div class="form-group">
-                  <label class="text-white">{{ 'APPT.DOCTOR' | t }}</label>
-                  <select
-                    class="form-select bg-light border-0"
-                    style="height: 55px"
-                    [(ngModel)]="selectedDoctorId"
-                    name="doctorId"
-                  >
-                    <option [ngValue]="null">{{ 'APPT.SELECT_DOCTOR' | t }}</option>
-                    <option *ngFor="let doctor of doctors" [value]="doctor.id">
-                      {{ doctor.firstname }} {{ doctor.lastname }}
-                    </option>
-                  </select>
-                </div>
-              </div>
-              <div class="col-12 col-sm-6">
-                <input
-                  type="text"
-                  class="form-control bg-light border-0"
-                  [placeholder]="'APPT.PATIENT' | t"
-                  style="height: 55px"
-                  [(ngModel)]="appointment.patientName"
-                  name="patientName"
-                />
-              </div>
-              <div class="col-12 col-sm-6">
-                <input
-                  type="email"
-                  class="form-control bg-light border-0"
-                  [placeholder]="'APPT.EMAIL' | t"
-                  style="height: 55px"
-                  [(ngModel)]="appointment.patientEmail"
-                  name="patientEmail"
-                />
-              </div>
-              <div class="col-12 col-sm-6">
-                <input
-                  type="date"
-                  class="form-control bg-light border-0"
-                  style="height: 55px"
-                  [(ngModel)]="appointment.appointmentDate"
-                  name="appointmentDate"
-                />
-              </div>
-              <div class="col-12 col-sm-6">
-                <input
-                  type="time"
-                  class="form-control bg-light border-0"
-                  style="height: 55px"
-                  [(ngModel)]="appointment.appointmentTime"
-                  name="appointmentTime"
-                />
-              </div>
-              <div class="col-12">
-                <button class="btn btn-dark w-100 py-3" type="submit">{{ 'APPT.MAKE' | t }}</button>
-              </div>
-            </div>
-          </form>
+      <div class="col-lg-6 py-5">
+        <div class="atlas-card p-5 text-center">
+          <h2 class="mb-3">{{ 'APPT.MAKE' | t }}</h2>
+          <p class="text-muted mb-4">{{ 'UI.RDV_HINT' | t }}</p>
+          <button type="button" class="btn btn-primary btn-lg w-100 py-3" (click)="goToForm()">
+            {{ 'UI.RDV_GO' | t }}
+          </button>
+          <a routerLink="/doappointment" class="btn btn-outline-primary mt-3 w-100">
+            {{ 'HOME.CTA_APPOINTMENT' | t }}
+          </a>
         </div>
       </div>
     </div>

@@ -1,17 +1,30 @@
+<app-toast-container></app-toast-container>
+
+<!-- Authenticated shell -->
 <ng-container *ngIf="authService.isAuthenticated$ | async">
-  <div class="main-wrapper">
+  <div class="app-shell">
     <app-navbar></app-navbar>
+    <div
+      class="sidebar-backdrop"
+      [class.show]="layout.mobileOpen$ | async"
+      (click)="layout.closeMobile()"
+    ></div>
     <app-sidebar></app-sidebar>
-    <div class="page-wrapper">
-      <div class="content">
-        <router-outlet></router-outlet>
-      </div>
-    </div>
+    <main
+      class="app-main route-host"
+      [class.expanded]="!(layout.sidebarOpen$ | async)"
+      [@routeAnimations]="prepareRoute(authOutlet)"
+    >
+      <router-outlet #authOutlet="outlet"></router-outlet>
+    </main>
   </div>
 </ng-container>
 
+<!-- Public shell -->
 <ng-container *ngIf="!(authService.isAuthenticated$ | async)">
   <app-navbarhome></app-navbarhome>
-  <router-outlet></router-outlet>
+  <div class="public-route-host" [@routeAnimations]="prepareRoute(publicOutlet)">
+    <router-outlet #publicOutlet="outlet"></router-outlet>
+  </div>
   <app-footerhome></app-footerhome>
 </ng-container>

@@ -1,5 +1,6 @@
 import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
+import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
@@ -71,6 +72,10 @@ import { DepartmentComponent } from './Component/receptionist/department/departm
 import { TranslatePipe } from './core/translate.pipe';
 import { MadCurrencyPipe } from './core/mad-currency.pipe';
 import { LanguageSettingsComponent } from './shared/Settings/language-settings/language-settings.component';
+import { AppearanceSettingsComponent } from './shared/Settings/appearance-settings/appearance-settings.component';
+import { ToastContainerComponent } from './shared/ui/toast-container/toast-container.component';
+import { SkeletonComponent } from './shared/ui/skeleton/skeleton.component';
+import { DashboardComponent } from './shared/dashboard/dashboard.component';
 
 @NgModule({
   declarations: [
@@ -78,6 +83,10 @@ import { LanguageSettingsComponent } from './shared/Settings/language-settings/l
     TranslatePipe,
     MadCurrencyPipe,
     LanguageSettingsComponent,
+    AppearanceSettingsComponent,
+    ToastContainerComponent,
+    SkeletonComponent,
+    DashboardComponent,
     NavbarComponent,
     SidebarComponent,
     ActivitiesComponent,
@@ -135,7 +144,13 @@ import { LanguageSettingsComponent } from './shared/Settings/language-settings/l
     PrescriptionViewComponent,
     DepartmentComponent,
   ],
-  imports: [BrowserModule, AppRoutingModule, FormsModule, ReactiveFormsModule],
+  imports: [
+    BrowserModule,
+    BrowserAnimationsModule,
+    AppRoutingModule,
+    FormsModule,
+    ReactiveFormsModule
+  ],
   providers: [
     provideHttpClient(withFetch()),
     AuthService,

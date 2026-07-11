@@ -1,0 +1,13 @@
+<div class="atlas-toast-host" aria-live="polite">
+  <div
+    class="atlas-toast"
+    *ngFor="let m of toast.messages$ | async"
+    [class.success]="m.type === 'success'"
+    [class.error]="m.type === 'error'"
+    [class.info]="m.type === 'info'"
+    [class.warning]="m.type === 'warning'"
+  >
+    <span>{{ m.text }}</span>
+    <button type="button" class="toast-close" (click)="toast.dismiss(m.id)" aria-label="Close">×</button>
+  </div>
+</div>

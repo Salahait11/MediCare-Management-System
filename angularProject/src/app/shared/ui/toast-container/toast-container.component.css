@@ -1,0 +1,4 @@
+/* Host styles live in global styles.css */
+:host {
+  display: contents;
+}

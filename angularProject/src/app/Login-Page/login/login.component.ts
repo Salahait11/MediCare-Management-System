@@ -41,7 +41,7 @@ export class LoginComponent {
             if (user?.preferredLanguage === 'en' || user?.preferredLanguage === 'fr') {
               this.languageService.setLanguage(user.preferredLanguage);
             }
-            this.router.navigate(['/welcome']);
+            this.router.navigate(['/dashboard']);
           } else {
             this.errorMessage = this.languageService.instant('LOGIN.ERROR');
           }

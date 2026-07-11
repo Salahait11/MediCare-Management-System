@@ -1,55 +1,47 @@
-<div class="mt-5">
-  <div class="welcome-container mt-5">
-    <div class="welcome-card">
-      <img src="assets/img/logo-dark.png" alt="Logo" class="logo" />
-      <h1>{{ 'WELCOME.TITLE' | t }}</h1>
-      <p>{{ 'WELCOME.INTRO' | t }}</p>
-
-      <div class="welcome-message">
-        <p>{{ 'WELCOME.BODY' | t }}</p>
-        <p>{{ 'WELCOME.EXPLORE' | t }}</p>
+<div class="welcome-modern">
+  <div class="atlas-card p-4 p-md-5">
+    <div class="d-flex flex-wrap align-items-center gap-3 mb-3">
+      <img src="assets/img/logo-dark.png" alt="" style="height: 52px; width: 52px; border-radius: 12px" />
+      <div>
+        <h1 class="mb-1">{{ 'WELCOME.TITLE' | t }}</h1>
+        <span class="badge text-bg-primary">{{ 'UI.MODERN_SHELL' | t }}</span>
       </div>
-
-      <div class="highlights">
-        <div class="highlight-card">
-          <img
-            src="https://www.shutterstock.com/image-photo/portrait-man-doctor-standing-team-600nw-2478537933.jpg"
-            alt=""
-            class="highlight-image"
-          />
-          <h2>{{ 'WELCOME.DOCTORS' | t }}</h2>
-          <p>{{ 'WELCOME.DOCTORS_TEXT' | t }}</p>
-        </div>
-
-        <div class="highlight-card">
-          <img
-            src="https://img.freepik.com/premium-photo/modern-hospital-facilities_810293-109223.jpg"
-            alt=""
-            class="highlight-image"
-          />
-          <h2>{{ 'WELCOME.FACILITIES' | t }}</h2>
-          <p>{{ 'WELCOME.FACILITIES_TEXT' | t }}</p>
-        </div>
-
-        <div class="highlight-card">
-          <img
-            src="https://t4.ftcdn.net/jpg/04/00/70/65/360_F_400706547_wsgyCBYo3FwW9ySQXd42fEMureL6vUnh.jpg"
-            alt=""
-            class="highlight-image"
-          />
-          <h2>{{ 'WELCOME.SERVICE' | t }}</h2>
-          <p>{{ 'WELCOME.SERVICE_TEXT' | t }}</p>
-        </div>
-      </div>
-
-      <footer>
-        <p>
-          {{ 'WELCOME.CONTACT' | t }} :
-          <a href="mailto:contact@clinique-atlas.ma">contact&#64;clinique-atlas.ma</a>
-          · www.clinique-atlas.ma · +212 522 000 000
-        </p>
-        <p>{{ 'WELCOME.THANKS' | t }}</p>
-      </footer>
     </div>
+
+    <p class="lead">{{ 'WELCOME.INTRO' | t }}</p>
+    <p>{{ 'WELCOME.BODY' | t }}</p>
+    <p class="text-muted">{{ 'WELCOME.EXPLORE' | t }}</p>
+
+    <div class="row g-3 mt-2">
+      <div class="col-md-4">
+        <div class="atlas-card p-3 h-100">
+          <h5>{{ 'WELCOME.DOCTORS' | t }}</h5>
+          <p class="text-muted mb-0">{{ 'WELCOME.DOCTORS_TEXT' | t }}</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="atlas-card p-3 h-100">
+          <h5>{{ 'WELCOME.FACILITIES' | t }}</h5>
+          <p class="text-muted mb-0">{{ 'WELCOME.FACILITIES_TEXT' | t }}</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="atlas-card p-3 h-100">
+          <h5>{{ 'WELCOME.SERVICE' | t }}</h5>
+          <p class="text-muted mb-0">{{ 'WELCOME.SERVICE_TEXT' | t }}</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-4 d-flex flex-wrap gap-2">
+      <a routerLink="/settings/appearance" class="btn btn-primary">{{ 'UI.APPEARANCE' | t }}</a>
+      <a routerLink="/settings/language" class="btn btn-outline-primary">{{ 'MENU.LANGUAGE' | t }}</a>
+    </div>
+
+    <hr class="my-4" />
+    <p class="mb-0 text-muted small">
+      {{ 'WELCOME.CONTACT' | t }} : contact&#64;clinique-atlas.ma · +212 522 000 000 ·
+      {{ 'WELCOME.THANKS' | t }}
+    </p>
   </div>
 </div>

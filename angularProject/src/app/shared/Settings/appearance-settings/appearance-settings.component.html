@@ -1,0 +1,65 @@
+<div class="atlas-card p-4">
+  <h2 class="page-title mb-3">{{ 'UI.APPEARANCE' | t }}</h2>
+  <p class="text-muted">{{ 'UI.APPEARANCE_HELP' | t }}</p>
+
+  <div class="row g-3 mt-2">
+    <div class="col-md-6">
+      <div class="atlas-card p-3 h-100">
+        <h5>{{ 'SETTINGS.LANGUAGE' | t }}</h5>
+        <div class="d-flex gap-2 mt-3">
+          <button
+            type="button"
+            class="btn"
+            [class.btn-primary]="language.currentLang === 'fr'"
+            [class.btn-outline-primary]="language.currentLang !== 'fr'"
+            (click)="setLang('fr')"
+          >
+            🇫🇷 {{ 'SETTINGS.LANG_FR' | t }}
+          </button>
+          <button
+            type="button"
+            class="btn"
+            [class.btn-primary]="language.currentLang === 'en'"
+            [class.btn-outline-primary]="language.currentLang !== 'en'"
+            (click)="setLang('en')"
+          >
+            🇬🇧 {{ 'SETTINGS.LANG_EN' | t }}
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-6">
+      <div class="atlas-card p-3 h-100">
+        <h5>{{ 'UI.THEME' | t }}</h5>
+        <div class="d-flex gap-2 mt-3">
+          <button
+            type="button"
+            class="btn"
+            [class.btn-primary]="!theme.isDark"
+            [class.btn-outline-primary]="theme.isDark"
+            (click)="setTheme('light')"
+          >
+            ☀️ {{ 'UI.LIGHT' | t }}
+          </button>
+          <button
+            type="button"
+            class="btn"
+            [class.btn-primary]="theme.isDark"
+            [class.btn-outline-primary]="!theme.isDark"
+            (click)="setTheme('dark')"
+          >
+            🌙 {{ 'UI.DARK' | t }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="atlas-card p-3 mt-3">
+    <h5>{{ 'SETTINGS.CLINIC' | t }}</h5>
+    <p class="mb-1"><strong>{{ clinic.name }}</strong></p>
+    <p class="mb-1 text-muted">{{ clinic.address }}</p>
+    <p class="mb-0 text-muted">{{ clinic.phone }} · {{ clinic.domain }}</p>
+  </div>
+</div>

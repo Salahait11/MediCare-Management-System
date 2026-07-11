@@ -1,19 +1,11 @@
-.navbar {
-    display: flex;
-    justify-content: space-between; 
-    align-items: center;
-    padding: 0 15px; 
-    background-color: #f8f9fa; 
-    height: 60px; 
+:host {
+  display: contents;
 }
 
-
-.nav.user-menu.float-right {
-    display: flex;
-    justify-content: flex-end; 
-    list-style: none;
-    margin: 0;
-    padding: 0;
+.ms-2 {
+  margin-left: 0.5rem;
 }
 
-
+.gap-2 {
+  gap: 0.35rem;
+}

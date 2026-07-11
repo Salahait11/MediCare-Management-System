@@ -1,0 +1,44 @@
+<div class="dashboard-page">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+      <h1 class="page-title mb-1">{{ 'KPI.TITLE' | t }}</h1>
+      <p class="text-muted mb-0" *ngIf="userName">
+        {{ 'KPI.HELLO' | t }} <strong>{{ userName }}</strong>
+        <span *ngIf="role"> · {{ ('ROLE.' + role) | t }}</span>
+      </p>
+    </div>
+    <button type="button" class="btn btn-outline-primary btn-sm" (click)="load()" [disabled]="loading">
+      <i class="fa fa-refresh"></i> {{ 'KPI.REFRESH' | t }}
+    </button>
+  </div>
+
+  <app-skeleton *ngIf="loading" [lines]="6"></app-skeleton>
+
+  <div class="alert alert-danger" *ngIf="!loading && error">{{ error }}</div>
+
+  <div class="kpi-grid" *ngIf="!loading && !error && cards.length">
+    <button
+      type="button"
+      class="kpi-card"
+      *ngFor="let card of cards"
+      [class]="'kpi-card tone-' + card.tone"
+      (click)="go(card.link)"
+      [disabled]="!card.link"
+    >
+      <div class="kpi-icon"><i class="fa" [ngClass]="card.icon"></i></div>
+      <div class="kpi-body">
+        <div class="kpi-label">{{ card.labelKey | t }}</div>
+        <div class="kpi-value">{{ card.value }}</div>
+      </div>
+    </button>
+  </div>
+
+  <div class="atlas-card p-3 mt-4" *ngIf="!loading && quickLinks.length">
+    <h5 class="mb-3">{{ 'KPI.QUICK_LINKS' | t }}</h5>
+    <div class="d-flex flex-wrap gap-2">
+      <a class="btn btn-outline-primary btn-sm" *ngFor="let q of quickLinks" [routerLink]="q.path">
+        <i class="fa me-1" [ngClass]="q.icon"></i>{{ q.labelKey | t }}
+      </a>
+    </div>
+  </div>
+</div>

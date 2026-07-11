@@ -36,19 +36,13 @@
               "src/assets"
             ],
             "styles": [
-              "src/styles.css",
               "node_modules/bootstrap/dist/css/bootstrap.min.css",
-              "src/assets/css/bootstrap.min.css",
-              "src/assets/css/font-awesome.min.css",
-              "src/assets/css/style.css",
-              "node_modules/font-awesome/css/font-awesome.min.css"
+              "node_modules/@fortawesome/fontawesome-free/css/all.min.css",
+              "node_modules/font-awesome/css/font-awesome.min.css",
+              "src/styles.css"
             ],
             "scripts": [
-              "src/assets/js/jquery-3.2.1.min.js",
-              "src/assets/js/popper.min.js",
-              "src/assets/js/bootstrap.min.js",
-              "src/assets/js/jquery.slimscroll.js",
-              "src/assets/js/app.js"
+              "node_modules/bootstrap/dist/js/bootstrap.bundle.min.js"
             ],
             "prerender": false,
             "ssr": false,

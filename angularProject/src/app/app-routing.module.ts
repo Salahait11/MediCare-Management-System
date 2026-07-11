@@ -75,6 +75,8 @@ import { DepartmentComponent } from './Component/receptionist/department/departm
 import { AdminProfileComponent } from './Component/admin/Profile/admin-profile/admin-profile.component';
 import { AdminProfileUpdateComponent } from './Component/admin/Profile/admin-profile-update/admin-profile-update.component';
 import { LanguageSettingsComponent } from './shared/Settings/language-settings/language-settings.component';
+import { AppearanceSettingsComponent } from './shared/Settings/appearance-settings/appearance-settings.component';
+import { DashboardComponent } from './shared/dashboard/dashboard.component';
 
 /** Role shortcuts for route data */
 const R = {
@@ -156,25 +158,35 @@ const routes: Routes = [
   { path: 'departmenthome', component: DepartmenthomeComponent },
   { path: 'doctorshome', component: DoctorshomeComponent },
 
-  // ---- Authenticated hub ----
+  // ---- Authenticated hub / KPI dashboard ----
+  {
+    path: 'dashboard',
+    component: DashboardComponent,
+    canActivate: [AuthGuard],
+    data: { animation: 'dashboard' }
+  },
   {
     path: 'welcome',
     component: WelcomepageComponent,
-    canActivate: [AuthGuard]
+    canActivate: [AuthGuard],
+    data: { animation: 'welcome' }
   },
 
-  // ---- Common settings (any authenticated role) ----
+  // ---- Settings (no empty payroll/salary/leave in demos) ----
   {
     path: 'salary',
-    component: SalarysettingsComponent,
-    canActivate: [AuthGuard, RoleGuard],
-    data: { roles: R.ALL_STAFF }
+    redirectTo: 'settings/appearance',
+    pathMatch: 'full'
   },
   {
     path: 'leave',
-    component: LeavetypeComponent,
-    canActivate: [AuthGuard, RoleGuard],
-    data: { roles: R.ALL_STAFF }
+    redirectTo: 'settings/appearance',
+    pathMatch: 'full'
+  },
+  {
+    path: 'payroll',
+    redirectTo: 'settings/appearance',
+    pathMatch: 'full'
   },
   {
     path: 'changepassword',
@@ -187,15 +199,14 @@ const routes: Routes = [
     canActivate: [AuthGuard]
   },
   {
-    path: 'settings',
-    redirectTo: 'settings/language',
-    pathMatch: 'full'
+    path: 'settings/appearance',
+    component: AppearanceSettingsComponent,
+    canActivate: [AuthGuard]
   },
   {
-    path: 'payroll',
-    component: AdminpayrollComponent,
-    canActivate: [AuthGuard, RoleGuard],
-    data: { roles: R.ADMIN }
+    path: 'settings',
+    redirectTo: 'settings/appearance',
+    pathMatch: 'full'
   },
   {
     path: 'activities',

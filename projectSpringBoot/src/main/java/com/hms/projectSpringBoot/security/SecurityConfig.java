@@ -63,6 +63,9 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.DELETE, "/api/user/**").hasRole(ADMIN)
                         .requestMatchers("/api/user/**").authenticated()
 
+                        // ---- Dashboard KPIs (any authenticated role) ----
+                        .requestMatchers(HttpMethod.GET, "/api/dashboard/**").authenticated()
+
                         // ---- Audit (admin only) ----
                         .requestMatchers("/api/audit/**").hasRole(ADMIN)
 
