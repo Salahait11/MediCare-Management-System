@@ -1,7 +1,7 @@
 import {Injectable} from '@angular/core';
-import {BehaviorSubject, map, Observable} from 'rxjs';
+import {BehaviorSubject, map, Observable, of, catchError, finalize, shareReplay} from 'rxjs';
 import {HttpClient, HttpParams} from '@angular/common/http';
-import {Role, UserModel, UserRoleMap} from "../../user/user.model";
+import {Role, UserModel} from "../../user/user.model";
 import {ApiResponse} from "../../util/api.response.model";
 import {StorageUtil} from "../../util/storage.util";
 import {environment} from "../../../environments/environment";
@@ -19,6 +19,9 @@ export class AuthService {
   private isAuthenticatedSubject = new BehaviorSubject<boolean>(this.isLoggedIn());
   public isAuthenticated$ = this.isAuthenticatedSubject.asObservable();
 
+  /** Prevents parallel refresh storms from the interceptor. */
+  private refreshInFlight: Observable<boolean> | null = null;
+
   constructor(
     private httpClient: HttpClient
   ) {
@@ -32,21 +35,74 @@ export class AuthService {
     return this.httpClient.post<ApiResponse>(this.baseUrl + '/login', {}, {params}).pipe(
       map(response => {
         if (response.successful) {
-          const jwt = response.data.jwt;
-          const user = response.data.user;
-          StorageUtil.saveToLocalStorage('jwt', jwt);
-          StorageUtil.saveToLocalStorage('sessionUser', user);
-
-          this.isAuthenticatedSubject.next(true);
-          this.currentUserSubject.next(user);
+          this.persistSession(response.data);
           return true;
-        } else {
-          this.isAuthenticatedSubject.next(false);
-          this.currentUserSubject.next(null);
-          return false;
         }
+        this.clearSession();
+        return false;
       })
     );
+  }
+
+  /**
+   * Exchange refresh token for a new access token pair.
+   * Used by AuthInterceptor on 401 responses.
+   */
+  refreshAccessToken(): Observable<boolean> {
+    if (this.refreshInFlight) {
+      return this.refreshInFlight;
+    }
+
+    const refreshToken = StorageUtil.getFromLocalStorage('refreshToken');
+    if (!refreshToken) {
+      return of(false);
+    }
+
+    this.refreshInFlight = this.httpClient
+      .post<ApiResponse>(this.baseUrl + '/refresh', {refreshToken})
+      .pipe(
+        map(response => {
+          if (response.successful && response.data) {
+            this.persistSession(response.data);
+            return true;
+          }
+          this.clearSession();
+          return false;
+        }),
+        catchError(() => {
+          this.clearSession();
+          return of(false);
+        }),
+        finalize(() => {
+          this.refreshInFlight = null;
+        }),
+        shareReplay(1)
+      );
+
+    return this.refreshInFlight;
+  }
+
+  private persistSession(data: any): void {
+    const accessToken = data.jwt || data.accessToken;
+    if (accessToken) {
+      StorageUtil.saveToLocalStorage('jwt', accessToken);
+    }
+    if (data.refreshToken) {
+      StorageUtil.saveToLocalStorage('refreshToken', data.refreshToken);
+    }
+    if (data.user) {
+      StorageUtil.saveToLocalStorage('sessionUser', data.user);
+      this.currentUserSubject.next(data.user);
+    }
+    this.isAuthenticatedSubject.next(!!accessToken);
+  }
+
+  private clearSession(): void {
+    StorageUtil.removeFromLocalStorage('jwt');
+    StorageUtil.removeFromLocalStorage('refreshToken');
+    StorageUtil.removeFromLocalStorage('sessionUser');
+    this.isAuthenticatedSubject.next(false);
+    this.currentUserSubject.next(null);
   }
 
   getRole(): Observable<Role | null> {
@@ -67,12 +123,16 @@ export class AuthService {
     return StorageUtil.getFromLocalStorage('jwt') !== null;
   }
 
-  logout(): void {
-    StorageUtil.removeFromLocalStorage('jwt');
-    StorageUtil.removeFromLocalStorage('sessionUser');
+  hasAnyRole(roles: string[]): boolean {
+    const user = this.getStoredUser();
+    if (!user || !user.role) {
+      return false;
+    }
+    return roles.map(r => r.toUpperCase()).includes(String(user.role).toUpperCase());
+  }
 
-    this.isAuthenticatedSubject.next(false);
-    this.currentUserSubject.next(null);
+  logout(): void {
+    this.clearSession();
   }
 
   /** Refresh the in-memory session user (e.g. after profile edit). */

@@ -1,68 +1,67 @@
 <div class="mt-5 edit-profile-container" *ngIf="profile">
-    <!-- <h1>Edit Receptionist Profile</h1> -->
     <div class="row">
         <div class="col-sm-5 col-5">
-            <h4 class="page-title">Edit Profile</h4>
+            <h4 class="page-title">{{ 'PROFILE.EDIT' | t }}</h4>
         </div>
         <div class="col-sm-7 col-7 text-right m-b-20">
             <a href="receptionist-profile" class="btn btn-primary btn-rounded float-end text-white m-1">
                 <i class="fa fa-arrow-left"></i>
-                <span> Back</span>
+                <span> {{ 'PROFILE.BACK' | t }}</span>
             </a>
         </div>
     </div>
 
     <form (ngSubmit)="updateProfile()">
         <div class="form-group">
-            <label for="name">Name:</label>
+            <label for="name">{{ 'PROFILE.NAME' | t }}:</label>
             <input id="name" [(ngModel)]="profile.name" type="text" name="name" required>
         </div>
 
         <div class="form-group">
-            <label for="phone">Phone:</label>
+            <label for="phone">{{ 'PROFILE.PHONE' | t }}:</label>
             <input id="phone" [(ngModel)]="profile.phone" type="text" name="phone" required>
         </div>
 
         <div class="form-group">
-            <label for="email">Email:</label>
+            <label for="email">{{ 'PROFILE.EMAIL' | t }}:</label>
             <input id="email" [(ngModel)]="profile.email" type="email" name="email" required>
         </div>
 
         <div class="form-group">
-            <label for="address">Address:</label>
+            <label for="address">{{ 'PROFILE.ADDRESS' | t }}:</label>
             <input id="address" [(ngModel)]="profile.address" type="text" name="address">
         </div>
 
         <div class="form-group">
-            <label for="gender">Gender:</label>
+            <label for="gender">{{ 'PROFILE.GENDER' | t }}:</label>
             <input id="gender" [(ngModel)]="profile.gender" type="text" name="gender">
         </div>
 
         <div class="form-group">
-            <label for="avatar">Avatar URL:</label>
+            <label for="avatar">{{ 'PROFILE.AVATAR' | t }}:</label>
             <input id="avatar" [(ngModel)]="profile.avatar" type="text" name="avatar">
         </div>
 
         <div class="form-group">
-            <label for="employeeId">Employee ID:</label>
+            <label for="employeeId">{{ 'PROFILE.EMPLOYEE_ID' | t }}:</label>
             <input id="employeeId" [(ngModel)]="profile.employeeId" type="text" name="employeeId">
         </div>
 
         <div class="form-group">
-            <label for="position">Position:</label>
+            <label for="position">{{ 'PROFILE.POSITION' | t }}:</label>
             <input id="position" [(ngModel)]="profile.position" type="text" name="position">
         </div>
 
         <div class="form-group">
-            <label for="department">Department:</label>
+            <label for="department">{{ 'PROFILE.DEPARTMENT' | t }}:</label>
             <input id="department" [(ngModel)]="profile.department" type="text" name="department">
         </div>
 
         <div class="form-group">
-            <label for="workHours">Work Hours:</label>
+            <label for="workHours">{{ 'PROFILE.WORK_HOURS' | t }}:</label>
             <input id="workHours" [(ngModel)]="profile.workHours" type="text" name="workHours">
         </div>
 
-        <button class="submit-button" type="submit">Save Changes</button>
+        <button class="submit-button" type="submit">{{ 'PROFILE.SAVE_CHANGES' | t }}</button>
     </form>
 </div>

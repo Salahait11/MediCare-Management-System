@@ -1,20 +1,29 @@
-*Pharmacist:
-pha@gmail.com
+Clinique Atlas Santé — Demo accounts
+Password (all): Demo@2026
 
-*Lab:
-rblannk@gmail.com
+=== Preferred (Maroc) ===
+Admin:        admin@clinique-atlas.ma
+Doctor:       dr.benali@clinique-atlas.ma
+Doctor 2:     dr.alaoui@clinique-atlas.ma
+Pharmacist:   pharma@clinique-atlas.ma
+Lab:          labo@clinique-atlas.ma
+Reception:    reception@clinique-atlas.ma
+Nurse:        infirmiere@clinique-atlas.ma
+Patient:      patient@clinique-atlas.ma
+Patient 2:    patient2@clinique-atlas.ma  (preferredLanguage=en)
 
-*Admin:
+=== Legacy aliases (same password) ===
 admin@gmail.com
-
-*Receptionist:
-recep@gmail.com
-
-Patient:
-child@gmail.com
-
-Doctor:
 raju@gmail.com
+pha@gmail.com
+rblannk@gmail.com
+recep@gmail.com
+child@gmail.com
+doctor@gmail.com
+patient@gmail.com
 
-
-Common Password: 123
+Notes:
+- Seed runs only on EMPTY database.
+- Reset: docker compose down -v && docker compose up --build -d
+- UI language: FR / EN switcher on navbar, login, and Settings → Language
+- Currency: MAD (dirham marocain)

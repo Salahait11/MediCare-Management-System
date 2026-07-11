@@ -11,30 +11,48 @@
                 alt="Avatar"
                 width="120"
                 height="120"
-                style="object-fit: cover;"
+                style="object-fit: cover"
               />
               <h3>{{ user.name }}</h3>
               <p class="text-muted mb-4">{{ user.role }}</p>
 
               <ul class="list-group list-group-flush text-start">
-                <li class="list-group-item"><strong>Email:</strong> {{ user.email }}</li>
-                <li class="list-group-item"><strong>Phone:</strong> {{ user.cell || '—' }}</li>
-                <li class="list-group-item"><strong>Age:</strong> {{ user.age || '—' }}</li>
-                <li class="list-group-item"><strong>Gender:</strong> {{ user.gender || '—' }}</li>
-                <li class="list-group-item"><strong>Address:</strong> {{ user.address || '—' }}</li>
+                <li class="list-group-item">
+                  <strong>{{ 'PROFILE.EMAIL' | t }}:</strong> {{ user.email }}
+                </li>
+                <li class="list-group-item">
+                  <strong>{{ 'PROFILE.PHONE' | t }}:</strong> {{ user.cell || '—' }}
+                </li>
+                <li class="list-group-item">
+                  <strong>{{ 'PROFILE.CIN' | t }}:</strong> {{ user.cin || '—' }}
+                </li>
+                <li class="list-group-item">
+                  <strong>{{ 'PROFILE.AMO' | t }}:</strong> {{ user.amoNumber || '—' }}
+                </li>
+                <li class="list-group-item">
+                  <strong>{{ 'PROFILE.AGE' | t }}:</strong> {{ user.age || '—' }}
+                </li>
+                <li class="list-group-item">
+                  <strong>{{ 'PROFILE.GENDER' | t }}:</strong> {{ user.gender || '—' }}
+                </li>
+                <li class="list-group-item">
+                  <strong>{{ 'PROFILE.ADDRESS' | t }}:</strong> {{ user.address || '—' }}
+                </li>
+                <li class="list-group-item">
+                  <strong>{{ 'PROFILE.LANG' | t }}:</strong> {{ user.preferredLanguage || 'fr' }}
+                </li>
               </ul>
 
               <div class="mt-4">
-                <a routerLink="/adminprofileedit" class="btn btn-primary me-2">Edit Profile</a>
-                <a routerLink="/welcome" class="btn btn-secondary">Back</a>
+                <a routerLink="/adminprofileedit" class="btn btn-primary me-2">{{ 'PROFILE.EDIT' | t }}</a>
+                <a routerLink="/welcome" class="btn btn-secondary">{{ 'PROFILE.BACK' | t }}</a>
               </div>
             </div>
           </div>
 
           <ng-template #noUser>
             <div class="alert alert-warning">
-              No profile loaded. Please
-              <a routerLink="/login">log in</a> again.
+              <a routerLink="/login">{{ 'NAV.LOGIN' | t }}</a>
             </div>
           </ng-template>
         </div>

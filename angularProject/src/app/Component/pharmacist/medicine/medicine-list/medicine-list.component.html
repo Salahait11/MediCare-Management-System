@@ -1,16 +1,16 @@
 <div class="container">
-  <h2>Medicine List</h2>
+  <h2>{{ 'MED.LIST' | t }}</h2>
   <table class="table">
     <thead>
     <tr>
-      <th>ID</th>
-      <th>Name</th>
-      <th>Dosage Form</th>
-      <th>Instructions</th>
-      <th>Strength</th>
-      <th>Price</th>
-      <th>Stock</th>
-      <th>Actions</th>
+      <th>{{ 'MED.ID' | t }}</th>
+      <th>{{ 'COMMON.NAME' | t }}</th>
+      <th>{{ 'MED.DOSAGE' | t }}</th>
+      <th>{{ 'MED.INSTRUCTIONS' | t }}</th>
+      <th>{{ 'MED.STRENGTH_SHORT' | t }}</th>
+      <th>{{ 'MED.PRICE' | t }}</th>
+      <th>{{ 'MED.STOCK' | t }}</th>
+      <th>{{ 'MED.ACTIONS' | t }}</th>
     </tr>
     </thead>
     <tbody>
@@ -20,11 +20,11 @@
       <td>{{ medicine.dosageForm }}</td>
       <td>{{ medicine.instructions }}</td>
       <td>{{ medicine.medicineStrength }}</td>
-      <td>{{ medicine.price }}</td>
+      <td>{{ medicine.price | mad }}</td>
       <td>{{ medicine.stock }}</td>
       <td>
-        <button (click)="updateStock(medicine.id)" class="btn btn-warning">Add Stock</button>
-        <button (click)="navigateToUpdate(medicine.id)" class="btn btn-info">Update</button>
+        <button (click)="updateStock(medicine.id)" class="btn btn-warning">{{ 'MED.ADD_STOCK' | t }}</button>
+        <button (click)="navigateToUpdate(medicine.id)" class="btn btn-info">{{ 'MED.UPDATE_BTN' | t }}</button>
       </td>
     </tr>
     </tbody>

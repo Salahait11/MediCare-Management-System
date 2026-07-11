@@ -14,6 +14,7 @@ import {
   OrthopedicsdepartmentComponent
 } from './Home-Page/DoctorsDepartment/orthopedicsdepartment/orthopedicsdepartment.component';
 import { AuthGuard } from './security/guard/authguard.guard';
+import { RoleGuard } from './security/guard/role.guard';
 import { WelcomepageComponent } from './Login-Page/welcomepage/welcomepage.component';
 import { UserFormComponent } from "./user/user-form/user-form.component";
 import { UserListComponent } from "./user/user-list/user-list.component";
@@ -73,201 +74,324 @@ import { PrescriptionViewComponent } from './Component/doctor/prescription/presc
 import { DepartmentComponent } from './Component/receptionist/department/department.component';
 import { AdminProfileComponent } from './Component/admin/Profile/admin-profile/admin-profile.component';
 import { AdminProfileUpdateComponent } from './Component/admin/Profile/admin-profile-update/admin-profile-update.component';
+import { LanguageSettingsComponent } from './shared/Settings/language-settings/language-settings.component';
+
+/** Role shortcuts for route data */
+const R = {
+  ADMIN: ['ADMIN'],
+  STAFF_ADMIN: ['ADMIN'],
+  DOCTOR: ['ADMIN', 'DOCTOR'],
+  NURSE: ['ADMIN', 'NURSE'],
+  RECEPTION: ['ADMIN', 'RECEPTIONIST'],
+  PHARMA: ['ADMIN', 'PHARMACIST'],
+  LAB: ['ADMIN', 'LAB'],
+  PATIENT: ['ADMIN', 'PATIENT'],
+  MEDICAL: ['ADMIN', 'DOCTOR', 'NURSE', 'RECEPTIONIST'],
+  CLINICAL_READ: ['ADMIN', 'DOCTOR', 'NURSE', 'RECEPTIONIST', 'PATIENT'],
+  ALL_STAFF: ['ADMIN', 'DOCTOR', 'NURSE', 'RECEPTIONIST', 'PHARMACIST', 'LAB'],
+  AUTH: ['ADMIN', 'DOCTOR', 'NURSE', 'RECEPTIONIST', 'PHARMACIST', 'LAB', 'PATIENT'],
+};
 
 const routes: Routes = [
 
-
-
-  // Receptionist Curd
-  // {
-  //   path: 'viewrecep', component: ViewReceptionistComponent, canActivate: [AuthGuard, RoleGuard],
-  //   data: {roles: ['ADMIN']}
-  // },
-  // {
-  //   path: 'updaterecep/:id', component: UpdateReceptionistComponent, canActivate: [AuthGuard, RoleGuard],
-  //   data: {roles: ['ADMIN']}
-  // },
-  // {
-  //   path: 'addrecep', component: AddReceptionistComponent, canActivate: [AuthGuard, RoleGuard],
-  //   data: {roles: ['ADMIN']}
-  // },
-  // {
-  //   path: 'receplistadmin', component: ReceptionistlistadminComponent, canActivate: [AuthGuard]
-  // },
-
-
-  // Patient Part
-  // {
-  //   path: 'addpatient', component: AddpatientdocComponent, canActivate: [AuthGuard, RoleGuard],
-  //   data: {roles: ['DOCTOR']}
-  // },
-  // {
-  //   path: 'updatepatient/:id', component: UpdatepatientdocComponent, canActivate: [AuthGuard, RoleGuard],
-  //   data: {roles: ['DOCTOR']}
-  // },
-  // {
-  //   path: 'viewpatient', component: ViewpatientdocComponent, canActivate: [AuthGuard, RoleGuard],
-  //   data: {roles: ['DOCTOR']}
-  // },
-  // {path: 'patientlist', component: ListofpatientComponent},
-
-
-
-
-
-  // Profile Part
-
-  // Admin
+  // ---- Profiles (role-scoped) ----
   {
-    path: 'adminprofile', component: AdminProfileComponent, canActivate: [AuthGuard]
+    path: 'adminprofile',
+    component: AdminProfileComponent,
+    canActivate: [AuthGuard, RoleGuard],
+    data: { roles: R.ADMIN }
   },
   {
-    path: 'adminprofileedit', component: AdminProfileUpdateComponent, canActivate: [AuthGuard]
-  },
-
-  // Nurse
-  {
-    path: 'nurseprofile', component: MyprofilenrsComponent, canActivate: [AuthGuard]
+    path: 'adminprofileedit',
+    component: AdminProfileUpdateComponent,
+    canActivate: [AuthGuard, RoleGuard],
+    data: { roles: R.ADMIN }
   },
   {
-    path: 'nurseprofileedit', component: EditprofilenrsComponent, canActivate: [AuthGuard]
-  },
-
-  // Patient
-  {
-    path: 'patientprofile', component: MyprofilepntComponent, canActivate: [AuthGuard]
+    path: 'nurseprofile',
+    component: MyprofilenrsComponent,
+    canActivate: [AuthGuard, RoleGuard],
+    data: { roles: R.NURSE }
   },
   {
-    path: 'patientprofileedit', component: EditprofilepntComponent, canActivate: [AuthGuard]
-  },
-
-  // Receptionist
-  {
-    path: 'receptionist-profile', component: MyprofilerecepComponent, canActivate: [AuthGuard]
+    path: 'nurseprofileedit',
+    component: EditprofilenrsComponent,
+    canActivate: [AuthGuard, RoleGuard],
+    data: { roles: R.NURSE }
   },
   {
-    path: 'receptionist-profile-edit', component: EditprofilerecepComponent, canActivate: [AuthGuard]
+    path: 'patientprofile',
+    component: MyprofilepntComponent,
+    canActivate: [AuthGuard, RoleGuard],
+    data: { roles: R.PATIENT }
+  },
+  {
+    path: 'patientprofileedit',
+    component: EditprofilepntComponent,
+    canActivate: [AuthGuard, RoleGuard],
+    data: { roles: R.PATIENT }
+  },
+  {
+    path: 'receptionist-profile',
+    component: MyprofilerecepComponent,
+    canActivate: [AuthGuard, RoleGuard],
+    data: { roles: R.RECEPTION }
+  },
+  {
+    path: 'receptionist-profile-edit',
+    component: EditprofilerecepComponent,
+    canActivate: [AuthGuard, RoleGuard],
+    data: { roles: R.RECEPTION }
   },
 
-
-
-
-
-
-
-
-
-  // Department Home Routing
+  // ---- Public marketing / home ----
   { path: 'cardiac', component: CardiacdepartmentComponent },
   { path: 'childdepart', component: ChilddepartmentComponent },
   { path: 'generaldepart', component: GeneraldepartmentComponent },
   { path: 'neurodepart', component: NeurodepartmentComponent },
   { path: 'orthodepart', component: OrthopedicsdepartmentComponent },
-
-  // Home or Landing Page
   { path: 'home', component: BodyhomeComponent },
   { path: '', redirectTo: 'home', pathMatch: 'full' },
   { path: 'appointment', component: AppointmenthomeComponent },
   { path: 'departmenthome', component: DepartmenthomeComponent },
   { path: 'doctorshome', component: DoctorshomeComponent },
-  { path: 'welcome', component: WelcomepageComponent },
 
-  // Common
-  { path: 'salary', component: SalarysettingsComponent, canActivate: [AuthGuard] },
-  { path: 'leave', component: LeavetypeComponent, canActivate: [AuthGuard] },
-  { path: 'changepassword', component: ChngpassComponent, canActivate: [AuthGuard] },
-  { path: 'payroll', component: AdminpayrollComponent, canActivate: [AuthGuard] },
-  { path: 'activities', component: ActivitiesComponent, canActivate: [AuthGuard] },
+  // ---- Authenticated hub ----
+  {
+    path: 'welcome',
+    component: WelcomepageComponent,
+    canActivate: [AuthGuard]
+  },
 
-  // For All
+  // ---- Common settings (any authenticated role) ----
+  {
+    path: 'salary',
+    component: SalarysettingsComponent,
+    canActivate: [AuthGuard, RoleGuard],
+    data: { roles: R.ALL_STAFF }
+  },
+  {
+    path: 'leave',
+    component: LeavetypeComponent,
+    canActivate: [AuthGuard, RoleGuard],
+    data: { roles: R.ALL_STAFF }
+  },
+  {
+    path: 'changepassword',
+    component: ChngpassComponent,
+    canActivate: [AuthGuard]
+  },
+  {
+    path: 'settings/language',
+    component: LanguageSettingsComponent,
+    canActivate: [AuthGuard]
+  },
+  {
+    path: 'settings',
+    redirectTo: 'settings/language',
+    pathMatch: 'full'
+  },
+  {
+    path: 'payroll',
+    component: AdminpayrollComponent,
+    canActivate: [AuthGuard, RoleGuard],
+    data: { roles: R.ADMIN }
+  },
+  {
+    path: 'activities',
+    component: ActivitiesComponent,
+    canActivate: [AuthGuard]
+  },
+
+  // Public appointment form (landing) + staff create
   { path: 'doappointment', component: AppointmentCreateComponent },
-  { path: 'departmentR', component: DepartmentComponent },
 
-
-
-
-
-
-
-  // Admin part
   {
-    path: 'user-add', component: UserFormComponent
-  },
-  {
-    path: 'user-update/:id', component: UserFormComponent
-  },
-  {
-    path: 'user-list', component: UserListComponent
-  },
-  {
-    path: 'userForm', component: UserFormComponent
+    path: 'departmentR',
+    component: DepartmentComponent,
+    canActivate: [AuthGuard, RoleGuard],
+    data: { roles: R.MEDICAL }
   },
 
-  // Department Part
+  // ---- Admin: users ----
   {
-    path: 'departments', component: DepartmentListComponent, canActivate: [AuthGuard]
+    path: 'user-add',
+    component: UserFormComponent,
+    canActivate: [AuthGuard, RoleGuard],
+    data: { roles: R.ADMIN }
   },
   {
-    path: 'departments/add', component: DepartmentAddComponent, canActivate: [AuthGuard]
+    path: 'user-update/:id',
+    component: UserFormComponent,
+    canActivate: [AuthGuard, RoleGuard],
+    data: { roles: R.ADMIN }
   },
   {
-    path: 'departments/update/:id', component: DepartmentUpdateComponent, canActivate: [AuthGuard]
+    path: 'user-list',
+    component: UserListComponent,
+    canActivate: [AuthGuard, RoleGuard],
+    data: { roles: R.ADMIN }
+  },
+  {
+    path: 'userForm',
+    component: UserFormComponent,
+    canActivate: [AuthGuard, RoleGuard],
+    data: { roles: R.ADMIN }
   },
 
+  // ---- Admin: departments ----
+  {
+    path: 'departments',
+    component: DepartmentListComponent,
+    canActivate: [AuthGuard, RoleGuard],
+    data: { roles: R.ADMIN }
+  },
+  {
+    path: 'departments/add',
+    component: DepartmentAddComponent,
+    canActivate: [AuthGuard, RoleGuard],
+    data: { roles: R.ADMIN }
+  },
+  {
+    path: 'departments/update/:id',
+    component: DepartmentUpdateComponent,
+    canActivate: [AuthGuard, RoleGuard],
+    data: { roles: R.ADMIN }
+  },
 
-
-
-
-  // Auth Part
+  // ---- Auth (public) ----
   { path: 'login', component: LoginComponent },
-
   { path: 'register', component: RegisterComponent },
 
-
-
-  // Multiple
-
+  // ---- Appointments list (staff) ----
   {
-    path: 'appointment-list', component: AppointmentListComponent, canActivate: [AuthGuard]
+    path: 'appointment-list',
+    component: AppointmentListComponent,
+    canActivate: [AuthGuard, RoleGuard],
+    data: { roles: R.MEDICAL }
   },
 
+  // ---- Manufacturers (admin + pharmacist read/write UI) ----
+  {
+    path: 'manufacturers',
+    component: ManufacturerListComponent,
+    canActivate: [AuthGuard, RoleGuard],
+    data: { roles: ['ADMIN', 'PHARMACIST'] }
+  },
+  {
+    path: 'manufacturers/add',
+    component: ManufacturerAddComponent,
+    canActivate: [AuthGuard, RoleGuard],
+    data: { roles: R.ADMIN }
+  },
+  {
+    path: 'manufacturers/update/:id',
+    component: ManufacturerUpdateComponent,
+    canActivate: [AuthGuard, RoleGuard],
+    data: { roles: R.ADMIN }
+  },
 
+  // ---- Pharmacy ----
+  {
+    path: 'medicines',
+    component: MedicineListComponent,
+    canActivate: [AuthGuard, RoleGuard],
+    data: { roles: ['ADMIN', 'PHARMACIST', 'DOCTOR'] }
+  },
+  {
+    path: 'medicines/add',
+    component: MedicineAddComponent,
+    canActivate: [AuthGuard, RoleGuard],
+    data: { roles: R.PHARMA }
+  },
+  {
+    path: 'medicines/update/:id',
+    component: MedicineUpdateComponent,
+    canActivate: [AuthGuard, RoleGuard],
+    data: { roles: R.PHARMA }
+  },
+  {
+    path: 'medicine-bill',
+    component: MedicineBillCreateComponent,
+    canActivate: [AuthGuard, RoleGuard],
+    data: { roles: R.PHARMA }
+  },
+  {
+    path: 'medicine-bill-list',
+    component: MedicineBillListComponent,
+    canActivate: [AuthGuard, RoleGuard],
+    data: { roles: ['ADMIN', 'PHARMACIST', 'DOCTOR'] }
+  },
+  {
+    path: 'medicine-bill/invoice/:id',
+    component: MedicineBillPdfComponent,
+    canActivate: [AuthGuard, RoleGuard],
+    data: { roles: ['ADMIN', 'PHARMACIST', 'DOCTOR', 'PATIENT'] }
+  },
 
+  // ---- Laboratory ----
+  {
+    path: 'reports',
+    component: ReportListComponent,
+    canActivate: [AuthGuard, RoleGuard],
+    data: { roles: ['ADMIN', 'LAB', 'DOCTOR', 'PATIENT'] }
+  },
+  {
+    path: 'reports/create',
+    component: ReportCreateComponent,
+    canActivate: [AuthGuard, RoleGuard],
+    data: { roles: R.LAB }
+  },
+  {
+    path: 'reports/update/:id',
+    component: ReportUpdateComponent,
+    canActivate: [AuthGuard, RoleGuard],
+    data: { roles: R.LAB }
+  },
+  {
+    path: 'reports/:id',
+    component: ReportViewComponent,
+    canActivate: [AuthGuard, RoleGuard],
+    data: { roles: ['ADMIN', 'LAB', 'DOCTOR', 'PATIENT'] }
+  },
+  {
+    path: 'tests',
+    component: TestListComponent,
+    canActivate: [AuthGuard, RoleGuard],
+    data: { roles: ['ADMIN', 'LAB', 'DOCTOR'] }
+  },
+  {
+    path: 'tests/create',
+    component: TestCreateComponent,
+    canActivate: [AuthGuard, RoleGuard],
+    data: { roles: R.LAB }
+  },
+  {
+    path: 'tests/update/:id',
+    component: TestUpdateComponent,
+    canActivate: [AuthGuard, RoleGuard],
+    data: { roles: R.LAB }
+  },
 
-
-
-
-  { path: 'manufacturers', component: ManufacturerListComponent },
-  { path: 'manufacturers/add', component: ManufacturerAddComponent },
-  { path: 'manufacturers/update/:id', component: ManufacturerUpdateComponent },
-
-  { path: 'medicines', component: MedicineListComponent },
-  { path: 'medicines/add', component: MedicineAddComponent },
-  { path: 'medicines/update/:id', component: MedicineUpdateComponent },
-
-  { path: 'medicine-bill', component: MedicineBillCreateComponent },
-  { path: 'medicine-bill-list', component: MedicineBillListComponent },
-  { path: 'medicine-bill/invoice/:id', component: MedicineBillPdfComponent },
-
-  { path: 'reports', component: ReportListComponent },
-  { path: 'reports/create', component: ReportCreateComponent },
-  { path: 'reports/update/:id', component: ReportUpdateComponent },
-  { path: 'reports/:id', component: ReportViewComponent },
-
-  { path: 'tests', component: TestListComponent },
-  { path: 'tests/create', component: TestCreateComponent },
-  { path: 'tests/update/:id', component: TestUpdateComponent },
-
-  { path: 'prescriptions/create', component: PrescriptionCreateComponent },
-  { path: 'prescriptions', component: PrescriptionListComponent },
-  { path: 'prescriptions/:id', component: PrescriptionViewComponent },
-
-
-
-
-
-
-
+  // ---- Prescriptions (doctor) ----
+  {
+    path: 'prescriptions/create',
+    component: PrescriptionCreateComponent,
+    canActivate: [AuthGuard, RoleGuard],
+    data: { roles: R.DOCTOR }
+  },
+  {
+    path: 'prescriptions',
+    component: PrescriptionListComponent,
+    canActivate: [AuthGuard, RoleGuard],
+    data: { roles: ['ADMIN', 'DOCTOR', 'PHARMACIST', 'PATIENT', 'NURSE'] }
+  },
+  {
+    path: 'prescriptions/:id',
+    component: PrescriptionViewComponent,
+    canActivate: [AuthGuard, RoleGuard],
+    data: { roles: ['ADMIN', 'DOCTOR', 'PHARMACIST', 'PATIENT', 'NURSE'] }
+  },
 ];
 
 @NgModule({

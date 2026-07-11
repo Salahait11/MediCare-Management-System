@@ -1,21 +1,21 @@
 <div class="container">
-    <h2>Prescription List</h2>
+    <h2>{{ 'RX.LIST' | t }}</h2>
 
     <table class="table">
         <thead>
             <tr>
-                <th>ID</th>
-                <th>Patient Name</th>
-                <th>Medicines</th>
-                <th>Tests</th>
-                <th>Notes</th>
-                <th>Action</th>
+                <th>{{ 'RX.ID' | t }}</th>
+                <th>{{ 'RX.PATIENT_NAME' | t }}</th>
+                <th>{{ 'RX.MEDICINES' | t }}</th>
+                <th>{{ 'RX.TESTS' | t }}</th>
+                <th>{{ 'RX.NOTES' | t }}</th>
+                <th>{{ 'RX.ACTION' | t }}</th>
             </tr>
         </thead>
         <tbody>
             <tr *ngFor="let prescription of prescriptions">
                 <td>{{ prescription.id }}</td>
-                <td>{{ prescription.user.name }}</td> <!-- Displays Patient's name -->
+                <td>{{ prescription.user.name }}</td>
                 <td>
                     <ul>
                         <li *ngFor="let medicine of prescription.medicine">
@@ -32,8 +32,8 @@
                         </td>
                 <td>{{ prescription.notes }}</td>
                 <td>
-                    <button class="btn btn-info" (click)="viewPrescription(prescription.id)">View</button>
-                    <button class="btn btn-secondary" (click)="printPrescription(prescription)">Print</button>
+                    <button class="btn btn-info" (click)="viewPrescription(prescription.id)">{{ 'RX.VIEW' | t }}</button>
+                    <button class="btn btn-secondary" (click)="printPrescription(prescription)">{{ 'RX.PRINT' | t }}</button>
                 </td>
             </tr>
         </tbody>

@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { CanActivate, Router } from '@angular/router';
+import { CanActivate, Router, UrlTree } from '@angular/router';
 import { AuthService } from '../service/auth.service';
 
 @Injectable({
@@ -8,11 +8,10 @@ import { AuthService } from '../service/auth.service';
 export class AuthGuard implements CanActivate {
   constructor(private authService: AuthService, private router: Router) {}
 
-  canActivate(): boolean {
+  canActivate(): boolean | UrlTree {
     if (this.authService.isLoggedIn()) {
       return true;
     }
-    this.router.navigate(['/login']);
-    return false;
+    return this.router.createUrlTree(['/login']);
   }
 }

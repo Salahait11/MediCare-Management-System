@@ -1,46 +1,72 @@
-<div class="container">
-  <h2>Register</h2>
+<div class="container py-5" style="max-width: 560px">
+  <h2 class="mb-4">{{ 'REGISTER.TITLE' | t }}</h2>
   <form (ngSubmit)="onSubmit(registerForm)" #registerForm="ngForm">
-    <div class="form-group">
-      <label for="name">Name:</label>
-      <input type="text" id="name" name="name" ngModel required class="form-control">
+    <div class="form-group mb-3">
+      <label for="name">{{ 'REGISTER.NAME' | t }}</label>
+      <input type="text" id="name" name="name" ngModel required class="form-control" />
     </div>
-    <div class="form-group">
-      <label for="email">Email:</label>
-      <input type="email" id="email" name="email" ngModel required class="form-control">
+    <div class="form-group mb-3">
+      <label for="email">{{ 'REGISTER.EMAIL' | t }}</label>
+      <input type="email" id="email" name="email" ngModel required class="form-control" />
     </div>
-    <div class="form-group">
-      <label for="password">Password:</label>
-      <input type="password" id="password" name="password" ngModel required class="form-control">
+    <div class="form-group mb-3">
+      <label for="password">{{ 'REGISTER.PASSWORD' | t }}</label>
+      <input type="password" id="password" name="password" ngModel required class="form-control" />
     </div>
-    <div class="form-group">
-      <label for="cell">Cell:</label>
-      <input type="number" id="cell" name="cell" ngModel required class="form-control">
+    <div class="form-group mb-3">
+      <label for="cell">{{ 'REGISTER.PHONE' | t }}</label>
+      <input
+        type="tel"
+        id="cell"
+        name="cell"
+        ngModel
+        required
+        class="form-control"
+        placeholder="+212 6XX-XXXXXX"
+      />
     </div>
-    <div class="form-group">
-      <label for="age">Age:</label>
-      <input type="number" id="age" name="age" ngModel required class="form-control">
+    <div class="form-group mb-3">
+      <label for="cin">{{ 'REGISTER.CIN' | t }}</label>
+      <input type="text" id="cin" name="cin" ngModel required class="form-control" placeholder="AB123456" />
     </div>
-    <div class="form-group">
-      <label for="gender">Gender:</label>
+    <div class="form-group mb-3">
+      <label for="amoNumber">{{ 'REGISTER.AMO' | t }}</label>
+      <input type="text" id="amoNumber" name="amoNumber" ngModel class="form-control" />
+    </div>
+    <div class="form-group mb-3">
+      <label for="age">{{ 'REGISTER.AGE' | t }}</label>
+      <input type="number" id="age" name="age" ngModel required class="form-control" />
+    </div>
+    <div class="form-group mb-3">
+      <label for="gender">{{ 'REGISTER.GENDER' | t }}</label>
       <select id="gender" name="gender" ngModel required class="form-control">
-        <option value="">Select</option>
-        <option value="MALE">Male</option>
-        <option value="FEMALE">Female</option>
+        <option value="">—</option>
+        <option value="MALE">{{ 'REGISTER.MALE' | t }}</option>
+        <option value="FEMALE">{{ 'REGISTER.FEMALE' | t }}</option>
       </select>
     </div>
-    <div class="form-group">
-      <label for="birthday">Birthday:</label>
-      <input type="date" id="birthday" name="birthday" ngModel class="form-control">
+    <div class="form-group mb-3">
+      <label for="birthday">{{ 'REGISTER.BIRTHDAY' | t }}</label>
+      <input type="date" id="birthday" name="birthday" ngModel class="form-control" />
     </div>
-    <div class="form-group">
-      <label for="address">Address:</label>
-      <textarea id="address" name="address" ngModel class="form-control"></textarea>
+    <div class="form-group mb-3">
+      <label for="address">{{ 'REGISTER.ADDRESS' | t }}</label>
+      <textarea id="address" name="address" ngModel class="form-control" placeholder="Casablanca, Rabat…"></textarea>
     </div>
-    <div class="form-group">
-      <label for="image">Profile Image:</label>
-      <input type="file" id="image" (change)="onFileChange($event)" class="form-control">
+    <div class="form-group mb-3">
+      <label for="preferredLanguage">{{ 'USER.LANG' | t }}</label>
+      <select id="preferredLanguage" name="preferredLanguage" ngModel="fr" class="form-control">
+        <option value="fr">Français</option>
+        <option value="en">English</option>
+      </select>
     </div>
-    <button type="submit" [disabled]="registerForm.invalid" class="btn btn-primary">Register</button>
+    <div class="form-group mb-3">
+      <label for="image">{{ 'REGISTER.IMAGE' | t }}</label>
+      <input type="file" id="image" (change)="onFileChange($event)" class="form-control" />
+    </div>
+    <button type="submit" [disabled]="registerForm.invalid" class="btn btn-primary">
+      {{ 'REGISTER.SUBMIT' | t }}
+    </button>
+    <a routerLink="/login" class="btn btn-link">{{ 'NAV.LOGIN' | t }}</a>
   </form>
 </div>

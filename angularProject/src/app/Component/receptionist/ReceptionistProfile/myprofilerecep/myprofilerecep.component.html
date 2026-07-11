@@ -9,16 +9,16 @@
                         <h1>{{ profile.name }}</h1>
                         <p>{{ profile.position }}</p>
                         <ul>
-                            <li><strong>Phone:</strong> {{ profile.phone }}</li>
-                            <li><strong>Email:</strong> {{ profile.email }}</li>
-                            <li><strong>Address:</strong> {{ profile.address }}</li>
-                            <li><strong>Gender:</strong> {{ profile.gender }}</li>
-                            <li><strong>Employee ID:</strong> {{ profile.employeeId }}</li>
-                            <li><strong>Department:</strong> {{ profile.department }}</li>
-                            <li><strong>Work Hours:</strong> {{ profile.workHours }}</li>
+                            <li><strong>{{ 'PROFILE.PHONE' | t }}:</strong> {{ profile.phone }}</li>
+                            <li><strong>{{ 'PROFILE.EMAIL' | t }}:</strong> {{ profile.email }}</li>
+                            <li><strong>{{ 'PROFILE.ADDRESS' | t }}:</strong> {{ profile.address }}</li>
+                            <li><strong>{{ 'PROFILE.GENDER' | t }}:</strong> {{ profile.gender }}</li>
+                            <li><strong>{{ 'PROFILE.EMPLOYEE_ID' | t }}:</strong> {{ profile.employeeId }}</li>
+                            <li><strong>{{ 'PROFILE.DEPARTMENT' | t }}:</strong> {{ profile.department }}</li>
+                            <li><strong>{{ 'PROFILE.WORK_HOURS' | t }}:</strong> {{ profile.workHours }}</li>
                         </ul>
 
-                        <button><a href="receptionist-profile-edit">Edit Profile</a></button>
+                        <button><a href="receptionist-profile-edit">{{ 'PROFILE.EDIT' | t }}</a></button>
                     </div>
                 </div>
             </div>

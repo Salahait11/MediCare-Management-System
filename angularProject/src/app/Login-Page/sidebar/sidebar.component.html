@@ -2,418 +2,216 @@
   <div class="sidebar-inner slimscroll">
     <div class="sidebar-menu" id="sidebar-menu">
       <ul>
-        <li class="menu-title">Dashboard</li>
+        <li class="menu-title">{{ 'MENU.DASHBOARD' | t }}</li>
 
-
-
+        <!-- LAB -->
         <ng-container *ngIf="(authService.getRole() | async) === Role.LAB">
-
-
           <li>
-            <a href="patientprofile"><i class="fa fa-dashboard"></i> <span>Dashboard</span></a>
+            <a routerLink="/welcome"><i class="fa fa-dashboard"></i> <span>{{ 'MENU.DASHBOARD' | t }}</span></a>
           </li>
-
-          <li class="menu-title">Editor</li>
+          <li class="menu-title">{{ 'MENU.EDITOR' | t }}</li>
           <li>
-            <a href="tests"><i class="fa fa-calendar-check-o"></i>
-              <span>Test Lists</span></a>
+            <a routerLink="/tests"><i class="fa fa-calendar-check-o"></i> <span>{{ 'MENU.TESTS' | t }}</span></a>
           </li>
-
           <li class="submenu">
-            <a href="#"><i class="fa fa-user-md"></i> <span> Medical Report </span> <span class="menu-arrow"></span></a>
+            <a href="#"><i class="fa fa-user-md"></i> <span>{{ 'MENU.MEDICAL_REPORT' | t }}</span> <span class="menu-arrow"></span></a>
             <ul style="display: none;">
-              <a [routerLink]="['reports']"><i class="fa fa-list-ul"></i> <span> List of Report </span></a>
-              <a [routerLink]="['reports/create']"><i class="fa fa-user-md"></i> <span> Create Report </span></a>
+              <a routerLink="/reports"><i class="fa fa-list-ul"></i> <span>{{ 'MENU.LIST_REPORT' | t }}</span></a>
+              <a routerLink="/reports/create"><i class="fa fa-user-md"></i> <span>{{ 'MENU.CREATE_REPORT' | t }}</span></a>
             </ul>
           </li>
-
-
-
-
-          <li class="menu-title">Settings</li>
-
+          <li class="menu-title">{{ 'MENU.SETTINGS' | t }}</li>
           <li>
-            <a href="activities"><i class="fa fa-bell-o"></i> <span>Activities</span></a>
+            <a routerLink="/activities"><i class="fa fa-bell-o"></i> <span>{{ 'MENU.ACTIVITIES' | t }}</span></a>
           </li>
           <li>
-            <a href="changepassword"><i class="fa fa-cog"></i> <span>Settings</span></a>
+            <a routerLink="/settings/language"><i class="fa fa-language"></i> <span>{{ 'MENU.LANGUAGE' | t }}</span></a>
           </li>
           <li>
-            <a href="salary"><i class="fa fa-money"></i> <span> Salary Settings</span></a>
+            <a routerLink="/changepassword"><i class="fa fa-cog"></i> <span>{{ 'MENU.PASSWORD' | t }}</span></a>
           </li>
-          <li>
-            <a href="leave"><i class="fa fa-cogs"></i> <span> Leave Type</span></a>
-          </li>
-
         </ng-container>
 
-
-
-
-
-
-
-
+        <!-- DOCTOR -->
         <ng-container *ngIf="(authService.getRole() | async) === Role.DOCTOR">
-
-
           <li>
-            <a href="patientprofile"><i class="fa fa-dashboard"></i> <span>Dashboard</span></a>
+            <a routerLink="/welcome"><i class="fa fa-dashboard"></i> <span>{{ 'MENU.DASHBOARD' | t }}</span></a>
           </li>
-
-          <li class="menu-title">Editor</li>
+          <li class="menu-title">{{ 'MENU.EDITOR' | t }}</li>
           <li>
-            <a href="doappointment"><i class="fa fa-calendar-check-o"></i>
-              <span>Appointment</span></a>
+            <a routerLink="/doappointment"><i class="fa fa-calendar-check-o"></i> <span>{{ 'MENU.APPOINTMENT' | t }}</span></a>
           </li>
           <li class="submenu">
-            <a href="#"><i class="fa fa-user-md"></i> <span> Prescription </span> <span class="menu-arrow"></span></a>
+            <a href="#"><i class="fa fa-user-md"></i> <span>{{ 'MENU.PRESCRIPTION' | t }}</span> <span class="menu-arrow"></span></a>
             <ul style="display: none;">
-              <a [routerLink]="['prescriptions/create']"><i class="fa fa-list-ul"></i> <span> Create Prescription </span></a>
-              <a [routerLink]="['prescriptions']"><i class="fa fa-user-md"></i> <span> Prescription List </span></a>
+              <a routerLink="/prescriptions/create"><i class="fa fa-list-ul"></i> <span>{{ 'MENU.CREATE_PRESCRIPTION' | t }}</span></a>
+              <a routerLink="/prescriptions"><i class="fa fa-user-md"></i> <span>{{ 'MENU.PRESCRIPTION_LIST' | t }}</span></a>
             </ul>
           </li>
           <li>
-            <a href="medicine-bill-list"><i class="fa fa-calendar-check-o"></i>
-              <span> Medicines List</span></a>
-          </li>
-          
-          <li>
-            <a [routerLink]="['/departmentR']"><i class="fa fa-hospital-o"></i> <span> Departments </span></a>
-          </li>
-
-
-          <li class="menu-title">Settings</li>
-
-          <li>
-            <a href="activities"><i class="fa fa-bell-o"></i> <span>Activities</span></a>
+            <a routerLink="/medicine-bill-list"><i class="fa fa-medkit"></i> <span>{{ 'MENU.MEDICINES_LIST' | t }}</span></a>
           </li>
           <li>
-            <a href="changepassword"><i class="fa fa-cog"></i> <span>Settings</span></a>
+            <a routerLink="/departmentR"><i class="fa fa-hospital-o"></i> <span>{{ 'MENU.DEPARTMENTS' | t }}</span></a>
+          </li>
+          <li class="menu-title">{{ 'MENU.SETTINGS' | t }}</li>
+          <li>
+            <a routerLink="/activities"><i class="fa fa-bell-o"></i> <span>{{ 'MENU.ACTIVITIES' | t }}</span></a>
           </li>
           <li>
-            <a href="salary"><i class="fa fa-money"></i> <span> Salary Settings</span></a>
+            <a routerLink="/settings/language"><i class="fa fa-language"></i> <span>{{ 'MENU.LANGUAGE' | t }}</span></a>
           </li>
           <li>
-            <a href="leave"><i class="fa fa-cogs"></i> <span> Leave Type</span></a>
+            <a routerLink="/changepassword"><i class="fa fa-cog"></i> <span>{{ 'MENU.PASSWORD' | t }}</span></a>
           </li>
-
         </ng-container>
 
-
-
-
-
-
-
-
-
+        <!-- NURSE -->
         <ng-container *ngIf="(authService.getRole() | async) === Role.NURSE">
-
           <li>
-            <a href="nurseprofile"><i class="fa fa-dashboard"></i> <span>Dashboard</span></a>
+            <a routerLink="/nurseprofile"><i class="fa fa-dashboard"></i> <span>{{ 'MENU.DASHBOARD' | t }}</span></a>
           </li>
           <li>
-            <a href="listappointment"><i class="fa fa-calendar-check-o"></i>
-              <span>Appointment</span></a>
-          </li>
-
-
-          <li>
-            <a href="payroll"><i class="fa fa-book"></i> <span> Payroll </span></a>
+            <a routerLink="/appointment-list"><i class="fa fa-calendar-check-o"></i> <span>{{ 'MENU.APPOINTMENT' | t }}</span></a>
           </li>
           <li>
-            <a href="activities"><i class="fa fa-bell-o"></i> <span>Activities</span></a>
+            <a routerLink="/activities"><i class="fa fa-bell-o"></i> <span>{{ 'MENU.ACTIVITIES' | t }}</span></a>
+          </li>
+          <li class="menu-title">{{ 'MENU.SETTINGS' | t }}</li>
+          <li>
+            <a routerLink="/settings/language"><i class="fa fa-language"></i> <span>{{ 'MENU.LANGUAGE' | t }}</span></a>
           </li>
           <li>
-            <a href="changepassword"><i class="fa fa-cog"></i> <span>Settings</span></a>
+            <a routerLink="/changepassword"><i class="fa fa-cog"></i> <span>{{ 'MENU.PASSWORD' | t }}</span></a>
           </li>
-          <li>
-            <a href="salary"><i class="fa fa-money"></i> <span> Salary Settings</span></a>
-          </li>
-          <li>
-            <a href="leave"><i class="fa fa-cogs"></i> <span> Leave Type</span></a>
-          </li>
-
         </ng-container>
 
-
-
-
-
-
-
-
-
-
+        <!-- PATIENT -->
         <ng-container *ngIf="(authService.getRole() | async) === Role.PATIENT">
-
           <li>
-            <a href="patientprofile"><i class="fa fa-dashboard"></i> <span>Dashboard</span></a>
+            <a routerLink="/patientprofile"><i class="fa fa-dashboard"></i> <span>{{ 'MENU.DASHBOARD' | t }}</span></a>
           </li>
-
-          <li class="menu-title">Editor</li>
-
+          <li class="menu-title">{{ 'MENU.EDITOR' | t }}</li>
           <li>
-            <a href="doappointment"><i class="fa fa-calendar-check-o"></i>
-              <span>Appointment</span></a>
+            <a routerLink="/doappointment"><i class="fa fa-calendar-check-o"></i> <span>{{ 'MENU.APPOINTMENT' | t }}</span></a>
           </li>
           <li>
-            <a><i class="fa fa-calendar-check-o"></i>
-              <span>Prescription</span></a>
+            <a routerLink="/prescriptions"><i class="fa fa-file-text-o"></i> <span>{{ 'MENU.PRESCRIPTION' | t }}</span></a>
           </li>
           <li>
-            <a><i class="fa fa-calendar-check-o"></i>
-              <span>Reports</span></a>
+            <a routerLink="/reports"><i class="fa fa-flask"></i> <span>{{ 'MENU.REPORTS' | t }}</span></a>
           </li>
-
-          <li class="menu-title">Settings</li>
-
-
+          <li class="menu-title">{{ 'MENU.SETTINGS' | t }}</li>
           <li>
-            <a href="activities"><i class="fa fa-bell-o"></i> <span>Activities</span></a>
+            <a routerLink="/activities"><i class="fa fa-bell-o"></i> <span>{{ 'MENU.ACTIVITIES' | t }}</span></a>
           </li>
           <li>
-            <a href="changepassword"><i class="fa fa-cog"></i> <span>Change Password</span></a>
+            <a routerLink="/settings/language"><i class="fa fa-language"></i> <span>{{ 'MENU.LANGUAGE' | t }}</span></a>
           </li>
-
+          <li>
+            <a routerLink="/changepassword"><i class="fa fa-cog"></i> <span>{{ 'MENU.PASSWORD' | t }}</span></a>
+          </li>
         </ng-container>
 
-
-
-
-
-
-
-
-
-
-        <!-- Done -->
+        <!-- RECEPTIONIST -->
         <ng-container *ngIf="(authService.getRole() | async) === Role.RECEPTIONIST">
-
           <li>
-            <a href="receptionist-profile"><i class="fa fa-dashboard"></i> <span>Dashboard</span></a>
+            <a routerLink="/receptionist-profile"><i class="fa fa-dashboard"></i> <span>{{ 'MENU.DASHBOARD' | t }}</span></a>
           </li>
-
-
-          <li class="menu-title">Editor</li>
-
+          <li class="menu-title">{{ 'MENU.EDITOR' | t }}</li>
           <li>
-            <a [routerLink]="['/doappointment']"><i class="fa fa-user-md"></i> <span> Create Appointment </span></a>
-          </li>
-
-          <li>
-            <a [routerLink]="['/appointment-list']"><i class="fa fa-list-ul"></i> <span> Assign Appointment</span></a>
-          </li>
-
-          <li>
-            <a [routerLink]="['/departmentR']"><i class="fa fa-hospital-o"></i> <span> Departments </span></a>
-          </li>
-
-          <li>
-            <a><i class="fa fa-user-md"></i> <span> Doctors </span></a>
-          </li>
-
-          <li class="menu-title">Settings</li>
-
-          <li>
-            <a href="activities"><i class="fa fa-bell-o"></i> <span>Activities</span></a>
+            <a routerLink="/doappointment"><i class="fa fa-user-md"></i> <span>{{ 'MENU.CREATE_APPOINTMENT' | t }}</span></a>
           </li>
           <li>
-            <a href="changepassword"><i class="fa fa-cog"></i> <span>Settings</span></a>
+            <a routerLink="/appointment-list"><i class="fa fa-list-ul"></i> <span>{{ 'MENU.ASSIGN_APPOINTMENT' | t }}</span></a>
           </li>
           <li>
-            <a href="salary"><i class="fa fa-money"></i> <span> Salary Settings</span></a>
+            <a routerLink="/departmentR"><i class="fa fa-hospital-o"></i> <span>{{ 'MENU.DEPARTMENTS' | t }}</span></a>
+          </li>
+          <li class="menu-title">{{ 'MENU.SETTINGS' | t }}</li>
+          <li>
+            <a routerLink="/activities"><i class="fa fa-bell-o"></i> <span>{{ 'MENU.ACTIVITIES' | t }}</span></a>
           </li>
           <li>
-            <a href="leave"><i class="fa fa-cogs"></i> <span> Leave Type</span></a>
+            <a routerLink="/settings/language"><i class="fa fa-language"></i> <span>{{ 'MENU.LANGUAGE' | t }}</span></a>
           </li>
-
+          <li>
+            <a routerLink="/changepassword"><i class="fa fa-cog"></i> <span>{{ 'MENU.PASSWORD' | t }}</span></a>
+          </li>
         </ng-container>
 
-
-
-
-
-
-
-        <!-- Done -->
+        <!-- PHARMACIST -->
         <ng-container *ngIf="(authService.getRole() | async) === Role.PHARMACIST">
-
           <li>
-            <a href="#"><i class="fa fa-dashboard"></i> <span>Profile</span></a>
+            <a routerLink="/welcome"><i class="fa fa-dashboard"></i> <span>{{ 'MENU.PROFILE' | t }}</span></a>
           </li>
-
-
-          <li class="menu-title">Editor</li>
-
+          <li class="menu-title">{{ 'MENU.EDITOR' | t }}</li>
           <li>
-            <a href="medicine-bill"><i class="fa fa-user-md"></i> <span>Create Medicine Bill</span></a>
+            <a routerLink="/medicine-bill"><i class="fa fa-file-text"></i> <span>{{ 'MENU.CREATE_MEDICINE_BILL' | t }}</span></a>
           </li>
-
           <li class="submenu">
-            <a href="#"><i class="fa fa-user-md"></i> <span> Medicines </span> <span class="menu-arrow"></span></a>
+            <a href="#"><i class="fa fa-medkit"></i> <span>{{ 'MENU.MEDICINES' | t }}</span> <span class="menu-arrow"></span></a>
             <ul style="display: none;">
-              <a [routerLink]="['medicines/add']"><i class="fa fa-list-ul"></i> <span> Add Medicine </span></a>
-              <a [routerLink]="['medicines']"><i class="fa fa-user-md"></i> <span> List of Medicine </span></a>
+              <a routerLink="/medicines/add"><i class="fa fa-list-ul"></i> <span>{{ 'MENU.ADD_MEDICINE' | t }}</span></a>
+              <a routerLink="/medicines"><i class="fa fa-user-md"></i> <span>{{ 'MENU.LIST_MEDICINE' | t }}</span></a>
             </ul>
           </li>
-
           <li class="submenu">
-            <a href="#"><i class="fa fa-calendar-check-o"></i> <span> Medicine Bills </span> <span
-                class="menu-arrow"></span></a>
+            <a href="#"><i class="fa fa-calendar-check-o"></i> <span>{{ 'MENU.MEDICINE_BILLS' | t }}</span> <span class="menu-arrow"></span></a>
             <ul style="display: none;">
-              <a [routerLink]="['medicine-bill']"><i class="fa fa-user-md"></i> <span>Create Bill </span></a>
-              <a [routerLink]="['medicine-bill-list']"><i class="fa fa-list-ul"></i> <span> List of Bills</span></a>
+              <a routerLink="/medicine-bill"><i class="fa fa-user-md"></i> <span>{{ 'MENU.CREATE_BILL' | t }}</span></a>
+              <a routerLink="/medicine-bill-list"><i class="fa fa-list-ul"></i> <span>{{ 'MENU.LIST_BILLS' | t }}</span></a>
             </ul>
           </li>
-
-
-          <li class="menu-title">Settings</li>
-
+          <li class="menu-title">{{ 'MENU.SETTINGS' | t }}</li>
           <li>
-            <a href="activities"><i class="fa fa-bell-o"></i> <span>Activities</span></a>
+            <a routerLink="/activities"><i class="fa fa-bell-o"></i> <span>{{ 'MENU.ACTIVITIES' | t }}</span></a>
           </li>
           <li>
-            <a href="salary"><i class="fa fa-money"></i> <span> Salary</span></a>
+            <a routerLink="/settings/language"><i class="fa fa-language"></i> <span>{{ 'MENU.LANGUAGE' | t }}</span></a>
           </li>
           <li>
-            <a href="leave"><i class="fa fa-cogs"></i> <span> Leave Type</span></a>
+            <a routerLink="/changepassword"><i class="fa fa-cog"></i> <span>{{ 'MENU.PASSWORD' | t }}</span></a>
           </li>
-          <li>
-            <a href="changepassword"><i class="fa fa-cog"></i> <span>Change Password</span></a>
-          </li>
-
         </ng-container>
 
-
-
-
-
-
-
-
-
-        <!-- Done -->
+        <!-- ADMIN -->
         <ng-container *ngIf="(authService.getRole() | async) === Role.ADMIN">
-
-
           <li>
-            <a href="adminprofile"><i class="fa fa-dashboard"></i> <span>Dashboard</span></a>
+            <a routerLink="/adminprofile"><i class="fa fa-dashboard"></i> <span>{{ 'MENU.DASHBOARD' | t }}</span></a>
           </li>
-
-
-          <li class="menu-title">Editor</li>
-
-
+          <li class="menu-title">{{ 'MENU.EDITOR' | t }}</li>
           <li class="submenu">
-            <a href="#"><i class="fa fa-user-md"></i> <span> User </span> <span class="menu-arrow"></span></a>
+            <a href="#"><i class="fa fa-users"></i> <span>{{ 'MENU.USERS' | t }}</span> <span class="menu-arrow"></span></a>
             <ul style="display: none;">
-              <a [routerLink]="['/user-add']"><i class="fa fa-user-md"></i> <span>New User</span></a>
-              <a [routerLink]="['/user-list']"><i class="fa fa-list-ul"></i> <span> User List</span></a>
+              <a routerLink="/user-add"><i class="fa fa-user-plus"></i> <span>{{ 'MENU.NEW_USER' | t }}</span></a>
+              <a routerLink="/user-list"><i class="fa fa-list-ul"></i> <span>{{ 'MENU.USER_LIST' | t }}</span></a>
             </ul>
           </li>
-
           <li>
-            <a href="manufacturers"><i class="fa fa-hospital-o"></i> <span>Manufacturers</span></a>
+            <a routerLink="/manufacturers"><i class="fa fa-industry"></i> <span>{{ 'MENU.MANUFACTURERS' | t }}</span></a>
           </li>
-
           <li>
-            <a href="departments"><i class="fa fa-hospital-o"></i> <span>Departments</span></a>
+            <a routerLink="/departments"><i class="fa fa-hospital-o"></i> <span>{{ 'MENU.DEPARTMENTS' | t }}</span></a>
           </li>
-
           <li class="submenu">
-            <a href="#"><i class="fa fa-user-md"></i> <span> Appointment </span> <span class="menu-arrow"></span></a>
+            <a href="#"><i class="fa fa-calendar"></i> <span>{{ 'MENU.APPOINTMENT' | t }}</span> <span class="menu-arrow"></span></a>
             <ul style="display: none;">
-              <a [routerLink]="['/doappointment']"><i class="fa fa-user-md"></i> <span>Create Appointment </span></a>
-              <a [routerLink]="['/appointment-list']"><i class="fa fa-list-ul"></i> <span> Assign Appointment</span></a>
+              <a routerLink="/doappointment"><i class="fa fa-plus"></i> <span>{{ 'MENU.CREATE_APPOINTMENT' | t }}</span></a>
+              <a routerLink="/appointment-list"><i class="fa fa-list-ul"></i> <span>{{ 'MENU.ASSIGN_APPOINTMENT' | t }}</span></a>
             </ul>
           </li>
-
-
-
-          <li class="menu-title">Settings</li>
-
+          <li class="menu-title">{{ 'MENU.SETTINGS' | t }}</li>
           <li>
-            <a href="payroll"><i class="fa fa-book"></i> <span> Payroll </span></a>
+            <a routerLink="/activities"><i class="fa fa-bell-o"></i> <span>{{ 'MENU.ACTIVITIES' | t }}</span></a>
           </li>
           <li>
-            <a href="activities"><i class="fa fa-bell-o"></i> <span>Activities</span></a>
+            <a routerLink="/settings/language"><i class="fa fa-language"></i> <span>{{ 'MENU.LANGUAGE' | t }}</span></a>
           </li>
           <li>
-            <a href="changepassword"><i class="fa fa-cog"></i> <span>Settings</span></a>
+            <a routerLink="/changepassword"><i class="fa fa-cog"></i> <span>{{ 'MENU.PASSWORD' | t }}</span></a>
           </li>
-          <li>
-            <a href="salary"><i class="fa fa-money"></i> <span> Salary</span></a>
-          </li>
-          <li>
-            <a href="leave"><i class="fa fa-cogs"></i> <span> Leave Type</span></a>
-          </li>
-
-
         </ng-container>
-
-
-
-
-
-
-
-
-
-
-        <!-- <ng-container
-            *ngIf="authService.getRole() === ['admin', 'user', 'doctor', 'nurse', 'receptionist']">
-
-            <li>
-                <a href="payroll"><i class="fa fa-book"></i> <span> Payroll </span></a>
-            </li>
-            <li>
-                <a href="activities"><i class="fa fa-bell-o"></i> <span>Activities</span></a>
-            </li>
-            <li>
-                <a href="changepassword"><i class="fa fa-cog"></i> <span>Settings</span></a>
-            </li>
-            <li>
-                <a href="salary"><i class="fa fa-money"></i> <span> Salary Settings</span></a>
-            </li>
-            <li>
-                <a href="leave"><i class="fa fa-cogs"></i> <span> Leave Type</span></a>
-            </li>
-
-        </ng-container> -->
-
-
-        <!-- // Need Leater -->
-        <!-- <li class="submenu">
-          <a href="#"><i class="fa fa-wheelchair"></i> <span> Nurse </span> <span
-            class="menu-arrow"></span></a>
-          <ul style="display: none;">
-            <a href="#"><i class="fa fa-wheelchair"></i> <span>Nurse Crud</span></a>
-            <a href="#"><i class="fa fa-list-ul"></i> <span> Nurse List</span></a>
-          </ul>
-        </li>
-        <li class="submenu">
-          <a href="#"><i class="fa fa-calendar-check-o"></i> <span> Receptionist </span> <span
-            class="menu-arrow"></span></a>
-          <ul style="display: none;">
-            <a href="#"><i class="fa fa-calendar-check-o"></i> <span>Receptionist
-                                      Crud</span></a>
-            <a href="#"><i class="fa fa-list-ul"></i> <span> Receptionist
-                                      List</span></a>
-          </ul>
-        </li>
-
-        <li class="submenu">
-          <a href="#"><i class="fa fa-address-card-o"></i> <span>Patient</span> <span
-            class="menu-arrow"></span></a>
-          <ul style="display: none;">
-            <a href="#"><i class="fa fa-calendar-check-o"></i> <span>Patient
-                                      Crud</span></a>
-            <a href="#"><i class="fa fa-list-ul"></i> <span> Patient List</span></a>
-          </ul>
-        </li> -->
-
       </ul>
     </div>
   </div>

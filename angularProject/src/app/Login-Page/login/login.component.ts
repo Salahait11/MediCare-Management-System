@@ -1,7 +1,8 @@
-import {ChangeDetectorRef, Component} from '@angular/core';
+import { Component } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthService } from '../../security/service/auth.service';
+import { AppLang, LanguageService } from '../../core/language.service';
 
 @Component({
   selector: 'app-login',
@@ -15,7 +16,8 @@ export class LoginComponent {
   constructor(
     private fb: FormBuilder,
     private router: Router,
-    private authService: AuthService
+    private authService: AuthService,
+    public languageService: LanguageService
   ) {
     this.loginForm = this.fb.group({
       email: ['', [Validators.required, Validators.email]],
@@ -23,25 +25,33 @@ export class LoginComponent {
     });
   }
 
+  switchLang(lang: AppLang): void {
+    this.languageService.setLanguage(lang);
+  }
+
   onSubmit() {
     if (this.loginForm.valid) {
       this.errorMessage = null;
       const { email, password } = this.loginForm.value;
-      this.authService.login(email, password)
-        .subscribe({
-          next: success => {
-            if (success) {
-              this.router.navigate(['/welcome']);
-            } else {
-              this.errorMessage = 'Invalid login credentials';
+      this.authService.login(email, password).subscribe({
+        next: success => {
+          if (success) {
+            // Apply user preferred language if present
+            const user = this.authService.getStoredUser() as any;
+            if (user?.preferredLanguage === 'en' || user?.preferredLanguage === 'fr') {
+              this.languageService.setLanguage(user.preferredLanguage);
             }
-          },
-          error: () => {
-            this.errorMessage = 'Cannot reach the server. Please try again.';
+            this.router.navigate(['/welcome']);
+          } else {
+            this.errorMessage = this.languageService.instant('LOGIN.ERROR');
           }
-        });
+        },
+        error: () => {
+          this.errorMessage = this.languageService.instant('LOGIN.SERVER');
+        }
+      });
     } else {
-      this.errorMessage = 'Please fill in all required fields correctly';
+      this.errorMessage = this.languageService.instant('LOGIN.REQUIRED');
     }
   }
 }

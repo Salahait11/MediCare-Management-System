@@ -34,19 +34,26 @@ services:
       mysql:
         condition: service_healthy
     environment:
-      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/${MYSQL_DATABASE:-hms}?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/${MYSQL_DATABASE:-hms}?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Africa/Casablanca
       SPRING_DATASOURCE_USERNAME: ${MYSQL_USER:-hms}
       SPRING_DATASOURCE_PASSWORD: ${MYSQL_PASSWORD:-hms}
       SPRING_JPA_HIBERNATE_DDL_AUTO: update
       IMAGES_DIR: /app/images
       CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost,http://localhost:80,http://localhost:4200,http://127.0.0.1,http://127.0.0.1:80,http://127.0.0.1:4200}
       SERVER_PORT: 8080
+      # JWT secret must be stable across restarts (do not regenerate at runtime)
+      JWT_SECRET: ${JWT_SECRET:-HmsPfeMarocDevSecretKeyChangeMeInProduction2026!!}
+      JWT_ACCESS_EXPIRATION_MS: ${JWT_ACCESS_EXPIRATION_MS:-900000}
+      JWT_REFRESH_EXPIRATION_MS: ${JWT_REFRESH_EXPIRATION_MS:-604800000}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:-Demo@2026}
+      LOGIN_RATE_LIMIT_MAX: ${LOGIN_RATE_LIMIT_MAX:-5}
+      LOGIN_RATE_LIMIT_WINDOW_MS: ${LOGIN_RATE_LIMIT_WINDOW_MS:-60000}
     ports:
       - "${BACKEND_PORT:-8080}:8080"
     volumes:
       - backend_images:/app/images
     healthcheck:
-      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/api/departments/ >/dev/null 2>&1 || exit 1"]
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/api/health >/dev/null 2>&1 || exit 1"]
       interval: 15s
       timeout: 5s
       retries: 10

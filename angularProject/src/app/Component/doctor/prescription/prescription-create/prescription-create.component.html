@@ -1,9 +1,9 @@
 <div class="container">
-    <h2>Create Prescription</h2>
+    <h2>{{ 'RX.CREATE' | t }}</h2>
 
     <!-- Select Patient -->
     <div class="form-group">
-        <label for="patient">Select Patient:</label>
+        <label for="patient">{{ 'RX.SELECT_PATIENT' | t }}:</label>
         <select class="form-control" [(ngModel)]="selectedUser" (change)="onUserSelect()">
             <option *ngFor="let patient of patients" [value]="patient">
                 {{ patient.name }}
@@ -14,15 +14,15 @@
     <!-- Display Selected Patient Details -->
     <div *ngIf="selectedUser && selectedUser.id">
         <p>
-            <strong>Selected Patient:</strong> {{ selectedUser.name }} <br />
-            <strong>Age:</strong> {{ selectedUser.age }} <br />
-            <strong>Gender:</strong> {{ selectedUser.gender }}
+            <strong>{{ 'RX.SELECTED_PATIENT' | t }}:</strong> {{ selectedUser.name }} <br />
+            <strong>{{ 'RX.AGE' | t }}:</strong> {{ selectedUser.age }} <br />
+            <strong>{{ 'RX.GENDER' | t }}:</strong> {{ selectedUser.gender }}
         </p>
     </div>
 
     <!-- Select Medicines -->
     <div class="form-group">
-        <label for="medicines">Select Medicines:</label>
+        <label for="medicines">{{ 'RX.SELECT_MEDICINES' | t }}:</label>
         <select class="form-control" [(ngModel)]="selectedMedicine" (change)="onMedicineSelect()">
             <option *ngFor="let medicine of medicines" [ngValue]="medicine">
                 {{ medicine.medicineName }}
@@ -33,16 +33,16 @@
     <!-- Display Selected Medicines -->
     <div *ngFor="let medicine of selectedMedicines; let i = index" class="selected-medicine">
         <p>
-            <strong>Medicine:</strong> {{ medicine.medicineName }} <br />
-            <strong>Strength:</strong> {{ medicine.medicineStrength }} <br />
-            <strong>Instructions:</strong> {{ medicine.instructions }}
+            <strong>{{ 'RX.MEDICINE' | t }}:</strong> {{ medicine.medicineName }} <br />
+            <strong>{{ 'RX.STRENGTH' | t }}:</strong> {{ medicine.medicineStrength }} <br />
+            <strong>{{ 'RX.INSTRUCTIONS' | t }}:</strong> {{ medicine.instructions }}
         </p>
-        <button type="button" class="btn btn-danger" (click)="removeMedicine(i)">Remove Medicine</button>
+        <button type="button" class="btn btn-danger" (click)="removeMedicine(i)">{{ 'RX.REMOVE_MEDICINE' | t }}</button>
     </div>
 
     <!-- Select Tests -->
     <div class="form-group">
-        <label for="tests">Select Tests:</label>
+        <label for="tests">{{ 'RX.SELECT_TESTS' | t }}:</label>
         <select class="form-control" [(ngModel)]="selectedTest" (change)="onTestSelect()">
             <option *ngFor="let test of tests" [ngValue]="test">
                 {{ test.testName }}
@@ -53,24 +53,24 @@
     <!-- Display Selected Test Details -->
     <div *ngIf="selectedTest">
         <p>
-            <strong>Test Name:</strong> {{ selectedTest.testName }}<br />
-            <strong>Description:</strong> {{ selectedTest.description }}<br />
-            <strong>Instructions:</strong> {{ selectedTest.instructions }}<br />
+            <strong>{{ 'RX.TEST_NAME' | t }}:</strong> {{ selectedTest.testName }}<br />
+            <strong>{{ 'RX.DESCRIPTION' | t }}:</strong> {{ selectedTest.description }}<br />
+            <strong>{{ 'RX.INSTRUCTIONS' | t }}:</strong> {{ selectedTest.instructions }}<br />
         </p>
     </div>
 
     <!-- Display Selected Tests -->
     <div *ngFor="let test of selectedTests; let i = index" class="selected-test">
-        <p><strong>Test:</strong> {{ test.testName }}</p>
-        <button type="button" class="btn btn-danger" (click)="removeTest(i)">Remove Test</button>
+        <p><strong>{{ 'RX.TEST' | t }}:</strong> {{ test.testName }}</p>
+        <button type="button" class="btn btn-danger" (click)="removeTest(i)">{{ 'RX.REMOVE_TEST' | t }}</button>
     </div>
 
     <!-- Notes -->
     <div class="form-group">
-        <label for="notes">Notes:</label>
+        <label for="notes">{{ 'RX.NOTES' | t }}:</label>
         <textarea class="form-control" [(ngModel)]="prescription.notes"></textarea>
     </div>
 
     <!-- Create Prescription Button -->
-    <button class="btn btn-primary" (click)="createPrescription(prescription)">Create Prescription</button>
+    <button class="btn btn-primary" (click)="createPrescription(prescription)">{{ 'RX.CREATE' | t }}</button>
 </div>

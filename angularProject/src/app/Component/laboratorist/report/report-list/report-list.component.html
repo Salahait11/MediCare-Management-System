@@ -1,17 +1,17 @@
 <div class="report-list">
-    <h2>Report List</h2>
+    <h2>{{ 'LAB.LIST' | t }}</h2>
 
     <table class="table">
         <thead>
             <tr>
-                <th>ID</th>
-                <th>Report Name</th>
-                <th>Description</th>
-                <th>Sample ID</th>
-                <th>Report Result</th>
-                <th>Interpretation</th>
-                <th>Test Date</th>
-                <th>Actions</th>
+                <th>{{ 'LAB.ID' | t }}</th>
+                <th>{{ 'LAB.REPORT_NAME' | t }}</th>
+                <th>{{ 'LAB.DESCRIPTION' | t }}</th>
+                <th>{{ 'LAB.SAMPLE_ID' | t }}</th>
+                <th>{{ 'LAB.REPORT_RESULT' | t }}</th>
+                <th>{{ 'LAB.REPORT_INTERP' | t }}</th>
+                <th>{{ 'LAB.TEST_DATE' | t }}</th>
+                <th>{{ 'LAB.ACTIONS' | t }}</th>
             </tr>
         </thead>
         <tbody>
@@ -25,10 +25,10 @@
                 <td>{{ report.testDate | date:'short' }}</td>
                 <td>
                     <div class="row">
-                        <button (click)="deleteReport(report.id)">Delete</button>
+                        <button (click)="deleteReport(report.id)">{{ 'LAB.DELETE' | t }}</button>
                     </div>
                     <div class="row">
-                        <a [routerLink]="['/reports', report.id]" class="mt-1">View</a>
+                        <a [routerLink]="['/reports', report.id]" class="mt-1">{{ 'LAB.VIEW' | t }}</a>
                     </div>
                 </td>
             </tr>

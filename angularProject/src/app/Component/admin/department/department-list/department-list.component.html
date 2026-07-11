@@ -1,31 +1,33 @@
 <div class="container">
-  <h2>Department List</h2>
+  <h2>{{ 'DEPT.LIST' | t }}</h2>
 
-  <!-- Button to navigate to Add Department -->
-  <button class="btn btn-success mb-3" (click)="navigateToAddDepartment()">Add Department</button>
+  <button class="btn btn-success mb-3" (click)="navigateToAddDepartment()">
+    {{ 'DEPT.ADD' | t }}
+  </button>
 
-  <!-- Department table -->
   <table class="table table-bordered">
     <thead>
-    <tr>
-      <th>ID</th>
-      <th>Department Name</th>
-      <th>Description</th>
-      <th>Actions</th>
-    </tr>
+      <tr>
+        <th>{{ 'DEPT.ID' | t }}</th>
+        <th>{{ 'DEPT.NAME' | t }}</th>
+        <th>{{ 'DEPT.DESC' | t }}</th>
+        <th>{{ 'DEPT.ACTIONS' | t }}</th>
+      </tr>
     </thead>
     <tbody>
-    <tr *ngFor="let department of departments">
-      <td>{{department.id}}</td>
-      <td>{{department.departmentName}}</td>
-      <td>{{department.description}}</td>
-      <td>
-        <!-- Update/Edit Button -->
-        <button class="btn btn-primary" (click)="editDepartment(department.id)">Edit</button>
-        <!-- Delete Button -->
-        <button class="btn btn-danger" (click)="deleteDepartment(department.id)">Delete</button>
-      </td>
-    </tr>
+      <tr *ngFor="let department of departments">
+        <td>{{ department.id }}</td>
+        <td>{{ department.departmentName }}</td>
+        <td>{{ department.description }}</td>
+        <td>
+          <button class="btn btn-primary" (click)="editDepartment(department.id)">
+            {{ 'DEPT.EDIT' | t }}
+          </button>
+          <button class="btn btn-danger" (click)="deleteDepartment(department.id)">
+            {{ 'DEPT.DELETE' | t }}
+          </button>
+        </td>
+      </tr>
     </tbody>
   </table>
 </div>

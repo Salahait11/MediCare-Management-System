@@ -3,7 +3,14 @@ export class UserModel {
   name!: string;
   email!: string;
   password!: string;
-  cell!: number;
+  /** Phone as string, e.g. +212 6XX-XXXXXX */
+  cell!: string;
+  /** Moroccan CIN */
+  cin!: string;
+  /** Optional AMO / CNSS number */
+  amoNumber!: string;
+  /** Preferred UI language: fr | en */
+  preferredLanguage: string = 'fr';
   age!: number;
   gender!: string;
   birthday!: Date;
@@ -29,7 +36,7 @@ export enum Role {
   LAB = 'LAB'
 }
 
-export const UserRoleMap: { value: Role, label: string }[] = [
+export const UserRoleMap: { value: Role; label: string }[] = [
   { value: Role.ADMIN, label: 'Administrator' },
   { value: Role.PATIENT, label: 'Patient' },
   { value: Role.DOCTOR, label: 'Doctor' },
@@ -37,4 +44,4 @@ export const UserRoleMap: { value: Role, label: string }[] = [
   { value: Role.RECEPTIONIST, label: 'Receptionist' },
   { value: Role.PHARMACIST, label: 'Pharmacist' },
   { value: Role.LAB, label: 'Lab' }
-]
+];

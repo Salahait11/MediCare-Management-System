@@ -9,29 +9,29 @@
                         <h1>{{ profile.name }}</h1>
                         <p>{{ profile.specialization }}</p>
                         <ul>
-                            <li><strong>Phone:</strong> {{ profile.phone }}</li>
-                            <li><strong>Email:</strong> {{ profile.email }}</li>
-                            <li><strong>Birthday:</strong> {{ profile.birthday }}</li>
-                            <li><strong>Address:</strong> {{ profile.address }}</li>
-                            <li><strong>Gender:</strong> {{ profile.gender }}</li>
-                            <li><strong>License Number:</strong> {{ profile.licenseNumber }}</li>
+                            <li><strong>{{ 'PROFILE.PHONE' | t }}:</strong> {{ profile.phone }}</li>
+                            <li><strong>{{ 'PROFILE.EMAIL' | t }}:</strong> {{ profile.email }}</li>
+                            <li><strong>{{ 'PROFILE.BIRTHDAY' | t }}:</strong> {{ profile.birthday }}</li>
+                            <li><strong>{{ 'PROFILE.ADDRESS' | t }}:</strong> {{ profile.address }}</li>
+                            <li><strong>{{ 'PROFILE.GENDER' | t }}:</strong> {{ profile.gender }}</li>
+                            <li><strong>{{ 'PROFILE.LICENSE' | t }}:</strong> {{ profile.licenseNumber }}</li>
                         </ul>
 
-                        <h4>Education</h4>
+                        <h4>{{ 'PROFILE.EDUCATION' | t }}</h4>
                         <ul>
                             <li *ngFor="let edu of profile.education">
-                                {{ edu.degree }} from {{ edu.institution }} ({{ edu.startYear }} - {{ edu.endYear }})
+                                {{ edu.degree }} {{ 'PROFILE.FROM' | t }} {{ edu.institution }} ({{ edu.startYear }} - {{ edu.endYear }})
                             </li>
                         </ul>
 
-                        <h4>Experience</h4>
+                        <h4>{{ 'PROFILE.EXPERIENCE' | t }}</h4>
                         <ul>
                             <li *ngFor="let exp of profile.experience">
                                 {{ exp.position }} ({{ exp.startDate }} - {{ exp.endDate }})
                             </li>
                         </ul>
 
-                        <button><a href="nurseprofileedit">Edit Profile</a></button>
+                        <button><a href="nurseprofileedit">{{ 'PROFILE.EDIT' | t }}</a></button>
                     </div>
                 </div>
             </div>

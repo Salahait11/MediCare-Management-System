@@ -1,15 +1,15 @@
 <div class="container">
-    <h2>Test List</h2>
+    <h2>{{ 'TEST.LIST' | t }}</h2>
     <div *ngIf="errorMessage" class="alert alert-danger">{{ errorMessage }}</div>
     <table class="table table-bordered">
         <thead>
             <tr>
-                <th>ID</th>
-                <th>Test Name</th>
-                <th>Description</th>
-                <th>Result</th>
-                <th>Instructions</th>
-                <th>Actions</th>
+                <th>{{ 'TEST.ID' | t }}</th>
+                <th>{{ 'TEST.NAME' | t }}</th>
+                <th>{{ 'TEST.DESC' | t }}</th>
+                <th>{{ 'TEST.RESULT' | t }}</th>
+                <th>{{ 'TEST.INSTRUCTIONS' | t }}</th>
+                <th>{{ 'TEST.ACTIONS' | t }}</th>
             </tr>
         </thead>
         <tbody>
@@ -20,13 +20,11 @@
                 <td>{{ test.result }}</td>
                 <td>{{ test.instructions }}</td>
                 <td>
-                    <button class="btn btn-danger" (click)="deleteTest(test.id)">Delete</button>
-                    <a (click)="updateTest(test.id)" class="btn btn-warning">Edit</a>
-                    <!-- (click)="updateLocation(location.id)" -->
-                    <!-- [routerLink]="['/tests/update', test.id]" -->
+                    <button class="btn btn-danger" (click)="deleteTest(test.id)">{{ 'TEST.DELETE' | t }}</button>
+                    <a (click)="updateTest(test.id)" class="btn btn-warning">{{ 'TEST.EDIT' | t }}</a>
                 </td>
             </tr>
         </tbody>
     </table>
-    <a routerLink="/tests/create" class="btn btn-primary">Create New Test</a>
+    <a routerLink="/tests/create" class="btn btn-primary">{{ 'TEST.CREATE_NEW' | t }}</a>
 </div>

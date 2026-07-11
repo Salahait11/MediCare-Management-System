@@ -1,26 +1,26 @@
 <div class="container">
-  <h2>Update Manufacturer</h2>
+  <h2>{{ 'MFG.UPDATE' | t }}</h2>
   <form (ngSubmit)="onSubmit()">
     <div class="form-group">
-      <label for="manufacturerName">Manufacturer Name</label>
+      <label for="manufacturerName">{{ 'MFG.NAME' | t }}</label>
       <input type="text" id="manufacturerName" [(ngModel)]="manufacturer.manufacturerName" name="manufacturerName" class="form-control" required>
     </div>
 
     <div class="form-group">
-      <label for="address">Address</label>
+      <label for="address">{{ 'MFG.ADDRESS' | t }}</label>
       <input type="text" id="address" [(ngModel)]="manufacturer.address" name="address" class="form-control" required>
     </div>
 
     <div class="form-group">
-      <label for="contactNumber">Contact Number</label>
+      <label for="contactNumber">{{ 'MFG.CONTACT' | t }}</label>
       <input type="text" id="contactNumber" [(ngModel)]="manufacturer.contactNumber" name="contactNumber" class="form-control" required>
     </div>
 
     <div class="form-group">
-      <label for="email">Email</label>
+      <label for="email">{{ 'MFG.EMAIL' | t }}</label>
       <input type="email" id="email" [(ngModel)]="manufacturer.email" name="email" class="form-control" required>
     </div>
 
-    <button type="submit" class="btn btn-primary mt-3">Update Manufacturer</button>
+    <button type="submit" class="btn btn-primary mt-3">{{ 'MFG.UPDATE' | t }}</button>
   </form>
 </div>

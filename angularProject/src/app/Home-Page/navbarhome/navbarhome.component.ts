@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
-import { Router } from '@angular/router';
-import {AuthService} from "../../security/service/auth.service";
+import { CLINIC } from '../../core/branding';
+import { AppLang, LanguageService } from '../../core/language.service';
 
 @Component({
   selector: 'app-navbarhome',
@@ -8,18 +8,11 @@ import {AuthService} from "../../security/service/auth.service";
   styleUrl: './navbarhome.component.css'
 })
 export class NavbarhomeComponent {
-  constructor(
-    private router: Router,
-    private authService: AuthService
-  ){}
+  clinic = CLINIC;
 
-  navigateToAppointment(event: Event){
-    event.preventDefault();
-    this.router.navigate(["/appointment"]);
-  }
+  constructor(public languageService: LanguageService) {}
 
-  logout() {
-    this.authService.logout();
-    this.router.navigate(['/login']);
+  switchLang(lang: AppLang): void {
+    this.languageService.setLanguage(lang);
   }
 }

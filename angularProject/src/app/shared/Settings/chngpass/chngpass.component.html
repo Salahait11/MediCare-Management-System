@@ -1,40 +1,48 @@
 <div class="main-wrapper">
-    <div class="page-wrapper">
-        <div class="content">
+  <div class="page-wrapper">
+    <div class="content">
+      <div class="row">
+        <div class="col-md-6 offset-md-3">
+          <h4 class="page-title">{{ 'SETTINGS.PASSWORD' | t }}</h4>
+          <form>
             <div class="row">
-                <div class="col-md-6 offset-md-3">
-                    <h4 class="page-title">Change Password</h4>
-                    <form>
-                        <div class="row">
-                            <div class="col-sm-12">
-                                <div class="form-group">
-                                    <label>Old password</label>
-                                    <input type="password" class="form-control">
-                                </div>
-                            </div>
-                        </div>
-                        <div class="row">
-                            <div class="col-sm-6">
-                                <div class="form-group">
-                                    <label>New password</label>
-                                    <input type="password" class="form-control">
-                                </div>
-                            </div>
-                            <div class="col-sm-6">
-                                <div class="form-group">
-                                    <label>Confirm password</label>
-                                    <input type="password" class="form-control">
-                                </div>
-                            </div>
-                        </div>
-                        <div class="row">
-                            <div class="col-sm-12 text-center m-t-20">
-                                <button type="button" class="btn btn-primary submit-btn">Update Password</button>
-                            </div>
-                        </div>
-                    </form>
+              <div class="col-sm-12">
+                <div class="form-group">
+                  <label>{{ 'SETTINGS.OLD_PASS' | t }}</label>
+                  <input type="password" class="form-control" />
                 </div>
+              </div>
             </div>
+            <div class="row">
+              <div class="col-sm-6">
+                <div class="form-group">
+                  <label>{{ 'SETTINGS.NEW_PASS' | t }}</label>
+                  <input type="password" class="form-control" />
+                </div>
+              </div>
+              <div class="col-sm-6">
+                <div class="form-group">
+                  <label>{{ 'SETTINGS.CONFIRM_PASS' | t }}</label>
+                  <input type="password" class="form-control" />
+                </div>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-sm-12 text-center m-t-20">
+                <button type="button" class="btn btn-primary submit-btn">
+                  {{ 'SETTINGS.UPDATE_PASS' | t }}
+                </button>
+              </div>
+            </div>
+          </form>
+
+          <div class="mt-4 text-center">
+            <a routerLink="/settings/language" class="btn btn-outline-primary">
+              🌐 {{ 'MENU.LANGUAGE' | t }} (FR / EN)
+            </a>
+          </div>
         </div>
+      </div>
     </div>
+  </div>
 </div>

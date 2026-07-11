@@ -1,5 +1,4 @@
 <div id="footerhome">
-  <!-- Newsletter Start -->
   <div
     class="container-fluid position-relative pt-5 wow fadeInUp"
     data-wow-delay="0.1s"
@@ -8,24 +7,22 @@
     <div class="container">
       <div class="bg-primary p-5">
         <div class="container-fluid">
-          <h3 class="text-white">Newsletter</h3>
+          <h3 class="text-white">{{ 'FOOTER.NEWSLETTER' | t }}</h3>
         </div>
-        <form class="mx-auto" style="max-width: 600px">
+        <form class="mx-auto" style="max-width: 600px" (submit)="$event.preventDefault()">
           <div class="input-group">
             <input
-              type="text"
+              type="email"
               class="form-control border-white p-3"
-              placeholder="Your Email"
+              [placeholder]="'FOOTER.EMAIL_PLACEHOLDER' | t"
             />
-            <button class="btn btn-dark px-4">Sign Up</button>
+            <button class="btn btn-dark px-4" type="button">{{ 'FOOTER.SIGNUP' | t }}</button>
           </div>
         </form>
       </div>
     </div>
   </div>
-  <!-- Newsletter End -->
 
-  <!-- Footer Start -->
   <div
     class="container-fluid bg-dark text-light py-5 wow fadeInUp"
     data-wow-delay="0.3s"
@@ -34,81 +31,73 @@
     <div class="container pt-5">
       <div class="row g-5 pt-4">
         <div class="col-lg-3 col-md-6">
-          <h3 class="text-white mb-4">Quick Links</h3>
+          <h3 class="text-white mb-4">{{ 'FOOTER.QUICK' | t }}</h3>
           <div class="d-flex flex-column justify-content-start">
-            <a class="text-light mb-2" href="#"
-              ><i class="bi bi-arrow-right text-primary me-2"></i>Home</a
+            <a class="text-light mb-2" routerLink="/home"
+              ><i class="bi bi-arrow-right text-primary me-2"></i>{{ 'NAV.HOME' | t }}</a
             >
-            <a class="text-light mb-2" href="#"
-              ><i class="bi bi-arrow-right text-primary me-2"></i>About Us</a
+            <a class="text-light mb-2" routerLink="/home"
+              ><i class="bi bi-arrow-right text-primary me-2"></i>{{ 'FOOTER.ABOUT' | t }}</a
             >
-            <a class="text-light mb-2" href="#"
-              ><i class="bi bi-arrow-right text-primary me-2"></i>Our
-              Services</a
+            <a class="text-light mb-2" routerLink="/departmenthome"
+              ><i class="bi bi-arrow-right text-primary me-2"></i>{{ 'FOOTER.SERVICES' | t }}</a
             >
-            <a class="text-light mb-2" href="#"
-              ><i class="bi bi-arrow-right text-primary me-2"></i>Pricing
-              Plan</a
+            <a class="text-light mb-2" routerLink="/doappointment"
+              ><i class="bi bi-arrow-right text-primary me-2"></i>{{ 'FOOTER.PRICING' | t }}</a
             >
-            <a class="text-light" href="#"
-              ><i class="bi bi-arrow-right text-primary me-2"></i>Login</a
+            <a class="text-light" routerLink="/login"
+              ><i class="bi bi-arrow-right text-primary me-2"></i>{{ 'NAV.LOGIN' | t }}</a
             >
           </div>
         </div>
         <div class="col-lg-3 col-md-6">
-          <h3 class="text-white mb-4">Popular Links</h3>
+          <h3 class="text-white mb-4">{{ 'FOOTER.POPULAR' | t }}</h3>
           <div class="d-flex flex-column justify-content-start">
-            <a class="text-light mb-2" href="#"
-              ><i class="bi bi-arrow-right text-primary me-2"></i>Home</a
+            <a class="text-light mb-2" routerLink="/home"
+              ><i class="bi bi-arrow-right text-primary me-2"></i>{{ 'NAV.HOME' | t }}</a
             >
-            <a class="text-light mb-2" href="#"
-              ><i class="bi bi-arrow-right text-primary me-2"></i>Doctors</a
+            <a class="text-light mb-2" routerLink="/doctorshome"
+              ><i class="bi bi-arrow-right text-primary me-2"></i>{{ 'NAV.DOCTORS' | t }}</a
             >
-            <a class="text-light mb-2" href="#"
-              ><i class="bi bi-arrow-right text-primary me-2"></i>Departments</a
+            <a class="text-light mb-2" routerLink="/departmenthome"
+              ><i class="bi bi-arrow-right text-primary me-2"></i>{{ 'NAV.DEPARTMENTS' | t }}</a
             >
-            <a class="text-light mb-2" href="#"
-              ><i class="bi bi-arrow-right text-primary me-2"></i>Appointment</a
+            <a class="text-light mb-2" routerLink="/doappointment"
+              ><i class="bi bi-arrow-right text-primary me-2"></i>{{ 'NAV.APPOINTMENT' | t }}</a
             >
-            <a class="text-light" href="#"
-              ><i class="bi bi-arrow-right text-primary me-2"></i>Contact Us</a
+            <a class="text-light" href="#footerhome"
+              ><i class="bi bi-arrow-right text-primary me-2"></i>{{ 'NAV.CONTACT' | t }}</a
             >
           </div>
         </div>
         <div class="col-lg-3 col-md-6">
-          <h3 class="text-white mb-4">Get In Touch</h3>
+          <h3 class="text-white mb-4">{{ 'FOOTER.CONTACT' | t }}</h3>
           <p class="mb-2">
-            <i class="bi bi-geo-alt text-primary me-2"></i>Casablanca, Morocco
+            <i class="bi bi-geo-alt text-primary me-2"></i>{{ clinic.address }}
           </p>
           <p class="mb-2">
-            <i class="bi bi-envelope-open text-primary me-2"></i
-            >www.carehealth.ma
+            <i class="bi bi-envelope-open text-primary me-2"></i>{{ clinic.domain }}
+          </p>
+          <p class="mb-2">
+            <i class="bi bi-envelope text-primary me-2"></i>{{ clinic.email }}
           </p>
           <p class="mb-0">
-            <i class="bi bi-telephone text-primary me-2"></i>+212 522 000 000
+            <i class="bi bi-telephone text-primary me-2"></i>{{ clinic.phone }}
           </p>
         </div>
         <div class="col-lg-3 col-md-6">
-          <h3 class="text-white mb-4">Follow Us</h3>
+          <h3 class="text-white mb-4">{{ 'FOOTER.FOLLOW' | t }}</h3>
           <div class="d-flex">
-            <a
-              class="btn btn-lg btn-primary btn-lg-square rounded me-2"
-              href="https://web.whatsapp.com/"
+            <a class="btn btn-lg btn-primary btn-lg-square rounded me-2" href="https://web.whatsapp.com/"
               ><i class="fa fa-whatsapp"></i
             ></a>
-            <a
-              class="btn btn-lg btn-primary btn-lg-square rounded me-2"
-              href="https://www.facebook.com/"
+            <a class="btn btn-lg btn-primary btn-lg-square rounded me-2" href="https://www.facebook.com/"
               ><i class="fa fa-facebook-square"></i
             ></a>
-            <a
-              class="btn btn-lg btn-primary btn-lg-square rounded me-2"
-              href="https://www.instagram.com/"
+            <a class="btn btn-lg btn-primary btn-lg-square rounded me-2" href="https://www.instagram.com/"
               ><i class="fa fa-instagram"></i
             ></a>
-            <a
-              class="btn btn-lg btn-primary btn-lg-square rounded"
-              href="https://www.linkedin.com/"
+            <a class="btn btn-lg btn-primary btn-lg-square rounded" href="https://www.linkedin.com/"
               ><i class="fa fa-linkedin-square"></i
             ></a>
           </div>
@@ -122,17 +111,14 @@
         <div class="col-md-6 text-center text-md-start">
           <p class="mb-md-0">
             &copy;
-            <a class="text-white border-bottom" href="#">www.carehealth.ma</a>.
-            All Rights Reserved.
+            <a class="text-white border-bottom" href="#">{{ clinic.domain }}</a>.
+            {{ 'FOOTER.RIGHTS' | t }}
           </p>
         </div>
         <div class="col-md-6 text-center text-md-end">
-          <p class="mb-0">
-            Designed for the Moroccan Hospital Management System project
-          </p>
+          <p class="mb-0">{{ 'FOOTER.PROJECT' | t }}</p>
         </div>
       </div>
     </div>
   </div>
-  <!-- Footer End -->
 </div>

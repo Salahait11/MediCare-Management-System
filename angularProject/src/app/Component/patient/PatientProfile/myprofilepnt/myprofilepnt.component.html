@@ -7,29 +7,29 @@
                     <div class="profile-container" *ngIf="profile">
                         <img [src]="profile.avatar" src="" alt="Avatar" class="avatar">
                         <h1>{{ profile.name }}</h1>
-                        <p>Gender: {{ profile.gender }}</p>
+                        <p>{{ 'PROFILE.GENDER' | t }}: {{ profile.gender }}</p>
                         <ul>
-                            <li><strong>Phone:</strong> {{ profile.phone }}</li>
-                            <li><strong>Email:</strong> {{ profile.email }}</li>
-                            <li><strong>Date of Birth:</strong> {{ profile.dateOfBirth }}</li>
-                            <li><strong>Address:</strong> {{ profile.address }}</li>
+                            <li><strong>{{ 'PROFILE.PHONE' | t }}:</strong> {{ profile.phone }}</li>
+                            <li><strong>{{ 'PROFILE.EMAIL' | t }}:</strong> {{ profile.email }}</li>
+                            <li><strong>{{ 'PROFILE.DATE_OF_BIRTH' | t }}:</strong> {{ profile.dateOfBirth }}</li>
+                            <li><strong>{{ 'PROFILE.ADDRESS' | t }}:</strong> {{ profile.address }}</li>
                         </ul>
 
-                        <h4>Medical History</h4>
+                        <h4>{{ 'PROFILE.MEDICAL_HISTORY' | t }}</h4>
                         <ul>
                             <li *ngFor="let history of profile.medicalHistory">
-                                {{ history.condition }} diagnosed on {{ history.diagnosisDate }} ({{ history.notes }})
+                                {{ history.condition }} {{ 'PROFILE.DIAGNOSED_ON' | t }} {{ history.diagnosisDate }} ({{ history.notes }})
                             </li>
                         </ul>
 
-                        <h4>Allergies</h4>
+                        <h4>{{ 'PROFILE.ALLERGIES' | t }}</h4>
                         <ul>
                             <li *ngFor="let allergy of profile.allergies">
-                                Allergy to {{ allergy.substance }} (Reaction: {{ allergy.reaction }})
+                                {{ 'PROFILE.ALLERGY_TO' | t }} {{ allergy.substance }} ({{ 'PROFILE.REACTION' | t }}: {{ allergy.reaction }})
                             </li>
                         </ul>
 
-                        <button><a href="patientprofileedit">Edit Profile</a></button>
+                        <button><a href="patientprofileedit">{{ 'PROFILE.EDIT' | t }}</a></button>
                     </div>
                 </div>
             </div>

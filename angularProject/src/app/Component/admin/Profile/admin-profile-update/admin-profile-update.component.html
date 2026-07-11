@@ -5,7 +5,7 @@
         <div class="col-md-8 offset-md-2">
           <div class="card">
             <div class="card-header">
-              <h4 class="card-title mb-0">Edit Admin Profile</h4>
+              <h4 class="card-title mb-0">{{ 'PROFILE.EDIT_ADMIN' | t }}</h4>
             </div>
             <div class="card-body">
               <div class="alert alert-success" *ngIf="message">{{ message }}</div>
@@ -13,44 +13,59 @@
 
               <form (ngSubmit)="save()" #profileForm="ngForm">
                 <div class="mb-3">
-                  <label class="form-label">Name</label>
+                  <label class="form-label">{{ 'PROFILE.NAME' | t }}</label>
                   <input class="form-control" name="name" [(ngModel)]="user.name" required />
                 </div>
                 <div class="mb-3">
-                  <label class="form-label">Email</label>
+                  <label class="form-label">{{ 'PROFILE.EMAIL' | t }}</label>
                   <input class="form-control" type="email" name="email" [(ngModel)]="user.email" required />
                 </div>
                 <div class="mb-3">
-                  <label class="form-label">Phone (cell)</label>
-                  <input class="form-control" type="number" name="cell" [(ngModel)]="user.cell" />
+                  <label class="form-label">{{ 'PROFILE.PHONE_212' | t }}</label>
+                  <input class="form-control" type="tel" name="cell" [(ngModel)]="user.cell" placeholder="+212 6XX-XXXXXX" />
                 </div>
                 <div class="mb-3">
-                  <label class="form-label">Age</label>
+                  <label class="form-label">{{ 'PROFILE.CIN' | t }}</label>
+                  <input class="form-control" type="text" name="cin" [(ngModel)]="user.cin" placeholder="AB123456" />
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">{{ 'PROFILE.AMO_OPT' | t }}</label>
+                  <input class="form-control" type="text" name="amoNumber" [(ngModel)]="user.amoNumber" />
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">{{ 'PROFILE.AGE' | t }}</label>
                   <input class="form-control" type="number" name="age" [(ngModel)]="user.age" />
                 </div>
                 <div class="mb-3">
-                  <label class="form-label">Gender</label>
+                  <label class="form-label">{{ 'PROFILE.GENDER' | t }}</label>
                   <input class="form-control" name="gender" [(ngModel)]="user.gender" />
                 </div>
                 <div class="mb-3">
-                  <label class="form-label">Address</label>
-                  <input class="form-control" name="address" [(ngModel)]="user.address" />
+                  <label class="form-label">{{ 'PROFILE.ADDRESS' | t }}</label>
+                  <input class="form-control" name="address" [(ngModel)]="user.address" placeholder="Casablanca, Maroc" />
                 </div>
                 <div class="mb-3">
-                  <label class="form-label">New password (optional)</label>
+                  <label class="form-label">{{ 'PROFILE.LANG_PREF' | t }}</label>
+                  <select class="form-control" name="preferredLanguage" [(ngModel)]="user.preferredLanguage">
+                    <option value="fr">{{ 'SETTINGS.LANG_FR' | t }}</option>
+                    <option value="en">{{ 'SETTINGS.LANG_EN' | t }}</option>
+                  </select>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">{{ 'PROFILE.NEW_PASSWORD' | t }}</label>
                   <input
                     class="form-control"
                     type="password"
                     name="password"
                     [(ngModel)]="user.password"
-                    placeholder="Leave blank to keep / reset to demo password on save"
+                    [placeholder]="'PROFILE.PASSWORD_HINT' | t"
                   />
                 </div>
 
                 <button class="btn btn-primary me-2" type="submit" [disabled]="saving || profileForm.invalid">
-                  {{ saving ? 'Saving...' : 'Save' }}
+                  {{ saving ? ('PROFILE.SAVING' | t) : ('PROFILE.SAVE' | t) }}
                 </button>
-                <a routerLink="/adminprofile" class="btn btn-secondary">Cancel</a>
+                <a routerLink="/adminprofile" class="btn btn-secondary">{{ 'COMMON.CANCEL' | t }}</a>
               </form>
             </div>
           </div>

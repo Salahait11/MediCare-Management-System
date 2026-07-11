@@ -1,80 +1,80 @@
 <div class="bill-form-container">
-  <h2 class="text-center">Create Medicine Bill</h2>
+  <h2 class="text-center">{{ 'BILL.CREATE' | t }}</h2>
   <form (ngSubmit)="onSubmit()" class="mt-5">
     <div class="form-row">
       <!-- Patient Info and Amount Section (Left Column - 4/12) -->
       <div class="column patient-info-amount" style="flex: 0 0 33.33%; max-width: 33.33%;">
-        <h3>Patient Information</h3>
+        <h3>{{ 'BILL.PATIENT_INFO' | t }}</h3>
         <div class="form-group">
-          <label for="name">Patient Name:</label>
+          <label for="name">{{ 'BILL.PATIENT_NAME' | t }}:</label>
           <input type="text" id="name" [(ngModel)]="bill.name" name="name" required>
         </div>
 
         <div class="form-group">
-          <label for="phone">Phone:</label>
+          <label for="phone">{{ 'BILL.PHONE' | t }}:</label>
           <input type="tel" id="phone" [(ngModel)]="bill.phone" name="phone" required>
         </div>
 
         <div class="form-group">
-          <label for="email">Email:</label>
+          <label for="email">{{ 'BILL.EMAIL' | t }}:</label>
           <input type="email" id="email" [(ngModel)]="bill.email" name="email" required>
         </div>
 
         <div class="form-group">
-          <label for="address">Address:</label>
+          <label for="address">{{ 'BILL.ADDRESS' | t }}:</label>
           <input type="text" id="address" [(ngModel)]="bill.address" name="address" required>
         </div>
 
         <div class="form-group">
-          <label for="invoiceDate">Invoice Date:</label>
+          <label for="invoiceDate">{{ 'BILL.INVOICE_DATE' | t }}:</label>
           <input type="date" id="invoiceDate" [(ngModel)]="bill.invoiceDate" name="invoiceDate" required>
         </div>
 
         <!-- Amount Section Heading -->
-        <h3 class="mt-5">Amount</h3>
+        <h3 class="mt-5">{{ 'BILL.AMOUNT' | t }}</h3>
         <div class="form-group">
-          <label>Total Amount:</label>
-          <span>{{ totalAmount }}</span>
+          <label>{{ 'BILL.TOTAL' | t }}:</label>
+          <span>{{ totalAmount | mad }}</span>
         </div>
 
         <div class="form-group">
-          <label for="amountPaid">Amount Paid:</label>
+          <label for="amountPaid">{{ 'BILL.PAID' | t }}:</label>
           <input type="number" id="amountPaid" [(ngModel)]="bill.amountPaid" name="amountPaid" required>
         </div>
 
         <div class="form-group">
-          <label for="balance">Due Balance:</label>
+          <label for="balance">{{ 'BILL.BALANCE' | t }}:</label>
           <input type="number" id="balance" [(ngModel)]="bill.balance" name="balance" required
             [value]="calculateBalance()">
         </div>
 
         <div class="form-group">
-          <label for="status">Status:</label>
+          <label for="status">{{ 'BILL.STATUS' | t }}:</label>
           <select id="status" [(ngModel)]="bill.status" name="status">
-            <option value="Paid">Paid</option>
-            <option value="Pending">Pending</option>
+            <option value="Paid">{{ 'BILL.PAID_STATUS' | t }}</option>
+            <option value="Pending">{{ 'BILL.PENDING' | t }}</option>
           </select>
         </div>
 
         <div class="form-group">
-          <label for="description">Description:</label>
+          <label for="description">{{ 'BILL.DESC' | t }}:</label>
           <textarea id="description" [(ngModel)]="bill.description" name="description"></textarea>
         </div>
 
         <!-- Submit Button -->
         <div class="form-buttons">
-          <button type="submit" class="submit-button">Create Bill</button>
+          <button type="submit" class="submit-button">{{ 'BILL.CREATE_BTN' | t }}</button>
         </div>
 
       </div>
 
       <div class="column medicine-list" style="flex: 0 0 66.67%; max-width: 66.67%;">
-        <h3>Medicine List</h3>
+        <h3>{{ 'BILL.MEDICINE_LIST' | t }}</h3>
         <div *ngFor="let medicine of selectedMedicines; let i = index" class="medicine-group">
 
           <div class="row">
             <div class="form-group">
-              <label for="medicine-{{i}}">Medicines:</label>
+              <label for="medicine-{{i}}">{{ 'BILL.MEDICINES' | t }}:</label>
               <select [(ngModel)]="medicine.id" class="form-control" id="medicine-{{i}}" name="medicine-{{i}}"
                 (change)="onMedicineSelect(medicine, $event)">
                 <option *ngFor="let availableMedicine of availableMedicines" [value]="availableMedicine.id">
@@ -88,22 +88,16 @@
 
           <div class="row">
             <div class="form-group">
-              <label for="price-{{i}}">Price:</label>
+              <label for="price-{{i}}">{{ 'BILL.PRICE' | t }}:</label>
               <input type="number" id="price-{{i}}" [(ngModel)]="medicine.price" name="price-{{i}}"
                 (input)="calculateTotal()" required>
             </div>
-
-            <!-- <div class="form-group">
-              <label for="medicineStrength-{{i}}">Medicine Strength:</label>
-              <input type="number" id="medicineStrength-{{i}}" [(ngModel)]="medicine.medicineStrength"
-                name="medicineStrength-{{i}}" (input)="calculateTotal()" required>
-            </div> -->
           </div>
 
-          <button type="button" class="remove-medicine-button" (click)="removeMedicine(i)">Remove Medicine</button>
+          <button type="button" class="remove-medicine-button" (click)="removeMedicine(i)">{{ 'BILL.REMOVE_MED' | t }}</button>
         </div>
 
-        <button type="button" class="add-medicine-button mt-3" (click)="addMedicine()">Add Medicine</button>
+        <button type="button" class="add-medicine-button mt-3" (click)="addMedicine()">{{ 'BILL.ADD_MED' | t }}</button>
       </div>
     </div>
   </form>

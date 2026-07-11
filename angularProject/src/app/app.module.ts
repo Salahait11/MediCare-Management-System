@@ -68,10 +68,16 @@ import { PrescriptionCreateComponent } from './Component/doctor/prescription/pre
 import { PrescriptionListComponent } from './Component/doctor/prescription/prescription-list/prescription-list.component';
 import { PrescriptionViewComponent } from './Component/doctor/prescription/prescription-view/prescription-view.component';
 import { DepartmentComponent } from './Component/receptionist/department/department.component';
+import { TranslatePipe } from './core/translate.pipe';
+import { MadCurrencyPipe } from './core/mad-currency.pipe';
+import { LanguageSettingsComponent } from './shared/Settings/language-settings/language-settings.component';
 
 @NgModule({
   declarations: [
     AppComponent,
+    TranslatePipe,
+    MadCurrencyPipe,
+    LanguageSettingsComponent,
     NavbarComponent,
     SidebarComponent,
     ActivitiesComponent,

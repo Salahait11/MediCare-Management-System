@@ -1,376 +1,404 @@
 # Hospital Management System (HMS)
 
-Complete beginner-friendly guide to run this project **even if you do not know Docker, Angular, or Spring Boot**.
+**Système de gestion hospitalière** — Angular + Spring Boot + MySQL  
+Projet full stack & DevOps · contexte **PFE Maroc** · design / sécurité en modernisation 2026
 
-This is a hospital management web application:
+Guide de démarrage **pas à pas** (Docker). Vous n’avez **pas** besoin d’installer Java, Node.js, Maven ou MySQL manuellement.
 
-| Part | Technology | Role |
-|------|------------|------|
-| Interface (frontend) | Angular | What you see in the browser |
-| API (backend) | Spring Boot | Business logic + security |
-| Database | MySQL | Data storage |
-
-With **Docker**, all 3 parts start together. You do **not** need to install Java, Node.js, Maven, or MySQL manually.
-
----
-
-## Table of Contents
-
-1. [What this project does](#1-what-this-project-does)
-2. [What you need to install (once)](#2-what-you-need-to-install-once)
-3. [Run the project (step by step)](#3-run-the-project-step-by-step)
-4. [Open the app and log in](#4-open-the-app-and-log-in)
-5. [Everyday commands](#5-everyday-commands)
-6. [Project structure](#6-project-structure)
-7. [Configuration (ports, passwords)](#7-configuration-ports-passwords)
-8. [Common problems and fixes](#8-common-problems-and-fixes)
-9. [Technologies](#9-technologies)
-10. [Screenshots](#10-screenshots)
-11. [License](#11-license)
+| Couche | Technologie | Rôle |
+|--------|-------------|------|
+| Interface (frontend) | **Angular 18** | Pages web multi-rôles |
+| API (backend) | **Spring Boot 3.3** / Java 17 | Métier + **sécurité JWT / RBAC** |
+| Base de données | **MySQL 8** | Persistance |
+| Déploiement local | **Docker Compose** + Nginx | 3 conteneurs prêts |
 
 ---
 
-## 1. What this project does
+## Table des matières
 
-Web application with role-based access:
-
-| Role | Example actions |
-|------|-----------------|
-| **Admin** | Users, departments, manufacturers |
-| **Doctor** | Prescriptions |
-| **Pharmacist** | Medicines, bills |
-| **Laboratorist** | Tests, reports |
-| **Receptionist** | Appointments, assign doctors |
-| **Patient** | Patient area |
+1. [Ce que fait le projet](#1-ce-que-fait-le-projet)
+2. [Installation (une seule fois)](#2-installation-une-seule-fois)
+3. [Lancer le projet](#3-lancer-le-projet)
+4. [Ouvrir l’app et se connecter](#4-ouvrir-lapp-et-se-connecter)
+5. [Sécurité (P0)](#5-sécurité-p0)
+6. [Commandes du quotidien](#6-commandes-du-quotidien)
+7. [Structure du projet](#7-structure-du-projet)
+8. [Configuration (ports, secrets)](#8-configuration-ports-secrets)
+9. [Problèmes fréquents](#9-problèmes-fréquents)
+10. [Développement sans Docker (optionnel)](#10-développement-sans-docker-optionnel)
+11. [Technologies](#11-technologies)
+12. [Documentation PFE](#12-documentation-pfe)
+13. [Captures d’écran](#13-captures-décran)
+14. [Licence](#14-licence)
 
 ---
 
-## 2. What you need to install (once)
+## 1. Ce que fait le projet
 
-### 2.1 Docker Desktop (required)
+Application web multi-rôles pour une clinique / hôpital :
 
-Docker runs the app in isolated “boxes” (containers).
+| Rôle | Exemples d’actions |
+|------|--------------------|
+| **Admin** | Utilisateurs, départements, fabricants, audit |
+| **Médecin** | Ordonnances, consultation listes médicaments |
+| **Pharmacien** | Stock médicaments, factures |
+| **Laborantin** | Tests, rapports |
+| **Réceptionniste** | Rendez-vous, affectation médecins |
+| **Infirmier** | Profil / espace infirmier |
+| **Patient** | Profil patient, accès selon droits |
 
-1. Download Docker Desktop:  
-   **https://www.docker.com/products/docker-desktop/**
-2. Install it (enable **WSL 2** if Windows asks for it).
-3. Restart your PC if the installer asks you to.
-4. Open **Docker Desktop** from the Start menu.
-5. Wait until the whale icon in the system tray is **stable**  
-   (no more “Starting…” message).
+### Architecture (vue simple)
 
-> **Important:** Keep Docker Desktop **open** while you use the project.
+```
+Navigateur
+    │  http://localhost:4200
+    ▼
+┌─────────────────────┐
+│  Frontend (Nginx)   │  Angular
+│  hms-frontend       │
+└──────────┬──────────┘
+           │  /api  et  /images  (proxy)
+           ▼
+┌─────────────────────┐
+│  Backend Spring     │  JWT + RBAC
+│  hms-backend :8080  │
+└──────────┬──────────┘
+           │
+           ▼
+┌─────────────────────┐
+│  MySQL              │  base "hms"
+│  hms-mysql          │  (hôte : port 3307)
+└─────────────────────┘
+```
 
-### 2.2 Check that Docker works
+Ouvrez uniquement **http://localhost:4200** : Nginx relaie l’API vers le backend.
 
-1. Open **PowerShell** (right-click Start → Windows PowerShell or Terminal).
-2. Run these commands one by one:
+---
+
+## 2. Installation (une seule fois)
+
+### 2.1 Docker Desktop (obligatoire)
+
+1. Télécharger : [Docker Desktop](https://www.docker.com/products/docker-desktop/)
+2. Installer (activer **WSL 2** sous Windows si demandé)
+3. Redémarrer le PC si l’installateur le demande
+4. Lancer **Docker Desktop**
+5. Attendre que l’icône baleine soit **stable** (plus de « Starting… »)
+
+> **Important :** gardez Docker Desktop **ouvert** pendant l’utilisation du projet.
+
+### 2.2 Vérifier Docker
+
+PowerShell :
 
 ```powershell
 docker version
 docker compose version
 ```
 
-**Expected result:**
-
-- `docker version` shows both a **Client** section and a **Server** section.
-- If you see an error like `dockerDesktopLinuxEngine` or `cannot connect`  
-  → Docker Desktop is not ready yet. Wait about 1 minute and try again.
+- `docker version` doit afficher **Client** et **Server**.
+- Si erreur `dockerDesktopLinuxEngine` / `cannot connect` → Docker n’est pas prêt : attendez ~1 min et réessayez.
 
 ---
 
-## 3. Run the project (step by step)
+## 3. Lancer le projet
 
-### Step A — Open the project folder
-
-In PowerShell, go to the **project root** (the folder that contains `docker-compose.yml`).
-
-If the project is already on your Desktop:
+### Étape A — Aller à la racine du projet
 
 ```powershell
 cd "C:\Users\aitha\OneDrive\Desktop\HospitalManagementSystem-Angular-SpringBoot-MySQL"
 ```
 
-If you clone from Git:
+Ou après un clone :
 
 ```powershell
-git clone <repository-url>
+git clone <url-du-depot>
 cd HospitalManagementSystem-Angular-SpringBoot-MySQL
 ```
 
-**How do you know you are in the right place?**
-
-```powershell
-dir
-```
-
-You should at least see:
+Vérifiez la présence de :
 
 - `docker-compose.yml`
 - `angularProject`
 - `projectSpringBoot`
 - `README.md`
 
-> If you are only inside `angularProject`, Docker commands will fail. Go up one folder with `cd ..`.
+> Si vous êtes dans `angularProject`, remontez d’un cran : `cd ..`
 
----
-
-### Step B — (Optional) Customize ports / passwords
-
-Default values already work. You can skip this step.
-
-To customize:
+### Étape B — (Optionnel) Fichier `.env`
 
 ```powershell
 copy .env.example .env
 ```
 
-Then open the `.env` file with Notepad and edit values if needed.
+Modifiez ports, mots de passe DB, `JWT_SECRET`, `DEMO_PASSWORD`, etc.  
+Les valeurs par défaut fonctionnent déjà pour un usage local.
 
----
+### Étape C — Démarrer
 
-### Step C — Start the application
-
-**First time** (or after code changes):
+**Première fois** (ou après changements de code) :
 
 ```powershell
 docker compose up --build -d
 ```
 
-**Simple explanation of the command:**
+| Mot | Signification |
+|-----|----------------|
+| `docker compose` | Orchestre les 3 services |
+| `up` | Démarre |
+| `--build` | Reconstruit les images |
+| `-d` | Mode arrière-plan |
 
-| Word | Meaning |
-|------|---------|
-| `docker compose` | Tool that starts several services together |
-| `up` | Start |
-| `--build` | Build images (frontend + backend) |
-| `-d` | Background mode (terminal stays free) |
+Le **premier build** peut prendre **5 à 15 minutes**.
 
-**The first build can take 5 to 15 minutes** (downloading dependencies).  
-Do not close Docker Desktop during this time.
-
-**Next times** (faster):
+**Fois suivantes :**
 
 ```powershell
 docker compose up -d
 ```
 
----
-
-### Step D — Check that everything is running
+### Étape D — Vérifier
 
 ```powershell
 docker compose ps
 ```
 
-You should see **3 services**:
+| Conteneur | Rôle | Statut attendu |
+|-----------|------|----------------|
+| `hms-mysql` | Base de données | running / healthy |
+| `hms-backend` | API Spring Boot | running / healthy |
+| `hms-frontend` | Site Angular | running / healthy |
 
-| Name | Role | Expected status |
-|------|------|-----------------|
-| `hms-mysql` | Database | running / healthy |
-| `hms-backend` | Spring Boot API | running / healthy |
-| `hms-frontend` | Angular website | running / healthy |
-
-If the backend is still starting, **wait 1–2 minutes**, then run again:
-
-```powershell
-docker compose ps
-```
-
-To view backend logs (useful when something fails):
+Logs backend :
 
 ```powershell
 docker compose logs -f backend
 ```
 
-To stop following logs: **Ctrl + C** (this does **not** stop the application).
+Arrêt du suivi des logs : **Ctrl + C** (n’arrête **pas** l’application).
 
 ---
 
-## 4. Open the app and log in
+## 4. Ouvrir l’app et se connecter
 
-### 4.1 Important URLs
+### 4.1 URLs importantes
 
-| What | URL / address | Use it? |
-|------|----------------|---------|
-| **Website (UI)** | http://localhost:4200 | **Yes — this is the main one** |
-| Backend API | http://localhost:8080 | For technical tests only |
-| MySQL (from your PC) | `localhost` port **3307** | Optional SQL tools |
-
-Open Chrome / Edge / Firefox and go to:
-
-```
-http://localhost:4200
-```
-
-Or in PowerShell:
+| Élément | Adresse | Usage |
+|---------|---------|--------|
+| **Site (UI)** | http://localhost:4200 | **Principal** |
+| API backend | http://localhost:8080 | Tests techniques |
+| Health public | http://localhost:8080/api/health | Sonde / monitoring |
+| MySQL (depuis le PC) | `localhost` port **3307** | Outils SQL optionnels |
 
 ```powershell
 start http://localhost:4200
 ```
 
-### 4.2 Demo accounts
+### 4.2 Comptes de démonstration
 
-Common password for these accounts: **`123`**
+**Identité :** Clinique Atlas Santé · Casablanca · `www.clinique-atlas.ma`  
+Mot de passe commun : **`Demo@2026`**
 
-| Role | Email |
-|------|--------|
-| Admin | `admin@gmail.com` |
-| Doctor | `raju@gmail.com` |
-| Pharmacist | `pha@gmail.com` |
-| Laboratorist | `rblannk@gmail.com` |
-| Receptionist | `recep@gmail.com` |
-| Patient | `child@gmail.com` |
+| Rôle | Email (recommandé) |
+|------|---------------------|
+| Admin | `admin@clinique-atlas.ma` |
+| Médecin | `dr.benali@clinique-atlas.ma` |
+| Pharmacien | `pharma@clinique-atlas.ma` |
+| Laborantin | `labo@clinique-atlas.ma` |
+| Réceptionniste | `reception@clinique-atlas.ma` |
+| Infirmier | `infirmiere@clinique-atlas.ma` |
+| Patient | `patient@clinique-atlas.ma` |
 
-> These accounts exist only if the database was already seeded (SQL import or existing data).  
-> Otherwise, register as a Patient, or create users as Admin once the system is ready.
+Alias legacy (même mot de passe) : `admin@gmail.com`, `raju@gmail.com`, `pha@gmail.com`, etc.
+
+**Notes :**
+
+- Seed **uniquement si la base est vide** (`DataSeeder` + départements marocains).
+- Champs patient : **CIN**, téléphone **`+212…`** (string), **AMO/CNSS** optionnel.
+- Devise affichée : **MAD** (dirham marocain).
+- **Langue UI : FR + EN** — bascule sur la navbar publique, la page login, et **Paramètres → Language** (`/settings/language`).
+- Réinitialiser la base après mise à jour identité / types téléphone :
+
+```powershell
+docker compose down -v
+docker compose up --build -d
+```
+
+- Mot de passe seed : variable `DEMO_PASSWORD` (voir `.env.example`).
 
 ---
 
-## 5. Everyday commands
+## 5. Sécurité (P0)
 
-Always run these from the **project root** (where `docker-compose.yml` is).
+Mise à jour sécurité (blocage API ouverte, JWT stable, guards frontend, etc.).
 
-| Action | Command |
-|--------|---------|
-| Start | `docker compose up -d` |
-| Start + rebuild | `docker compose up --build -d` |
-| Check status | `docker compose ps` |
-| Stop (keeps data) | `docker compose down` |
-| Stop + **delete database** | `docker compose down -v` |
-| Backend logs | `docker compose logs -f backend` |
-| Frontend logs | `docker compose logs -f frontend` |
-| MySQL logs | `docker compose logs -f mysql` |
-| Restart backend only | `docker compose restart backend` |
+| Mécanisme | Détail |
+|-----------|--------|
+| **RBAC** | Accès API et routes UI selon le rôle (ADMIN, DOCTOR, NURSE, RECEPTIONIST, PHARMACIST, LAB, PATIENT) |
+| **JWT access** | ~**15 minutes** — header `Authorization: Bearer …` |
+| **JWT refresh** | ~**7 jours** — `POST /api/auth/refresh` ; le frontend renouvelle automatiquement sur 401 |
+| **Secret JWT** | Variable d’env **`JWT_SECRET`** (stable au redémarrage, plus de clé aléatoire) |
+| **Rate limit login** | **5 tentatives / IP / 60 s** → HTTP **429** |
+| **Audit** | Table `audit_logs` (login, refresh) ; admin : `GET /api/audit/recent` |
+| **Health** | `GET /api/health` (public, utilisé par le healthcheck Docker) |
 
-### Ultra-simple summary
+### Endpoints publics (sans token)
+
+| Méthode | Chemin | Usage |
+|---------|--------|--------|
+| POST | `/api/auth/login` | Connexion |
+| POST | `/api/auth/refresh` | Renouvellement des tokens |
+| GET | `/api/health` | Santé du service |
+| POST | `/api/user/saveUser` | Inscription |
+| GET | `/api/departments/**` | Liste publique départements |
+| POST | `/api/appointments/save` | Prise de RDV publique |
+| GET | `/images/**` | Images |
+
+**Tout le reste de `/api/**` exige un JWT valide + le bon rôle.**
+
+### Tests rapides API
 
 ```powershell
-# 1. Open Docker Desktop
-# 2. Go to the project
+# Santé
+curl http://localhost:8080/api/health
+
+# Sans token → refus (401/403)
+curl http://localhost:8080/api/user/findAllUsers
+
+# Login (mot de passe Demo@2026)
+curl -X POST "http://localhost:8080/api/auth/login?email=admin@gmail.com&password=Demo%402026"
+```
+
+Détails techniques : [`docs/SECURITY-P0.md`](docs/SECURITY-P0.md)
+
+---
+
+## 6. Commandes du quotidien
+
+Toujours depuis la **racine** (dossier contenant `docker-compose.yml`).
+
+| Action | Commande |
+|--------|----------|
+| Démarrer | `docker compose up -d` |
+| Démarrer + rebuild | `docker compose up --build -d` |
+| Statut | `docker compose ps` |
+| Arrêter (garde les données) | `docker compose down` |
+| Arrêter + **supprimer la base** | `docker compose down -v` |
+| Logs backend | `docker compose logs -f backend` |
+| Logs frontend | `docker compose logs -f frontend` |
+| Logs MySQL | `docker compose logs -f mysql` |
+| Redémarrer le backend | `docker compose restart backend` |
+
+### Récap ultra-simple
+
+```powershell
+# 1. Ouvrir Docker Desktop
+# 2. Aller au projet
 cd "C:\Users\aitha\OneDrive\Desktop\HospitalManagementSystem-Angular-SpringBoot-MySQL"
 
-# 3. Start
+# 3. Lancer
 docker compose up --build -d
 
-# 4. Check
+# 4. Vérifier
 docker compose ps
 
-# 5. Open the website
+# 5. Ouvrir le site
 start http://localhost:4200
 
-# 6. Stop later
+# 6. Arrêter plus tard
 docker compose down
 ```
 
 ---
 
-## 6. Project structure
+## 7. Structure du projet
 
-```
+```text
 HospitalManagementSystem-Angular-SpringBoot-MySQL/
 │
-├── docker-compose.yml          ← Main Docker file (starts everything)
-├── .env.example                ← Configuration example
-├── README.md                   ← This guide
+├── docker-compose.yml          ← Orchestration (3 services)
+├── .env.example                ← Modèle de configuration
+├── README.md                   ← Ce guide
 │
-├── angularProject/             ← Angular frontend
+├── docs/
+│   ├── PFE-ANALYSE-ET-ROADMAP.md   ← Analyse PFE + plan d’action
+│   └── SECURITY-P0.md              ← Détail sécurité P0
+│
+├── angularProject/             ← Frontend Angular
 │   ├── Dockerfile
-│   ├── nginx.conf              ← Reverse proxy /api → backend
+│   ├── nginx.conf              ← Proxy /api et /images → backend
 │   └── src/
 │
-├── projectSpringBoot/          ← Spring Boot backend
+├── projectSpringBoot/          ← Backend Spring Boot
 │   ├── Dockerfile
 │   └── src/
 │
 ├── docker/
-│   └── mysql/init/             ← Optional SQL scripts (first MySQL start only)
+│   └── mysql/init/             ← Scripts SQL (1er démarrage MySQL)
 │
-└── ScreenShot/                 ← Screenshots & login info
+└── ScreenShot/                 ← Captures + infos login
 ```
-
-### How it works (simple diagram)
-
-```
-You (browser)
-      │
-      │  http://localhost:4200
-      ▼
-┌─────────────────────┐
-│  Frontend (Nginx)   │  ← Angular pages
-│  container: frontend│
-└──────────┬──────────┘
-           │  /api/... forwarded automatically
-           ▼
-┌─────────────────────┐
-│  Spring Backend     │  ← API port 8080 (inside Docker)
-│  container: backend │
-└──────────┬──────────┘
-           │
-           ▼
-┌─────────────────────┐
-│  MySQL              │  ← database "hms"
-│  container: mysql   │
-└─────────────────────┘
-```
-
-You only need to open **http://localhost:4200**. Docker handles the rest.
 
 ---
 
-## 7. Configuration (ports, passwords)
+## 8. Configuration (ports, secrets)
 
-### Default values (Docker)
+### Valeurs par défaut (Docker)
 
-| Setting | Value |
-|---------|--------|
+| Paramètre | Valeur |
+|-----------|--------|
 | Frontend | http://localhost:4200 |
 | Backend | http://localhost:8080 |
-| MySQL (from your PC) | host `localhost`, port **3307** |
-| MySQL (between containers) | host `mysql`, port `3306` |
-| Database name | `hms` |
-| DB user | `hms` |
-| DB password | `hms` |
-| MySQL root password | `root` |
+| MySQL (PC hôte) | `localhost`:**3307** |
+| MySQL (entre conteneurs) | host `mysql`, port `3306` |
+| Base | `hms` |
+| User DB | `hms` |
+| Password DB | `hms` |
+| Root MySQL | `root` |
+| Mot de passe comptes démo | `Demo@2026` |
 
-### Why is MySQL on port 3307?
+### Pourquoi MySQL sur 3307 ?
 
-Many computers already have MySQL installed on port **3306**.  
-Docker uses **3307** on your machine to avoid that conflict.  
-Inside Docker, the backend still uses `mysql:3306` (this is normal).
+Beaucoup de PC ont déjà MySQL sur **3306**.  
+Docker expose **3307** sur l’hôte pour éviter le conflit.  
+Entre conteneurs, le backend utilise toujours `mysql:3306`.
 
-### Optional `.env` file
+### Variables utiles (`.env` / `.env.example`)
 
-Copy `.env.example` to `.env` to change:
+| Variable | Rôle |
+|----------|------|
+| `FRONTEND_PORT` | Port du site sur l’hôte |
+| `BACKEND_PORT` | Port de l’API sur l’hôte |
+| `MYSQL_PORT` | Port MySQL sur l’hôte |
+| `MYSQL_*` | Identifiants base |
+| `CORS_ALLOWED_ORIGINS` | Origines autorisées |
+| **`JWT_SECRET`** | Secret de signature JWT (**à changer hors local**) |
+| `JWT_ACCESS_EXPIRATION_MS` | Durée access token (défaut 900000 = 15 min) |
+| `JWT_REFRESH_EXPIRATION_MS` | Durée refresh token (défaut 7 jours) |
+| `DEMO_PASSWORD` | Mot de passe des users seed |
+| `LOGIN_RATE_LIMIT_MAX` | Max tentatives login / fenêtre |
+| `LOGIN_RATE_LIMIT_WINDOW_MS` | Fenêtre rate limit (ms) |
 
-- `FRONTEND_PORT`
-- `BACKEND_PORT`
-- `MYSQL_PORT`
-- `MYSQL_PASSWORD`
-- etc.
-
----
-
-## 8. Common problems and fixes
-
-### Problem 1: `failed to connect to the docker API` / `dockerDesktopLinuxEngine`
-
-**Cause:** Docker Desktop is not started (or not ready yet).
-
-**Fix:**
-
-1. Start Docker Desktop.
-2. Wait until the icon is stable.
-3. Check with `docker version`.
-4. Run `docker compose up -d` again.
+> En production / démo publique : générez un secret fort, par ex.  
+> `openssl rand -base64 32` → coller dans `JWT_SECRET`.
 
 ---
 
-### Problem 2: Port already in use (`bind` / `port is already allocated`)
+## 9. Problèmes fréquents
 
-**Cause:** Another program is using 4200, 8080, or 3307.
+### 1. Docker ne répond pas
 
-**Fix A — change ports in `.env`:**
+**Cause :** Docker Desktop non démarré ou pas prêt.
+
+**Fix :** démarrer Docker Desktop → attendre l’icône stable → `docker version` → relancer `docker compose up -d`.
+
+---
+
+### 2. Port déjà utilisé
+
+**Cause :** un autre programme utilise 4200, 8080 ou 3307.
+
+**Fix — changer les ports dans `.env` :**
 
 ```env
 FRONTEND_PORT=4201
@@ -378,35 +406,29 @@ BACKEND_PORT=8081
 MYSQL_PORT=3308
 ```
 
-Then:
-
 ```powershell
 docker compose down
 docker compose up -d
 ```
 
-**Fix B — stop local MySQL** if it is blocking the old port 3306.
-
-> Note: this project already uses **3307** for Docker MySQL on the host to avoid the most common conflict with 3306.
-
 ---
 
-### Problem 3: Website does not open / blank page / network error
+### 3. Site blanc / erreur réseau
 
-1. Check that all 3 containers are running: `docker compose ps`
-2. Wait 1–2 minutes (especially the backend on first start).
-3. Check logs:
+1. `docker compose ps` — 3 services healthy
+2. Attendre 1–2 min au premier démarrage du backend
+3. Logs :
 
 ```powershell
 docker compose logs backend
 docker compose logs frontend
 ```
 
-4. Try http://localhost:4200 again.
+4. Réessayer http://localhost:4200
 
 ---
 
-### Problem 4: Backend cannot connect to MySQL
+### 4. Backend ne se connecte pas à MySQL
 
 ```powershell
 docker compose logs mysql
@@ -414,22 +436,43 @@ docker compose logs backend
 docker compose restart backend
 ```
 
-If needed, full database reset:
+Reset complet de la base :
 
 ```powershell
 docker compose down -v
 docker compose up --build -d
 ```
 
-> Warning: `down -v` **deletes** Docker database data.
+> `down -v` **efface** les données MySQL Docker.
 
 ---
 
-### Problem 5: Wrong folder
+### 5. Login échoue avec `Demo@2026`
 
-Typical error: `no configuration file provided: not found`
+**Cause :** ancienne base seedée avec le mot de passe `123`.
 
-**Fix:**
+**Fix :**
+
+```powershell
+docker compose down -v
+docker compose up --build -d
+```
+
+---
+
+### 6. API renvoie 401 / 403
+
+**Normal** sans token, ou avec un rôle insuffisant.
+
+- Se connecter via l’UI (token stocké automatiquement)
+- Ou envoyer `Authorization: Bearer <accessToken>` après login
+- Token expiré (~15 min) : le frontend appelle `/api/auth/refresh` ; sinon se reconnecter
+
+---
+
+### 7. Mauvais dossier
+
+Erreur typique : `no configuration file provided: not found`
 
 ```powershell
 cd "C:\Users\aitha\OneDrive\Desktop\HospitalManagementSystem-Angular-SpringBoot-MySQL"
@@ -439,10 +482,9 @@ docker compose up -d
 
 ---
 
-### Problem 6: Build is very slow or fails (network)
+### 8. Build lent ou en échec (réseau)
 
-- Check your Internet connection.
-- Retry:
+Vérifier Internet, puis :
 
 ```powershell
 docker compose up --build -d
@@ -450,32 +492,85 @@ docker compose up --build -d
 
 ---
 
-## 9. Technologies
+## 10. Développement sans Docker (optionnel)
 
-### Frontend
+| Outil | Version conseillée |
+|-------|--------------------|
+| JDK | 17+ |
+| Maven | 3.9+ |
+| Node.js | 18+ |
+| MySQL | 8 |
 
-- Angular, TypeScript, HTML, CSS, Bootstrap, RxJS
+**Backend :**
 
-### Backend
+```powershell
+cd projectSpringBoot
+# Configurer application.properties ou variables d'env (DB + JWT_SECRET)
+mvn spring-boot:run
+```
 
-- Spring Boot, Java 17, Spring Security, Spring Data JPA, JWT
+**Frontend :**
 
-### Data & deployment
+```powershell
+cd angularProject
+npm ci
+npm start
+```
 
-- MySQL 8
-- Docker / Docker Compose
-- Nginx (frontend server + `/api` proxy)
-
-### Optional tools (outside Docker)
-
-- Visual Studio Code / IntelliJ IDEA  
-- Node.js 18+, JDK 17+, Maven 3.9+ — **only** if you develop without Docker
+L’UI dev (`ng serve`) appelle l’API sur `http://localhost:8080` (`environment.ts`).
 
 ---
 
-## 10. Screenshots
+## 11. Technologies
 
-### Landing / public pages
+### Frontend
+
+- Angular 18, TypeScript, Bootstrap 5, RxJS
+- Auth : JWT access + refresh, `AuthGuard` / `RoleGuard`
+- Nginx (prod Docker) : SPA + reverse proxy `/api`
+
+### Backend
+
+- Spring Boot 3.3, Java 17
+- Spring Security (stateless JWT, RBAC `ROLE_*`)
+- Spring Data JPA, Validation, BCrypt
+- JWT (jjwt) : access + refresh
+- Rate limiting login, journal d’audit
+
+### Data & DevOps
+
+- MySQL 8
+- Docker multi-stage (frontend Node → Nginx, backend Maven → JRE)
+- Docker Compose + healthchecks
+- Variables d’environnement (`.env.example`)
+
+---
+
+## 12. Documentation PFE
+
+| Document | Contenu |
+|----------|---------|
+| [`docs/PFE-ANALYSE-ET-ROADMAP.md`](docs/PFE-ANALYSE-ET-ROADMAP.md) | Analyse complète, adaptation Maroc, design 2026, backlog P0→P5 |
+| [`docs/SECURITY-P0.md`](docs/SECURITY-P0.md) | Détail des correctifs sécurité P0 |
+| [`docs/MAROC-IDENTITE-P1.md`](docs/MAROC-IDENTITE-P1.md) | Identité Maroc, i18n FR/EN, CIN/AMO, MAD |
+| [`ScreenShot/Login Information.txt`](ScreenShot/Login%20Information.txt) | Comptes démo |
+
+**Roadmap en cours (résumé) :**
+
+| Phase | Thème | Statut |
+|-------|--------|--------|
+| **P0** | Sécurité (RBAC, JWT, refresh, rate limit, audit, guards) | **Fait** |
+| **P1** | Identité Maroc + FR/EN + CIN/AMO + MAD + seed | **Fait** |
+| P2 | Design / UX 2026 + dashboards | À faire |
+| P3 | Parcours métier bout-en-bout | À faire |
+| P4 | CI/CD GitHub Actions, compose prod | À faire |
+| P5 | Mémoire, démo jury, polish | À faire |
+
+---
+
+## 13. Captures d’écran
+
+### Landing / pages publiques
 
 #### Home Page
 
@@ -494,7 +589,7 @@ docker compose up --build -d
 ![Appointment Page 01 (without login)](https://github.com/user-attachments/assets/4c529ae4-524a-4aed-97d7-08e5a1d4e56a)
 ![Appointment Page 02 (without login)](https://github.com/user-attachments/assets/2386eae9-5725-48a9-b388-d6d22de0603e)
 
-### Role: Admin
+### Rôle : Admin
 
 #### Department List
 
@@ -516,7 +611,7 @@ docker compose up --build -d
 
 ![Admin - Role Doctor than add 4 extra row](https://github.com/user-attachments/assets/77554a7e-0008-4aee-be72-55c802c441ed)
 
-### Role: Doctor
+### Rôle : Médecin
 
 #### Create Prescription
 
@@ -526,7 +621,7 @@ docker compose up --build -d
 
 ![Doctor - Create Medinice List Print](https://github.com/user-attachments/assets/58a6b784-84ed-4859-b688-1371a1efc9b4)
 
-### Role: Pharmacist
+### Rôle : Pharmacien
 
 #### Medicine List
 
@@ -540,7 +635,7 @@ docker compose up --build -d
 
 ![Pharmacist Medicine Bill List](https://github.com/user-attachments/assets/4ab645e9-a010-4e59-b976-bf71d4a7bdaa)
 
-### Role: Laboratorist
+### Rôle : Laborantin
 
 #### Create Reports
 
@@ -550,7 +645,7 @@ docker compose up --build -d
 
 ![Laboratorist Report List](https://github.com/user-attachments/assets/8fe4681a-91eb-43ea-a896-32bb69a6915b)
 
-### Role: Receptionist
+### Rôle : Réceptionniste
 
 #### Assign Doctors in Appointment
 
@@ -560,13 +655,13 @@ docker compose up --build -d
 
 ![Receptionist Jobs](https://github.com/user-attachments/assets/e48f7cf8-3c86-4189-b6b6-f205b0cc2b9b)
 
-### Role: Patient
+### Rôle : Patient
 
 #### Patient Jobs
 
 ![Patient Jobs](https://github.com/user-attachments/assets/4fef540f-f89f-41ab-9722-bd471acd18a3)
 
-### Common for all roles
+### Commun à tous les rôles
 
 #### Welcome Page
 
@@ -578,8 +673,8 @@ docker compose up --build -d
 
 ---
 
-**Suggestions and project improvements are always welcome.**
+Les suggestions d’amélioration sont les bienvenues.
 
-## 11. License
+## 14. Licence
 
-Educational project for local / learning use.
+Projet **éducatif** (PFE / apprentissage). Usage local et académique.

@@ -20,7 +20,9 @@ public class Bill {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private long id;
     private String name;
-    private int phone;
+    /** Phone as string (e.g. +212 6XX-XXXXXX). */
+    @Column(length = 30)
+    private String phone;
     private String email;
     private String address;
     private Date invoiceDate;
@@ -29,6 +31,9 @@ public class Bill {
     private int balance;
     private String status;
     private String description;
+    /** ISO currency code — MAD for Morocco. */
+    @Column(length = 3)
+    private String currency = "MAD";
 
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;

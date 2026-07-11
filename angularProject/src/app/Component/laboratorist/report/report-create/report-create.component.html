@@ -1,8 +1,8 @@
 <div class="report-create">
-    <h2>Create Report</h2>
+    <h2>{{ 'LAB.CREATE' | t }}</h2>
 
     <div class="form-group">
-        <label for="userSelect">Select Patient</label>
+        <label for="userSelect">{{ 'LAB.SELECT_PATIENT' | t }}</label>
         <select id="userSelect" [(ngModel)]="selectedUser" (change)="onUserSelect()">
             <option *ngFor="let user of users" [ngValue]="user">
                 {{ user.name }}
@@ -11,17 +11,17 @@
     </div>
 
     <div class="form-group">
-        <label for="patientDetails">Patient Details</label>
+        <label for="patientDetails">{{ 'LAB.PATIENT_DETAILS' | t }}</label>
         <div *ngIf="selectedUser">
-            <strong>Name:</strong> {{ selectedUser.name }}<br />
-            <strong>Mobile:</strong> {{ selectedUser.cell }}<br />
-            <strong>Email:</strong> {{ selectedUser.email }}<br />
-            <strong>Address:</strong> {{ selectedUser.address }}<br />
+            <strong>{{ 'LAB.NAME' | t }}:</strong> {{ selectedUser.name }}<br />
+            <strong>{{ 'LAB.MOBILE' | t }}:</strong> {{ selectedUser.cell }}<br />
+            <strong>{{ 'LAB.EMAIL' | t }}:</strong> {{ selectedUser.email }}<br />
+            <strong>{{ 'LAB.ADDRESS' | t }}:</strong> {{ selectedUser.address }}<br />
         </div>
     </div>
 
     <div class="form-group">
-        <label for="testSelect">Select Test</label>
+        <label for="testSelect">{{ 'LAB.SELECT_TEST' | t }}</label>
         <select id="testSelect" [(ngModel)]="selectedTest" (change)="onTestSelect()">
             <option *ngFor="let test of tests" [ngValue]="test">
                 {{ test.testName }}
@@ -30,21 +30,21 @@
     </div>
 
     <div class="form-group">
-        <label for="testDetails">Test Details</label>
+        <label for="testDetails">{{ 'LAB.TEST_DETAILS' | t }}</label>
         <div *ngIf="selectedTest">
-            <strong>Test Name:</strong> {{ selectedTest.testName }}<br />
-            <strong>Description:</strong> {{ selectedTest.description }}<br />
-            <strong>Instructions:</strong> {{ selectedTest.instructions }}<br />
+            <strong>{{ 'LAB.TEST_NAME' | t }}:</strong> {{ selectedTest.testName }}<br />
+            <strong>{{ 'LAB.DESCRIPTION' | t }}:</strong> {{ selectedTest.description }}<br />
+            <strong>{{ 'LAB.INSTRUCTIONS' | t }}:</strong> {{ selectedTest.instructions }}<br />
         </div>
     </div>
 
     <div class="form-group">
-        <label for="reportName">Report Name</label>
+        <label for="reportName">{{ 'LAB.REPORT_NAME' | t }}</label>
         <input type="text" id="reportName" [value]="reportName" readonly/>
     </div>
 
     <div class="form-group">
-        <label for="reportResult">Standard Report Result</label>
+        <label for="reportResult">{{ 'LAB.STANDARD_RESULT' | t }}</label>
         <select id="reportResult" [(ngModel)]="reportResult">
             <option *ngFor="let result of reportResults" [value]="result">
                 {{ result }}
@@ -54,20 +54,20 @@
 
 
     <div class="form-group">
-        <label for="sampleId">Sample Result ID</label>
+        <label for="sampleId">{{ 'LAB.SAMPLE_RESULT_ID' | t }}</label>
         <input type="text" id="sampleId" [(ngModel)]="sampleId"/>
     </div>
     
     <div class="form-group">
-        <label for="description">Patient Report Result</label>
+        <label for="description">{{ 'LAB.PATIENT_RESULT' | t }}</label>
         <input type="text" id="description" [(ngModel)]="description"/>
     </div>
     
     <div class="form-group">
-        <label for="interpretation">Report Result Interpretation</label>
+        <label for="interpretation">{{ 'LAB.INTERPRETATION' | t }}</label>
         <input type="text" id="interpretation" [(ngModel)]="interpretation"/>
     </div>
 
     
-    <button (click)="createReport()">Create Report</button>
+    <button (click)="createReport()">{{ 'LAB.CREATE' | t }}</button>
 </div>

@@ -1,42 +1,42 @@
 <div class="container">
-  <h2>Add New Medicine</h2>
+  <h2>{{ 'MED.ADD' | t }}</h2>
   <form (ngSubmit)="onSubmit()">
     <div class="form-group">
-      <label for="medicineName">Medicine Name</label>
+      <label for="medicineName">{{ 'MED.NAME' | t }}</label>
       <input type="text" id="medicineName" [(ngModel)]="medicine.medicineName" name="medicineName" required
         class="form-control" />
     </div>
     <div class="form-group">
-      <label for="dosageForm">Dosage Form</label>
+      <label for="dosageForm">{{ 'MED.DOSAGE' | t }}</label>
       <input type="text" id="dosageForm" [(ngModel)]="medicine.dosageForm" name="dosageForm" required
         class="form-control" />
     </div>
     <div class="form-group">
-      <label for="instructions">Instructions</label>
+      <label for="instructions">{{ 'MED.INSTRUCTIONS' | t }}</label>
       <textarea id="instructions" [(ngModel)]="medicine.instructions" name="instructions" required
         class="form-control"></textarea>
     </div>
     <div class="form-group">
-      <label for="medicineStrength">Medicine Strength</label>
+      <label for="medicineStrength">{{ 'MED.STRENGTH' | t }}</label>
       <input type="text" id="medicineStrength" [(ngModel)]="medicine.medicineStrength" name="medicineStrength" required
         class="form-control" />
     </div>
     <div class="form-group">
-      <label for="price">Price</label>
+      <label for="price">{{ 'MED.PRICE_MAD' | t }}</label>
       <input type="number" id="price" [(ngModel)]="medicine.price" name="price" required class="form-control" />
     </div>
     <div class="form-group">
-      <label for="stock">Stock</label>
+      <label for="stock">{{ 'MED.STOCK' | t }}</label>
       <input type="number" id="stock" [(ngModel)]="medicine.stock" name="stock" required class="form-control" />
     </div>
 
     <div class="form-group">
-      <label for="manufacturer">Manufacturer:</label>
+      <label for="manufacturer">{{ 'MED.MANUFACTURER' | t }}:</label>
       <select [(ngModel)]="medicine.manufacturer.id" class="form-control" id="manufacturer" name="manufacturer">
         <option *ngFor="let manufacturer of manufacturers" [value]="manufacturer.id">{{ manufacturer.manufacturerName }}</option>
       </select>
     </div>
 
-    <button type="submit" class="btn btn-primary">Add Medicine</button>
+    <button type="submit" class="btn btn-primary">{{ 'MED.ADD_BTN' | t }}</button>
   </form>
 </div>

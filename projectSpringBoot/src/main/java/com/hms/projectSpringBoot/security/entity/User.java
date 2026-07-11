@@ -35,7 +35,22 @@ public class User implements UserDetails {
     @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private String password;
 
-    private int cell;
+    /** Phone number as string (e.g. +212 6XX-XXXXXX). Never use int. */
+    @Column(length = 30)
+    private String cell;
+
+    /** Moroccan national ID (CIN), e.g. AB123456 */
+    @Column(length = 20)
+    private String cin;
+
+    /** Optional AMO / CNSS coverage number */
+    @Column(length = 40)
+    private String amoNumber;
+
+    /** Preferred UI language: fr | en */
+    @Column(length = 5)
+    private String preferredLanguage = "fr";
+
     private int age;
     private String gender;
     private Date birthday;
@@ -61,7 +76,8 @@ public class User implements UserDetails {
     @JsonIgnore
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        return List.of(new SimpleGrantedAuthority(role.name()));
+        // Spring Security hasRole("ADMIN") expects authority "ROLE_ADMIN"
+        return List.of(new SimpleGrantedAuthority("ROLE_" + role.name()));
     }
 
     @JsonIgnore
