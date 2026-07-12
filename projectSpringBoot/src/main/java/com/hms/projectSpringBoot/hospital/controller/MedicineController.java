@@ -1,13 +1,10 @@
 package com.hms.projectSpringBoot.hospital.controller;
 
-import com.hms.projectSpringBoot.hospital.entity.Medicine;
+import com.hms.projectSpringBoot.hospital.dto.MedicineRequestDto;
 import com.hms.projectSpringBoot.hospital.service.MedicineService;
 import com.hms.projectSpringBoot.util.ApiResponse;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("/api/medicines")
@@ -17,8 +14,10 @@ public class MedicineController {
     private MedicineService medicineService;
 
     @GetMapping("/")
-    public ApiResponse getAllMedicines() {
-        return medicineService.getAllMedicines();
+    public ApiResponse getAllMedicines(
+            @RequestParam(required = false) Integer page,
+            @RequestParam(required = false) Integer size) {
+        return medicineService.getAllMedicines(page, size);
     }
 
     @GetMapping("/{id}")
@@ -27,12 +26,12 @@ public class MedicineController {
     }
 
     @PostMapping("/")
-    public ApiResponse createMedicine(@RequestBody Medicine medicine) {
+    public ApiResponse createMedicine(@RequestBody MedicineRequestDto medicine) {
         return medicineService.saveMedicine(medicine);
     }
 
     @PutMapping("/{id}")
-    public ApiResponse updateMedicine(@PathVariable Long id, @RequestBody Medicine medicine) {
+    public ApiResponse updateMedicine(@PathVariable Long id, @RequestBody MedicineRequestDto medicine) {
         return medicineService.updateMedicine(id, medicine);
     }
 
@@ -60,5 +59,4 @@ public class MedicineController {
     public ApiResponse subtractStock(@PathVariable Long id, @RequestParam int quantity) {
         return medicineService.subtractStock(id, quantity);
     }
-
 }

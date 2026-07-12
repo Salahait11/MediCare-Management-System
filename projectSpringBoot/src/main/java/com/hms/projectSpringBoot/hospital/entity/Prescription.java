@@ -17,7 +17,13 @@ import java.util.List;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@Table(name = "prescriptions")
+@Table(name = "prescriptions", indexes = {
+        @Index(name = "idx_prescriptions_doctor", columnList = "doctor_id"),
+        @Index(name = "idx_prescriptions_patient", columnList = "patient_id"),
+        @Index(name = "idx_prescriptions_date", columnList = "prescriptionDate"),
+        @Index(name = "idx_prescriptions_doctor_date", columnList = "doctor_id,prescriptionDate"),
+        @Index(name = "idx_prescriptions_patient_date", columnList = "patient_id,prescriptionDate")
+})
 public class Prescription {
 
     @Id
@@ -30,21 +36,24 @@ public class Prescription {
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 
-    @ManyToOne(fetch = FetchType.EAGER)
+    /** LAZY — list views use entity graph on doctor/patient only (avoid multi-bag fetch). */
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "doctor_id")
     private User doctor;
 
-    @ManyToOne(fetch = FetchType.EAGER)
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "patient_id")
     private User patient;
 
     @JsonIgnore
-    @OneToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
+    @OneToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
     @JoinColumn(name = "prescription_id")
+    @org.hibernate.annotations.BatchSize(size = 25)
     private List<Medicine> medicines;
 
-    @OneToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
+    @OneToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
     @JoinColumn(name = "test_id")
+    @org.hibernate.annotations.BatchSize(size = 25)
     private List<TestEntity> TestEntityList;
 
 }

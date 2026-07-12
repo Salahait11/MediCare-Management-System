@@ -1,14 +1,10 @@
 package com.hms.projectSpringBoot.hospital.controller;
 
-import com.hms.projectSpringBoot.hospital.entity.Bill;
+import com.hms.projectSpringBoot.hospital.dto.BillRequestDto;
 import com.hms.projectSpringBoot.hospital.service.BillService;
 import com.hms.projectSpringBoot.util.ApiResponse;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
-import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/bills")
@@ -18,8 +14,10 @@ public class BillController {
     private BillService billService;
 
     @GetMapping("/")
-    public ApiResponse getAllBills() {
-        return billService.getAllBills();
+    public ApiResponse getAllBills(
+            @RequestParam(required = false) Integer page,
+            @RequestParam(required = false) Integer size) {
+        return billService.getAllBills(page, size);
     }
 
     @GetMapping("/{id}")
@@ -28,12 +26,12 @@ public class BillController {
     }
 
     @PostMapping("/create")
-    public ApiResponse createBill(@RequestBody Bill bill) {
+    public ApiResponse createBill(@RequestBody BillRequestDto bill) {
         return billService.createBill(bill);
     }
 
     @PutMapping("/{id}")
-    public ApiResponse updateBill(@RequestBody Bill bill) {
+    public ApiResponse updateBill(@RequestBody BillRequestDto bill) {
         return billService.updateBill(bill);
     }
 

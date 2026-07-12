@@ -38,7 +38,29 @@ export class RegisterComponent {
 
   onFileChange(event: Event): void {
     const input = event.target as HTMLInputElement;
-    this.selectedFile = input.files && input.files.length ? input.files[0] : null;
+    const file = input.files && input.files.length ? input.files[0] : null;
+    this.selectedFile = null;
+    this.errorMessage = null;
+
+    if (!file) {
+      return;
+    }
+
+    const maxBytes = 2 * 1024 * 1024;
+    const allowed = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
+    if (!allowed.includes(file.type)) {
+      this.errorMessage = this.languageService.instant('REGISTER.IMAGE_TYPE');
+      this.toast.error(this.errorMessage!);
+      input.value = '';
+      return;
+    }
+    if (file.size > maxBytes) {
+      this.errorMessage = this.languageService.instant('REGISTER.IMAGE_SIZE');
+      this.toast.error(this.errorMessage!);
+      input.value = '';
+      return;
+    }
+    this.selectedFile = file;
   }
 
   onSubmit(form: NgForm): void {
@@ -65,7 +87,11 @@ export class RegisterComponent {
     }
 
     this.loading = true;
-    this.http.post<ApiResponse>(`${environment.apiBaseUrl}/api/user/saveUser`, formData).subscribe({
+    this.http
+      .post<ApiResponse>(`${environment.apiBaseUrl}/api/user/saveUser`, formData, {
+        withCredentials: true,
+      })
+      .subscribe({
       next: res => {
         this.loading = false;
         if (res?.successful === false) {

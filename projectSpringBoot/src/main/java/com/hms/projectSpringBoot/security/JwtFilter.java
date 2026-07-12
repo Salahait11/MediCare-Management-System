@@ -17,14 +17,21 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
 
+/**
+ * Resolves JWT from Authorization Bearer header (API clients) or HttpOnly cookie (SPA).
+ */
 @Component
 public class JwtFilter extends OncePerRequestFilter {
 
     private final JwtService jwtService;
+    private final JwtCookieService jwtCookieService;
     private final ApplicationContext applicationContext;
 
-    public JwtFilter(JwtService jwtService, ApplicationContext applicationContext) {
+    public JwtFilter(JwtService jwtService,
+                     JwtCookieService jwtCookieService,
+                     ApplicationContext applicationContext) {
         this.jwtService = jwtService;
+        this.jwtCookieService = jwtCookieService;
         this.applicationContext = applicationContext;
     }
 
@@ -32,21 +39,18 @@ public class JwtFilter extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest request,
                                     HttpServletResponse response,
                                     FilterChain filterChain) throws ServletException, IOException {
-        // Let CORS preflight through without JWT
         if ("OPTIONS".equalsIgnoreCase(request.getMethod())) {
             filterChain.doFilter(request, response);
             return;
         }
 
-        String authHeader = request.getHeader("Authorization");
-
-        if (authHeader == null || !authHeader.startsWith("Bearer ")) {
+        String jwt = resolveAccessToken(request);
+        if (jwt == null || jwt.isBlank()) {
             filterChain.doFilter(request, response);
             return;
         }
 
-        String jwt = authHeader.substring(7).trim();
-        // Strip accidental surrounding quotes from storage bugs
+        // Strip accidental surrounding quotes
         if (jwt.startsWith("\"") && jwt.endsWith("\"") && jwt.length() > 1) {
             jwt = jwt.substring(1, jwt.length() - 1);
         }
@@ -80,6 +84,14 @@ public class JwtFilter extends OncePerRequestFilter {
         }
 
         filterChain.doFilter(request, response);
+    }
+
+    private String resolveAccessToken(HttpServletRequest request) {
+        String authHeader = request.getHeader("Authorization");
+        if (authHeader != null && authHeader.startsWith("Bearer ")) {
+            return authHeader.substring(7).trim();
+        }
+        return jwtCookieService.extractAccessToken(request);
     }
 
     private void writeUnauthorized(HttpServletResponse response, String message) throws IOException {

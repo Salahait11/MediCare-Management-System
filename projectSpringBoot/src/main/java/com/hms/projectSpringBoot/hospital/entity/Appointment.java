@@ -12,7 +12,14 @@ import java.sql.Date;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@Table(name = "appointments")
+@Table(name = "appointments", indexes = {
+        @Index(name = "idx_appointments_user", columnList = "userId"),
+        @Index(name = "idx_appointments_doctor", columnList = "doctorId"),
+        @Index(name = "idx_appointments_date", columnList = "date"),
+        @Index(name = "idx_appointments_email", columnList = "email"),
+        @Index(name = "idx_appointments_doctor_date", columnList = "doctorId,date"),
+        @Index(name = "idx_appointments_user_date", columnList = "userId,date")
+})
 public class Appointment {
 
     @Id
@@ -28,11 +35,12 @@ public class Appointment {
     private Time time;
     private String notes;
 
-    @ManyToOne(fetch = FetchType.EAGER)
+    /** LAZY — use AppointmentRepository entity graphs (doctor, requestedBy). */
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "userId")
     private User requestedBy;
 
-    @ManyToOne(fetch = FetchType.EAGER)
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "doctorId")
     private User doctor;
 

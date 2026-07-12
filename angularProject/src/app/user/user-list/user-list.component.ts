@@ -20,6 +20,11 @@ export class UserListComponent implements OnInit {
   loading = true;
   error: string | null = null;
 
+  /** Server-side pagination */
+  totalRecords = 0;
+  pageIndex = 0;
+  pageSize = 10;
+
   /** Toolbar filters */
   globalFilter = '';
   roleFilter: Role | null = null;
@@ -46,18 +51,21 @@ export class UserListComponent implements OnInit {
     this.loadUsers();
   }
 
-  loadUsers(): void {
+  loadUsers(page = this.pageIndex, size = this.pageSize): void {
     this.loading = true;
     this.error = null;
-    this.userService.findAllUsers().subscribe({
+    this.pageIndex = page;
+    this.pageSize = size;
+    this.userService.findAllUsers({ page, size }).subscribe({
       next: (response: ApiResponse) => {
         if (response?.successful) {
           this.users = (response.data?.['users'] as UserModel[]) || [];
+          this.totalRecords = Number(response.data?.['totalElements'] ?? this.users.length);
         } else {
           this.users = [];
+          this.totalRecords = 0;
           this.error = response?.message || this.t('USER.LOAD_ERROR');
-          // Empty list is valid when API says "No users found"
-          if (/no users/i.test(this.error)) {
+          if (/no users/i.test(this.error || '')) {
             this.error = null;
           }
         }
@@ -65,10 +73,18 @@ export class UserListComponent implements OnInit {
       },
       error: err => {
         this.users = [];
+        this.totalRecords = 0;
         this.error = err?.error?.message || this.t('USER.LOAD_ERROR');
         this.loading = false;
       }
     });
+  }
+
+  onPage(event: { first?: number | null; rows?: number | null }): void {
+    const rows = event.rows ?? this.pageSize;
+    const first = event.first ?? 0;
+    const page = rows > 0 ? Math.floor(first / rows) : 0;
+    this.loadUsers(page, rows);
   }
 
   get filteredUsers(): UserModel[] {

@@ -1,15 +1,21 @@
 package com.hms.projectSpringBoot.hospital.service;
 
+import com.hms.projectSpringBoot.hospital.dto.AppointmentRequestDto;
+import com.hms.projectSpringBoot.hospital.dto.HospitalMapper;
 import com.hms.projectSpringBoot.hospital.entity.Appointment;
 import com.hms.projectSpringBoot.hospital.repository.AppointmentRepository;
+import com.hms.projectSpringBoot.security.SecurityUtils;
 import com.hms.projectSpringBoot.security.entity.User;
 import com.hms.projectSpringBoot.security.repository.UserRepository;
 import com.hms.projectSpringBoot.util.ApiResponse;
+import com.hms.projectSpringBoot.util.PageResponses;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 public class AppointmentService {
@@ -20,13 +26,39 @@ public class AppointmentService {
     @Autowired
     private UserRepository userRepository;
 
+    @Autowired
+    private HospitalMapper hospitalMapper;
+
     public ApiResponse getAllAppointments() {
+        return getAllAppointments(0, PageResponses.DEFAULT_SIZE);
+    }
+
+    public ApiResponse getAllAppointments(Integer page, Integer size) {
         ApiResponse apiResponse = new ApiResponse(false);
         try {
-            List<Appointment> appointments = appointmentRepository.findAll();
+            User current = SecurityUtils.currentUser();
+            if (current == null) {
+                apiResponse.setMessage("Unauthorized.");
+                return apiResponse;
+            }
+
+            Pageable pageable = PageResponses.of(page, size, "id", "desc");
+            Page<Appointment> appointments;
+            if (SecurityUtils.canViewAllAppointments(current)) {
+                appointments = appointmentRepository.findAll(pageable);
+            } else if (SecurityUtils.isDoctor(current)) {
+                appointments = appointmentRepository.findByDoctorId(current.getId(), pageable);
+            } else if (SecurityUtils.isPatient(current)) {
+                String email = current.getEmail() != null ? current.getEmail() : "";
+                appointments = appointmentRepository.findAccessibleForPatient(
+                        current.getId(), email, pageable);
+            } else {
+                appointments = Page.empty(pageable);
+            }
+
             apiResponse.setSuccessful(true);
             apiResponse.setMessage("Appointments fetched successfully.");
-            apiResponse.setData("appointments", appointments);
+            PageResponses.putPageMapped(apiResponse, "appointments", appointments, hospitalMapper::toAppointmentResponse);
             return apiResponse;
         } catch (Exception e) {
             apiResponse.setMessage(e.getMessage());
@@ -37,64 +69,113 @@ public class AppointmentService {
     public ApiResponse getAppointmentById(Long id) {
         ApiResponse apiResponse = new ApiResponse(false);
         try {
-            Appointment appointment = appointmentRepository.findById(id).orElse(null);
+            User current = SecurityUtils.currentUser();
+            Appointment appointment = appointmentRepository.findDetailedById(id).orElse(null);
             if (appointment == null) {
                 apiResponse.setMessage("Appointment not found.");
                 return apiResponse;
             }
+            if (!SecurityUtils.canAccessAppointment(current, appointment)) {
+                apiResponse.setMessage("Access denied for this appointment.");
+                return apiResponse;
+            }
             apiResponse.setSuccessful(true);
             apiResponse.setMessage("Appointment fetched successfully.");
-            apiResponse.setData("appointment", appointment);
+            apiResponse.setData("appointment", hospitalMapper.toAppointmentResponse(appointment));
             return apiResponse;
         } catch (Exception e) {
             apiResponse.setMessage(e.getMessage());
             return apiResponse;
         }
+    }
+
+    public ApiResponse createAppointment(AppointmentRequestDto dto) {
+        return createAppointment(toAppointmentEntity(dto));
     }
 
     public ApiResponse createAppointment(Appointment appointment) {
         ApiResponse apiResponse = new ApiResponse(false);
         try {
-            if (appointment.getRequestedBy() != null ) {
+            User current = SecurityUtils.currentUser();
+            // Authenticated patient cannot create RDV under another user id
+            if (SecurityUtils.isPatient(current)) {
+                appointment.setRequestedBy(current);
+            } else if (appointment.getRequestedBy() != null && appointment.getRequestedBy().getId() != null) {
                 User user = userRepository.findById(appointment.getRequestedBy().getId()).orElse(null);
-
                 if (user == null || user.getRole() == null) {
                     apiResponse.setMessage("User must have a valid role and must exist.");
                     return apiResponse;
                 }
+                appointment.setRequestedBy(user);
             }
             if (appointment.getDoctor() != null && appointment.getDoctor().getId() == null) {
                 appointment.setDoctor(null);
+            } else if (appointment.getDoctor() != null && appointment.getDoctor().getId() != null) {
+                userRepository.findById(appointment.getDoctor().getId())
+                        .ifPresent(appointment::setDoctor);
+            }
+            // Doctors cannot assign appointments to other doctors via public abuse
+            if (SecurityUtils.isDoctor(current)
+                    && !SecurityUtils.canViewAllAppointments(current)
+                    && appointment.getDoctor() != null
+                    && appointment.getDoctor().getId() != null
+                    && !appointment.getDoctor().getId().equals(current.getId())) {
+                apiResponse.setMessage("Access denied: cannot assign appointment to another doctor.");
+                return apiResponse;
             }
             appointmentRepository.save(appointment);
             apiResponse.setSuccessful(true);
             apiResponse.setMessage("Appointment created successfully.");
-            apiResponse.setData("appointment", appointment);
+            apiResponse.setData("appointment", hospitalMapper.toAppointmentResponse(appointment));
             return apiResponse;
         } catch (Exception e) {
             apiResponse.setMessage(e.getMessage());
             return apiResponse;
         }
+    }
+
+    public ApiResponse updateAppointment(AppointmentRequestDto dto) {
+        return updateAppointment(toAppointmentEntity(dto));
     }
 
     public ApiResponse updateAppointment(Appointment appointment) {
         ApiResponse apiResponse = new ApiResponse(false);
         try {
-            if (appointment.getRequestedBy() != null && appointment.getRequestedBy().getId() != null) {
+            User current = SecurityUtils.currentUser();
+            if (appointment.getId() == 0) {
+                apiResponse.setMessage("Appointment id is required.");
+                return apiResponse;
+            }
+            Appointment existing = appointmentRepository.findDetailedById(appointment.getId()).orElse(null);
+            if (existing == null) {
+                apiResponse.setMessage("Appointment not found.");
+                return apiResponse;
+            }
+            if (!SecurityUtils.canAccessAppointment(current, existing)) {
+                apiResponse.setMessage("Access denied for this appointment.");
+                return apiResponse;
+            }
+            // Patient may only update own soft fields — keep ownership
+            if (SecurityUtils.isPatient(current)) {
+                appointment.setRequestedBy(existing.getRequestedBy());
+            } else if (appointment.getRequestedBy() != null && appointment.getRequestedBy().getId() != null) {
                 User user = userRepository.findById(appointment.getRequestedBy().getId()).orElse(null);
-
                 if (user == null || user.getRole() == null) {
                     apiResponse.setMessage("User must have a valid role and must exist.");
                     return apiResponse;
                 }
+                appointment.setRequestedBy(user);
             }
             if (appointment.getDoctor() != null && appointment.getDoctor().getId() == null) {
                 appointment.setDoctor(null);
+            } else if (appointment.getDoctor() != null && appointment.getDoctor().getId() != null) {
+                userRepository.findById(appointment.getDoctor().getId())
+                        .ifPresent(appointment::setDoctor);
             }
             appointmentRepository.save(appointment);
             apiResponse.setSuccessful(true);
             apiResponse.setMessage("Appointment updated successfully.");
-            apiResponse.setData("appointment", appointment);
+            apiResponse.setData("appointment", hospitalMapper.toAppointmentResponse(appointment));
             return apiResponse;
         } catch (Exception e) {
             apiResponse.setMessage(e.getMessage());
@@ -102,12 +183,39 @@ public class AppointmentService {
         }
     }
 
+    private Appointment toAppointmentEntity(AppointmentRequestDto dto) {
+        Appointment a = hospitalMapper.toAppointmentEntity(dto);
+        Long requestedById = dto.resolveRequestedById();
+        Long doctorId = dto.resolveDoctorId();
+        if (requestedById != null) {
+            User u = new User();
+            u.setId(requestedById);
+            a.setRequestedBy(u);
+        }
+        if (doctorId != null) {
+            User d = new User();
+            d.setId(doctorId);
+            a.setDoctor(d);
+        }
+        return a;
+    }
+
     public ApiResponse deleteAppointment(Long id) {
         ApiResponse apiResponse = new ApiResponse(false);
         try {
-            Appointment appointment = appointmentRepository.findById(id).orElse(null);
+            User current = SecurityUtils.currentUser();
+            Appointment appointment = appointmentRepository.findDetailedById(id).orElse(null);
             if (appointment == null) {
                 apiResponse.setMessage("Appointment not found.");
+                return apiResponse;
+            }
+            if (!SecurityUtils.canAccessAppointment(current, appointment)) {
+                apiResponse.setMessage("Access denied for this appointment.");
+                return apiResponse;
+            }
+            // Only staff can delete; patients cannot wipe schedule
+            if (SecurityUtils.isPatient(current)) {
+                apiResponse.setMessage("Access denied: patients cannot delete appointments.");
                 return apiResponse;
             }
             appointmentRepository.deleteById(id);
@@ -123,10 +231,25 @@ public class AppointmentService {
     public ApiResponse getAppointmentsByUserId(Long userId) {
         ApiResponse apiResponse = new ApiResponse(false);
         try {
+            User current = SecurityUtils.currentUser();
+            if (current == null) {
+                apiResponse.setMessage("Unauthorized.");
+                return apiResponse;
+            }
+            // Patients: only self. Staff with full schedule access: any. Others: deny.
+            if (SecurityUtils.isPatient(current)) {
+                if (!userId.equals(current.getId())) {
+                    apiResponse.setMessage("Access denied for this user id.");
+                    return apiResponse;
+                }
+            } else if (!SecurityUtils.canViewAllAppointments(current) && !SecurityUtils.isAdmin(current)) {
+                apiResponse.setMessage("Access denied for this user id.");
+                return apiResponse;
+            }
             List<Appointment> appointments = appointmentRepository.findByRequestedById(userId);
             apiResponse.setSuccessful(true);
             apiResponse.setMessage("Appointments fetched successfully.");
-            apiResponse.setData("appointments", appointments);
+            apiResponse.setData("appointments", hospitalMapper.toAppointmentResponseList(appointments));
             return apiResponse;
         } catch (Exception e) {
             apiResponse.setMessage(e.getMessage());
@@ -137,10 +260,16 @@ public class AppointmentService {
     public ApiResponse getAppointmentsByDoctorId(Long doctorId) {
         ApiResponse apiResponse = new ApiResponse(false);
         try {
+            User current = SecurityUtils.currentUser();
+            if (!SecurityUtils.canQueryAsDoctorId(current, doctorId)) {
+                apiResponse.setMessage("Access denied for this doctor id.");
+                return apiResponse;
+            }
             List<Appointment> appointments = appointmentRepository.findByDoctorId(doctorId);
+            // Patients should never list by doctor id full schedule — already blocked above
             apiResponse.setSuccessful(true);
             apiResponse.setMessage("Appointments fetched successfully.");
-            apiResponse.setData("appointments", appointments);
+            apiResponse.setData("appointments", hospitalMapper.toAppointmentResponseList(appointments));
             return apiResponse;
         } catch (Exception e) {
             apiResponse.setMessage(e.getMessage());
@@ -151,10 +280,19 @@ public class AppointmentService {
     public ApiResponse getAppointmentsByName(String name) {
         ApiResponse apiResponse = new ApiResponse(false);
         try {
-            List<Appointment> appointments = appointmentRepository.findByNameContaining(name);
+            User current = SecurityUtils.currentUser();
+            if (current == null) {
+                apiResponse.setMessage("Unauthorized.");
+                return apiResponse;
+            }
+            List<Appointment> appointments = appointmentRepository.findByNameContaining(name == null ? "" : name);
+            // Filter to what the caller may see (IDOR)
+            appointments = appointments.stream()
+                    .filter(a -> SecurityUtils.canAccessAppointment(current, a))
+                    .collect(Collectors.toList());
             apiResponse.setSuccessful(true);
             apiResponse.setMessage("Appointments fetched successfully.");
-            apiResponse.setData("appointments", appointments);
+            apiResponse.setData("appointments", hospitalMapper.toAppointmentResponseList(appointments));
             return apiResponse;
         } catch (Exception e) {
             apiResponse.setMessage(e.getMessage());

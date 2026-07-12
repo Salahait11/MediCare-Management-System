@@ -1,6 +1,6 @@
 package com.hms.projectSpringBoot.hospital.controller;
 
-import com.hms.projectSpringBoot.hospital.entity.Department;
+import com.hms.projectSpringBoot.hospital.dto.DepartmentRequestDto;
 import com.hms.projectSpringBoot.hospital.service.DepartmentService;
 import com.hms.projectSpringBoot.util.ApiResponse;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -24,12 +24,12 @@ public class DepartmentController {
     }
 
     @PostMapping
-    public ApiResponse createDepartment(@RequestBody Department department) {
+    public ApiResponse createDepartment(@RequestBody DepartmentRequestDto department) {
         return departmentService.createDepartment(department);
     }
 
     @PutMapping("/{id}")
-    public ApiResponse updateDepartment(@PathVariable int id, @RequestBody Department updatedDepartment) {
+    public ApiResponse updateDepartment(@PathVariable int id, @RequestBody DepartmentRequestDto updatedDepartment) {
         return departmentService.updateDepartment(id, updatedDepartment);
     }
 

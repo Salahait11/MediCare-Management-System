@@ -1,14 +1,88 @@
 package com.hms.projectSpringBoot.hospital.repository;
 
 import com.hms.projectSpringBoot.hospital.entity.Appointment;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface AppointmentRepository extends JpaRepository<Appointment, Long> {
+
+    @EntityGraph(attributePaths = {"doctor", "requestedBy"})
+    @Query("SELECT a FROM Appointment a WHERE a.id = :id")
+    Optional<Appointment> findDetailedById(@Param("id") Long id);
+
+    @EntityGraph(attributePaths = {"doctor", "requestedBy"})
+    @Override
+    Page<Appointment> findAll(Pageable pageable);
+
+    @EntityGraph(attributePaths = {"doctor", "requestedBy"})
     List<Appointment> findByRequestedById(Long userId);
+
+    @EntityGraph(attributePaths = {"doctor", "requestedBy"})
     List<Appointment> findByDoctorId(Long doctorId);
+
+    @EntityGraph(attributePaths = {"doctor", "requestedBy"})
     List<Appointment> findByNameContaining(String name);
+
+    List<Appointment> findByEmailIgnoreCase(String email);
+
+    @EntityGraph(attributePaths = {"doctor", "requestedBy"})
+    Page<Appointment> findByDoctorId(Long doctorId, Pageable pageable);
+
+    @EntityGraph(attributePaths = {"doctor", "requestedBy"})
+    Page<Appointment> findByRequestedById(Long userId, Pageable pageable);
+
+    @EntityGraph(attributePaths = {"doctor", "requestedBy"})
+    @Query("""
+            SELECT a FROM Appointment a
+            WHERE a.requestedBy.id = :userId
+               OR LOWER(a.email) = LOWER(:email)
+            """)
+    Page<Appointment> findAccessibleForPatient(
+            @Param("userId") Long userId,
+            @Param("email") String email,
+            Pageable pageable);
+
+    long countByDoctorId(Long doctorId);
+
+    long countByRequestedById(Long userId);
+
+    @Query(value = """
+            SELECT DATE_FORMAT(a.date, '%Y-%m') AS ym, COUNT(*) AS cnt
+            FROM appointments a
+            WHERE a.date >= :fromDate
+            GROUP BY ym
+            ORDER BY ym
+            """, nativeQuery = true)
+    List<Object[]> countByMonthSince(@Param("fromDate") java.time.LocalDate fromDate);
+
+    @Query(value = """
+            SELECT DATE_FORMAT(a.date, '%Y-%m') AS ym, COUNT(*) AS cnt
+            FROM appointments a
+            WHERE a.doctor_id = :doctorId AND a.date >= :fromDate
+            GROUP BY ym
+            ORDER BY ym
+            """, nativeQuery = true)
+    List<Object[]> countByDoctorAndMonthSince(
+            @Param("doctorId") Long doctorId,
+            @Param("fromDate") java.time.LocalDate fromDate);
+
+    @Query(value = """
+            SELECT DATE_FORMAT(a.date, '%Y-%m') AS ym, COUNT(*) AS cnt
+            FROM appointments a
+            WHERE a.user_id = :userId AND a.date >= :fromDate
+            GROUP BY ym
+            ORDER BY ym
+            """, nativeQuery = true)
+    List<Object[]> countByPatientAndMonthSince(
+            @Param("userId") Long userId,
+            @Param("fromDate") java.time.LocalDate fromDate);
 }

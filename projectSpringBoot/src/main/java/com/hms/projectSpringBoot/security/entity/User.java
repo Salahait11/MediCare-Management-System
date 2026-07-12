@@ -16,12 +16,20 @@ import java.util.Collection;
 import java.util.Date;
 import java.util.List;
 
+/**
+ * Core auth + demography. Role-specific sparse fields live in
+ * {@link DoctorProfile}, {@link NurseProfile}, {@link PatientProfile}.
+ */
 @Entity
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@Table(name = "users")
+@Table(name = "users", indexes = {
+        @Index(name = "idx_users_role", columnList = "role"),
+        @Index(name = "idx_users_department", columnList = "department_id"),
+        @Index(name = "idx_users_role_department", columnList = "role,department_id")
+})
 public class User implements UserDetails {
 
     @Id
@@ -39,14 +47,6 @@ public class User implements UserDetails {
     @Column(length = 30)
     private String cell;
 
-    /** Moroccan national ID (CIN), e.g. AB123456 */
-    @Column(length = 20)
-    private String cin;
-
-    /** Optional AMO / CNSS coverage number */
-    @Column(length = 40)
-    private String amoNumber;
-
     /** Preferred UI language: fr | en */
     @Column(length = 5)
     private String preferredLanguage = "fr";
@@ -57,21 +57,23 @@ public class User implements UserDetails {
     private String address;
     private String image;
 
-    private String doctorDegree;
-    private String doctorSpeciality;
-    private String doctorLicense;
-
-    private String nurseDegree;
-    private String nurseSpeciality;
-    private String nurseLicense;
-
-    @ManyToOne(fetch = FetchType.EAGER)
+    /** LAZY — load via {@code UserRepository} entity graphs when mapping DTOs. */
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "department_id")
     private Department department;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "role", nullable = false)
     private Role role;
+
+    @OneToOne(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    private DoctorProfile doctorProfile;
+
+    @OneToOne(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    private NurseProfile nurseProfile;
+
+    @OneToOne(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    private PatientProfile patientProfile;
 
     @JsonIgnore
     @Override

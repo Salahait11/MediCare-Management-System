@@ -34,6 +34,10 @@ export class AppComponent implements OnInit, OnDestroy {
     if (typeof document !== 'undefined') {
       document.title = CLINIC.name;
     }
+    // Restore SPA session from HttpOnly cookie (no JWT in localStorage)
+    if (this.authService.isLoggedIn()) {
+      this.authService.restoreSession().subscribe();
+    }
     this.updatePublicChrome(this.router.url);
     this.sub = this.router.events
       .pipe(filter((e): e is NavigationEnd => e instanceof NavigationEnd))

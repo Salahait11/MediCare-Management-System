@@ -19,8 +19,11 @@ export class ReportService {
 
   constructor(private http: HttpClient) { }
 
-  getReports(): Observable<ApiResponse> {
-    return this.http.get<ApiResponse>(this.baseUrl);
+  getReports(page = 0, size = 20): Observable<ApiResponse> {
+    return this.http.get<ApiResponse>(this.baseUrl, {
+      withCredentials: true,
+      params: { page: String(page), size: String(size) },
+    });
   }
 
 

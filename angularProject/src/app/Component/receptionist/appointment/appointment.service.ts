@@ -1,47 +1,82 @@
-import {HttpClient} from '@angular/common/http';
-import {Injectable} from '@angular/core';
-import {Observable} from 'rxjs';
-import {AppointmentModel} from './appointment.model';
-import {ApiResponse} from "../../../util/api.response.model";
-import {environment} from '../../../../environments/environment';
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Injectable } from '@angular/core';
+import { Observable } from 'rxjs';
+import { AppointmentModel } from './appointment.model';
+import { ApiResponse } from '../../../util/api.response.model';
+import { environment } from '../../../../environments/environment';
+
+export interface PageQuery {
+  page?: number;
+  size?: number;
+}
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class AppointmentService {
   private apiUrl = `${environment.apiBaseUrl}/api/appointments`;
+  private readonly creds = { withCredentials: true as const };
 
   constructor(private httpClient: HttpClient) {}
 
-  createAppointment(appointment: AppointmentModel): Observable<ApiResponse> {
-    return this.httpClient.post<ApiResponse>(`${this.apiUrl}/save`, appointment);
+  private pageParams(q?: PageQuery): HttpParams {
+    let p = new HttpParams();
+    p = p.set('page', String(q?.page ?? 0));
+    p = p.set('size', String(q?.size ?? 20));
+    return p;
   }
 
-  getAllAppointments(): Observable<ApiResponse> {
-    return this.httpClient.get<ApiResponse>(`${this.apiUrl}/`);
+  createAppointment(appointment: AppointmentModel): Observable<ApiResponse> {
+    return this.httpClient.post<ApiResponse>(
+      `${this.apiUrl}/save`,
+      appointment,
+      this.creds
+    );
+  }
+
+  getAllAppointments(q?: PageQuery): Observable<ApiResponse> {
+    return this.httpClient.get<ApiResponse>(`${this.apiUrl}/`, {
+      ...this.creds,
+      params: this.pageParams(q),
+    });
   }
 
   getAppointmentById(id: number): Observable<ApiResponse> {
-    return this.httpClient.get<ApiResponse>(`${this.apiUrl}/${id}`);
+    return this.httpClient.get<ApiResponse>(`${this.apiUrl}/${id}`, this.creds);
   }
 
   updateAppointment(appointment: AppointmentModel): Observable<ApiResponse> {
-    return this.httpClient.put<ApiResponse>(`${this.apiUrl}/update`, appointment);
+    return this.httpClient.put<ApiResponse>(
+      `${this.apiUrl}/update`,
+      appointment,
+      this.creds
+    );
   }
 
   deleteAppointment(id: number): Observable<ApiResponse> {
-    return this.httpClient.delete<ApiResponse>(`${this.apiUrl}/${id}`);
+    return this.httpClient.delete<ApiResponse>(
+      `${this.apiUrl}/${id}`,
+      this.creds
+    );
   }
 
   getAppointmentsByUserId(userId: number): Observable<ApiResponse> {
-    return this.httpClient.get<ApiResponse>(`${this.apiUrl}/getAppointmentsByUserId`, {
-      params: { userId: userId }
-    });
+    return this.httpClient.get<ApiResponse>(
+      `${this.apiUrl}/getAppointmentsByUserId`,
+      {
+        ...this.creds,
+        params: { userId: userId },
+      }
+    );
   }
 
   getAppointmentsByDoctorId(doctorId: number): Observable<ApiResponse> {
-    return this.httpClient.get<ApiResponse>(`${this.apiUrl}/getAppointmentsByDoctorId`, {
-      params: { doctorId: doctorId }
-    });
+    return this.httpClient.get<ApiResponse>(
+      `${this.apiUrl}/getAppointmentsByDoctorId`,
+      {
+        ...this.creds,
+        params: { doctorId: doctorId },
+      }
+    );
   }
 }

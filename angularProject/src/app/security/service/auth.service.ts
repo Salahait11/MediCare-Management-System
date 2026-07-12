@@ -1,76 +1,88 @@
-import {Injectable} from '@angular/core';
-import {BehaviorSubject, map, Observable, of, catchError, finalize, shareReplay} from 'rxjs';
-import {HttpClient, HttpParams} from '@angular/common/http';
-import {Role, UserModel} from "../../user/user.model";
-import {ApiResponse} from "../../util/api.response.model";
-import {StorageUtil} from "../../util/storage.util";
-import {environment} from "../../../environments/environment";
+import { Injectable } from '@angular/core';
+import {
+  BehaviorSubject,
+  map,
+  Observable,
+  of,
+  catchError,
+  finalize,
+  shareReplay,
+} from 'rxjs';
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Role, UserModel } from '../../user/user.model';
+import { ApiResponse } from '../../util/api.response.model';
+import { StorageUtil } from '../../util/storage.util';
+import { environment } from '../../../environments/environment';
 
+/**
+ * Cookie-based session (HttpOnly JWT on backend).
+ * Tokens are NOT stored in localStorage (XSS mitigation).
+ * Only non-sensitive sessionUser profile is kept client-side for UI.
+ */
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class AuthService {
-
   private baseUrl: string = `${environment.apiBaseUrl}/api/auth`;
 
-  private currentUserSubject = new BehaviorSubject<UserModel | null>(this.getStoredUser());
+  private currentUserSubject = new BehaviorSubject<UserModel | null>(
+    this.getStoredUser()
+  );
   public currentUser$ = this.currentUserSubject.asObservable();
 
-  private isAuthenticatedSubject = new BehaviorSubject<boolean>(this.isLoggedIn());
+  private isAuthenticatedSubject = new BehaviorSubject<boolean>(
+    this.isLoggedIn()
+  );
   public isAuthenticated$ = this.isAuthenticatedSubject.asObservable();
 
   /** Prevents parallel refresh storms from the interceptor. */
   private refreshInFlight: Observable<boolean> | null = null;
 
-  constructor(
-    private httpClient: HttpClient
-  ) {
-  }
+  /** All auth API calls send cookies (HttpOnly JWT). */
+  private readonly creds = { withCredentials: true as const };
+
+  constructor(private httpClient: HttpClient) {}
 
   login(email: string, password: string): Observable<boolean> {
     let params = new HttpParams();
     params = params.append('email', email);
     params = params.append('password', password);
 
-    return this.httpClient.post<ApiResponse>(this.baseUrl + '/login', {}, {params}).pipe(
-      map(response => {
-        if (response.successful) {
-          this.persistSession(response.data);
-          return true;
-        }
-        this.clearSession();
-        return false;
-      })
-    );
+    return this.httpClient
+      .post<ApiResponse>(this.baseUrl + '/login', {}, { params, ...this.creds })
+      .pipe(
+        map((response) => {
+          if (response.successful) {
+            this.persistSession(response.data);
+            return true;
+          }
+          this.clearSessionLocal();
+          return false;
+        })
+      );
   }
 
   /**
-   * Exchange refresh token for a new access token pair.
-   * Used by AuthInterceptor on 401 responses.
+   * Refresh access cookie using HttpOnly refresh cookie (no token in JS).
    */
   refreshAccessToken(): Observable<boolean> {
     if (this.refreshInFlight) {
       return this.refreshInFlight;
     }
 
-    const refreshToken = StorageUtil.getFromLocalStorage('refreshToken');
-    if (!refreshToken) {
-      return of(false);
-    }
-
     this.refreshInFlight = this.httpClient
-      .post<ApiResponse>(this.baseUrl + '/refresh', {refreshToken})
+      .post<ApiResponse>(this.baseUrl + '/refresh', {}, this.creds)
       .pipe(
-        map(response => {
+        map((response) => {
           if (response.successful && response.data) {
             this.persistSession(response.data);
             return true;
           }
-          this.clearSession();
+          this.clearSessionLocal();
           return false;
         }),
         catchError(() => {
-          this.clearSession();
+          this.clearSessionLocal();
           return of(false);
         }),
         finalize(() => {
@@ -82,42 +94,56 @@ export class AuthService {
     return this.refreshInFlight;
   }
 
-  private persistSession(data: any): void {
-    const accessToken = data.jwt || data.accessToken;
-    if (accessToken) {
-      StorageUtil.saveToLocalStorage('jwt', accessToken);
-    }
-    if (data.refreshToken) {
-      StorageUtil.saveToLocalStorage('refreshToken', data.refreshToken);
-    }
-    if (data.user) {
-      StorageUtil.saveToLocalStorage('sessionUser', data.user);
-      this.currentUserSubject.next(data.user);
-    }
-    this.isAuthenticatedSubject.next(!!accessToken);
+  /** Restore session from HttpOnly cookie after page reload. */
+  restoreSession(): Observable<boolean> {
+    return this.httpClient.get<ApiResponse>(this.baseUrl + '/me', this.creds).pipe(
+      map((response) => {
+        if (response.successful && response.data && (response.data as any).user) {
+          this.persistSession(response.data);
+          return true;
+        }
+        this.clearSessionLocal();
+        return false;
+      }),
+      catchError(() => {
+        this.clearSessionLocal();
+        return of(false);
+      })
+    );
   }
 
-  private clearSession(): void {
+  private persistSession(data: any): void {
+    // Tokens stay in HttpOnly cookies — never write jwt/refreshToken to localStorage
+    if (data?.user) {
+      StorageUtil.saveToLocalStorage('sessionUser', data.user);
+      StorageUtil.saveToLocalStorage('sessionActive', true);
+      this.currentUserSubject.next(data.user);
+      this.isAuthenticatedSubject.next(true);
+    } else if (this.getStoredUser()) {
+      StorageUtil.saveToLocalStorage('sessionActive', true);
+      this.isAuthenticatedSubject.next(true);
+    }
+  }
+
+  private clearSessionLocal(): void {
     StorageUtil.removeFromLocalStorage('jwt');
     StorageUtil.removeFromLocalStorage('refreshToken');
     StorageUtil.removeFromLocalStorage('sessionUser');
+    StorageUtil.removeFromLocalStorage('sessionActive');
     this.isAuthenticatedSubject.next(false);
     this.currentUserSubject.next(null);
   }
 
   getRole(): Observable<Role | null> {
-    return this.currentUser$.pipe(
-      map(user => this.normalizeRole(user?.role))
-    );
+    return this.currentUser$.pipe(map((user) => this.normalizeRole(user?.role)));
   }
 
-  /** Normalize API / storage variants: "ADMIN", "admin", "ROLE_ADMIN" → Role.ADMIN */
   normalizeRole(role: Role | string | null | undefined): Role | null {
     if (role == null || role === '') {
       return null;
     }
     const raw = String(role).toUpperCase().replace(/^ROLE_/, '').trim();
-    const match = (Object.values(Role) as string[]).find(r => r === raw);
+    const match = (Object.values(Role) as string[]).find((r) => r === raw);
     return (match as Role) || null;
   }
 
@@ -130,7 +156,11 @@ export class AuthService {
   }
 
   isLoggedIn(): boolean {
-    return StorageUtil.getFromLocalStorage('jwt') !== null;
+    // Cookie is source of truth; sessionUser is UI cache
+    return (
+      StorageUtil.getFromLocalStorage('sessionActive') === true ||
+      StorageUtil.getFromLocalStorage('sessionUser') != null
+    );
   }
 
   hasAnyRole(roles: string[]): boolean {
@@ -138,21 +168,26 @@ export class AuthService {
     if (!normalized) {
       return false;
     }
-    return roles.map(r => r.toUpperCase().replace(/^ROLE_/, '')).includes(normalized);
+    return roles
+      .map((r) => r.toUpperCase().replace(/^ROLE_/, ''))
+      .includes(normalized);
   }
 
   logout(): void {
-    this.clearSession();
+    this.httpClient
+      .post<ApiResponse>(this.baseUrl + '/logout', {}, this.creds)
+      .pipe(catchError(() => of(null)))
+      .subscribe(() => this.clearSessionLocal());
+    this.clearSessionLocal();
   }
 
-  /** Refresh the in-memory session user (e.g. after profile edit). */
   updateSessionUser(user: UserModel): void {
     StorageUtil.saveToLocalStorage('sessionUser', user);
     this.currentUserSubject.next(user);
   }
 
+  /** @deprecated Tokens are in HttpOnly cookies — returns null. */
   getAuthToken(): string | null {
-    return StorageUtil.getFromLocalStorage('jwt');
+    return null;
   }
-
 }

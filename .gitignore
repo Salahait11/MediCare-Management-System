@@ -1,0 +1,36 @@
+# Secrets & local env
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Let's Encrypt / TLS material (never commit private keys)
+docker/certbot/conf/live/
+docker/certbot/conf/archive/
+docker/certbot/conf/renewal/
+docker/certbot/conf/accounts/
+
+# IDE / OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Build
+**/target/
+**/node_modules/
+**/dist/
+angularProject/.angular/
+
+# Logs
+*.log
+**/logs/
+
+# Uploaded images (runtime)
+projectSpringBoot/src/main/resources/static/images/
+
+# Database dumps (may contain patient data — never commit)
+backups/
+*.sql.gz
+!docker/backup/**

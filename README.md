@@ -288,6 +288,78 @@ Toujours depuis la **racine** (dossier contenant `docker-compose.yml`).
 | Logs frontend | `docker compose logs -f frontend` |
 | Logs MySQL | `docker compose logs -f mysql` |
 | Redémarrer le backend | `docker compose restart backend` |
+| **Tests backend (JUnit)** | `cd projectSpringBoot` puis `mvn test` |
+| Build frontend | `cd angularProject` puis `npm ci` / `npm run build` |
+
+### CI (GitHub Actions)
+
+Pipeline **obligatoire** : [`.github/workflows/ci.yml`](.github/workflows/ci.yml)
+
+| Job | Contenu |
+|-----|---------|
+| Backend | `mvn test` (sans `-DskipTests`) puis package |
+| Frontend | check headers Nginx + `npm ci` + build production |
+| Gate | les deux jobs doivent passer |
+
+Headers sécurité Nginx (CSP, XFO, HSTS…) : [`angularProject/nginx.conf`](angularProject/nginx.conf) — détail [`docs/COMPTE-RENDU-FIX-NGINX-SECURITY-HEADERS.md`](docs/COMPTE-RENDU-FIX-NGINX-SECURITY-HEADERS.md).
+
+### Rate-limit login (Redis multi-nœuds)
+
+```powershell
+# Dev mono-JVM : RATE_LIMIT_BACKEND=memory (défaut)
+# Multi-nœuds / prod :
+docker compose --profile redis up -d
+# .env : RATE_LIMIT_BACKEND=redis
+```
+
+Prod compose active Redis automatiquement. Détail : [`docs/COMPTE-RENDU-FIX-RATE-LIMIT-REDIS.md`](docs/COMPTE-RENDU-FIX-RATE-LIMIT-REDIS.md)
+
+### Monitoring (Prometheus / Grafana)
+
+```powershell
+docker compose --profile monitoring up -d
+# Grafana  http://localhost:3000  (admin / atlas-admin-change-me)
+# Prometheus http://localhost:9090
+# Métriques: http://localhost:8080/actuator/prometheus
+```
+
+Détail : [`docs/COMPTE-RENDU-FIX-MONITORING-PROMETHEUS.md`](docs/COMPTE-RENDU-FIX-MONITORING-PROMETHEUS.md)
+
+### Backups MySQL
+
+```powershell
+# Activer le service de backup (profil)
+docker compose --profile backup up -d --build db-backup
+
+# Dump immédiat
+.\scripts\backup-now.ps1
+# Fichiers → .\backups\*.sql.gz
+```
+
+Détail / restore / offsite : [`docs/COMPTE-RENDU-FIX-BACKUP-MYSQL.md`](docs/COMPTE-RENDU-FIX-BACKUP-MYSQL.md)
+
+### Production HTTPS (Let’s Encrypt)
+
+```powershell
+# 1. .env : DOMAIN, CERTBOT_EMAIL, JWT_SECRET, MYSQL_*, CORS_ALLOWED_ORIGINS=https://DOMAIN
+# 2. Première émission certificat (serveur public, DNS pointé)
+#    Git Bash / WSL :
+bash scripts/init-letsencrypt.sh
+
+# 3. Démarrage quotidien
+docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+```
+
+Détail : [`docs/COMPTE-RENDU-FIX-SSL-LETSENCRYPT.md`](docs/COMPTE-RENDU-FIX-SSL-LETSENCRYPT.md)  
+Test local self-signed : `DOMAIN=localhost bash scripts/generate-self-signed-ssl.sh`
+
+Le Dockerfile backend exécute les tests **par défaut**. Skip local uniquement si besoin de vitesse :
+
+```powershell
+docker compose build --build-arg SKIP_TESTS=true backend
+```
+
+Détail : [`docs/COMPTE-RENDU-FIX-TESTS-CI.md`](docs/COMPTE-RENDU-FIX-TESTS-CI.md)
 
 ### Récap ultra-simple
 
@@ -553,6 +625,8 @@ L’UI dev (`ng serve`) appelle l’API sur `http://localhost:8080` (`environmen
 | [`docs/PFE-ANALYSE-ET-ROADMAP.md`](docs/PFE-ANALYSE-ET-ROADMAP.md) | Analyse complète, adaptation Maroc, design 2026, backlog P0→P5 |
 | [`docs/SECURITY-P0.md`](docs/SECURITY-P0.md) | Détail des correctifs sécurité P0 |
 | [`docs/MAROC-IDENTITE-P1.md`](docs/MAROC-IDENTITE-P1.md) | Identité Maroc, i18n FR/EN, CIN/AMO, MAD |
+| [`docs/RAPPORT-AUDIT-PFE-PRODUCTION.md`](docs/RAPPORT-AUDIT-PFE-PRODUCTION.md) | Audit production / scores |
+| [`docs/COMPTE-RENDU-FIX-TESTS-CI.md`](docs/COMPTE-RENDU-FIX-TESTS-CI.md) | JUnit 57 + CI obligatoire |
 | [`ScreenShot/Login Information.txt`](ScreenShot/Login%20Information.txt) | Comptes démo |
 
 **Roadmap en cours (résumé) :**
@@ -560,10 +634,11 @@ L’UI dev (`ng serve`) appelle l’API sur `http://localhost:8080` (`environmen
 | Phase | Thème | Statut |
 |-------|--------|--------|
 | **P0** | Sécurité (RBAC, JWT, refresh, rate limit, audit, guards) | **Fait** |
+| **P0** | Tests JUnit + CI GitHub Actions | **Fait** (57 tests) |
 | **P1** | Identité Maroc + FR/EN + CIN/AMO + MAD + seed | **Fait** |
-| P2 | Design / UX 2026 + dashboards | À faire |
+| P2 | Design / UX 2026 + dashboards | En cours / partiel |
 | P3 | Parcours métier bout-en-bout | À faire |
-| P4 | CI/CD GitHub Actions, compose prod | À faire |
+| P4 | CD (push images) + compose prod renforcé | Partiel (`docker-compose.prod.yml`) |
 | P5 | Mémoire, démo jury, polish | À faire |
 
 ---

@@ -1,5 +1,6 @@
 package com.hms.projectSpringBoot.security.service;
 
+import com.hms.projectSpringBoot.security.JwtSecretRules;
 import com.hms.projectSpringBoot.security.entity.User;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
@@ -23,6 +24,7 @@ import java.util.function.Function;
 /**
  * JWT access + refresh tokens signed with a stable secret from configuration.
  * Secret is never regenerated at runtime (required for multi-instance / restarts).
+ * Weak/default secrets are rejected when {@code security.jwt.allow-insecure-defaults=false}.
  */
 @Service
 public class JwtService {
@@ -39,20 +41,26 @@ public class JwtService {
     private final long refreshTokenExpirationMs;
 
     public JwtService(
-            @Value("${security.jwt.secret}") String secret,
+            @Value("${security.jwt.secret:}") String secret,
+            @Value("${security.jwt.allow-insecure-defaults:false}") boolean allowInsecureDefaults,
             @Value("${security.jwt.access-token-expiration-ms:900000}") long accessTokenExpirationMs,
             @Value("${security.jwt.refresh-token-expiration-ms:604800000}") long refreshTokenExpirationMs) {
-        this.signingKey = buildSigningKey(secret);
+        String resolved = JwtSecretRules.resolveOrFail(secret, allowInsecureDefaults);
+        if (JwtSecretRules.isBlank(secret) && allowInsecureDefaults) {
+            log.warn("JWT_SECRET empty — using DEV-ONLY fallback. Set JWT_SECRET for any shared/prod environment.");
+        } else if (JwtSecretRules.isBanned(resolved) && allowInsecureDefaults) {
+            log.error("JWT_SECRET is a known insecure/default value. Rotate immediately for non-local use.");
+        } else if (!JwtSecretRules.isLongEnough(resolved) && allowInsecureDefaults) {
+            log.warn("JWT_SECRET is shorter than 32 characters — weak for production.");
+        }
+        this.signingKey = buildSigningKey(resolved);
         this.accessTokenExpirationMs = accessTokenExpirationMs;
         this.refreshTokenExpirationMs = refreshTokenExpirationMs;
-        log.info("JwtService initialized (access={}ms, refresh={}ms)", accessTokenExpirationMs, refreshTokenExpirationMs);
+        log.info("JwtService initialized (access={}ms, refresh={}ms, insecureDefaultsAllowed={})",
+                accessTokenExpirationMs, refreshTokenExpirationMs, allowInsecureDefaults);
     }
 
     private static SecretKey buildSigningKey(String secret) {
-        if (secret == null || secret.isBlank()) {
-            throw new IllegalStateException(
-                    "security.jwt.secret (or JWT_SECRET) must be set and non-empty");
-        }
         byte[] keyBytes;
         try {
             // Prefer Base64-encoded secrets; fall back to raw UTF-8 material hashed to 256 bits

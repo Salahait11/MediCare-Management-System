@@ -16,8 +16,10 @@ public class ReportController {
     private ReportService reportService;
 
     @GetMapping
-    public ApiResponse getAllReports() {
-        return reportService.getAllReports();
+    public ApiResponse getAllReports(
+            @RequestParam(required = false) Integer page,
+            @RequestParam(required = false) Integer size) {
+        return reportService.getAllReports(page, size);
     }
 
     @GetMapping("/{id}")

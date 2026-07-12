@@ -3,7 +3,6 @@ package com.hms.projectSpringBoot.security;
 import com.hms.projectSpringBoot.security.service.UserService;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -17,20 +16,15 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
-import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
-import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
-
-import java.util.Arrays;
-import java.util.List;
 
 /**
  * Stateless JWT security with role-based access control.
  * Authorities use Spring convention ROLE_* (see User#getAuthorities).
+ * CORS: exact origins from config; localhost patterns only when cors.allow-localhost-patterns=true.
  */
 @Configuration
 @EnableWebSecurity
@@ -41,9 +35,8 @@ public class SecurityConfig {
     private final UserService userService;
     private final JwtFilter jwtFilter;
     private final LoginRateLimitFilter loginRateLimitFilter;
-
-    @Value("${cors.allowed-origins:http://localhost:4200,http://localhost:80,http://localhost,http://127.0.0.1:4200,http://127.0.0.1}")
-    private String allowedOrigins;
+    private final PasswordEncoder passwordEncoder;
+    private final CorsProperties corsProperties;
 
     private static final String ADMIN = "ADMIN";
     private static final String DOCTOR = "DOCTOR";
@@ -78,8 +71,16 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 
                         // ---- Public ----
-                        .requestMatchers(HttpMethod.POST, "/api/auth/login", "/api/auth/refresh").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/auth/login", "/api/auth/refresh", "/api/auth/logout").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/auth/logout-all").authenticated()
+                        .requestMatchers(HttpMethod.GET, "/api/auth/me").authenticated()
                         .requestMatchers(HttpMethod.GET, "/api/health", "/api/health/**").permitAll()
+                        // Observability — scrape on internal network only (not exposed via public Nginx)
+                        .requestMatchers("/actuator/health", "/actuator/health/**").permitAll()
+                        .requestMatchers("/actuator/info").permitAll()
+                        .requestMatchers("/actuator/prometheus").permitAll()
+                        .requestMatchers("/actuator/**").hasRole(ADMIN)
+                        // Public self-registration only — role forced to PATIENT in UserService
                         .requestMatchers(HttpMethod.POST, "/api/user/saveUser").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/departments", "/api/departments/", "/api/departments/**", "/api/user/findUsersByRole").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/appointments/save").permitAll()
@@ -92,6 +93,8 @@ public class SecurityConfig {
                         // ---- Users ----
                         .requestMatchers(HttpMethod.GET, "/api/user/findAllUsers")
                             .hasAnyRole(ADMIN, RECEPTIONIST, DOCTOR, PHARMACIST, LAB)
+                        // Staff/any-role creation: ADMIN only (not public)
+                        .requestMatchers(HttpMethod.POST, "/api/user/createByAdmin").hasRole(ADMIN)
                         .requestMatchers(HttpMethod.DELETE, "/api/user/**").hasRole(ADMIN)
                         .requestMatchers("/api/user/**").authenticated()
 
@@ -110,6 +113,13 @@ public class SecurityConfig {
                         // ---- Bills ----
                         .requestMatchers("/api/bills/**")
                             .hasAnyRole(ADMIN, PHARMACIST, DOCTOR, PATIENT, RECEPTIONIST)
+
+                        // ---- Fiscal module (Maroc) ----
+                        .requestMatchers(HttpMethod.GET, "/api/fiscal/profile", "/api/fiscal/checklist")
+                            .hasAnyRole(ADMIN, PHARMACIST, RECEPTIONIST, DOCTOR)
+                        .requestMatchers(HttpMethod.PUT, "/api/fiscal/profile").hasRole(ADMIN)
+                        .requestMatchers("/api/fiscal/**")
+                            .hasAnyRole(ADMIN, PHARMACIST, RECEPTIONIST)
 
                         // ---- Medicines ----
                         .requestMatchers(HttpMethod.GET, "/api/medicines", "/api/medicines/", "/api/medicines/**")
@@ -137,7 +147,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/**").authenticated()
                         .anyRequest().authenticated())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .authenticationProvider(authenticationProvider())
+                .authenticationProvider(authenticationProvider(passwordEncoder))
                 .addFilterBefore(loginRateLimitFilter, UsernamePasswordAuthenticationFilter.class)
                 .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
                 .build();
@@ -145,40 +155,13 @@ public class SecurityConfig {
 
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
-        CorsConfiguration config = new CorsConfiguration();
-        List<String> origins = Arrays.stream(allowedOrigins.split(","))
-                .map(String::trim)
-                .filter(s -> !s.isEmpty())
-                .toList();
-        // Explicit origins only — never "*" with allowCredentials(true)
-        // (controllers used to declare @CrossOrigin(origins="*") which crashed JWT responses)
-        config.setAllowedOrigins(origins);
-        // Patterns cover docker / LAN hostnames without using "*"
-        config.setAllowedOriginPatterns(List.of(
-                "http://localhost:*",
-                "http://127.0.0.1:*",
-                "http://[::1]:*"
-        ));
-        config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"));
-        config.setAllowedHeaders(List.of("*"));
-        config.setExposedHeaders(List.of("Authorization"));
-        config.setAllowCredentials(true);
-        config.setMaxAge(3600L);
-
-        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
-        source.registerCorsConfiguration("/**", config);
-        return source;
+        return CorsConfigFactory.build(corsProperties);
     }
 
     @Bean
-    public PasswordEncoder passwordEncoder() {
-        return new BCryptPasswordEncoder(12);
-    }
-
-    @Bean
-    public AuthenticationProvider authenticationProvider() {
+    public AuthenticationProvider authenticationProvider(PasswordEncoder passwordEncoder) {
         DaoAuthenticationProvider authProvider = new DaoAuthenticationProvider();
-        authProvider.setPasswordEncoder(passwordEncoder());
+        authProvider.setPasswordEncoder(passwordEncoder);
         authProvider.setUserDetailsService(userService);
         authProvider.setHideUserNotFoundExceptions(false);
         return authProvider;

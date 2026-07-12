@@ -32,6 +32,7 @@ public class Manufacturer {
 
     @JsonIgnore
     @OneToMany(mappedBy = "manufacturer", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @org.hibernate.annotations.BatchSize(size = 25)
     private List<Medicine> medicines;
 
 }

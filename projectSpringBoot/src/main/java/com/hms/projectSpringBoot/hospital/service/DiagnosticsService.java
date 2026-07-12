@@ -2,11 +2,14 @@ package com.hms.projectSpringBoot.hospital.service;
 
 import com.hms.projectSpringBoot.hospital.entity.Diagnostics;
 import com.hms.projectSpringBoot.hospital.repository.DiagnosticsRepository;
+import com.hms.projectSpringBoot.security.SecurityUtils;
+import com.hms.projectSpringBoot.security.entity.User;
 import com.hms.projectSpringBoot.util.ApiResponse;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
@@ -19,7 +22,25 @@ public class DiagnosticsService {
     public ApiResponse getAllDiagnostics() {
         ApiResponse apiResponse = new ApiResponse(false);
         try {
-            List<Diagnostics> diagnosticsList = diagnosticsRepository.findAll();
+            User current = SecurityUtils.currentUser();
+            if (current == null) {
+                apiResponse.setMessage("Unauthorized.");
+                return apiResponse;
+            }
+            List<Diagnostics> diagnosticsList;
+            if (SecurityUtils.isPatient(current) && current.getId() != null) {
+                diagnosticsList = diagnosticsRepository.findByPatientId(current.getId());
+            } else if (SecurityUtils.isDoctor(current)
+                    && !SecurityUtils.isAdmin(current)
+                    && !SecurityUtils.isLab(current)) {
+                diagnosticsList = diagnosticsRepository.findByDoctorId(current.getId());
+            } else if (SecurityUtils.isAdmin(current)
+                    || SecurityUtils.isLab(current)
+                    || SecurityUtils.isRole(current, com.hms.projectSpringBoot.security.entity.Role.NURSE)) {
+                diagnosticsList = diagnosticsRepository.findAll();
+            } else {
+                diagnosticsList = Collections.emptyList();
+            }
             apiResponse.setSuccessful(true);
             apiResponse.setMessage("Diagnostics fetched successfully.");
             apiResponse.setData("diagnostics", diagnosticsList);
@@ -33,14 +54,18 @@ public class DiagnosticsService {
     public ApiResponse getDiagnosticsById(Long id) {
         ApiResponse apiResponse = new ApiResponse(false);
         try {
-            Optional<Diagnostics> diagnostics = diagnosticsRepository.findById(id);
-            if (diagnostics.isPresent()) {
-                apiResponse.setSuccessful(true);
-                apiResponse.setMessage("Diagnostics fetched successfully.");
-                apiResponse.setData("diagnostics", diagnostics.get());
-            } else {
+            Optional<Diagnostics> diagnostics = diagnosticsRepository.findDetailedById(id);
+            if (diagnostics.isEmpty()) {
                 apiResponse.setMessage("Diagnostics not found.");
+                return apiResponse;
             }
+            if (!SecurityUtils.canAccessDiagnostics(SecurityUtils.currentUser(), diagnostics.get())) {
+                apiResponse.setMessage("Access denied for this diagnostics record.");
+                return apiResponse;
+            }
+            apiResponse.setSuccessful(true);
+            apiResponse.setMessage("Diagnostics fetched successfully.");
+            apiResponse.setData("diagnostics", diagnostics.get());
             return apiResponse;
         } catch (Exception e) {
             apiResponse.setMessage(e.getMessage());
@@ -51,6 +76,14 @@ public class DiagnosticsService {
     public ApiResponse createDiagnostics(Diagnostics diagnostics) {
         ApiResponse apiResponse = new ApiResponse(false);
         try {
+            User current = SecurityUtils.currentUser();
+            if (SecurityUtils.isPatient(current)) {
+                apiResponse.setMessage("Access denied: patients cannot create diagnostics.");
+                return apiResponse;
+            }
+            if (SecurityUtils.isDoctor(current) && !SecurityUtils.isAdmin(current)) {
+                diagnostics.setDoctor(current);
+            }
             diagnostics.setCreatedAt(LocalDateTime.now());
             diagnostics.setUpdatedAt(LocalDateTime.now());
             Diagnostics savedDiagnostics = diagnosticsRepository.save(diagnostics);
@@ -67,7 +100,13 @@ public class DiagnosticsService {
     public ApiResponse updateDiagnostics(Long id, Diagnostics updatedDiagnostics) {
         ApiResponse apiResponse = new ApiResponse(false);
         try {
-            return diagnosticsRepository.findById(id).map(diagnostics -> {
+            User current = SecurityUtils.currentUser();
+            return diagnosticsRepository.findDetailedById(id).map(diagnostics -> {
+                if (!SecurityUtils.canAccessDiagnostics(current, diagnostics)
+                        || SecurityUtils.isPatient(current)) {
+                    apiResponse.setMessage("Access denied for this diagnostics record.");
+                    return apiResponse;
+                }
                 diagnostics.setTestDate(updatedDiagnostics.getTestDate());
                 diagnostics.setTestResult(updatedDiagnostics.getTestResult());
                 diagnostics.setPrice(updatedDiagnostics.getPrice());
@@ -93,8 +132,14 @@ public class DiagnosticsService {
     public ApiResponse deleteDiagnostics(Long id) {
         ApiResponse apiResponse = new ApiResponse(false);
         try {
-            if (!diagnosticsRepository.existsById(id)) {
+            User current = SecurityUtils.currentUser();
+            Optional<Diagnostics> opt = diagnosticsRepository.findDetailedById(id);
+            if (opt.isEmpty()) {
                 apiResponse.setMessage("Diagnostics not found.");
+                return apiResponse;
+            }
+            if (!SecurityUtils.canAccessDiagnostics(current, opt.get()) || SecurityUtils.isPatient(current)) {
+                apiResponse.setMessage("Access denied for this diagnostics record.");
                 return apiResponse;
             }
             diagnosticsRepository.deleteById(id);
@@ -108,10 +153,24 @@ public class DiagnosticsService {
     }
 
     public List<Diagnostics> getDiagnosticsByPatientId(Long patientId) {
-        return diagnosticsRepository.findByPatientId(patientId);
+        User current = SecurityUtils.currentUser();
+        if (SecurityUtils.isPatient(current) && (patientId == null || !patientId.equals(current.getId()))) {
+            return Collections.emptyList();
+        }
+        return diagnosticsRepository.findByPatientId(patientId).stream()
+                .filter(d -> SecurityUtils.canAccessDiagnostics(current, d))
+                .toList();
     }
 
     public List<Diagnostics> getDiagnosticsByDoctorId(Long doctorId) {
-        return diagnosticsRepository.findByDoctorId(doctorId);
+        User current = SecurityUtils.currentUser();
+        if (SecurityUtils.isDoctor(current)
+                && !SecurityUtils.isAdmin(current)
+                && (doctorId == null || !doctorId.equals(current.getId()))) {
+            return Collections.emptyList();
+        }
+        return diagnosticsRepository.findByDoctorId(doctorId).stream()
+                .filter(d -> SecurityUtils.canAccessDiagnostics(current, d))
+                .toList();
     }
 }

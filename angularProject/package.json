@@ -3,8 +3,11 @@
   "version": "0.0.0",
   "scripts": {
     "ng": "ng",
-    "start": "ng serve",
+    "start": "ng serve --proxy-config proxy.conf.json",
     "build": "ng build",
+    "check:nginx": "sh scripts/check-nginx-security-headers.sh nginx.conf",
+    "build:stats": "ng build --configuration=production --stats-json",
+    "analyze": "npx --yes source-map-explorer dist/angular-project/browser/*.js --no-border-checks",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "serve:ssr:AngularProject": "node dist/angular-project/server/server.mjs"

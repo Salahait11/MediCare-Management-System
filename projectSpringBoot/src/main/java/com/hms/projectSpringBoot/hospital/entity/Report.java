@@ -27,11 +27,12 @@ public class Report {
     private String reportResult;
     private String interpretation;
 
-    @ManyToOne(fetch = FetchType.EAGER)
+    /** LAZY — ReportRepository entity graphs. */
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "patient_id")
     private User patient;
 
-    @ManyToOne(fetch = FetchType.EAGER)
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "test_id")
     private TestEntity testEntity;
 

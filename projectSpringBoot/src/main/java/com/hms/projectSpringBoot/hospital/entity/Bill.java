@@ -13,12 +13,35 @@ import java.util.List;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@Table(name = "bills")
+@Table(name = "bills", indexes = {
+        @Index(name = "idx_bills_patient", columnList = "patient_id"),
+        @Index(name = "idx_bills_doctor", columnList = "doctor_id"),
+        @Index(name = "idx_bills_pharmacist", columnList = "pharmacist_id"),
+        @Index(name = "idx_bills_status", columnList = "status"),
+        @Index(name = "idx_bills_invoice_date", columnList = "invoiceDate"),
+        @Index(name = "idx_bills_patient_invoice", columnList = "patient_id,invoiceDate")
+})
 public class Bill {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private long id;
+
+    /**
+     * Legal sequential invoice number (e.g. FAC-2026-000123).
+     * Assigned once at fiscal finalization — never reused.
+     */
+    @Column(name = "invoice_number", length = 40, unique = true)
+    private String invoiceNumber;
+
+    /** INVOICE or CREDIT_NOTE (avoir). */
+    @Column(name = "invoice_type", length = 20)
+    private String invoiceType = InvoiceType.INVOICE.name();
+
+    /** Original invoice id when this bill is a credit note. */
+    @Column(name = "related_invoice_id")
+    private Long relatedInvoiceId;
+
     private String name;
     /** Phone as string (e.g. +212 6XX-XXXXXX). */
     @Column(length = 30)
@@ -26,31 +49,68 @@ public class Bill {
     private String email;
     private String address;
     private Date invoiceDate;
+    /**
+     * Legacy total (MAD whole dirhams) — kept for FE compatibility.
+     * Prefer amountTtc after fiscal finalization.
+     */
     private int totalAmount;
     private int amountPaid;
     private int balance;
     private String status;
     private String description;
-    /** ISO currency code — MAD for Morocco. */
+    /** ISO currency code — MAD for Morocco. Amounts are whole dirhams (not centimes). */
     @Column(length = 3)
     private String currency = "MAD";
+
+    /** Hors taxes (MAD). */
+    @Column(name = "amount_ht", nullable = false)
+    private int amountHt;
+
+    /** TVA rate percent (0, 7, 10, 14, 20). */
+    @Column(name = "tva_rate", nullable = false)
+    private int tvaRate = 20;
+
+    /** Montant TVA (MAD). */
+    @Column(name = "amount_tva", nullable = false)
+    private int amountTva;
+
+    /** TTC (MAD) — equals totalAmount when finalized. */
+    @Column(name = "amount_ttc", nullable = false)
+    private int amountTtc;
+
+    /** Client ICE (B2B). */
+    @Column(name = "client_ice", length = 15)
+    private String clientIce;
+
+    /** Client Identifiant Fiscal. */
+    @Column(name = "client_if", length = 20)
+    private String clientIf;
+
+    /** Snapshot of seller legal mentions at issue time (immutable proof). */
+    @Column(name = "seller_snapshot", length = 1500)
+    private String sellerSnapshot;
+
+    @Column(name = "fiscal_finalized", nullable = false)
+    private boolean fiscalFinalized;
 
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 
-    @ManyToOne(fetch = FetchType.EAGER)
+    /** LAZY — fetch plans on BillRepository for API mapping / IDOR checks. */
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "patient_id")
     private User patient;
 
-    @ManyToOne(fetch = FetchType.EAGER)
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "doctor_id")
     private User doctor;
 
-    @ManyToOne(fetch = FetchType.EAGER)
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "pharmacist_id")
     private User pharmacist;
 
-    @ManyToMany
+    @ManyToMany(fetch = FetchType.LAZY)
+    @org.hibernate.annotations.BatchSize(size = 25)
     private List<Medicine> medicineList;
 
 }

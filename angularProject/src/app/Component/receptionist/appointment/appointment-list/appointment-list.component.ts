@@ -25,6 +25,10 @@ export class AppointmentListComponent implements OnInit {
   loading = true;
   error: string | null = null;
 
+  totalRecords = 0;
+  pageIndex = 0;
+  pageSize = 10;
+
   globalFilter = '';
   statusFilter: ApptStatusFilter = 'ALL';
 
@@ -52,15 +56,19 @@ export class AppointmentListComponent implements OnInit {
     this.loadDoctors();
   }
 
-  loadAppointments(): void {
+  loadAppointments(page = this.pageIndex, size = this.pageSize): void {
     this.loading = true;
     this.error = null;
-    this.appointmentService.getAllAppointments().subscribe({
+    this.pageIndex = page;
+    this.pageSize = size;
+    this.appointmentService.getAllAppointments({ page, size }).subscribe({
       next: (response: ApiResponse) => {
         if (response?.successful) {
           this.appointments = (response.data?.['appointments'] as AppointmentModel[]) || [];
+          this.totalRecords = Number(response.data?.['totalElements'] ?? this.appointments.length);
         } else {
           this.appointments = [];
+          this.totalRecords = 0;
           const msg = response?.message || this.t('APPT.LOAD_ERROR');
           if (!/no appointment/i.test(msg || '')) {
             this.error = msg;
@@ -70,14 +78,22 @@ export class AppointmentListComponent implements OnInit {
       },
       error: err => {
         this.appointments = [];
+        this.totalRecords = 0;
         this.error = err?.error?.message || this.t('APPT.LOAD_ERROR');
         this.loading = false;
       }
     });
   }
 
+  onPage(event: { first?: number | null; rows?: number | null }): void {
+    const rows = event.rows ?? this.pageSize;
+    const first = event.first ?? 0;
+    const page = rows > 0 ? Math.floor(first / rows) : 0;
+    this.loadAppointments(page, rows);
+  }
+
   loadDoctors(): void {
-    this.userService.findUsersByRole('DOCTOR').subscribe({
+    this.userService.findUsersByRole('DOCTOR', { page: 0, size: 100 }).subscribe({
       next: (response: ApiResponse) => {
         if (response?.successful) {
           this.doctors = (response.data?.['users'] as UserModel[]) || [];

@@ -21,8 +21,10 @@ public class Department {
     private String departmentName;
     private String description;
 
+    /** LAZY — never load full staff lists when listing departments (use COUNT). */
     @JsonIgnore
-    @OneToMany(mappedBy = "department", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
+    @OneToMany(mappedBy = "department", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @org.hibernate.annotations.BatchSize(size = 25)
     private List<User> users;
 
 }

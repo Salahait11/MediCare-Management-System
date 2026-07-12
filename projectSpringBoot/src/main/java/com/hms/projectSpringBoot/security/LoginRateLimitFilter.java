@@ -1,5 +1,6 @@
 package com.hms.projectSpringBoot.security;
 
+import com.hms.projectSpringBoot.security.ratelimit.LoginRateLimiter;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -12,29 +13,23 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
-import java.time.Instant;
-import java.util.ArrayDeque;
-import java.util.Deque;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * In-memory rate limiter for login attempts (anti brute-force).
- * Default: max 5 attempts per IP per 60 seconds on POST /api/auth/login.
+ * Login rate limiter (anti brute-force) on POST /api/auth/login.
+ * Backend: memory (dev) or Redis (multi-node) via {@link LoginRateLimiter}.
  */
 @Component
 @Order(Ordered.HIGHEST_PRECEDENCE + 20)
 public class LoginRateLimitFilter extends OncePerRequestFilter {
 
-    private final int maxAttempts;
-    private final long windowMs;
-    private final Map<String, Deque<Long>> attemptsByIp = new ConcurrentHashMap<>();
+    private final LoginRateLimiter rateLimiter;
+    private final boolean trustForwardedHeaders;
 
     public LoginRateLimitFilter(
-            @Value("${security.rate-limit.login.max-attempts:5}") int maxAttempts,
-            @Value("${security.rate-limit.login.window-ms:60000}") long windowMs) {
-        this.maxAttempts = maxAttempts;
-        this.windowMs = windowMs;
+            LoginRateLimiter rateLimiter,
+            @Value("${security.rate-limit.trust-forwarded-headers:false}") boolean trustForwardedHeaders) {
+        this.rateLimiter = rateLimiter;
+        this.trustForwardedHeaders = trustForwardedHeaders;
     }
 
     @Override
@@ -49,32 +44,35 @@ public class LoginRateLimitFilter extends OncePerRequestFilter {
                                     HttpServletResponse response,
                                     FilterChain filterChain) throws ServletException, IOException {
         String clientIp = resolveClientIp(request);
-        long now = Instant.now().toEpochMilli();
 
-        Deque<Long> attempts = attemptsByIp.computeIfAbsent(clientIp, k -> new ArrayDeque<>());
-        synchronized (attempts) {
-            while (!attempts.isEmpty() && now - attempts.peekFirst() > windowMs) {
-                attempts.pollFirst();
-            }
-            if (attempts.size() >= maxAttempts) {
-                response.setStatus(429);
-                response.setContentType(MediaType.APPLICATION_JSON_VALUE);
-                response.getWriter().write(
-                        "{\"successful\":false,\"message\":\"Too many login attempts. Please try again later.\"}");
-                return;
-            }
-            // Record only after we decide to allow the attempt through.
-            // Failed password still counts (anti brute-force); success does not need double-count.
-            attempts.addLast(now);
+        if (!rateLimiter.allowAttempt(clientIp)) {
+            response.setStatus(429);
+            response.setContentType(MediaType.APPLICATION_JSON_VALUE);
+            response.setHeader("Retry-After", "60");
+            response.setHeader("X-RateLimit-Backend", rateLimiter.backendName());
+            response.getWriter().write(
+                    "{\"successful\":false,\"message\":\"Too many login attempts. Please try again later.\"}");
+            return;
         }
 
         filterChain.doFilter(request, response);
     }
 
-    private String resolveClientIp(HttpServletRequest request) {
-        String forwarded = request.getHeader("X-Forwarded-For");
-        if (forwarded != null && !forwarded.isBlank()) {
-            return forwarded.split(",")[0].trim();
+    /**
+     * Client IP for rate-limit key.
+     * X-Forwarded-For is only trusted when {@code security.rate-limit.trust-forwarded-headers=true}
+     * (set behind Nginx; prevents spoofing when clients can hit the backend directly).
+     */
+    String resolveClientIp(HttpServletRequest request) {
+        if (trustForwardedHeaders) {
+            String forwarded = request.getHeader("X-Forwarded-For");
+            if (forwarded != null && !forwarded.isBlank()) {
+                return forwarded.split(",")[0].trim();
+            }
+            String realIp = request.getHeader("X-Real-IP");
+            if (realIp != null && !realIp.isBlank()) {
+                return realIp.trim();
+            }
         }
         return request.getRemoteAddr() != null ? request.getRemoteAddr() : "unknown";
     }

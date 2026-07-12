@@ -13,7 +13,11 @@ import java.time.LocalDateTime;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@Table(name = "medicines")
+@Table(name = "medicines", indexes = {
+        @Index(name = "idx_medicines_manufacturer", columnList = "manufacturer_id"),
+        @Index(name = "idx_medicines_stock", columnList = "stock"),
+        @Index(name = "idx_medicines_name", columnList = "medicineName")
+})
 public class Medicine {
 
     @Id
@@ -30,7 +34,8 @@ public class Medicine {
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 
-    @ManyToOne(fetch = FetchType.EAGER)
+    /** LAZY — entity graph on MedicineRepository when needed for DTOs. */
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "manufacturer_id")
     private Manufacturer manufacturer;
 

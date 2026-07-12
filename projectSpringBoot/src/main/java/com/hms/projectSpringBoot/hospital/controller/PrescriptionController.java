@@ -16,8 +16,10 @@ public class PrescriptionController {
     private PrescriptionService prescriptionService;
 
     @GetMapping
-    public ApiResponse getAllPrescriptions() {
-        return prescriptionService.getAllPrescriptions();
+    public ApiResponse getAllPrescriptions(
+            @RequestParam(required = false) Integer page,
+            @RequestParam(required = false) Integer size) {
+        return prescriptionService.getAllPrescriptions(page, size);
     }
 
     @GetMapping("/{id}")

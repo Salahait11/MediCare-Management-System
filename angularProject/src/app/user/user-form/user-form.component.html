@@ -163,7 +163,15 @@
         </div>
         <div class="field">
           <label for="image">{{ 'USER.IMAGE' | t }}</label>
-          <input class="form-control form-control-sm" id="image" name="image" type="file" accept="image/*" (change)="onImagePicked($event)" />
+          <input
+            class="form-control form-control-sm"
+            id="image"
+            name="image"
+            type="file"
+            accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
+            (change)="onImagePicked($event)"
+          />
+          <small class="text-muted">{{ 'REGISTER.IMAGE_HINT' | t }}</small>
         </div>
       </div>
     </section>

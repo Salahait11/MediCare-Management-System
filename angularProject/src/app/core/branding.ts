@@ -15,4 +15,12 @@ export const CLINIC = {
   currency: 'MAD',
   currencySymbol: 'DH',
   timezone: 'Africa/Casablanca',
+  /** Demo fiscal IDs — replace before real production */
+  fiscal: {
+    legalName: 'Clinique Atlas Santé SARL',
+    ice: '001234567000012',
+    ifTaxId: '12345678',
+    rc: 'RC Casablanca 123456',
+    defaultTvaRate: 20,
+  },
 } as const;

@@ -1,0 +1,75 @@
+import { NgModule } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { RouterModule } from '@angular/router';
+
+import { TranslatePipe } from '../core/translate.pipe';
+import { MadCurrencyPipe } from '../core/mad-currency.pipe';
+import { SkeletonComponent } from './ui/skeleton/skeleton.component';
+
+import { ButtonModule } from 'primeng/button';
+import { DrawerModule } from 'primeng/drawer';
+import { AvatarModule } from 'primeng/avatar';
+import { TooltipModule } from 'primeng/tooltip';
+import { RippleModule } from 'primeng/ripple';
+import { TableModule } from 'primeng/table';
+import { TagModule } from 'primeng/tag';
+import { InputTextModule } from 'primeng/inputtext';
+import { SelectModule } from 'primeng/select';
+import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import { ToolbarModule } from 'primeng/toolbar';
+import { DialogModule } from 'primeng/dialog';
+import { MessageModule } from 'primeng/message';
+import { TextareaModule } from 'primeng/textarea';
+
+/**
+ * Shared UI/pipes/PrimeNG used across feature modules.
+ * ChartModule is intentionally NOT here (lazy with dashboard only).
+ */
+@NgModule({
+  declarations: [TranslatePipe, MadCurrencyPipe, SkeletonComponent],
+  imports: [
+    CommonModule,
+    FormsModule,
+    ReactiveFormsModule,
+    RouterModule,
+    ButtonModule,
+    DrawerModule,
+    AvatarModule,
+    TooltipModule,
+    RippleModule,
+    TableModule,
+    TagModule,
+    InputTextModule,
+    SelectModule,
+    ConfirmDialogModule,
+    ToolbarModule,
+    DialogModule,
+    MessageModule,
+    TextareaModule,
+  ],
+  exports: [
+    CommonModule,
+    FormsModule,
+    ReactiveFormsModule,
+    RouterModule,
+    TranslatePipe,
+    MadCurrencyPipe,
+    SkeletonComponent,
+    ButtonModule,
+    DrawerModule,
+    AvatarModule,
+    TooltipModule,
+    RippleModule,
+    TableModule,
+    TagModule,
+    InputTextModule,
+    SelectModule,
+    ConfirmDialogModule,
+    ToolbarModule,
+    DialogModule,
+    MessageModule,
+    TextareaModule,
+  ],
+})
+export class SharedModule {}

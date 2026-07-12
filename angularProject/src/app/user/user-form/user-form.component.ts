@@ -116,9 +116,27 @@ export class UserFormComponent implements OnInit, OnChanges {
 
   onImagePicked(event: Event): void {
     const input = event.target as HTMLInputElement;
-    if (input.files && input.files.length > 0) {
-      this.imageFile = input.files[0];
+    this.imageFile = undefined;
+    if (!input.files || input.files.length === 0) {
+      return;
     }
+    const file = input.files[0];
+    const maxBytes = 2 * 1024 * 1024;
+    const allowed = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
+    if (!allowed.includes(file.type)) {
+      this.formError = this.t('REGISTER.IMAGE_TYPE');
+      this.toast.error(this.formError!);
+      input.value = '';
+      return;
+    }
+    if (file.size > maxBytes) {
+      this.formError = this.t('REGISTER.IMAGE_SIZE');
+      this.toast.error(this.formError!);
+      input.value = '';
+      return;
+    }
+    this.formError = null;
+    this.imageFile = file;
   }
 
   createOrUpdateUser(form: NgForm): void {

@@ -14,13 +14,16 @@ export class PrescriptionService {
 
   constructor(private http: HttpClient) {}
 
-  getAllPrescriptions(): Observable<ApiResponse> {
-    return this.http.get<ApiResponse>(this.apiUrl);
+  getAllPrescriptions(page = 0, size = 20): Observable<ApiResponse> {
+    return this.http.get<ApiResponse>(this.apiUrl, {
+      withCredentials: true,
+      params: { page, size } as any,
+    });
   }
 
   /** Normalized list (handles ApiResponse wrapper). */
-  listPrescriptions(): Observable<Prescription[]> {
-    return this.getAllPrescriptions().pipe(
+  listPrescriptions(page = 0, size = 100): Observable<Prescription[]> {
+    return this.getAllPrescriptions(page, size).pipe(
       map(res => {
         if (Array.isArray(res)) {
           return res as unknown as Prescription[];

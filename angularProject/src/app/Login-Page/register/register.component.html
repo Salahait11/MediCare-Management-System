@@ -128,7 +128,13 @@
 
         <div class="field">
           <label for="image">{{ 'REGISTER.IMAGE' | t }}</label>
-          <input type="file" id="image" class="file" accept="image/*" (change)="onFileChange($event)" />
+          <input
+            type="file"
+            id="image"
+            class="file"
+            accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
+            (change)="onFileChange($event)"
+          />
         </div>
 
         <button type="submit" class="btn-auth" [disabled]="loading">

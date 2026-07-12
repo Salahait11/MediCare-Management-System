@@ -1,9 +1,5 @@
 package com.hms.projectSpringBoot.hospital.service;
 
-import com.hms.projectSpringBoot.hospital.entity.Appointment;
-import com.hms.projectSpringBoot.hospital.entity.Bill;
-import com.hms.projectSpringBoot.hospital.entity.Medicine;
-import com.hms.projectSpringBoot.hospital.entity.Prescription;
 import com.hms.projectSpringBoot.hospital.repository.*;
 import com.hms.projectSpringBoot.security.entity.Role;
 import com.hms.projectSpringBoot.security.entity.User;
@@ -15,16 +11,16 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
 import java.time.YearMonth;
-import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
+/**
+ * Dashboard KPIs and chart series using SQL aggregates (COUNT/SUM/GROUP BY).
+ * Does not load full entity lists into memory.
+ */
 @Service
 public class DashboardService {
 
@@ -68,43 +64,37 @@ public class DashboardService {
             User current = currentUser();
             Map<String, Object> kpis = new HashMap<>();
 
-            long usersTotal = userRepository.count();
-            long doctors = countRole(Role.DOCTOR);
-            long patients = countRole(Role.PATIENT);
-            long nurses = countRole(Role.NURSE);
-            long pharmacists = countRole(Role.PHARMACIST);
-            long labStaff = countRole(Role.LAB);
-            long receptionists = countRole(Role.RECEPTIONIST);
+            long doctors = userRepository.countByRole(Role.DOCTOR);
+            long patients = userRepository.countByRole(Role.PATIENT);
+            long nurses = userRepository.countByRole(Role.NURSE);
+            long pharmacists = userRepository.countByRole(Role.PHARMACIST);
+            long labStaff = userRepository.countByRole(Role.LAB);
+            long receptionists = userRepository.countByRole(Role.RECEPTIONIST);
+            long admins = userRepository.countByRole(Role.ADMIN);
 
-            List<Appointment> allAppointments = appointmentRepository.findAll();
-            List<Prescription> allPrescriptions = prescriptionRepository.findAll();
-            List<Bill> billList = billRepository.findAll();
-            List<Medicine> medicineList = medicineRepository.findAll();
-
-            long appointments = allAppointments.size();
-            long prescriptions = allPrescriptions.size();
-            long medicines = medicineList.size();
+            long appointments = appointmentRepository.count();
+            long prescriptions = prescriptionRepository.count();
+            long medicines = medicineRepository.count();
             long reports = reportRepository.count();
             long tests = testRepository.count();
             long departments = departmentRepository.count();
             long manufacturers = manufacturerRepository.count();
-            long bills = billList.size();
+            long bills = billRepository.count();
 
-            long lowStock = medicineList.stream().filter(m -> m.getStock() <= LOW_STOCK_THRESHOLD).count();
-            long totalStockUnits = medicineList.stream().mapToLong(Medicine::getStock).sum();
+            long lowStock = medicineRepository.countByStockLessThanEqual(LOW_STOCK_THRESHOLD);
+            long okStock = medicineRepository.countByStockGreaterThan(LOW_STOCK_THRESHOLD);
+            long totalStockUnits = medicineRepository.sumStockUnits();
 
-            long revenueMad = billList.stream().mapToLong(Bill::getTotalAmount).sum();
-            long paidMad = billList.stream().mapToLong(Bill::getAmountPaid).sum();
-            long pendingBills = billList.stream()
-                    .filter(b -> b.getStatus() != null && !"Paid".equalsIgnoreCase(b.getStatus()))
-                    .count();
+            long revenueMad = billRepository.sumTotalAmount();
+            long paidMad = billRepository.sumAmountPaid();
+            long pendingBills = billRepository.countPendingBills();
 
             kpis.put("currency", "MAD");
             kpis.put("role", current != null && current.getRole() != null ? current.getRole().name() : "ANONYMOUS");
             kpis.put("userName", current != null ? current.getName() : "");
             kpis.put("userId", current != null ? current.getId() : null);
 
-            kpis.put("usersTotal", usersTotal);
+            kpis.put("usersTotal", userRepository.count());
             kpis.put("doctors", doctors);
             kpis.put("patients", patients);
             kpis.put("nurses", nurses);
@@ -127,57 +117,71 @@ public class DashboardService {
             kpis.put("paidMad", paidMad);
             kpis.put("pendingBills", pendingBills);
 
-            List<Appointment> chartAppointments = allAppointments;
-            List<Bill> chartBills = billList;
-            List<Prescription> chartPrescriptions = allPrescriptions;
+            // Role-scoped counters (counts only — no entity load)
+            long scopedAppointments = appointments;
+            long scopedPrescriptions = prescriptions;
+            long scopedBills = bills;
+            long scopedReports = reports;
+
+            List<Object[]> apptMonthRows = appointmentRepository.countByMonthSince(chartFromDate());
+            List<Object[]> rxMonthRows = prescriptionRepository.countByMonthSince(chartFromDate());
+            List<Object[]> revMonthRows = billRepository.sumTotalByMonthSince(chartFromDate());
 
             if (current != null && current.getId() != null) {
                 Long uid = current.getId();
                 Role role = current.getRole();
                 if (role == Role.DOCTOR) {
-                    List<Appointment> mine = appointmentRepository.findByDoctorId(uid);
-                    long myRx = prescriptionRepository.findByDoctor_Id(uid).size();
-                    kpis.put("myAppointments", mine.size());
-                    kpis.put("myPrescriptions", myRx);
-                    chartAppointments = mine;
-                    chartPrescriptions = prescriptionRepository.findByDoctor_Id(uid);
+                    scopedAppointments = appointmentRepository.countByDoctorId(uid);
+                    scopedPrescriptions = prescriptionRepository.countByDoctor_Id(uid);
+                    kpis.put("myAppointments", scopedAppointments);
+                    kpis.put("myPrescriptions", scopedPrescriptions);
+                    apptMonthRows = appointmentRepository.countByDoctorAndMonthSince(uid, chartFromDate());
+                    rxMonthRows = prescriptionRepository.countByDoctorAndMonthSince(uid, chartFromDate());
                 } else if (role == Role.PATIENT) {
-                    List<Appointment> mine = appointmentRepository.findByRequestedById(uid);
-                    kpis.put("myAppointments", mine.size());
-                    kpis.put("myBills", billRepository.findByPatientId(uid).size());
-                    kpis.put("myReports", reportRepository.findByPatientId(uid).size());
-                    kpis.put("myPrescriptions", prescriptionRepository.findByPatient_Id(uid).size());
-                    chartAppointments = mine;
-                    chartBills = billRepository.findByPatientId(uid);
-                    chartPrescriptions = prescriptionRepository.findByPatient_Id(uid);
+                    scopedAppointments = appointmentRepository.countByRequestedById(uid);
+                    scopedBills = billRepository.countByPatientId(uid);
+                    scopedReports = reportRepository.countByPatientId(uid);
+                    scopedPrescriptions = prescriptionRepository.countByPatient_Id(uid);
+                    kpis.put("myAppointments", scopedAppointments);
+                    kpis.put("myBills", scopedBills);
+                    kpis.put("myReports", scopedReports);
+                    kpis.put("myPrescriptions", scopedPrescriptions);
+                    apptMonthRows = appointmentRepository.countByPatientAndMonthSince(uid, chartFromDate());
+                    rxMonthRows = prescriptionRepository.countByPatientAndMonthSince(uid, chartFromDate());
+                    revMonthRows = billRepository.sumTotalByPatientAndMonthSince(uid, chartFromDate());
                 } else if (role == Role.PHARMACIST) {
-                    kpis.put("myBills", billRepository.findByPharmacistId(uid).size());
-                    chartBills = billRepository.findByPharmacistId(uid);
+                    scopedBills = billRepository.countByPharmacistId(uid);
+                    kpis.put("myBills", scopedBills);
+                    revMonthRows = billRepository.sumTotalByPharmacistAndMonthSince(uid, chartFromDate());
                 } else if (role == Role.RECEPTIONIST || role == Role.NURSE) {
                     kpis.put("openAppointments", appointments);
                 }
             }
 
-            // Phase C — series built only from DB entities (no mock)
             Map<String, Object> charts = buildCharts(
                     current,
-                    chartAppointments,
-                    chartPrescriptions,
-                    chartBills,
-                    medicineList,
+                    apptMonthRows,
+                    rxMonthRows,
+                    revMonthRows,
                     doctors,
                     patients,
                     nurses,
                     pharmacists,
                     labStaff,
                     receptionists,
+                    admins,
                     appointments,
                     prescriptions,
                     reports,
                     tests,
                     bills,
+                    medicines,
                     lowStock,
-                    medicines - lowStock
+                    okStock,
+                    scopedAppointments,
+                    scopedPrescriptions,
+                    scopedBills,
+                    scopedReports
             );
 
             response.setData("kpis", kpis);
@@ -189,93 +193,61 @@ public class DashboardService {
         }
     }
 
-    /**
-     * Chart payloads for the Angular dashboard. All values come from live repositories.
-     */
     private Map<String, Object> buildCharts(
             User current,
-            List<Appointment> appointments,
-            List<Prescription> prescriptions,
-            List<Bill> bills,
-            List<Medicine> medicines,
+            List<Object[]> apptMonthRows,
+            List<Object[]> rxMonthRows,
+            List<Object[]> revMonthRows,
             long doctors,
             long patients,
             long nurses,
             long pharmacists,
             long labStaff,
             long receptionists,
+            long admins,
             long appointmentsTotal,
             long prescriptionsTotal,
             long reportsTotal,
             long testsTotal,
             long billsTotal,
+            long medicinesTotal,
             long lowStock,
-            long okStock
+            long okStock,
+            long scopedAppointments,
+            long scopedPrescriptions,
+            long scopedBills,
+            long scopedReports
     ) {
         Map<String, Object> charts = new LinkedHashMap<>();
 
-        // 1) RDV evolution — last 6 months (scoped to role when doctor/patient)
-        charts.put("appointmentsByMonth", monthCountSeries(
-                appointments.stream().map(a -> toLocalDate(a.getDate())),
-                CHART_MONTHS
-        ));
-
-        // 2) Users by role (global headcount — real Role enum counts)
-        Map<String, Object> usersByRole = labeledValues(
+        charts.put("appointmentsByMonth", fillMonthSeries(apptMonthRows, CHART_MONTHS));
+        charts.put("usersByRole", labeledValues(
                 List.of("ADMIN", "DOCTOR", "NURSE", "RECEPTIONIST", "PHARMACIST", "LAB", "PATIENT"),
-                List.of(
-                        countRole(Role.ADMIN),
-                        doctors,
-                        nurses,
-                        receptionists,
-                        pharmacists,
-                        labStaff,
-                        patients
-                )
-        );
-        charts.put("usersByRole", usersByRole);
-
-        // 3) Staff (non-patient) by department — real User.department links
+                List.of(admins, doctors, nurses, receptionists, pharmacists, labStaff, patients)
+        ));
         charts.put("staffByDepartment", staffByDepartmentSeries());
-
-        // 4) Revenue (or patient bill totals) by month
-        charts.put("revenueByMonth", monthSumSeries(
-                bills.stream().map(b -> Map.entry(
-                        billDate(b),
-                        (long) b.getTotalAmount()
-                )),
-                CHART_MONTHS
-        ));
-
-        // 5) Prescriptions by month (scoped for doctor/patient)
-        charts.put("prescriptionsByMonth", monthCountSeries(
-                prescriptions.stream().map(p -> toLocalDate(p.getPrescriptionDate())),
-                CHART_MONTHS
-        ));
-
-        // 6) Stock health for pharmacy views
+        charts.put("revenueByMonth", fillMonthSeries(revMonthRows, CHART_MONTHS));
+        charts.put("prescriptionsByMonth", fillMonthSeries(rxMonthRows, CHART_MONTHS));
         charts.put("stockHealth", labeledValues(
                 List.of("OK", "LOW"),
                 List.of(Math.max(0, okStock), lowStock)
         ));
 
-        // 7) Activity snapshot — current totals (real counters)
         Role role = current != null ? current.getRole() : null;
-        if (role == Role.PATIENT && current.getId() != null) {
-            long myReports = reportRepository.findByPatientId(current.getId()).size();
+        if (role == Role.PATIENT) {
             charts.put("activitySnapshot", labeledValues(
                     List.of("APPOINTMENTS", "PRESCRIPTIONS", "REPORTS", "BILLS"),
-                    List.of((long) appointments.size(), (long) prescriptions.size(), myReports, (long) bills.size())
+                    List.of(scopedAppointments, scopedPrescriptions, scopedReports, scopedBills)
             ));
         } else if (role == Role.DOCTOR) {
             charts.put("activitySnapshot", labeledValues(
                     List.of("APPOINTMENTS", "PRESCRIPTIONS", "REPORTS", "TESTS"),
-                    List.of((long) appointments.size(), (long) prescriptions.size(), reportsTotal, testsTotal)
+                    List.of(scopedAppointments, scopedPrescriptions, reportsTotal, testsTotal)
             ));
         } else if (role == Role.PHARMACIST) {
             charts.put("activitySnapshot", labeledValues(
                     List.of("MEDICINES", "BILLS", "LOW_STOCK"),
-                    List.of((long) medicines.size(), (long) bills.size(), lowStock)
+                    List.of(medicinesTotal, scopedBills, lowStock)
             ));
         } else if (role == Role.LAB) {
             charts.put("activitySnapshot", labeledValues(
@@ -290,69 +262,42 @@ public class DashboardService {
         }
 
         charts.put("monthsWindow", CHART_MONTHS);
-        charts.put("source", "database");
+        charts.put("source", "database-sql-aggregates");
         return charts;
     }
 
     private Map<String, Object> staffByDepartmentSeries() {
-        List<User> staff = userRepository.findAll().stream()
-                .filter(u -> u.getRole() != null && u.getRole() != Role.PATIENT && u.getRole() != Role.ADMIN)
-                .toList();
-
-        Map<String, Long> grouped = staff.stream()
-                .collect(Collectors.groupingBy(
-                        u -> u.getDepartment() != null && u.getDepartment().getDepartmentName() != null
-                                ? u.getDepartment().getDepartmentName()
-                                : "—",
-                        LinkedHashMap::new,
-                        Collectors.counting()
-                ));
-
-        // Ensure departments with zero staff still appear if they exist in DB
-        departmentRepository.findAll().forEach(d -> {
-            if (d.getDepartmentName() != null) {
-                grouped.putIfAbsent(d.getDepartmentName(), 0L);
-            }
-        });
-
-        List<String> labels = new ArrayList<>(grouped.keySet());
-        List<Long> values = labels.stream().map(grouped::get).toList();
-        return labeledValues(labels, values);
-    }
-
-    private Map<String, Object> monthCountSeries(Stream<LocalDate> dates, int monthsBack) {
-        Map<YearMonth, Long> counts = dates
-                .filter(Objects::nonNull)
-                .map(YearMonth::from)
-                .collect(Collectors.groupingBy(ym -> ym, Collectors.counting()));
-
-        YearMonth end = YearMonth.now();
+        List<Object[]> rows = userRepository.countStaffByDepartment();
         List<String> labels = new ArrayList<>();
         List<Long> values = new ArrayList<>();
-        for (int i = monthsBack - 1; i >= 0; i--) {
-            YearMonth ym = end.minusMonths(i);
-            labels.add(ym.toString());
-            values.add(counts.getOrDefault(ym, 0L));
+        for (Object[] row : rows) {
+            labels.add(row[0] != null ? String.valueOf(row[0]) : "—");
+            values.add(toLong(row[1]));
         }
         return labeledValues(labels, values);
     }
 
-    private Map<String, Object> monthSumSeries(Stream<Map.Entry<LocalDate, Long>> datedAmounts, int monthsBack) {
-        Map<YearMonth, Long> sums = new HashMap<>();
-        datedAmounts
-                .filter(e -> e.getKey() != null)
-                .forEach(e -> {
-                    YearMonth ym = YearMonth.from(e.getKey());
-                    sums.merge(ym, e.getValue() != null ? e.getValue() : 0L, Long::sum);
-                });
-
+    /**
+     * Builds a continuous last-N-months series from SQL GROUP BY rows [ym, count/sum].
+     */
+    private Map<String, Object> fillMonthSeries(List<Object[]> rows, int monthsBack) {
+        Map<String, Long> byYm = new HashMap<>();
+        if (rows != null) {
+            for (Object[] row : rows) {
+                if (row == null || row.length < 2 || row[0] == null) {
+                    continue;
+                }
+                byYm.put(String.valueOf(row[0]), toLong(row[1]));
+            }
+        }
         YearMonth end = YearMonth.now();
         List<String> labels = new ArrayList<>();
         List<Long> values = new ArrayList<>();
         for (int i = monthsBack - 1; i >= 0; i--) {
             YearMonth ym = end.minusMonths(i);
-            labels.add(ym.toString());
-            values.add(sums.getOrDefault(ym, 0L));
+            String key = ym.toString(); // yyyy-MM matches DATE_FORMAT %Y-%m
+            labels.add(key);
+            values.add(byYm.getOrDefault(key, 0L));
         }
         return labeledValues(labels, values);
     }
@@ -364,30 +309,22 @@ public class DashboardService {
         return series;
     }
 
-    private LocalDate billDate(Bill b) {
-        if (b.getInvoiceDate() != null) {
-            return toLocalDate(b.getInvoiceDate());
-        }
-        if (b.getCreatedAt() != null) {
-            return b.getCreatedAt().toLocalDate();
-        }
-        return null;
+    private LocalDate chartFromDate() {
+        return YearMonth.now().minusMonths(CHART_MONTHS - 1L).atDay(1);
     }
 
-    private LocalDate toLocalDate(java.util.Date date) {
-        if (date == null) {
-            return null;
+    private static long toLong(Object o) {
+        if (o == null) {
+            return 0L;
         }
-        if (date instanceof java.sql.Date sqlDate) {
-            return sqlDate.toLocalDate();
+        if (o instanceof Number n) {
+            return n.longValue();
         }
-        return date.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
-    }
-
-    private long countRole(Role role) {
-        return userRepository.findAllByRole(role)
-                .map(List::size)
-                .orElse(0);
+        try {
+            return Long.parseLong(String.valueOf(o));
+        } catch (NumberFormatException e) {
+            return 0L;
+        }
     }
 
     private User currentUser() {

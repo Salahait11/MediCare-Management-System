@@ -2,6 +2,8 @@ package com.hms.projectSpringBoot.security;
 
 import com.hms.projectSpringBoot.hospital.entity.Department;
 import com.hms.projectSpringBoot.hospital.repository.DepartmentRepository;
+import com.hms.projectSpringBoot.security.entity.DoctorProfile;
+import com.hms.projectSpringBoot.security.entity.PatientProfile;
 import com.hms.projectSpringBoot.security.entity.Role;
 import com.hms.projectSpringBoot.security.entity.User;
 import com.hms.projectSpringBoot.security.repository.UserRepository;
@@ -10,15 +12,20 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 /**
  * Seeds Moroccan demo data when the database is empty.
- * Default password: Demo@2026 (DEMO_PASSWORD / security.demo-password).
+ * <p>
+ * <b>Disabled in production</b> via {@code security.seed.enabled=false}
+ * (see {@code application-prod.properties} / env {@code SECURITY_SEED_ENABLED}).
+ * Never logs the demo password in clear text.
  */
 @Component
 @RequiredArgsConstructor
+@ConditionalOnProperty(name = "security.seed.enabled", havingValue = "true")
 public class DataSeeder implements CommandLineRunner {
 
     private static final Logger log = LoggerFactory.getLogger(DataSeeder.class);
@@ -28,11 +35,15 @@ public class DataSeeder implements CommandLineRunner {
     private final DepartmentRepository departmentRepository;
     private final PasswordEncoder passwordEncoder;
 
-    @Value("${security.demo-password:Demo@2026}")
+    @Value("${security.demo-password:}")
     private String demoPassword;
+
+    @Value("${security.seed.include-legacy-aliases:true}")
+    private boolean includeLegacyAliases;
 
     @Override
     public void run(String... args) {
+        log.info("security.seed.enabled=true — demo seeder active (dev/demo only)");
         seedDepartmentsIfEmpty();
         seedUsersIfEmpty();
         assignDepartmentsToExistingDoctors();
@@ -67,28 +78,40 @@ public class DataSeeder implements CommandLineRunner {
             return;
         }
 
+        if (demoPassword == null || demoPassword.isBlank()) {
+            log.error(
+                    "security.seed.enabled=true but security.demo-password / DEMO_PASSWORD is empty. "
+                            + "User seed skipped. Set DEMO_PASSWORD for local demo accounts.");
+            return;
+        }
+
+        if (demoPassword.length() < 8) {
+            log.error("DEMO_PASSWORD too short (min 8). User seed skipped.");
+            return;
+        }
+
         String encodedPassword = passwordEncoder.encode(demoPassword);
 
         seed("Youssef El Amrani", "admin@" + DOMAIN, Role.ADMIN,
-                "+212 522-000-001", "AB100001", null, "Casablanca, Maroc", "fr", encodedPassword);
+                "+212 522-000-001", null, null, "Casablanca, Maroc", "fr", encodedPassword);
 
         seed("Dr. Amina Benali", "dr.benali@" + DOMAIN, Role.DOCTOR,
-                "+212 661-100-200", "BE220002", null, "Casablanca, Maarif", "fr", encodedPassword);
+                "+212 661-100-200", null, null, "Casablanca, Maarif", "fr", encodedPassword);
 
         seed("Dr. Karim Alaoui", "dr.alaoui@" + DOMAIN, Role.DOCTOR,
-                "+212 662-200-300", "AL330003", null, "Rabat, Agdal", "fr", encodedPassword);
+                "+212 662-200-300", null, null, "Rabat, Agdal", "fr", encodedPassword);
 
         seed("Sara Idrissi", "pharma@" + DOMAIN, Role.PHARMACIST,
-                "+212 663-300-400", "ID440004", null, "Casablanca, Ain Diab", "fr", encodedPassword);
+                "+212 663-300-400", null, null, "Casablanca, Ain Diab", "fr", encodedPassword);
 
         seed("Hassan Tazi", "labo@" + DOMAIN, Role.LAB,
-                "+212 664-400-500", "TA550005", null, "Casablanca, Sidi Bernoussi", "fr", encodedPassword);
+                "+212 664-400-500", null, null, "Casablanca, Sidi Bernoussi", "fr", encodedPassword);
 
         seed("Nadia Bennani", "reception@" + DOMAIN, Role.RECEPTIONIST,
-                "+212 665-500-600", "BE660006", null, "Casablanca, Centre-ville", "fr", encodedPassword);
+                "+212 665-500-600", null, null, "Casablanca, Centre-ville", "fr", encodedPassword);
 
         seed("Fatima Zahra", "infirmiere@" + DOMAIN, Role.NURSE,
-                "+212 666-600-700", "ZA770007", null, "Mohammedia", "fr", encodedPassword);
+                "+212 666-600-700", null, null, "Mohammedia", "fr", encodedPassword);
 
         seed("Omar Chraibi", "patient@" + DOMAIN, Role.PATIENT,
                 "+212 667-700-800", "CH880008", "AMO-2026-001", "Casablanca, Hay Hassani", "fr", encodedPassword);
@@ -96,26 +119,29 @@ public class DataSeeder implements CommandLineRunner {
         seed("Salma Ouazzani", "patient2@" + DOMAIN, Role.PATIENT,
                 "+212 668-800-900", "OU990009", "AMO-2026-002", "Rabat, Hassan", "en", encodedPassword);
 
-        // Backward-compatible aliases used in older docs / screenshots
-        seed("Admin (legacy)", "admin@gmail.com", Role.ADMIN,
-                "+212 522-000-001", "AB100001", null, "Casablanca, Maroc", "en", encodedPassword);
-        seed("Dr. Amina Benali", "raju@gmail.com", Role.DOCTOR,
-                "+212 661-100-200", "BE220002", null, "Casablanca, Maarif", "en", encodedPassword);
-        seed("Sara Idrissi", "pha@gmail.com", Role.PHARMACIST,
-                "+212 663-300-400", "ID440004", null, "Casablanca", "en", encodedPassword);
-        seed("Hassan Tazi", "rblannk@gmail.com", Role.LAB,
-                "+212 664-400-500", "TA550005", null, "Casablanca", "en", encodedPassword);
-        seed("Nadia Bennani", "recep@gmail.com", Role.RECEPTIONIST,
-                "+212 665-500-600", "BE660006", null, "Casablanca", "en", encodedPassword);
-        seed("Omar Chraibi", "child@gmail.com", Role.PATIENT,
-                "+212 667-700-800", "CH880008", "AMO-2026-001", "Casablanca", "en", encodedPassword);
-        seed("Dr. Karim Alaoui", "doctor@gmail.com", Role.DOCTOR,
-                "+212 662-200-300", "AL330003", null, "Rabat", "en", encodedPassword);
-        seed("Omar Chraibi", "patient@gmail.com", Role.PATIENT,
-                "+212 667-700-800", "CH880008", "AMO-2026-001", "Casablanca", "en", encodedPassword);
+        if (includeLegacyAliases) {
+            // Backward-compatible aliases used in older docs / screenshots
+            seed("Admin (legacy)", "admin@gmail.com", Role.ADMIN,
+                    "+212 522-000-001", null, null, "Casablanca, Maroc", "en", encodedPassword);
+            seed("Dr. Amina Benali", "raju@gmail.com", Role.DOCTOR,
+                    "+212 661-100-200", null, null, "Casablanca, Maarif", "en", encodedPassword);
+            seed("Sara Idrissi", "pha@gmail.com", Role.PHARMACIST,
+                    "+212 663-300-400", null, null, "Casablanca", "en", encodedPassword);
+            seed("Hassan Tazi", "rblannk@gmail.com", Role.LAB,
+                    "+212 664-400-500", null, null, "Casablanca", "en", encodedPassword);
+            seed("Nadia Bennani", "recep@gmail.com", Role.RECEPTIONIST,
+                    "+212 665-500-600", null, null, "Casablanca", "en", encodedPassword);
+            seed("Omar Chraibi", "child@gmail.com", Role.PATIENT,
+                    "+212 667-700-800", "CH880008", "AMO-2026-001", "Casablanca", "en", encodedPassword);
+            seed("Dr. Karim Alaoui", "doctor@gmail.com", Role.DOCTOR,
+                    "+212 662-200-300", null, null, "Rabat", "en", encodedPassword);
+            seed("Omar Chraibi", "patient@gmail.com", Role.PATIENT,
+                    "+212 667-700-800", "CH880008", "AMO-2026-001", "Casablanca", "en", encodedPassword);
+        }
 
-        log.info("Seeded {} demo users (Maroc) with password from security.demo-password", userRepository.count());
-        log.info("Demo password (dev only): {}", demoPassword);
+        log.info(
+                "Seeded {} demo users (Maroc). Password taken from DEMO_PASSWORD (not logged).",
+                userRepository.count());
     }
 
     private void seed(String name, String email, Role role, String phone, String cin,
@@ -126,12 +152,13 @@ public class DataSeeder implements CommandLineRunner {
         user.setPassword(encodedPassword);
         user.setRole(role);
         user.setCell(phone);
-        user.setCin(cin);
-        user.setAmoNumber(amo);
         user.setGender("Other");
         user.setAddress(address);
         user.setAge(30);
         user.setPreferredLanguage(lang);
+        if (role == Role.PATIENT && (cin != null || amo != null)) {
+            user.setPatientProfile(PatientProfile.of(user, cin, amo));
+        }
         userRepository.save(user);
         log.info("Created demo user: {} ({})", email, role);
     }
@@ -140,19 +167,19 @@ public class DataSeeder implements CommandLineRunner {
         try {
             Department cardio = departmentRepository.findByDepartmentName("Cardiologie");
             Department neuro = departmentRepository.findByDepartmentName("Neurologie");
-            
+
             userRepository.findAll().forEach(user -> {
                 if (user.getRole() == Role.DOCTOR && user.getDepartment() == null) {
                     if (user.getName().contains("Amina")) {
                         user.setDepartment(cardio);
-                        user.setDoctorSpeciality("Consultante — Cardiologie");
-                        user.setDoctorDegree("MBBS, MD (Cardiologie), FCPS");
+                        attachDoctorProfile(user, "MBBS, MD (Cardiologie), FCPS",
+                                "Consultante — Cardiologie", null);
                         userRepository.save(user);
                         log.info("Updated department for doctor: {}", user.getEmail());
                     } else if (user.getName().contains("Karim")) {
                         user.setDepartment(neuro);
-                        user.setDoctorSpeciality("Consultant — Neurologie");
-                        user.setDoctorDegree("MBBS, MD (Neurologie), FACP (USA)");
+                        attachDoctorProfile(user, "MBBS, MD (Neurologie), FACP (USA)",
+                                "Consultant — Neurologie", null);
                         userRepository.save(user);
                         log.info("Updated department for doctor: {}", user.getEmail());
                     }
@@ -160,6 +187,17 @@ public class DataSeeder implements CommandLineRunner {
             });
         } catch (Exception e) {
             log.error("Error updating doctor departments: {}", e.getMessage());
+        }
+    }
+
+    private void attachDoctorProfile(User user, String degree, String speciality, String license) {
+        DoctorProfile p = user.getDoctorProfile();
+        if (p == null) {
+            user.setDoctorProfile(DoctorProfile.of(user, degree, speciality, license));
+        } else {
+            p.setDegree(degree);
+            p.setSpeciality(speciality);
+            p.setLicense(license);
         }
     }
 }

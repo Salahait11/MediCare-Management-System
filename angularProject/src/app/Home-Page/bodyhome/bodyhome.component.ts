@@ -33,14 +33,14 @@ export class BodyhomeComponent {
     {
       titleKey: 'HOME.DEPT_CARDIO',
       descKey: 'HOME.SVC_CARDIO_DESC',
-      link: '/cardiac',
+      link: '/doctorshome',
       image: U('photo-1579684385127-1ef15d508118', 700),
       icon: 'pi-heart',
     },
     {
       titleKey: 'HOME.SVC_PEDIATRICS',
       descKey: 'HOME.SVC_PEDIATRICS_DESC',
-      link: '/childdepart',
+      link: '/doctorshome',
       image: U('photo-1631217868264-e5b90bb7e133', 700),
       icon: 'pi-users',
     },
@@ -54,7 +54,7 @@ export class BodyhomeComponent {
     {
       titleKey: 'HOME.SVC_NEURO',
       descKey: 'HOME.SVC_NEURO_DESC',
-      link: '/neurodepart',
+      link: '/doctorshome',
       image: U('photo-1559757175-5700dde675bc', 700),
       icon: 'pi-shield',
     },

@@ -1,0 +1,149 @@
+# Production-oriented overrides (TLS + hardened secrets).
+#
+# Usage:
+#   1. Copy .env.example → .env and set DOMAIN, CERTBOT_EMAIL, JWT_SECRET, MySQL…
+#   2. First certificate:
+#        ./scripts/init-letsencrypt.sh
+#      Local self-signed test:
+#        DOMAIN=localhost ./scripts/generate-self-signed-ssl.sh
+#        docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+#   3. Day-to-day:
+#        docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+#
+# REQUIRED env (never commit real values):
+#   JWT_SECRET, MYSQL_ROOT_PASSWORD, MYSQL_PASSWORD
+#   DOMAIN, CERTBOT_EMAIL (for public Let's Encrypt)
+#   CORS_ALLOWED_ORIGINS=https://your.domain
+
+services:
+  mysql:
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD}
+      MYSQL_USER: ${MYSQL_USER:-hms}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-hms}
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD || exit 1",
+        ]
+    # No host port — DB only on internal network (Compose Spec override)
+    ports: !override []
+
+  redis:
+    profiles: !override []
+    # No public port in production
+    ports: !override []
+
+  backend:
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      SPRING_DATASOURCE_USERNAME: ${MYSQL_USER:-hms}
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET with openssl rand -base64 48}
+      JWT_ALLOW_INSECURE: "false"
+      # Secure cookies over HTTPS (proxy sets X-Forwarded-Proto)
+      JWT_COOKIE_SECURE: "true"
+      SECURITY_SEED_ENABLED: "false"
+      DEMO_PASSWORD: ""
+      SPRING_JPA_HIBERNATE_DDL_AUTO: validate
+      FLYWAY_ENABLED: "true"
+      # Exact public HTTPS origin only (no localhost patterns in prod profile)
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:?Set CORS_ALLOWED_ORIGINS e.g. https://clinique.example.ma}
+      CORS_ALLOW_LOCALHOST_PATTERNS: "false"
+      # Trust X-Forwarded-* from Nginx so request.isSecure() / redirects work
+      SERVER_FORWARD_HEADERS_STRATEGY: framework
+      # Distributed login rate-limit
+      RATE_LIMIT_BACKEND: redis
+      RATE_LIMIT_TRUST_FORWARDED: "true"
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-}
+    ports: !override []
+    # Backend only reachable via frontend proxy
+
+  frontend:
+    environment:
+      DOMAIN: ${DOMAIN:-localhost}
+      NGINX_CONF_OVERRIDE: ${NGINX_CONF_OVERRIDE:-tls}
+    ports: !override
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:443"
+    volumes:
+      # TLS-ready template (envsubst → conf.d) OR bootstrap override for first cert
+      - ./docker/nginx/default.conf.template:/etc/nginx/templates/default.conf.template:ro
+      - ./docker/nginx/ssl-params.conf:/etc/nginx/snippets/ssl-params.conf:ro
+      - ./docker/nginx/nginx.bootstrap.conf:/etc/nginx/bootstrap/default.conf:ro
+      - ./docker/certbot/conf:/etc/letsencrypt
+      - ./docker/certbot/www:/var/www/certbot
+    # If NGINX_CONF_OVERRIDE=bootstrap, serve HTTP-only for ACME first run.
+    # Otherwise use official entrypoint envsubst on TLS template.
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -e
+        rm -f /etc/nginx/conf.d/default.conf
+        if [ "$${NGINX_CONF_OVERRIDE:-tls}" = "bootstrap" ]; then
+          echo "Nginx mode: HTTP bootstrap (ACME)"
+          cp /etc/nginx/bootstrap/default.conf /etc/nginx/conf.d/default.conf
+          exec nginx -g 'daemon off;'
+        fi
+        echo "Nginx mode: TLS (DOMAIN=$${DOMAIN})"
+        if [ ! -f "/etc/letsencrypt/live/$${DOMAIN}/fullchain.pem" ]; then
+          echo "WARN: certificate missing for DOMAIN=$${DOMAIN}"
+          echo "      Run ./scripts/init-letsencrypt.sh or generate-self-signed-ssl.sh"
+          echo "      Falling back to HTTP bootstrap so the container still starts."
+          cp /etc/nginx/bootstrap/default.conf /etc/nginx/conf.d/default.conf
+          exec nginx -g 'daemon off;'
+        fi
+        # Official image processes /etc/nginx/templates/*.template via envsubst
+        exec /docker-entrypoint.sh nginx -g 'daemon off;'
+
+  # Certificate obtain + renew (one-shot / cron-friendly)
+  certbot:
+    image: certbot/certbot:v2.11.0
+    container_name: hms-certbot
+    volumes:
+      - ./docker/certbot/conf:/etc/letsencrypt
+      - ./docker/certbot/www:/var/www/certbot
+    # Default: renew; init script overrides entrypoint for certonly
+    entrypoint: certbot
+    command: renew --webroot -w /var/www/certbot --quiet
+    # One-shot: docker compose -f docker-compose.yml -f docker-compose.prod.yml run --rm certbot
+
+  # Backups always enabled in production (no profile gate)
+  db-backup:
+    profiles: !override []
+    environment:
+      MYSQL_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-hms}
+      BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-30}
+      BACKUP_INTERVAL_SECONDS: ${BACKUP_INTERVAL_SECONDS:-86400}
+      BACKUP_ON_START: ${BACKUP_ON_START:-true}
+      BACKUP_S3_URI: ${BACKUP_S3_URI:-}
+      BACKUP_RCLONE_REMOTE: ${BACKUP_RCLONE_REMOTE:-}
+      BACKUP_RSYNC_TARGET: ${BACKUP_RSYNC_TARGET:-}
+      IMAGES_DIR: /app/images
+    volumes:
+      - ./backups:/backups
+      - backend_images:/app/images:ro
+
+  # Monitoring: bind to localhost only (not public internet)
+  prometheus:
+    profiles: !override []
+    ports: !override
+      - "127.0.0.1:${PROMETHEUS_PORT:-9090}:9090"
+
+  grafana:
+    profiles: !override []
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?Set GRAFANA_ADMIN_PASSWORD}
+      GF_SERVER_ROOT_URL: ${GRAFANA_ROOT_URL:-http://127.0.0.1:3000}
+    ports: !override
+      - "127.0.0.1:${GRAFANA_PORT:-3000}:3000"

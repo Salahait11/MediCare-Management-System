@@ -1,17 +1,22 @@
 package com.hms.projectSpringBoot.hospital.service;
 
+import com.hms.projectSpringBoot.hospital.dto.HospitalMapper;
 import com.hms.projectSpringBoot.hospital.entity.Prescription;
 import com.hms.projectSpringBoot.hospital.repository.PrescriptionRepository;
 import com.hms.projectSpringBoot.security.SecurityUtils;
 import com.hms.projectSpringBoot.security.entity.User;
 import com.hms.projectSpringBoot.util.ApiResponse;
+import com.hms.projectSpringBoot.util.PageResponses;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.Collections;
 import java.util.Date;
 import java.util.List;
-import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 public class PrescriptionService {
@@ -19,19 +24,40 @@ public class PrescriptionService {
     @Autowired
     private PrescriptionRepository prescriptionRepository;
 
+    @Autowired
+    private HospitalMapper hospitalMapper;
+
     public ApiResponse getAllPrescriptions() {
+        return getAllPrescriptions(0, PageResponses.DEFAULT_SIZE);
+    }
+
+    public ApiResponse getAllPrescriptions(Integer page, Integer size) {
         ApiResponse apiResponse = new ApiResponse(false);
         try {
             User current = SecurityUtils.currentUser();
-            List<Prescription> prescriptions;
+            if (current == null) {
+                apiResponse.setMessage("Unauthorized.");
+                return apiResponse;
+            }
+            Pageable pageable = PageResponses.of(page, size, "id", "desc");
+            Page<Prescription> prescriptions;
             if (SecurityUtils.isPatient(current) && current.getId() != null) {
-                prescriptions = prescriptionRepository.findByPatient_Id(current.getId());
+                prescriptions = prescriptionRepository.findByPatient_Id(current.getId(), pageable);
+            } else if (SecurityUtils.isDoctor(current)
+                    && !SecurityUtils.isAdmin(current)
+                    && !SecurityUtils.isRole(current, com.hms.projectSpringBoot.security.entity.Role.NURSE)
+                    && !SecurityUtils.isPharmacist(current)) {
+                prescriptions = prescriptionRepository.findByDoctor_Id(current.getId(), pageable);
+            } else if (SecurityUtils.isAdmin(current)
+                    || SecurityUtils.isRole(current, com.hms.projectSpringBoot.security.entity.Role.NURSE)
+                    || SecurityUtils.isPharmacist(current)) {
+                prescriptions = prescriptionRepository.findAll(pageable);
             } else {
-                prescriptions = prescriptionRepository.findAll();
+                prescriptions = Page.empty(pageable);
             }
             apiResponse.setSuccessful(true);
             apiResponse.setMessage("Prescriptions fetched successfully.");
-            apiResponse.setData("prescriptions", prescriptions);
+            PageResponses.putPageMapped(apiResponse, "prescriptions", prescriptions, hospitalMapper::toPrescriptionResponse);
         } catch (Exception e) {
             apiResponse.setMessage(e.getMessage());
         }
@@ -41,19 +67,18 @@ public class PrescriptionService {
     public ApiResponse getPrescriptionById(Long id) {
         ApiResponse apiResponse = new ApiResponse(false);
         try {
-            Prescription prescription = prescriptionRepository.findById(id).orElse(null);
+            Prescription prescription = prescriptionRepository.findDetailedById(id).orElse(null);
             if (prescription == null) {
                 apiResponse.setMessage("Prescription not found.");
                 return apiResponse;
             }
-            Long patientId = prescription.getPatient() != null ? prescription.getPatient().getId() : null;
-            if (!SecurityUtils.canAccessPatientResource(SecurityUtils.currentUser(), patientId)) {
+            if (!SecurityUtils.canAccessPrescription(SecurityUtils.currentUser(), prescription)) {
                 apiResponse.setMessage("Access denied for this prescription.");
                 return apiResponse;
             }
             apiResponse.setSuccessful(true);
             apiResponse.setMessage("Prescription fetched successfully.");
-            apiResponse.setData("prescription", prescription);
+            apiResponse.setData("prescription", hospitalMapper.toPrescriptionResponse(prescription));
         } catch (Exception e) {
             apiResponse.setMessage(e.getMessage());
         }
@@ -63,11 +88,19 @@ public class PrescriptionService {
     public ApiResponse createPrescription(Prescription prescription) {
         ApiResponse apiResponse = new ApiResponse(false);
         try {
+            User current = SecurityUtils.currentUser();
+            if (SecurityUtils.isPatient(current)) {
+                apiResponse.setMessage("Access denied: patients cannot create prescriptions.");
+                return apiResponse;
+            }
+            if (SecurityUtils.isDoctor(current) && !SecurityUtils.isAdmin(current)) {
+                prescription.setDoctor(current);
+            }
             prescription.setCreatedAt(LocalDateTime.now());
             Prescription createdPrescription = prescriptionRepository.save(prescription);
             apiResponse.setSuccessful(true);
             apiResponse.setMessage("Prescription created successfully.");
-            apiResponse.setData("prescription", createdPrescription);
+            apiResponse.setData("prescription", hospitalMapper.toPrescriptionResponse(createdPrescription));
         } catch (Exception e) {
             apiResponse.setMessage(e.getMessage());
         }
@@ -77,9 +110,15 @@ public class PrescriptionService {
     public ApiResponse updatePrescription(Long id, Prescription updatedPrescription) {
         ApiResponse apiResponse = new ApiResponse(false);
         try {
-            Prescription prescription = prescriptionRepository.findById(id).orElse(null);
+            User current = SecurityUtils.currentUser();
+            Prescription prescription = prescriptionRepository.findDetailedById(id).orElse(null);
             if (prescription == null) {
                 apiResponse.setMessage("Prescription not found.");
+                return apiResponse;
+            }
+            if (!SecurityUtils.canAccessPrescription(current, prescription)
+                    || SecurityUtils.isPatient(current)) {
+                apiResponse.setMessage("Access denied for this prescription.");
                 return apiResponse;
             }
             prescription.setPrescriptionDate(updatedPrescription.getPrescriptionDate());
@@ -91,7 +130,7 @@ public class PrescriptionService {
             Prescription savedPrescription = prescriptionRepository.save(prescription);
             apiResponse.setSuccessful(true);
             apiResponse.setMessage("Prescription updated successfully.");
-            apiResponse.setData("prescription", savedPrescription);
+            apiResponse.setData("prescription", hospitalMapper.toPrescriptionResponse(savedPrescription));
         } catch (Exception e) {
             apiResponse.setMessage(e.getMessage());
         }
@@ -101,8 +140,15 @@ public class PrescriptionService {
     public ApiResponse deletePrescription(Long id) {
         ApiResponse apiResponse = new ApiResponse(false);
         try {
-            if (!prescriptionRepository.existsById(id)) {
+            User current = SecurityUtils.currentUser();
+            Prescription prescription = prescriptionRepository.findDetailedById(id).orElse(null);
+            if (prescription == null) {
                 apiResponse.setMessage("Prescription not found.");
+                return apiResponse;
+            }
+            if (!SecurityUtils.canAccessPrescription(current, prescription)
+                    || SecurityUtils.isPatient(current)) {
+                apiResponse.setMessage("Access denied for this prescription.");
                 return apiResponse;
             }
             prescriptionRepository.deleteById(id);
@@ -117,10 +163,17 @@ public class PrescriptionService {
     public ApiResponse getPrescriptionsByDoctor(Long doctorId) {
         ApiResponse apiResponse = new ApiResponse(false);
         try {
+            User current = SecurityUtils.currentUser();
+            if (!SecurityUtils.canQueryAsDoctorId(current, doctorId)
+                    && !SecurityUtils.isPharmacist(current)
+                    && !SecurityUtils.isRole(current, com.hms.projectSpringBoot.security.entity.Role.NURSE)) {
+                apiResponse.setMessage("Access denied for this doctor id.");
+                return apiResponse;
+            }
             List<Prescription> prescriptions = prescriptionRepository.findByDoctor_Id(doctorId);
             apiResponse.setSuccessful(true);
             apiResponse.setMessage("Prescriptions fetched successfully.");
-            apiResponse.setData("prescriptions", prescriptions);
+            apiResponse.setData("prescriptions", hospitalMapper.toPrescriptionResponseList(prescriptions));
         } catch (Exception e) {
             apiResponse.setMessage(e.getMessage());
         }
@@ -130,10 +183,23 @@ public class PrescriptionService {
     public ApiResponse getPrescriptionsByPatient(Long patientId) {
         ApiResponse apiResponse = new ApiResponse(false);
         try {
+            User current = SecurityUtils.currentUser();
+            if (SecurityUtils.isPatient(current) && !patientId.equals(current.getId())) {
+                apiResponse.setMessage("Access denied for this patient id.");
+                return apiResponse;
+            }
+            if (!SecurityUtils.canQueryAsPatientId(current, patientId)
+                    && !SecurityUtils.isPharmacist(current)
+                    && !SecurityUtils.isDoctor(current)
+                    && !SecurityUtils.isRole(current, com.hms.projectSpringBoot.security.entity.Role.NURSE)
+                    && !SecurityUtils.isAdmin(current)) {
+                apiResponse.setMessage("Access denied for this patient id.");
+                return apiResponse;
+            }
             List<Prescription> prescriptions = prescriptionRepository.findByPatient_Id(patientId);
             apiResponse.setSuccessful(true);
             apiResponse.setMessage("Prescriptions fetched successfully.");
-            apiResponse.setData("prescriptions", prescriptions);
+            apiResponse.setData("prescriptions", hospitalMapper.toPrescriptionResponseList(prescriptions));
         } catch (Exception e) {
             apiResponse.setMessage(e.getMessage());
         }
@@ -143,10 +209,18 @@ public class PrescriptionService {
     public ApiResponse getPrescriptionsByDate(Date prescriptionDate) {
         ApiResponse apiResponse = new ApiResponse(false);
         try {
+            User current = SecurityUtils.currentUser();
+            if (current == null) {
+                apiResponse.setMessage("Unauthorized.");
+                return apiResponse;
+            }
             List<Prescription> prescriptions = prescriptionRepository.findByPrescriptionDate(prescriptionDate);
+            prescriptions = prescriptions.stream()
+                    .filter(rx -> SecurityUtils.canAccessPrescription(current, rx))
+                    .collect(Collectors.toList());
             apiResponse.setSuccessful(true);
             apiResponse.setMessage("Prescriptions fetched successfully.");
-            apiResponse.setData("prescriptions", prescriptions);
+            apiResponse.setData("prescriptions", hospitalMapper.toPrescriptionResponseList(prescriptions));
         } catch (Exception e) {
             apiResponse.setMessage(e.getMessage());
         }

@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Medicine } from './medicine.model';
 import { ApiResponse } from "../../../util/api.response.model";
@@ -10,11 +10,15 @@ import { environment } from '../../../../environments/environment';
 })
 export class MedicineService {
   private apiUrl = `${environment.apiBaseUrl}/api/medicines`;
+  private readonly creds = { withCredentials: true as const };
 
   constructor(private http: HttpClient) {}
 
-  getAllMedicines(): Observable<ApiResponse> {
-    return this.http.get<ApiResponse>(`${this.apiUrl}/`);
+  getAllMedicines(page = 0, size = 20): Observable<ApiResponse> {
+    const params = new HttpParams()
+      .set('page', String(page))
+      .set('size', String(size));
+    return this.http.get<ApiResponse>(`${this.apiUrl}/`, { ...this.creds, params });
   }
 
   getMedicineById(id: number): Observable<ApiResponse> {

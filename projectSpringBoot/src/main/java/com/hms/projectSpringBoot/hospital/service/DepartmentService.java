@@ -1,7 +1,10 @@
 package com.hms.projectSpringBoot.hospital.service;
 
+import com.hms.projectSpringBoot.hospital.dto.DepartmentRequestDto;
+import com.hms.projectSpringBoot.hospital.dto.HospitalMapper;
 import com.hms.projectSpringBoot.hospital.entity.Department;
 import com.hms.projectSpringBoot.hospital.repository.DepartmentRepository;
+import com.hms.projectSpringBoot.security.repository.UserRepository;
 import com.hms.projectSpringBoot.util.ApiResponse;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -15,13 +18,19 @@ public class DepartmentService {
     @Autowired
     private DepartmentRepository departmentRepository;
 
+    @Autowired
+    private UserRepository userRepository;
+
+    @Autowired
+    private HospitalMapper hospitalMapper;
+
     public ApiResponse getAllDepartments() {
         ApiResponse apiResponse = new ApiResponse(false);
         try {
             List<Department> departments = departmentRepository.findAll();
             apiResponse.setSuccessful(true);
             apiResponse.setMessage("Departments fetched successfully.");
-            apiResponse.setData("departments", departments);
+            apiResponse.setData("departments", hospitalMapper.toDepartmentResponseList(departments));
         } catch (Exception e) {
             apiResponse.setMessage("Error fetching departments: " + e.getMessage());
         }
@@ -35,7 +44,7 @@ public class DepartmentService {
             if (departmentOpt.isPresent()) {
                 apiResponse.setSuccessful(true);
                 apiResponse.setMessage("Department fetched successfully.");
-                apiResponse.setData("department", departmentOpt.get());
+                apiResponse.setData("department", hospitalMapper.toDepartmentResponse(departmentOpt.get()));
             } else {
                 apiResponse.setMessage("Department not found.");
             }
@@ -45,13 +54,17 @@ public class DepartmentService {
         return apiResponse;
     }
 
+    public ApiResponse createDepartment(DepartmentRequestDto dto) {
+        return createDepartment(hospitalMapper.toDepartmentEntity(dto));
+    }
+
     public ApiResponse createDepartment(Department department) {
         ApiResponse apiResponse = new ApiResponse(false);
         try {
             Department savedDepartment = departmentRepository.save(department);
             apiResponse.setSuccessful(true);
             apiResponse.setMessage("Department created successfully.");
-            apiResponse.setData("department", savedDepartment);
+            apiResponse.setData("department", hospitalMapper.toDepartmentResponse(savedDepartment));
         } catch (Exception e) {
             apiResponse.setMessage("Error creating department: " + e.getMessage());
         }
@@ -68,7 +81,7 @@ public class DepartmentService {
                 Department savedDepartment = departmentRepository.save(department);
                 apiResponse.setSuccessful(true);
                 apiResponse.setMessage("Department updated successfully.");
-                apiResponse.setData("department", savedDepartment);
+                apiResponse.setData("department", hospitalMapper.toDepartmentResponse(savedDepartment));
                 return apiResponse;
             }).orElseGet(() -> {
                 apiResponse.setMessage("Department not found.");
@@ -80,6 +93,10 @@ public class DepartmentService {
         return apiResponse;
     }
 
+    public ApiResponse updateDepartment(int id, DepartmentRequestDto dto) {
+        return updateDepartment(id, hospitalMapper.toDepartmentEntity(dto));
+    }
+
     public ApiResponse deleteDepartment(int id) {
         ApiResponse apiResponse = new ApiResponse(false);
         try {
@@ -88,10 +105,11 @@ public class DepartmentService {
                 apiResponse.setMessage("Department not found.");
                 return apiResponse;
             }
-            Department department = opt.get();
-            if (department.getUsers() != null && !department.getUsers().isEmpty()) {
+            // COUNT instead of loading users (LAZY collection)
+            long staffCount = userRepository.countByDepartment_Id(id);
+            if (staffCount > 0) {
                 apiResponse.setMessage(
-                        "Cannot delete department with assigned staff (" + department.getUsers().size()
+                        "Cannot delete department with assigned staff (" + staffCount
                                 + "). Reassign users first.");
                 return apiResponse;
             }
@@ -111,7 +129,7 @@ public class DepartmentService {
             if (department != null) {
                 apiResponse.setSuccessful(true);
                 apiResponse.setMessage("Department fetched successfully.");
-                apiResponse.setData("department", department);
+                apiResponse.setData("department", hospitalMapper.toDepartmentResponse(department));
             } else {
                 apiResponse.setMessage("Department not found.");
             }
