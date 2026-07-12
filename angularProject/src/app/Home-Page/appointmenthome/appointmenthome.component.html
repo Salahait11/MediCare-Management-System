@@ -43,6 +43,21 @@
             referrerpolicy="no-referrer"
           />
         </div>
+        <div class="card-video" aria-hidden="true">
+          <video
+            [src]="heroVideo"
+            [poster]="heroVideoPoster"
+            autoplay
+            muted
+            loop
+            playsinline
+            preload="metadata"
+          ></video>
+          <span class="video-tag">
+            <i class="pi pi-video" aria-hidden="true"></i>
+            {{ "HOME.LIVE_CARE" | t }}
+          </span>
+        </div>
         <div class="card-body">
           <h2>{{ "APPT.MAKE" | t }}</h2>
           <p>{{ "UI.RDV_HINT" | t }}</p>

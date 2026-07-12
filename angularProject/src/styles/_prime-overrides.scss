@@ -7,24 +7,56 @@
   font-family: var(--atlas-font);
 }
 
+// Layout-level PrimeNG primitives should feel like Atlas, not stock Aura.
+.p-button {
+  border-radius: 999px;
+  font-weight: 700;
+  box-shadow: none;
+}
+
+.p-button:not(:disabled):hover {
+  transform: translateY(-1px);
+}
+
+.p-card,
+.p-toolbar,
+.p-dialog,
+.p-drawer,
+.p-menu,
+.p-tieredmenu,
+.p-panel,
+.p-overlaypanel,
+.p-table,
+.p-datatable,
+.p-select,
+.p-inputtext,
+.p-password input,
+.p-textarea {
+  border-radius: var(--atlas-radius-lg);
+}
+
 // Cartes / panels
 .p-card {
-  border-radius: var(--atlas-radius) !important;
-  box-shadow: var(--atlas-shadow-sm) !important;
+  box-shadow: var(--atlas-shadow) !important;
+  border: 1px solid var(--atlas-border);
+  background: var(--atlas-surface);
 }
 
 // Boutons (si non entièrement pilotés par le preset)
 .p-button {
-  border-radius: var(--atlas-radius-sm);
-  font-weight: 600;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease,
+    background 0.15s ease;
 }
 
 // Tables
 .p-datatable {
   border-radius: var(--atlas-radius);
   overflow: hidden;
-  box-shadow: var(--atlas-shadow-sm);
+  box-shadow: var(--atlas-shadow);
   border: 1px solid var(--atlas-border);
+  background: var(--atlas-surface);
 }
 
 .p-datatable .p-datatable-wrapper {
@@ -34,7 +66,11 @@
 }
 
 .p-datatable .p-datatable-thead > tr > th {
-  background: var(--atlas-surface-2);
+  background: linear-gradient(
+    180deg,
+    var(--atlas-surface-2),
+    var(--atlas-surface)
+  );
   color: var(--atlas-text-muted);
   font-size: 0.78rem;
   font-weight: 700;
@@ -59,10 +95,21 @@
   background: rgba(13, 148, 136, 0.04) !important;
 }
 
+.p-datatable .p-datatable-tbody > tr:nth-child(even) {
+  background: rgba(15, 23, 42, 0.015);
+}
+
 // Dialogs / drawers
 .p-dialog,
 .p-drawer {
   border-radius: var(--atlas-radius-lg);
+  border: 1px solid var(--atlas-border);
+  box-shadow: var(--atlas-shadow);
+}
+
+.p-drawer .p-drawer-content,
+.p-dialog .p-dialog-content {
+  background: var(--atlas-surface);
 }
 
 // Tags / badges
@@ -97,13 +144,46 @@
   border-radius: var(--atlas-radius-sm);
   font-size: 0.95rem;
   padding: 0.6rem 0.75rem;
-  transition: box-shadow 0.2s, border-color 0.2s;
+  transition:
+    box-shadow 0.2s,
+    border-color 0.2s;
 }
 
 .p-inputtext:enabled:focus,
 .p-select:not(.p-disabled).p-focus {
   border-color: var(--atlas-primary);
   box-shadow: 0 0 0 0.15rem var(--atlas-primary-soft);
+}
+
+.p-inputtext,
+.p-select,
+.p-textarea,
+.p-password input {
+  background: var(--atlas-surface);
+  border-color: var(--atlas-border);
+}
+
+.p-toolbar {
+  background: var(--atlas-surface);
+  border: 1px solid var(--atlas-border);
+  box-shadow: var(--atlas-shadow-sm);
+}
+
+.p-menu,
+.p-tieredmenu {
+  border: 1px solid var(--atlas-border);
+  background: var(--atlas-surface);
+  box-shadow: var(--atlas-shadow);
+}
+
+.p-menu .p-menuitem-link,
+.p-tieredmenu .p-menuitem-link {
+  border-radius: var(--atlas-radius-sm);
+}
+
+.p-menu .p-menuitem-link:not(.p-disabled):hover,
+.p-tieredmenu .p-menuitem-link:not(.p-disabled):hover {
+  background: rgba(13, 148, 136, 0.08);
 }
 
 /* Labels hierarchy */
@@ -118,4 +198,18 @@
 // Toast z-index au-dessus du header
 .p-toast {
   z-index: 2100 !important;
+}
+
+/* PrimeIcons fallback: some legacy global rules can override the icon font */
+.pi {
+  font-family: "primeicons" !important;
+  speak: none;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  display: inline-block;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }

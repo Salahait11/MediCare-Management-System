@@ -1,30 +1,64 @@
 <main class="contact-page">
   <!-- Hero -->
   <section class="contact-hero" aria-labelledby="contact-title">
-    <div class="wrap hero-inner">
-      <span class="eyebrow">
-        <i class="pi pi-send" aria-hidden="true"></i>
-        {{ "CONTACT.BADGE" | t }}
-      </span>
-      <h1 id="contact-title">{{ "CONTACT.TITLE" | t }}</h1>
-      <p class="lead">{{ "CONTACT.SUBTITLE" | t }}</p>
-      <p class="text">{{ "CONTACT.TEXT" | t }}</p>
+    <div class="wrap hero-grid">
+      <div class="hero-inner">
+        <span class="eyebrow">
+          <i class="pi pi-send" aria-hidden="true"></i>
+          {{ "CONTACT.BADGE" | t }}
+        </span>
+        <h1 id="contact-title">{{ "CONTACT.TITLE" | t }}</h1>
+        <p class="lead">{{ "CONTACT.SUBTITLE" | t }}</p>
+        <p class="text">{{ "CONTACT.TEXT" | t }}</p>
 
-      <div class="action-row">
-        <a routerLink="/doappointment" class="btn-solid">
-          <span>{{ "CONTACT.BOOK" | t }}</span>
-          <i class="pi pi-calendar" aria-hidden="true"></i>
-        </a>
-        <a [href]="'tel:' + clinic.phone" class="btn-line">
-          <i class="pi pi-phone" aria-hidden="true"></i>
-          <span>{{ clinic.phone }}</span>
-        </a>
+        <div class="action-row">
+          <a routerLink="/doappointment" class="btn-solid">
+            <span>{{ "CONTACT.BOOK" | t }}</span>
+            <i class="pi pi-calendar" aria-hidden="true"></i>
+          </a>
+          <a [href]="'tel:' + clinic.phone" class="btn-line">
+            <i class="pi pi-phone" aria-hidden="true"></i>
+            <span>{{ clinic.phone }}</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="contact-hero-media" aria-hidden="true">
+        <div class="hero-photo">
+          <img
+            [src]="heroImage"
+            [alt]="'CONTACT.TITLE' | t"
+            width="720"
+            height="560"
+            loading="eager"
+            decoding="async"
+            referrerpolicy="no-referrer"
+          />
+        </div>
+        <div class="hero-video">
+          <video
+            [src]="heroVideo"
+            [poster]="heroVideoPoster"
+            autoplay
+            muted
+            loop
+            playsinline
+            preload="metadata"
+          ></video>
+          <span class="video-pill">
+            <i class="pi pi-video" aria-hidden="true"></i>
+            {{ "HOME.LIVE_CARE" | t }}
+          </span>
+        </div>
       </div>
     </div>
   </section>
 
   <!-- Coordonnées en grille claire -->
-  <section class="contact-channels" [attr.aria-label]="'CONTACT.INFO_TITLE' | t">
+  <section
+    class="contact-channels"
+    [attr.aria-label]="'CONTACT.INFO_TITLE' | t"
+  >
     <div class="wrap">
       <h2 class="section-title">{{ "CONTACT.INFO_TITLE" | t }}</h2>
 
@@ -35,7 +69,9 @@
           </div>
           <div class="channel-body">
             <span class="channel-label">{{ "CONTACT.CALL_US" | t }}</span>
-            <a class="channel-value" [href]="'tel:' + clinic.phone">{{ clinic.phone }}</a>
+            <a class="channel-value" [href]="'tel:' + clinic.phone">{{
+              clinic.phone
+            }}</a>
             <a
               class="channel-sub"
               [href]="'tel:' + clinic.phoneSecondary"
@@ -52,7 +88,9 @@
           </div>
           <div class="channel-body">
             <span class="channel-label">{{ "CONTACT.EMAIL_US" | t }}</span>
-            <a class="channel-value" [href]="'mailto:' + clinic.email">{{ clinic.email }}</a>
+            <a class="channel-value" [href]="'mailto:' + clinic.email">{{
+              clinic.email
+            }}</a>
             <span class="channel-sub">{{ clinic.domain }}</span>
           </div>
         </article>
@@ -64,7 +102,9 @@
           <div class="channel-body">
             <span class="channel-label">{{ "CONTACT.ADDRESS_LABEL" | t }}</span>
             <p class="channel-value static">{{ clinic.address }}</p>
-            <span class="channel-sub">{{ clinic.city }}, {{ clinic.country }}</span>
+            <span class="channel-sub"
+              >{{ clinic.city }}, {{ clinic.country }}</span
+            >
           </div>
         </article>
 
@@ -88,7 +128,9 @@
       <div class="info-column">
         <article class="info-card">
           <div class="info-head">
-            <span class="info-icon" aria-hidden="true"><i class="pi pi-building"></i></span>
+            <span class="info-icon" aria-hidden="true"
+              ><i class="pi pi-building"></i
+            ></span>
             <h3>{{ "CONTACT.VISIT_TITLE" | t }}</h3>
           </div>
           <p>{{ "CONTACT.VISIT_TEXT" | t }}</p>
@@ -96,7 +138,9 @@
 
         <article class="info-card">
           <div class="info-head">
-            <span class="info-icon" aria-hidden="true"><i class="pi pi-calendar-plus"></i></span>
+            <span class="info-icon" aria-hidden="true"
+              ><i class="pi pi-calendar-plus"></i
+            ></span>
             <h3>{{ "CONTACT.APPOINTMENT_TITLE" | t }}</h3>
           </div>
           <p>{{ "CONTACT.APPOINTMENT_TEXT" | t }}</p>
@@ -108,7 +152,9 @@
 
         <article class="info-card highlight">
           <div class="info-head">
-            <span class="info-icon" aria-hidden="true"><i class="pi pi-headphones"></i></span>
+            <span class="info-icon" aria-hidden="true"
+              ><i class="pi pi-headphones"></i
+            ></span>
             <h3>{{ "CONTACT.SUPPORT_TITLE" | t }}</h3>
           </div>
           <p>{{ "CONTACT.SUPPORT_TEXT" | t }}</p>

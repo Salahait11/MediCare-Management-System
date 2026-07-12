@@ -12,7 +12,7 @@ import { routeAnimations } from './core/route-animations';
   selector: 'app-root',
   templateUrl: './app.component.html',
   styleUrl: './app.component.css',
-  animations: [routeAnimations]
+  animations: [routeAnimations],
 })
 export class AppComponent implements OnInit, OnDestroy {
   title = CLINIC.name;
@@ -25,7 +25,7 @@ export class AppComponent implements OnInit, OnDestroy {
     private languageService: LanguageService,
     private themeService: ThemeService,
     public layout: LayoutService,
-    private router: Router
+    private router: Router,
   ) {}
 
   ngOnInit(): void {
@@ -41,7 +41,7 @@ export class AppComponent implements OnInit, OnDestroy {
     this.updatePublicChrome(this.router.url);
     this.sub = this.router.events
       .pipe(filter((e): e is NavigationEnd => e instanceof NavigationEnd))
-      .subscribe(e => this.updatePublicChrome(e.urlAfterRedirects || e.url));
+      .subscribe((e) => this.updatePublicChrome(e.urlAfterRedirects || e.url));
   }
 
   ngOnDestroy(): void {

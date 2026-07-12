@@ -43,7 +43,7 @@ export class DepartmenthomeComponent implements OnInit {
     {
       match: /labo|labor|analyse/i,
       image: U('photo-1579154204601-01588f351e67'),
-      icon: 'pi-flask',
+      icon: 'pi-filter',
     },
     {
       match: /pharma|medic/i,

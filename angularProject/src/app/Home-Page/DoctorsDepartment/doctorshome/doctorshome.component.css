@@ -15,8 +15,19 @@
 .page-hero {
   padding: 2.75rem 0 2rem;
   background:
-    radial-gradient(ellipse 70% 60% at 15% 0%, rgba(20, 184, 166, 0.12), transparent 55%),
+    radial-gradient(
+      ellipse 70% 60% at 15% 0%,
+      rgba(20, 184, 166, 0.12),
+      transparent 55%
+    ),
     linear-gradient(180deg, rgba(20, 184, 166, 0.05), transparent 70%);
+}
+
+.page-hero,
+.dept-block,
+.doc-card,
+.state-box {
+  animation: fade-up 0.7s ease both;
 }
 
 .hero-inner {
@@ -98,7 +109,10 @@
   font-weight: 700;
   font-size: 0.9rem;
   text-decoration: none;
-  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease,
+    border-color 0.15s ease;
 }
 
 .btn-solid {
@@ -110,6 +124,7 @@
 .btn-solid:hover {
   transform: translateY(-1px);
   color: #fff;
+  box-shadow: 0 10px 24px rgba(13, 148, 136, 0.35);
 }
 
 .btn-line {
@@ -197,7 +212,18 @@
   box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
   display: flex;
   flex-direction: column;
-  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.doc-card:nth-child(2) {
+  animation-delay: 0.08s;
+}
+
+.doc-card:nth-child(3) {
+  animation-delay: 0.16s;
 }
 
 .doc-card:hover {
@@ -312,5 +338,26 @@
 
   .wrap {
     padding: 0 1rem;
+  }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-hero,
+  .dept-block,
+  .doc-card,
+  .state-box {
+    animation: none !important;
   }
 }

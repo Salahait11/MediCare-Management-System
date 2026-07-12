@@ -6,7 +6,7 @@ import { ThemeService } from '../../core/theme.service';
 @Component({
   selector: 'app-navbarhome',
   templateUrl: './navbarhome.component.html',
-  styleUrls: ['./navbarhome.component.css']
+  styleUrls: ['./navbarhome.component.css'],
 })
 export class NavbarhomeComponent {
   clinic = CLINIC;
@@ -14,7 +14,7 @@ export class NavbarhomeComponent {
 
   constructor(
     public languageService: LanguageService,
-    public theme: ThemeService
+    public theme: ThemeService,
   ) {}
 
   switchLang(lang: AppLang): void {

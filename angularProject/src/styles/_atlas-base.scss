@@ -17,9 +17,22 @@ body {
 body {
   margin: 0;
   font-family: var(--atlas-font);
-  background: var(--atlas-bg);
+  background:
+    radial-gradient(
+      circle at top left,
+      rgba(13, 148, 136, 0.08),
+      transparent 28%
+    ),
+    radial-gradient(
+      circle at bottom right,
+      rgba(3, 105, 161, 0.06),
+      transparent 24%
+    ),
+    var(--atlas-bg);
   color: var(--atlas-text);
-  transition: background 0.2s ease, color 0.2s ease;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
 }
 
 a {
@@ -126,7 +139,9 @@ a:focus:not(:focus-visible) {
   background: var(--atlas-sidebar);
   color: var(--atlas-sidebar-text);
   z-index: 1020;
-  transition: transform 0.25s ease, width 0.25s ease;
+  transition:
+    transform 0.25s ease,
+    width 0.25s ease;
   // Flex column: brand fixed, menu scrolls (long admin menus no longer cut off)
   display: flex;
   flex-direction: column;
@@ -177,9 +192,23 @@ a:focus:not(:focus-visible) {
   margin-top: var(--atlas-header-h);
   min-height: calc(100vh - var(--atlas-header-h));
   padding: 1.25rem 1.5rem 2rem;
-  transition: margin-left 0.25s ease, width 0.25s ease;
+  transition:
+    margin-left 0.25s ease,
+    width 0.25s ease;
   position: relative;
   overflow-x: hidden;
+  background:
+    radial-gradient(
+      circle at 20% 0%,
+      rgba(13, 148, 136, 0.05),
+      transparent 25%
+    ),
+    radial-gradient(
+      circle at 100% 20%,
+      rgba(3, 105, 161, 0.04),
+      transparent 22%
+    ),
+    var(--atlas-bg);
 }
 
 // Legacy class (kept for compatibility)
@@ -195,6 +224,25 @@ a:focus:not(:focus-visible) {
   width: 100%;
   max-width: 100%;
   box-sizing: border-box;
+}
+
+.app-main .route-host > * {
+  animation: atlas-fade-up 0.35s ease both;
+}
+
+.app-main .route-host > * > .atlas-card,
+.app-main .route-host > * .atlas-card,
+.app-main .route-host > * .card,
+.app-main .route-host > * .p-card,
+.app-main .route-host > * .panel-card,
+.app-main .route-host > * .welcome-card,
+.app-main .route-host > * .profile-container,
+.app-main .route-host > * .bill-form-container,
+.app-main .route-host > * .bill-list-container {
+  border-radius: var(--atlas-radius-lg) !important;
+  box-shadow: var(--atlas-shadow) !important;
+  border-color: var(--atlas-border) !important;
+  background: var(--atlas-surface) !important;
 }
 
 .route-host,
@@ -250,13 +298,20 @@ a:focus:not(:focus-visible) {
   padding: 0.65rem 1.25rem;
   color: var(--atlas-sidebar-text);
   border-left: 3px solid transparent;
-  transition: background 0.15s, color 0.15s, border-color 0.15s;
+  transition:
+    background 0.15s,
+    color 0.15s,
+    border-color 0.15s;
   cursor: pointer;
 }
 
 .atlas-menu a.menu-link:hover,
 .atlas-menu a.menu-link.active {
-  background: rgba(13, 148, 136, 0.15);
+  background: linear-gradient(
+    90deg,
+    rgba(13, 148, 136, 0.18),
+    rgba(13, 148, 136, 0.08)
+  );
   color: #fff;
   border-left-color: var(--atlas-sidebar-active);
 }
@@ -271,6 +326,10 @@ a:focus:not(:focus-visible) {
 /* PrimeIcons + FA both work in sidebar */
 .atlas-menu a.menu-link .pi {
   font-size: 1rem;
+}
+
+.atlas-menu li {
+  animation: atlas-fade-in 0.25s ease both;
 }
 
 .atlas-submenu {
@@ -325,7 +384,11 @@ a:focus:not(:focus-visible) {
 }
 
 .page-title,
-h1, h2, h3, h4, h5 {
+h1,
+h2,
+h3,
+h4,
+h5 {
   color: var(--atlas-text);
 }
 
@@ -338,6 +401,26 @@ h1, h2, h3, h4, h5 {
   --bs-table-color: var(--atlas-text);
   --bs-table-border-color: var(--atlas-border);
   color: var(--atlas-text);
+}
+
+@keyframes atlas-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes atlas-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 .table thead th {
@@ -415,8 +498,12 @@ textarea.form-control {
 }
 
 @keyframes skeleton-shine {
-  0% { background-position: 200% 0; }
-  100% { background-position: -200% 0; }
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
 }
 
 .empty-state {
@@ -465,10 +552,18 @@ textarea.form-control {
   animation: toast-in 0.25s ease;
 }
 
-.atlas-toast.success { border-left: 4px solid var(--atlas-success); }
-.atlas-toast.error { border-left: 4px solid var(--atlas-danger); }
-.atlas-toast.info { border-left: 4px solid var(--atlas-info); }
-.atlas-toast.warning { border-left: 4px solid var(--atlas-warning); }
+.atlas-toast.success {
+  border-left: 4px solid var(--atlas-success);
+}
+.atlas-toast.error {
+  border-left: 4px solid var(--atlas-danger);
+}
+.atlas-toast.info {
+  border-left: 4px solid var(--atlas-info);
+}
+.atlas-toast.warning {
+  border-left: 4px solid var(--atlas-warning);
+}
 
 .atlas-toast .toast-close {
   margin-left: auto;
@@ -481,8 +576,14 @@ textarea.form-control {
 }
 
 @keyframes toast-in {
-  from { opacity: 0; transform: translateY(-8px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .header-actions {
@@ -503,7 +604,9 @@ textarea.form-control {
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: background 0.15s, border-color 0.15s;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
 }
 
 .icon-btn:hover {

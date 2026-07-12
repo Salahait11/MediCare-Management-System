@@ -49,7 +49,7 @@ export class BodyhomeComponent {
       descKey: 'HOME.SVC_LAB_DESC',
       link: '/departmenthome',
       image: U('photo-1579154204601-01588f351e67', 700),
-      icon: 'pi-flask',
+      icon: 'pi-filter',
     },
     {
       titleKey: 'HOME.SVC_NEURO',
