@@ -35,6 +35,7 @@ public class DataSeeder implements CommandLineRunner {
     public void run(String... args) {
         seedDepartmentsIfEmpty();
         seedUsersIfEmpty();
+        assignDepartmentsToExistingDoctors();
     }
 
     private void seedDepartmentsIfEmpty() {
@@ -133,5 +134,32 @@ public class DataSeeder implements CommandLineRunner {
         user.setPreferredLanguage(lang);
         userRepository.save(user);
         log.info("Created demo user: {} ({})", email, role);
+    }
+
+    private void assignDepartmentsToExistingDoctors() {
+        try {
+            Department cardio = departmentRepository.findByDepartmentName("Cardiologie");
+            Department neuro = departmentRepository.findByDepartmentName("Neurologie");
+            
+            userRepository.findAll().forEach(user -> {
+                if (user.getRole() == Role.DOCTOR && user.getDepartment() == null) {
+                    if (user.getName().contains("Amina")) {
+                        user.setDepartment(cardio);
+                        user.setDoctorSpeciality("Consultante — Cardiologie");
+                        user.setDoctorDegree("MBBS, MD (Cardiologie), FCPS");
+                        userRepository.save(user);
+                        log.info("Updated department for doctor: {}", user.getEmail());
+                    } else if (user.getName().contains("Karim")) {
+                        user.setDepartment(neuro);
+                        user.setDoctorSpeciality("Consultant — Neurologie");
+                        user.setDoctorDegree("MBBS, MD (Neurologie), FACP (USA)");
+                        userRepository.save(user);
+                        log.info("Updated department for doctor: {}", user.getEmail());
+                    }
+                }
+            });
+        } catch (Exception e) {
+            log.error("Error updating doctor departments: {}", e.getMessage());
+        }
     }
 }

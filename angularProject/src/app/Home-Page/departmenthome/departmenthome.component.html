@@ -1,23 +1,21 @@
 <div class="board mt-5">
   <header class="department mb-5 mt-3 text-center">
     <h1>{{ 'DEPT.ALL' | t }}</h1>
-    
   </header>
-  <section class="departments">
-    <div class="card">
-      <a routerLink="/childdepart" style="color: var(--text-color); text-decoration: none; font-weight: 500;">{{ 'DEPT.CHILD' | t }}</a>
-    </div>
-    <div class="card">
-      <a routerLink="/generaldepart" style="color: var(--text-color); text-decoration: none; font-weight: 500;">{{ 'DEPT.SURGERY' | t }}</a>
-    </div>
-    <div class="card">
-      <a routerLink="/orthodepart" style="color: var(--text-color); text-decoration: none; font-weight: 500;">{{ 'DEPT.ORTHO' | t }}</a>
-    </div>
-    <div class="card">
-      <a routerLink="/neurodepart" style="color: var(--text-color); text-decoration: none; font-weight: 500;">{{ 'DEPT.NEURO' | t }}</a>
-    </div>
-    <div class="card">
-      <a routerLink="/cardiac" style="color: var(--text-color); text-decoration: none; font-weight: 500;">{{ 'DEPT.CARDIAC' | t }}</a>
+
+  <div *ngIf="loading" class="text-center my-5">
+    <i class="pi pi-spin pi-spinner" style="font-size: 2rem; color: var(--atlas-primary);"></i>
+  </div>
+
+  <div *ngIf="error" class="alert alert-danger text-center my-4">
+    {{ error }}
+  </div>
+
+  <section class="departments" *ngIf="!loading && !error">
+    <div class="card" *ngFor="let dept of departments">
+      <a [routerLink]="['/doctorshome']" [queryParams]="{ deptId: dept.id }" style="color: var(--text-color); text-decoration: none; font-weight: 600;">
+        {{ getDepartmentName(dept) }}
+      </a>
     </div>
   </section>
 </div>

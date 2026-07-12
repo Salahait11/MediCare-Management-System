@@ -1,9 +1,12 @@
 <div class="auth-screen">
-
+  <!-- Decorative background elements -->
+  <div class="bg-decor-grid"></div>
+  <div class="bg-glow blob-orange"></div>
+  <div class="bg-glow blob-teal"></div>
 
   <header class="auth-top">
     <a routerLink="/home" class="auth-logo">
-      <span class="logo-mark"><img src="assets/img/logo.png" alt="" width="28" height="28" /></span>
+      <span class="logo-mark"><img src="assets/img/logo.png" alt="" width="30" height="30" /></span>
       <span class="logo-text">{{ 'BRAND.NAME' | t }}</span>
     </a>
     <div class="auth-top-actions" role="group" [attr.aria-label]="'UI.LANGUAGE' | t">
@@ -17,21 +20,34 @@
 
   <main class="auth-main">
     <section class="auth-side" aria-hidden="true">
-      <p class="side-kicker">{{ 'HOME.ABOUT_BADGE' | t }}</p>
+      <span class="side-kicker">
+        <i class="pi pi-verified" aria-hidden="true"></i>
+        {{ 'HOME.ABOUT_BADGE' | t }}
+      </span>
       <h1 class="side-title">{{ 'BRAND.TAGLINE' | t }}</h1>
       <p class="side-copy">{{ 'HOME.ABOUT_TEXT' | t }}</p>
+      
       <div class="side-stats">
-        <div class="stat">
-          <strong>24/7</strong>
-          <span>{{ 'HOME.POINT_HOURS' | t }}</span>
+        <div class="stat-box">
+          <div class="stat-icon-wrap"><i class="pi pi-shield" aria-hidden="true"></i></div>
+          <div>
+            <strong>24/7</strong>
+            <span>{{ 'HOME.POINT_HOURS' | t }}</span>
+          </div>
         </div>
-        <div class="stat">
-          <strong>MAD</strong>
-          <span>{{ 'HOME.POINT_PRICES' | t }}</span>
+        <div class="stat-box">
+          <div class="stat-icon-wrap"><i class="pi pi-credit-card" aria-hidden="true"></i></div>
+          <div>
+            <strong>MAD</strong>
+            <span>{{ 'HOME.POINT_PRICES' | t }}</span>
+          </div>
         </div>
-        <div class="stat">
-          <strong>AMO</strong>
-          <span>{{ 'HOME.POINT_STAFF' | t }}</span>
+        <div class="stat-box">
+          <div class="stat-icon-wrap"><i class="pi pi-verified" aria-hidden="true"></i></div>
+          <div>
+            <strong>AMO</strong>
+            <span>{{ 'HOME.POINT_AWARD' | t }}</span>
+          </div>
         </div>
       </div>
     </section>
@@ -46,7 +62,7 @@
         <div class="field" [class.bad]="showEmailError">
           <label for="email">{{ 'LOGIN.EMAIL' | t }}</label>
           <div class="control">
-            <i class="pi pi-envelope" aria-hidden="true"></i>
+            <i class="pi pi-envelope control-icon" aria-hidden="true"></i>
             <input
               pInputText
               id="email"
@@ -58,13 +74,16 @@
               [attr.aria-describedby]="showEmailError ? 'email-error' : null"
             />
           </div>
-          <small id="email-error" class="err" *ngIf="showEmailError">{{ 'LOGIN.EMAIL_INVALID' | t }}</small>
+          <small id="email-error" class="err" *ngIf="showEmailError">
+            <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
+            {{ 'LOGIN.EMAIL_INVALID' | t }}
+          </small>
         </div>
 
         <div class="field" [class.bad]="showPasswordError">
           <label for="password">{{ 'LOGIN.PASSWORD' | t }}</label>
           <div class="control">
-            <i class="pi pi-lock" aria-hidden="true"></i>
+            <i class="pi pi-lock control-icon" aria-hidden="true"></i>
             <input
               pInputText
               id="password"
@@ -84,7 +103,10 @@
               <i class="pi" [class.pi-eye-slash]="showPassword" [class.pi-eye]="!showPassword" aria-hidden="true"></i>
             </button>
           </div>
-          <small id="password-error" class="err" *ngIf="showPasswordError">{{ 'LOGIN.PASSWORD_REQUIRED' | t }}</small>
+          <small id="password-error" class="err" *ngIf="showPasswordError">
+            <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
+            {{ 'LOGIN.PASSWORD_REQUIRED' | t }}
+          </small>
         </div>
 
         <div class="banner error" role="alert" *ngIf="errorMessage">
@@ -95,7 +117,7 @@
         <button type="submit" class="btn-auth" [disabled]="loading">
           <i class="pi pi-sign-in" *ngIf="!loading" aria-hidden="true"></i>
           <i class="pi pi-spin pi-spinner" *ngIf="loading" aria-hidden="true"></i>
-          {{ loading ? ('LOGIN.SUBMITTING' | t) : ('LOGIN.SUBMIT' | t) }}
+          <span>{{ loading ? ('LOGIN.SUBMITTING' | t) : ('LOGIN.SUBMIT' | t) }}</span>
         </button>
       </form>
 
@@ -106,7 +128,7 @@
         </p>
         <a routerLink="/home" class="back">
           <i class="pi pi-arrow-left" aria-hidden="true"></i>
-          {{ 'LOGIN.BACK_HOME' | t }}
+          <span>{{ 'LOGIN.BACK_HOME' | t }}</span>
         </a>
       </div>
     </section>

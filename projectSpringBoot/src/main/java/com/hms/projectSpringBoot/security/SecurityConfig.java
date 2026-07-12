@@ -81,7 +81,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/auth/login", "/api/auth/refresh").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/health", "/api/health/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/user/saveUser").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/departments", "/api/departments/", "/api/departments/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/departments", "/api/departments/", "/api/departments/**", "/api/user/findUsersByRole").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/appointments/save").permitAll()
                         .requestMatchers("/images/**", "/imagesDir/**").permitAll()
 
@@ -90,7 +90,7 @@ public class SecurityConfig {
                             .hasAnyRole(ADMIN, DOCTOR, NURSE, RECEPTIONIST, PHARMACIST, LAB, PATIENT)
 
                         // ---- Users ----
-                        .requestMatchers(HttpMethod.GET, "/api/user/findAllUsers", "/api/user/findUsersByRole")
+                        .requestMatchers(HttpMethod.GET, "/api/user/findAllUsers")
                             .hasAnyRole(ADMIN, RECEPTIONIST, DOCTOR, PHARMACIST, LAB)
                         .requestMatchers(HttpMethod.DELETE, "/api/user/**").hasRole(ADMIN)
                         .requestMatchers("/api/user/**").authenticated()
