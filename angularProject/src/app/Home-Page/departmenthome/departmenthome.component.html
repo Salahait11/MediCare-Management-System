@@ -1,21 +1,85 @@
-<div class="board mt-5">
-  <header class="department mb-5 mt-3 text-center">
-    <h1>{{ 'DEPT.ALL' | t }}</h1>
-  </header>
+<main class="pub-page">
+  <section class="page-hero">
+    <div class="wrap hero-inner">
+      <nav class="crumb" aria-label="breadcrumb">
+        <a routerLink="/home">{{ "NAV.HOME" | t }}</a>
+        <i class="pi pi-angle-right" aria-hidden="true"></i>
+        <span>{{ "NAV.DEPARTMENTS" | t }}</span>
+      </nav>
 
-  <div *ngIf="loading" class="text-center my-5">
-    <i class="pi pi-spin pi-spinner" style="font-size: 2rem; color: var(--atlas-primary);"></i>
-  </div>
+      <span class="eyebrow">
+        <i class="pi pi-building" aria-hidden="true"></i>
+        {{ "BRAND.NAME" | t }} · {{ clinic.city }}
+      </span>
+      <h1>{{ "DEPT.ALL" | t }}</h1>
+      <p class="lead">{{ "PUBLIC.DEPTS_SUB" | t }}</p>
 
-  <div *ngIf="error" class="alert alert-danger text-center my-4">
-    {{ error }}
-  </div>
-
-  <section class="departments" *ngIf="!loading && !error">
-    <div class="card" *ngFor="let dept of departments">
-      <a [routerLink]="['/doctorshome']" [queryParams]="{ deptId: dept.id }" style="color: var(--text-color); text-decoration: none; font-weight: 600;">
-        {{ getDepartmentName(dept) }}
-      </a>
+      <div class="hero-actions">
+        <a routerLink="/doctorshome" class="btn-solid">
+          <i class="pi pi-users" aria-hidden="true"></i>
+          {{ "NAV.DOCTORS" | t }}
+        </a>
+        <a routerLink="/doappointment" class="btn-line">
+          <i class="pi pi-calendar" aria-hidden="true"></i>
+          {{ "NAV.BOOK" | t }}
+        </a>
+      </div>
     </div>
   </section>
-</div>
+
+  <section class="page-body">
+    <div class="wrap">
+      <div *ngIf="loading" class="state-box">
+        <i class="pi pi-spin pi-spinner" aria-hidden="true"></i>
+        <p>{{ "PUBLIC.LOADING_DEPTS" | t }}</p>
+      </div>
+
+      <div *ngIf="error" class="state-box error">
+        <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
+        <p>{{ error }}</p>
+      </div>
+
+      <div
+        class="dept-grid"
+        *ngIf="!loading && !error && departments.length > 0"
+      >
+        <a
+          class="dept-card"
+          *ngFor="let dept of departments"
+          [routerLink]="['/doctorshome']"
+          [queryParams]="{ deptId: dept.id }"
+        >
+          <div class="dept-photo">
+            <img
+              [src]="getDeptImage(dept)"
+              [alt]="getDepartmentName(dept)"
+              width="480"
+              height="280"
+              loading="lazy"
+              referrerpolicy="no-referrer"
+            />
+            <span class="dept-icon" aria-hidden="true">
+              <i class="pi" [ngClass]="getDeptIcon(dept)"></i>
+            </span>
+          </div>
+          <div class="dept-body">
+            <h2>{{ getDepartmentName(dept) }}</h2>
+            <p>{{ dept.description || ("PUBLIC.DEPT_DEFAULT_DESC" | t) }}</p>
+            <span class="more">
+              {{ "PUBLIC.VIEW_DOCTORS" | t }}
+              <i class="pi pi-arrow-right" aria-hidden="true"></i>
+            </span>
+          </div>
+        </a>
+      </div>
+
+      <div
+        *ngIf="!loading && !error && departments.length === 0"
+        class="state-box"
+      >
+        <i class="pi pi-building" aria-hidden="true"></i>
+        <p>{{ "DEPT.EMPTY_TITLE" | t }}</p>
+      </div>
+    </div>
+  </section>
+</main>

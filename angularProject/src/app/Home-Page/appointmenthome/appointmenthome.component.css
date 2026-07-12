@@ -1,76 +1,261 @@
-/* General Styles */
-body {
-    
-    background-color: var(--surface-card);
-    margin: 0;
-    padding: 0;
+.pub-page {
+  background: var(--atlas-bg, #f1f5f9);
+  color: var(--atlas-text, #0f172a);
+  min-height: 50vh;
+  padding-bottom: 3.5rem;
 }
 
-/* Form Container Styling */
-form {
-    background: var(--surface-card)fff;
-    border-radius: 8px;
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-    padding: 20px;
-    max-width: 800px;
-    margin: 20px auto;
+.wrap {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+  box-sizing: border-box;
 }
 
-/* Form Row Styling */
-.row {
-    margin: 0;
+.page-hero {
+  padding: 2.75rem 0 2rem;
+  background:
+    radial-gradient(ellipse 70% 60% at 20% 0%, rgba(20, 184, 166, 0.12), transparent 55%),
+    linear-gradient(180deg, rgba(20, 184, 166, 0.05), transparent 70%);
 }
 
-/* Form Select Styling */
-.form-select {
-    border-radius: 6px;
-    border: 1px solid #ddd;
-    background-color: rgba(255, 255, 255, 0.5);
-    padding: 10px;
-    transition: border-color 0.3s, box-shadow 0.3s;
+.hero-grid {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: 2rem;
+  align-items: center;
 }
 
-.form-select:focus {
-    border-color: var(--primary-color);
-    box-shadow: 0 0 5px rgba(0, 123, 255, 0.25);
+.crumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--atlas-text-muted, #64748b);
+  margin-bottom: 1rem;
 }
 
-/* Form Input Styling */
-.form-control {
-    border-radius: 6px;
-    border: 1px solid #ddd;
-    background-color: rgba(255, 255, 255, 0.5);
-    padding: 10px;
-    transition: border-color 0.3s, box-shadow 0.3s;
+.crumb a {
+  color: var(--atlas-primary, #0d9488);
+  text-decoration: none;
 }
 
-.form-control:focus {
-    border-color: var(--primary-color);
-    box-shadow: 0 0 5px rgba(0, 123, 255, 0.25);
+.crumb a:hover {
+  text-decoration: underline;
 }
 
-/* Form Button Styling */
-.btn {
-    background-color: var(--primary-color);
-    color: var(--surface-card);
-    border: none;
-    border-radius: 6px;
-    padding: 15px;
-    cursor: pointer;
-    font-size: 1rem;
-    transition: background-color 0.3s, box-shadow 0.3s;
+.crumb i {
+  font-size: 0.7rem;
+  opacity: 0.7;
 }
 
-.btn:hover {
-    background-color: var(--primary-color);
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.8rem;
+  border-radius: 999px;
+  background: rgba(13, 148, 136, 0.12);
+  border: 1px solid rgba(13, 148, 136, 0.18);
+  color: var(--atlas-primary-700, #0f766e);
+  font-size: 0.75rem;
+  font-weight: 750;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
-/* Responsive Design */
-@media (max-width: 768px) {
-    .col-12.col-sm-6 {
-        flex: 1 1 100%;
-        max-width: 100%;
-    }
+.hero-copy h1 {
+  margin: 0.9rem 0 0.65rem;
+  font-size: clamp(1.85rem, 4vw, 2.6rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
 }
 
+.lead {
+  margin: 0 0 0.75rem;
+  font-size: 1.1rem;
+  font-weight: 550;
+  color: var(--atlas-text, #0f172a);
+  line-height: 1.55;
+}
+
+.text {
+  margin: 0 0 1.25rem;
+  color: var(--atlas-text-muted, #64748b);
+  line-height: 1.65;
+  max-width: 48ch;
+}
+
+.trust {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem 1.25rem;
+}
+
+.trust li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.9rem;
+  font-weight: 650;
+  color: var(--atlas-text-muted, #64748b);
+}
+
+.trust i {
+  color: var(--atlas-primary, #0d9488);
+}
+
+.hero-card {
+  background: var(--atlas-surface, #fff);
+  border: 1px solid var(--atlas-border, #e2e8f0);
+  border-radius: 22px;
+  overflow: hidden;
+  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.08);
+}
+
+.card-photo {
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: var(--atlas-surface-2, #f8fafc);
+}
+
+.card-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.card-body {
+  padding: 1.4rem 1.4rem 1.55rem;
+  text-align: center;
+}
+
+.card-body h2 {
+  margin: 0 0 0.45rem;
+  font-size: 1.35rem;
+  font-weight: 800;
+}
+
+.card-body p {
+  margin: 0 0 1.1rem;
+  color: var(--atlas-text-muted, #64748b);
+  line-height: 1.5;
+  font-size: 0.95rem;
+}
+
+.btn-solid,
+.btn-line {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.85rem;
+  padding: 0 1.2rem;
+  border-radius: 12px;
+  font-weight: 750;
+  font-size: 0.95rem;
+  text-decoration: none;
+  border: 0;
+  cursor: pointer;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.btn-solid {
+  background: var(--atlas-primary, #0d9488);
+  color: #fff;
+  box-shadow: 0 6px 16px rgba(13, 148, 136, 0.28);
+}
+
+.btn-solid:hover {
+  color: #fff;
+}
+
+.btn-line {
+  margin-top: 0.65rem;
+  border: 1px solid var(--atlas-border, #e2e8f0);
+  background: var(--atlas-surface, #fff);
+  color: var(--atlas-text, #0f172a);
+}
+
+.btn-line:hover {
+  border-color: var(--atlas-primary, #0d9488);
+  color: var(--atlas-primary, #0d9488);
+}
+
+.text-link {
+  display: inline-block;
+  margin-top: 0.95rem;
+  font-size: 0.88rem;
+  font-weight: 650;
+  color: var(--atlas-primary, #0d9488);
+  text-decoration: none;
+}
+
+.text-link:hover {
+  text-decoration: underline;
+}
+
+.page-body {
+  padding: 0.5rem 0 1rem;
+}
+
+.steps-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.1rem;
+}
+
+.step-card {
+  background: var(--atlas-surface, #fff);
+  border: 1px solid var(--atlas-border, #e2e8f0);
+  border-radius: 18px;
+  padding: 1.35rem 1.25rem;
+  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.04);
+}
+
+.step-num {
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 999px;
+  background: rgba(13, 148, 136, 0.12);
+  color: var(--atlas-primary, #0d9488);
+  font-weight: 800;
+  font-size: 0.9rem;
+  margin-bottom: 0.75rem;
+}
+
+.step-card h3 {
+  margin: 0 0 0.45rem;
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+.step-card p {
+  margin: 0;
+  color: var(--atlas-text-muted, #64748b);
+  line-height: 1.55;
+  font-size: 0.92rem;
+}
+
+@media (max-width: 991.98px) {
+  .hero-grid,
+  .steps-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .wrap {
+    padding: 0 1rem;
+  }
+}

@@ -1,0 +1,165 @@
+<main class="contact-page">
+  <!-- Hero -->
+  <section class="contact-hero" aria-labelledby="contact-title">
+    <div class="wrap hero-inner">
+      <span class="eyebrow">
+        <i class="pi pi-send" aria-hidden="true"></i>
+        {{ "CONTACT.BADGE" | t }}
+      </span>
+      <h1 id="contact-title">{{ "CONTACT.TITLE" | t }}</h1>
+      <p class="lead">{{ "CONTACT.SUBTITLE" | t }}</p>
+      <p class="text">{{ "CONTACT.TEXT" | t }}</p>
+
+      <div class="action-row">
+        <a routerLink="/doappointment" class="btn-solid">
+          <span>{{ "CONTACT.BOOK" | t }}</span>
+          <i class="pi pi-calendar" aria-hidden="true"></i>
+        </a>
+        <a [href]="'tel:' + clinic.phone" class="btn-line">
+          <i class="pi pi-phone" aria-hidden="true"></i>
+          <span>{{ clinic.phone }}</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Coordonnées en grille claire -->
+  <section class="contact-channels" [attr.aria-label]="'CONTACT.INFO_TITLE' | t">
+    <div class="wrap">
+      <h2 class="section-title">{{ "CONTACT.INFO_TITLE" | t }}</h2>
+
+      <div class="channels-grid">
+        <article class="channel-card">
+          <div class="channel-icon" aria-hidden="true">
+            <i class="pi pi-phone"></i>
+          </div>
+          <div class="channel-body">
+            <span class="channel-label">{{ "CONTACT.CALL_US" | t }}</span>
+            <a class="channel-value" [href]="'tel:' + clinic.phone">{{ clinic.phone }}</a>
+            <a
+              class="channel-sub"
+              [href]="'tel:' + clinic.phoneSecondary"
+              *ngIf="clinic.phoneSecondary"
+            >
+              {{ clinic.phoneSecondary }}
+            </a>
+          </div>
+        </article>
+
+        <article class="channel-card">
+          <div class="channel-icon" aria-hidden="true">
+            <i class="pi pi-envelope"></i>
+          </div>
+          <div class="channel-body">
+            <span class="channel-label">{{ "CONTACT.EMAIL_US" | t }}</span>
+            <a class="channel-value" [href]="'mailto:' + clinic.email">{{ clinic.email }}</a>
+            <span class="channel-sub">{{ clinic.domain }}</span>
+          </div>
+        </article>
+
+        <article class="channel-card">
+          <div class="channel-icon" aria-hidden="true">
+            <i class="pi pi-map-marker"></i>
+          </div>
+          <div class="channel-body">
+            <span class="channel-label">{{ "CONTACT.ADDRESS_LABEL" | t }}</span>
+            <p class="channel-value static">{{ clinic.address }}</p>
+            <span class="channel-sub">{{ clinic.city }}, {{ clinic.country }}</span>
+          </div>
+        </article>
+
+        <article class="channel-card">
+          <div class="channel-icon" aria-hidden="true">
+            <i class="pi pi-clock"></i>
+          </div>
+          <div class="channel-body">
+            <span class="channel-label">{{ "CONTACT.HOURS_LABEL" | t }}</span>
+            <p class="channel-value static">{{ "CONTACT.HOURS_VALUE" | t }}</p>
+            <span class="channel-sub">{{ "CONTACT.HOURS_NOTE" | t }}</span>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Infos pratiques + réseaux -->
+  <section class="contact-lower">
+    <div class="wrap lower-grid">
+      <div class="info-column">
+        <article class="info-card">
+          <div class="info-head">
+            <span class="info-icon" aria-hidden="true"><i class="pi pi-building"></i></span>
+            <h3>{{ "CONTACT.VISIT_TITLE" | t }}</h3>
+          </div>
+          <p>{{ "CONTACT.VISIT_TEXT" | t }}</p>
+        </article>
+
+        <article class="info-card">
+          <div class="info-head">
+            <span class="info-icon" aria-hidden="true"><i class="pi pi-calendar-plus"></i></span>
+            <h3>{{ "CONTACT.APPOINTMENT_TITLE" | t }}</h3>
+          </div>
+          <p>{{ "CONTACT.APPOINTMENT_TEXT" | t }}</p>
+          <a routerLink="/doappointment" class="info-link">
+            {{ "CONTACT.BOOK" | t }}
+            <i class="pi pi-arrow-right" aria-hidden="true"></i>
+          </a>
+        </article>
+
+        <article class="info-card highlight">
+          <div class="info-head">
+            <span class="info-icon" aria-hidden="true"><i class="pi pi-headphones"></i></span>
+            <h3>{{ "CONTACT.SUPPORT_TITLE" | t }}</h3>
+          </div>
+          <p>{{ "CONTACT.SUPPORT_TEXT" | t }}</p>
+        </article>
+      </div>
+
+      <aside class="side-column">
+        <div class="panel-card accent">
+          <h2>{{ "CONTACT.SOCIAL_TITLE" | t }}</h2>
+          <p>{{ "CONTACT.SOCIAL_TEXT" | t }}</p>
+          <div class="social-row">
+            <a
+              href="https://web.whatsapp.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="WhatsApp"
+            >
+              <i class="pi pi-whatsapp" aria-hidden="true"></i>
+            </a>
+            <a
+              href="https://www.facebook.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Facebook"
+            >
+              <i class="pi pi-facebook" aria-hidden="true"></i>
+            </a>
+            <a
+              href="https://www.linkedin.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="LinkedIn"
+            >
+              <i class="pi pi-linkedin" aria-hidden="true"></i>
+            </a>
+          </div>
+        </div>
+
+        <div class="panel-card cta-panel">
+          <h2>{{ "CONTACT.APPOINTMENT_TITLE" | t }}</h2>
+          <p>{{ "CONTACT.CTA_SIDE" | t }}</p>
+          <a routerLink="/doappointment" class="btn-solid full">
+            <span>{{ "CONTACT.BOOK" | t }}</span>
+            <i class="pi pi-arrow-right" aria-hidden="true"></i>
+          </a>
+          <a [href]="'mailto:' + clinic.email" class="btn-line full">
+            <i class="pi pi-envelope" aria-hidden="true"></i>
+            <span>{{ "CONTACT.EMAIL_US" | t }}</span>
+          </a>
+        </div>
+      </aside>
+    </div>
+  </section>
+</main>

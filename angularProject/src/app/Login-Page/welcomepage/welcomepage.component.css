@@ -23,6 +23,14 @@
     margin-bottom: 30px;
 }
 
+.welcome-logo {
+    display: block;
+    margin: 0 auto 1.25rem;
+    border-radius: 14px;
+    box-shadow: 0 8px 24px rgba(13, 148, 136, 0.25);
+    object-fit: contain;
+}
+
 h1 {
     font-size: 30px;
     color: #444;

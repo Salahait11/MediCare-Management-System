@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { Router } from '@angular/router';
+import { CLINIC } from '../../core/branding';
 import { ToastService } from '../../core/toast.service';
 import { LanguageService } from '../../core/language.service';
 
@@ -10,9 +11,13 @@ import { LanguageService } from '../../core/language.service';
 @Component({
   selector: 'app-appointmenthome',
   templateUrl: './appointmenthome.component.html',
-  styleUrl: './appointmenthome.component.css'
+  styleUrl: './appointmenthome.component.css',
 })
 export class AppointmenthomeComponent {
+  clinic = CLINIC;
+  heroImage =
+    'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=960&q=80';
+
   constructor(
     private router: Router,
     private toast: ToastService,

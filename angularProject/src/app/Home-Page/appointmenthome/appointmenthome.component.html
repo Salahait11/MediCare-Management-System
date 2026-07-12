@@ -1,28 +1,84 @@
-<div
-  class="container-fluid bg-primary bg-appointment mb-5 wow fadeInUp"
-  data-wow-delay="0.1s"
-  style="margin-top: 90px"
->
-  <div class="container">
-    <div class="row gx-5 align-items-center">
-      <div class="col-lg-6 py-5">
-        <div class="py-4">
-          <h1 class="display-5 text-white mb-4">{{ 'HOME.CERTIFIED' | t }}</h1>
-          <p class="text-white mb-0">{{ 'HOME.CERTIFIED_TEXT' | t }}</p>
-        </div>
+<main class="pub-page appt-page">
+  <section class="page-hero">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <nav class="crumb" aria-label="breadcrumb">
+          <a routerLink="/home">{{ "NAV.HOME" | t }}</a>
+          <i class="pi pi-angle-right" aria-hidden="true"></i>
+          <span>{{ "NAV.APPOINTMENT" | t }}</span>
+        </nav>
+
+        <span class="eyebrow">
+          <i class="pi pi-calendar" aria-hidden="true"></i>
+          {{ "BRAND.NAME" | t }} · {{ clinic.city }}
+        </span>
+        <h1>{{ "APPT.PUBLIC_TITLE" | t }}</h1>
+        <p class="lead">{{ "APPT.PUBLIC_HINT" | t }}</p>
+        <p class="text">{{ "HOME.CERTIFIED_TEXT" | t }}</p>
+
+        <ul class="trust">
+          <li>
+            <i class="pi pi-check-circle" aria-hidden="true"></i>
+            {{ "HOME.POINT_STAFF" | t }}
+          </li>
+          <li>
+            <i class="pi pi-clock" aria-hidden="true"></i>
+            {{ "HOME.POINT_HOURS" | t }}
+          </li>
+          <li>
+            <i class="pi pi-wallet" aria-hidden="true"></i>
+            {{ "HOME.POINT_PRICES" | t }}
+          </li>
+        </ul>
       </div>
-      <div class="col-lg-6 py-5">
-        <div class="atlas-card p-5 text-center">
-          <h2 class="mb-3">{{ 'APPT.MAKE' | t }}</h2>
-          <p class="text-muted mb-4">{{ 'UI.RDV_HINT' | t }}</p>
-          <button type="button" class="btn btn-primary btn-lg w-100 py-3" (click)="goToForm()">
-            {{ 'UI.RDV_GO' | t }}
+
+      <div class="hero-card">
+        <div class="card-photo">
+          <img
+            [src]="heroImage"
+            [alt]="'BRAND.NAME' | t"
+            width="640"
+            height="360"
+            loading="eager"
+            referrerpolicy="no-referrer"
+          />
+        </div>
+        <div class="card-body">
+          <h2>{{ "APPT.MAKE" | t }}</h2>
+          <p>{{ "UI.RDV_HINT" | t }}</p>
+          <button type="button" class="btn-solid full" (click)="goToForm()">
+            <i class="pi pi-calendar-plus" aria-hidden="true"></i>
+            {{ "UI.RDV_GO" | t }}
           </button>
-          <a routerLink="/doappointment" class="btn btn-outline-primary mt-3 w-100">
-            {{ 'HOME.CTA_APPOINTMENT' | t }}
+          <a routerLink="/doappointment" class="btn-line full">
+            <i class="pi pi-arrow-right" aria-hidden="true"></i>
+            {{ "HOME.CTA_APPOINTMENT" | t }}
+          </a>
+          <a routerLink="/contact" class="text-link">
+            {{ "NAV.CONTACT" | t }} — {{ clinic.phone }}
           </a>
         </div>
       </div>
     </div>
-  </div>
-</div>
+  </section>
+
+  <section class="page-body">
+    <div class="wrap steps-grid">
+      <article class="step-card">
+        <span class="step-num">1</span>
+        <h3>{{ "PUBLIC.APPT_STEP1_TITLE" | t }}</h3>
+        <p>{{ "PUBLIC.APPT_STEP1_TEXT" | t }}</p>
+      </article>
+      <article class="step-card">
+        <span class="step-num">2</span>
+        <h3>{{ "PUBLIC.APPT_STEP2_TITLE" | t }}</h3>
+        <p>{{ "PUBLIC.APPT_STEP2_TEXT" | t }}</p>
+      </article>
+      <article class="step-card">
+        <span class="step-num">3</span>
+        <h3>{{ "PUBLIC.APPT_STEP3_TITLE" | t }}</h3>
+        <p>{{ "PUBLIC.APPT_STEP3_TEXT" | t }}</p>
+      </article>
+    </div>
+  </section>
+</main>

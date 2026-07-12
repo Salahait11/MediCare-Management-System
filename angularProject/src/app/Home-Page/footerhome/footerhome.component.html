@@ -1,64 +1,120 @@
 <footer id="footerhome" class="pub-footer">
   <div class="wrap foot-grid">
+    <!-- Colonne marque -->
     <div class="brand-col">
       <div class="foot-brand">
-        <img src="assets/img/logo.png" alt="" width="36" height="36" />
-        <strong>{{ 'BRAND.NAME' | t }}</strong>
+        <img src="assets/img/logo.svg" [alt]="'BRAND.NAME' | t" width="40" height="40" />
+        <div class="foot-brand-text">
+          <strong>{{ "BRAND.NAME" | t }}</strong>
+          <span>{{ clinic.city }}, {{ clinic.country }}</span>
+        </div>
       </div>
-      <p class="tagline">{{ 'BRAND.TAGLINE' | t }}</p>
-      <div class="contact-details">
-        <p class="meta"><i class="pi pi-map-marker" aria-hidden="true"></i>{{ clinic.address }}</p>
-        <p class="meta">
-          <i class="pi pi-envelope" aria-hidden="true"></i>
-          <a [href]="'mailto:' + clinic.email">{{ clinic.email }}</a>
-        </p>
-        <p class="meta">
-          <i class="pi pi-phone" aria-hidden="true"></i>
-          <a [href]="'tel:' + clinic.phone">{{ clinic.phone }}</a>
-        </p>
-      </div>
-    </div>
+      <p class="tagline">{{ "BRAND.TAGLINE" | t }}</p>
 
-    <div class="links-col">
-      <h3>{{ 'FOOTER.QUICK' | t }}</h3>
-      <nav class="foot-links" aria-label="Footer Quick Links">
-        <a routerLink="/home"><i class="pi pi-chevron-right" aria-hidden="true"></i> {{ 'NAV.HOME' | t }}</a>
-        <a routerLink="/doctorshome"><i class="pi pi-chevron-right" aria-hidden="true"></i> {{ 'NAV.DOCTORS' | t }}</a>
-        <a routerLink="/departmenthome"><i class="pi pi-chevron-right" aria-hidden="true"></i> {{ 'NAV.DEPARTMENTS' | t }}</a>
-        <a routerLink="/doappointment"><i class="pi pi-chevron-right" aria-hidden="true"></i> {{ 'NAV.APPOINTMENT' | t }}</a>
-        <a routerLink="/login"><i class="pi pi-chevron-right" aria-hidden="true"></i> {{ 'NAV.LOGIN' | t }}</a>
-      </nav>
-    </div>
-
-    <div class="social-col">
-      <h3>{{ 'FOOTER.CONTACT' | t }}</h3>
-      <p class="meta city-meta">{{ clinic.city }}, {{ clinic.country }}</p>
-      <p class="meta domain-meta">{{ clinic.domain }}</p>
-      
       <div class="social-wrap">
-        <span class="follow-lbl">{{ 'FOOTER.FOLLOW' | t }}</span>
+        <span class="follow-lbl">{{ "FOOTER.FOLLOW" | t }}</span>
         <div class="social">
-          <a href="https://web.whatsapp.com/" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"><i class="pi pi-whatsapp" aria-hidden="true"></i></a>
-          <a href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><i class="pi pi-facebook" aria-hidden="true"></i></a>
-          <a href="https://www.linkedin.com/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><i class="pi pi-linkedin" aria-hidden="true"></i></a>
+          <a
+            href="https://web.whatsapp.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="WhatsApp"
+          >
+            <i class="pi pi-whatsapp" aria-hidden="true"></i>
+          </a>
+          <a
+            href="https://www.facebook.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Facebook"
+          >
+            <i class="pi pi-facebook" aria-hidden="true"></i>
+          </a>
+          <a
+            href="https://www.linkedin.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="LinkedIn"
+          >
+            <i class="pi pi-linkedin" aria-hidden="true"></i>
+          </a>
         </div>
       </div>
     </div>
 
+    <!-- Navigation -->
+    <div class="links-col">
+      <h3>{{ "FOOTER.QUICK" | t }}</h3>
+      <nav class="foot-links" [attr.aria-label]="'FOOTER.QUICK' | t">
+        <a routerLink="/home">{{ "NAV.HOME" | t }}</a>
+        <a routerLink="/doctorshome">{{ "NAV.DOCTORS" | t }}</a>
+        <a routerLink="/departmenthome">{{ "NAV.DEPARTMENTS" | t }}</a>
+        <a routerLink="/doappointment">{{ "NAV.APPOINTMENT" | t }}</a>
+        <a routerLink="/contact">{{ "NAV.CONTACT" | t }}</a>
+        <a routerLink="/login">{{ "NAV.LOGIN" | t }}</a>
+      </nav>
+    </div>
+
+    <!-- Contact -->
+    <div class="contact-col">
+      <h3>{{ "FOOTER.CONTACT" | t }}</h3>
+      <ul class="contact-list">
+        <li>
+          <i class="pi pi-map-marker" aria-hidden="true"></i>
+          <span>{{ clinic.address }}</span>
+        </li>
+        <li>
+          <i class="pi pi-phone" aria-hidden="true"></i>
+          <a [href]="'tel:' + clinic.phone">{{ clinic.phone }}</a>
+        </li>
+        <li>
+          <i class="pi pi-envelope" aria-hidden="true"></i>
+          <a [href]="'mailto:' + clinic.email">{{ clinic.email }}</a>
+        </li>
+        <li>
+          <i class="pi pi-clock" aria-hidden="true"></i>
+          <span>{{ "NAV.HOURS_SHORT" | t }}</span>
+        </li>
+        <li>
+          <i class="pi pi-globe" aria-hidden="true"></i>
+          <span>{{ clinic.domain }}</span>
+        </li>
+      </ul>
+    </div>
+
+    <!-- Newsletter -->
     <div class="newsletter-col">
-      <h3>{{ 'FOOTER.NEWSLETTER' | t }}</h3>
-      <p class="news-desc">Stay updated with our latest health tips and news.</p>
+      <h3>{{ "FOOTER.NEWSLETTER" | t }}</h3>
+      <p class="news-desc">{{ "FOOTER.NEWSLETTER_DESC" | t }}</p>
       <form class="news-form" (submit)="$event.preventDefault()">
-        <input type="email" [placeholder]="'FOOTER.EMAIL_PLACEHOLDER' | t" class="news-input" required />
-        <button type="submit" class="news-btn">{{ 'FOOTER.SIGNUP' | t }}</button>
+        <label class="sr-only" for="footer-newsletter-email">{{
+          "FOOTER.EMAIL_PLACEHOLDER" | t
+        }}</label>
+        <div class="news-row">
+          <input
+            id="footer-newsletter-email"
+            type="email"
+            [placeholder]="'FOOTER.EMAIL_PLACEHOLDER' | t"
+            class="news-input"
+            required
+            autocomplete="email"
+          />
+          <button type="submit" class="news-btn">
+            {{ "FOOTER.SIGNUP" | t }}
+          </button>
+        </div>
       </form>
+      <a routerLink="/doappointment" class="foot-cta">
+        <i class="pi pi-calendar" aria-hidden="true"></i>
+        {{ "NAV.BOOK" | t }}
+      </a>
     </div>
   </div>
 
   <div class="bottom">
     <div class="wrap bottom-row">
-      <span>&copy; {{ clinic.domain }} — {{ 'FOOTER.RIGHTS' | t }}</span>
-      <span>{{ 'FOOTER.PROJECT' | t }}</span>
+      <span>&copy; {{ year }} {{ "BRAND.NAME" | t }} — {{ "FOOTER.RIGHTS" | t }}</span>
+      <span class="bottom-meta">{{ "FOOTER.PROJECT" | t }}</span>
     </div>
   </div>
 </footer>

@@ -1,8 +1,7 @@
 <main class="lp">
-  <!-- Decorative background elements -->
-  <div class="bg-decor-grid"></div>
-  <div class="bg-glow blob-orange"></div>
-  <div class="bg-glow blob-teal"></div>
+  <div class="bg-decor-grid" aria-hidden="true"></div>
+  <div class="bg-glow blob-orange" aria-hidden="true"></div>
+  <div class="bg-glow blob-teal" aria-hidden="true"></div>
 
   <!-- Hero -->
   <section class="hero">
@@ -10,72 +9,118 @@
       <div class="hero-copy">
         <span class="badge">
           <i class="pi pi-sparkles" aria-hidden="true"></i>
-          {{ 'HOME.ABOUT_BADGE' | t }} · {{ clinic.city }}
+          {{ "HOME.ABOUT_BADGE" | t }} · {{ clinic.city }}
         </span>
-        <h1>{{ 'HOME.ABOUT_TITLE' | t }}</h1>
-        
-        <p class="lead">{{ 'HOME.ABOUT_SUB' | t }}</p>
-        <p class="text">{{ 'HOME.ABOUT_TEXT' | t }}</p>
-        
+        <h1>{{ "HOME.ABOUT_TITLE" | t }}</h1>
+        <p class="lead">{{ "HOME.ABOUT_SUB" | t }}</p>
+        <p class="text">{{ "HOME.ABOUT_TEXT" | t }}</p>
+
         <div class="hero-actions">
           <a routerLink="/doappointment" class="btn-solid">
-            <span>{{ 'HOME.CTA_APPOINTMENT' | t }}</span>
+            <span>{{ "HOME.CTA_APPOINTMENT" | t }}</span>
             <i class="pi pi-arrow-right" aria-hidden="true"></i>
           </a>
           <a routerLink="/login" class="btn-line">
             <i class="pi pi-sign-in" aria-hidden="true"></i>
-            <span>{{ 'NAV.LOGIN' | t }}</span>
+            <span>{{ "NAV.LOGIN" | t }}</span>
           </a>
         </div>
-        
+
         <ul class="trust">
-          <li><i class="pi pi-check-circle" aria-hidden="true"></i>{{ 'HOME.POINT_AWARD' | t }}</li>
-          <li><i class="pi pi-user" aria-hidden="true"></i>{{ 'HOME.POINT_STAFF' | t }}</li>
-          <li><i class="pi pi-shield" aria-hidden="true"></i>{{ 'HOME.POINT_HOURS' | t }}</li>
+          <li>
+            <i class="pi pi-check-circle" aria-hidden="true"></i>
+            {{ "HOME.POINT_AWARD" | t }}
+          </li>
+          <li>
+            <i class="pi pi-user" aria-hidden="true"></i>
+            {{ "HOME.POINT_STAFF" | t }}
+          </li>
+          <li>
+            <i class="pi pi-shield" aria-hidden="true"></i>
+            {{ "HOME.POINT_HOURS" | t }}
+          </li>
         </ul>
       </div>
 
       <div class="hero-visual">
         <div class="visual-container">
-          <!-- Background blur glowing elements -->
-          <div class="visual-blob visual-blob-1"></div>
-          <div class="visual-blob visual-blob-2"></div>
-          
-          <div class="photo-frame">
-            <img src="assets/img/about.jpg" [alt]="'BRAND.NAME' | t" width="640" height="520" loading="eager" />
+          <div class="visual-blob visual-blob-1" aria-hidden="true"></div>
+          <div class="visual-blob visual-blob-2" aria-hidden="true"></div>
+
+          <!-- Photo + video collage -->
+          <div class="media-stack">
+            <div class="photo-frame main-shot">
+              <img
+                [src]="heroPhoto"
+                [alt]="'BRAND.NAME' | t"
+                width="640"
+                height="520"
+                loading="eager"
+                decoding="async"
+                referrerpolicy="no-referrer"
+              />
+            </div>
+            <div class="video-chip" aria-hidden="true">
+              <video
+                [src]="heroVideo"
+                [poster]="heroVideoPoster"
+                autoplay
+                muted
+                loop
+                playsinline
+                preload="metadata"
+              ></video>
+              <span class="video-chip-label">
+                <i class="pi pi-play" aria-hidden="true"></i>
+                {{ "HOME.LIVE_CARE" | t }}
+              </span>
+            </div>
           </div>
-          
-          <!-- Floating glass cards to simulate app mockup -->
+
           <div class="glass-card slot-card">
             <div class="slot-header">
               <i class="pi pi-calendar-plus slot-icon" aria-hidden="true"></i>
               <div>
-                <h4>{{ 'HOME.MAKE_APPT' | t }}</h4>
-                <span>{{ 'HOME.CALL_APPT' | t }}</span>
+                <h4>{{ "HOME.MAKE_APPT" | t }}</h4>
+                <span>{{ "HOME.CALL_APPT" | t }}</span>
               </div>
             </div>
             <div class="slot-time">
-              <span class="slot-badge pulse">Today 15:30</span>
-              <span class="slot-badge secondary">Tomorrow 10:00</span>
+              <span class="slot-badge pulse">{{
+                "HOME.VISUAL_TODAY_SLOT" | t
+              }}</span>
+              <span class="slot-badge secondary">{{
+                "HOME.VISUAL_TOMORROW_SLOT" | t
+              }}</span>
             </div>
           </div>
-          
+
           <div class="glass-card stat-card">
             <div class="stat-num">12+</div>
-            <div class="stat-lbl">Specialties</div>
+            <div class="stat-lbl">{{ "HOME.VISUAL_SPECIALTIES" | t }}</div>
           </div>
 
           <div class="glass-card doctor-card">
             <div class="doc-info">
               <div class="doc-avatar-wrap">
-                <i class="pi pi-user doc-icon" aria-hidden="true"></i>
+                <img
+                  [src]="doctorPhoto"
+                  [alt]="'HOME.VISUAL_DOCTOR_NAME' | t"
+                  width="40"
+                  height="40"
+                  loading="lazy"
+                  referrerpolicy="no-referrer"
+                />
               </div>
               <div>
-                <h4>Dr. Amina Alami</h4>
-                <span>Cardiology, Casablanca</span>
+                <h4>{{ "HOME.VISUAL_DOCTOR_NAME" | t }}</h4>
+                <span>{{ "HOME.VISUAL_DOCTOR_META" | t }}</span>
               </div>
             </div>
-            <span class="doc-status"><span class="dot"></span> Online</span>
+            <span class="doc-status">
+              <span class="dot"></span>
+              {{ "HOME.VISUAL_STATUS_ONLINE" | t }}
+            </span>
           </div>
         </div>
       </div>
@@ -86,70 +131,162 @@
   <section class="strip">
     <div class="wrap strip-grid">
       <article class="info">
-        <div class="info-icon"><i class="pi pi-clock" aria-hidden="true"></i></div>
+        <div class="info-icon">
+          <i class="pi pi-clock" aria-hidden="true"></i>
+        </div>
         <div class="info-body">
-          <h2>{{ 'HOME.OPENING' | t }}</h2>
-          <p>{{ 'HOME.MON_FRI' | t }} 08:00–20:00 · {{ 'HOME.SAT' | t }} 08:00–18:00</p>
-          <p class="muted">{{ 'HOME.SUN' | t }} — {{ 'HOME.EMERGENCY_HOURS' | t }}</p>
+          <h2>{{ "HOME.OPENING" | t }}</h2>
+          <p>
+            {{ "HOME.MON_FRI" | t }} 08:00–20:00 · {{ "HOME.SAT" | t }}
+            08:00–18:00
+          </p>
+          <p class="muted">
+            {{ "HOME.SUN" | t }} — {{ "HOME.EMERGENCY_HOURS" | t }}
+          </p>
         </div>
       </article>
-      
+
       <article class="info">
-        <div class="info-icon"><i class="pi pi-search" aria-hidden="true"></i></div>
+        <div class="info-icon">
+          <i class="pi pi-search" aria-hidden="true"></i>
+        </div>
         <div class="info-body">
-          <h2>{{ 'HOME.FIND_DOCTOR' | t }}</h2>
-          <p>{{ 'HOME.CERTIFIED' | t }}</p>
-          <a routerLink="/doctorshome" class="arrow-link">{{ 'HOME.SEARCH_DOCTOR' | t }} <i class="pi pi-arrow-right" aria-hidden="true"></i></a>
+          <h2>{{ "HOME.FIND_DOCTOR" | t }}</h2>
+          <p>{{ "HOME.CERTIFIED" | t }}</p>
+          <a routerLink="/doctorshome" class="arrow-link">
+            {{ "HOME.SEARCH_DOCTOR" | t }}
+            <i class="pi pi-arrow-right" aria-hidden="true"></i>
+          </a>
         </div>
       </article>
-      
+
       <article class="info accent">
-        <div class="info-icon"><i class="pi pi-heart-fill" aria-hidden="true"></i></div>
+        <div class="info-icon">
+          <i class="pi pi-heart-fill" aria-hidden="true"></i>
+        </div>
         <div class="info-body">
-          <h2>{{ 'HOME.MAKE_APPT' | t }}</h2>
-          <p>{{ 'BRAND.TAGLINE' | t }}</p>
-          <a routerLink="/doappointment" class="arrow-link">{{ 'HOME.CTA_APPOINTMENT' | t }} <i class="pi pi-arrow-right" aria-hidden="true"></i></a>
+          <h2>{{ "HOME.MAKE_APPT" | t }}</h2>
+          <p>{{ "BRAND.TAGLINE" | t }}</p>
+          <a routerLink="/doappointment" class="arrow-link">
+            {{ "HOME.CTA_APPOINTMENT" | t }}
+            <i class="pi pi-arrow-right" aria-hidden="true"></i>
+          </a>
         </div>
       </article>
     </div>
   </section>
 
-  <!-- Services -->
+  <!-- Video tour -->
+  <section class="video-tour" aria-labelledby="tour-title">
+    <div class="wrap tour-grid">
+      <div class="tour-copy">
+        <span class="eyebrow">{{ "HOME.TOUR_BADGE" | t }}</span>
+        <h2 id="tour-title">{{ "HOME.TOUR_TITLE" | t }}</h2>
+        <p>{{ "HOME.TOUR_TEXT" | t }}</p>
+        <ul class="tour-points">
+          <li>
+            <i class="pi pi-check" aria-hidden="true"></i>
+            {{ "HOME.TOUR_P1" | t }}
+          </li>
+          <li>
+            <i class="pi pi-check" aria-hidden="true"></i>
+            {{ "HOME.TOUR_P2" | t }}
+          </li>
+          <li>
+            <i class="pi pi-check" aria-hidden="true"></i>
+            {{ "HOME.TOUR_P3" | t }}
+          </li>
+        </ul>
+        <a routerLink="/contact" class="btn-line">
+          <i class="pi pi-map-marker" aria-hidden="true"></i>
+          {{ "NAV.CONTACT" | t }}
+        </a>
+      </div>
+
+      <div class="tour-media">
+        <div class="tour-frame">
+          <video
+            class="tour-video"
+            [src]="tourVideo"
+            [poster]="tourPoster"
+            controls
+            muted
+            playsinline
+            preload="metadata"
+            [attr.aria-label]="'HOME.TOUR_TITLE' | t"
+          ></video>
+          <div class="tour-caption">
+            <i class="pi pi-video" aria-hidden="true"></i>
+            {{ "HOME.TOUR_CAPTION" | t }}
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Services with photos -->
   <section class="services">
     <div class="wrap">
       <header class="sec-head">
-        <span class="eyebrow">{{ 'HOME.SERVICES_BADGE' | t }}</span>
-        <h2>{{ 'HOME.SERVICES_TITLE' | t }}</h2>
+        <span class="eyebrow">{{ "HOME.SERVICES_BADGE" | t }}</span>
+        <h2>{{ "HOME.SERVICES_TITLE" | t }}</h2>
       </header>
-      
+
       <div class="svc-grid">
-        <article class="svc">
-          <div class="svc-icon-box"><i class="pi pi-heart" aria-hidden="true"></i></div>
-          <h3>{{ 'HOME.DEPT_CARDIO' | t }}</h3>
-          <p>{{ 'HOME.POINT_AWARD' | t }}</p>
-          <span class="svc-more">Learn more <i class="pi pi-arrow-right" aria-hidden="true"></i></span>
-        </article>
-        
-        <article class="svc">
-          <div class="svc-icon-box"><i class="pi pi-users" aria-hidden="true"></i></div>
-          <h3>{{ 'HOME.SVC_PEDIATRICS' | t }}</h3>
-          <p>{{ 'HOME.POINT_STAFF' | t }}</p>
-          <span class="svc-more">Learn more <i class="pi pi-arrow-right" aria-hidden="true"></i></span>
-        </article>
-        
-        <article class="svc">
-          <div class="svc-icon-box"><i class="pi pi-flask" aria-hidden="true"></i></div>
-          <h3>{{ 'HOME.SVC_LAB' | t }}</h3>
-          <p>{{ 'HOME.POINT_PRICES' | t }}</p>
-          <span class="svc-more">Learn more <i class="pi pi-arrow-right" aria-hidden="true"></i></span>
-        </article>
-        
-        <article class="svc">
-          <div class="svc-icon-box"><i class="pi pi-shield" aria-hidden="true"></i></div>
-          <h3>{{ 'HOME.SVC_NEURO' | t }}</h3>
-          <p>{{ 'HOME.CERTIFIED' | t }}</p>
-          <span class="svc-more">Learn more <i class="pi pi-arrow-right" aria-hidden="true"></i></span>
-        </article>
+        <a
+          class="svc photo-svc"
+          *ngFor="let s of services"
+          [routerLink]="s.link"
+        >
+          <div class="svc-photo">
+            <img
+              [src]="s.image"
+              [alt]="s.titleKey | t"
+              width="400"
+              height="240"
+              loading="lazy"
+              decoding="async"
+              referrerpolicy="no-referrer"
+            />
+            <span class="svc-icon-badge" aria-hidden="true">
+              <i class="pi" [ngClass]="s.icon"></i>
+            </span>
+          </div>
+          <div class="svc-body">
+            <h3>{{ s.titleKey | t }}</h3>
+            <p>{{ s.descKey | t }}</p>
+            <span class="svc-more">
+              {{ "HOME.SVC_LEARN_MORE" | t }}
+              <i class="pi pi-arrow-right" aria-hidden="true"></i>
+            </span>
+          </div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Photo gallery -->
+  <section class="gallery" aria-labelledby="gallery-title">
+    <div class="wrap">
+      <header class="sec-head">
+        <span class="eyebrow">{{ "HOME.GALLERY_BADGE" | t }}</span>
+        <h2 id="gallery-title">{{ "HOME.GALLERY_TITLE" | t }}</h2>
+        <p class="sec-sub">{{ "HOME.GALLERY_TEXT" | t }}</p>
+      </header>
+
+      <div class="gallery-grid">
+        <figure class="gallery-item" *ngFor="let g of gallery; let i = index">
+          <img
+            [src]="g.src"
+            [alt]="g.altKey | t"
+            width="600"
+            height="400"
+            loading="lazy"
+            decoding="async"
+            referrerpolicy="no-referrer"
+          />
+          <figcaption>{{ g.altKey | t }}</figcaption>
+        </figure>
       </div>
     </div>
   </section>
@@ -158,79 +295,116 @@
   <section class="pricing">
     <div class="wrap">
       <div class="pricing-header">
-        <span class="eyebrow">{{ 'HOME.PRICING_BADGE' | t }}</span>
-        <h2>{{ 'HOME.PRICING_TITLE' | t }}</h2>
-        <p class="pricing-subtitle">{{ 'HOME.PRICING_TEXT' | t }}</p>
+        <span class="eyebrow">{{ "HOME.PRICING_BADGE" | t }}</span>
+        <h2>{{ "HOME.PRICING_TITLE" | t }}</h2>
+        <p class="pricing-subtitle">{{ "HOME.PRICING_TEXT" | t }}</p>
       </div>
 
       <div class="pricing-plans-grid">
-        <!-- Consultation -->
         <div class="plan-card">
-          <div class="plan-badge">Standard</div>
-          <h3 class="plan-title">{{ 'HOME.PLAN_CONSULT' | t }}</h3>
+          <div class="plan-badge">{{ "HOME.PLAN_STANDARD" | t }}</div>
+          <h3 class="plan-title">{{ "HOME.PLAN_CONSULT" | t }}</h3>
           <div class="plan-price">
             <strong>250</strong>
             <span class="currency">MAD</span>
           </div>
-          <p class="plan-desc">General practitioner or specialist regular consultation.</p>
+          <p class="plan-desc">{{ "HOME.PLAN_CONSULT_DESC" | t }}</p>
           <ul class="plan-features">
-            <li><i class="pi pi-check" aria-hidden="true"></i> In-clinic examination</li>
-            <li><i class="pi pi-check" aria-hidden="true"></i> In-app digital prescription</li>
-            <li><i class="pi pi-check" aria-hidden="true"></i> AMO insurance papers</li>
+            <li>
+              <i class="pi pi-check" aria-hidden="true"></i>
+              {{ "HOME.PLAN_CONSULT_F1" | t }}
+            </li>
+            <li>
+              <i class="pi pi-check" aria-hidden="true"></i>
+              {{ "HOME.PLAN_CONSULT_F2" | t }}
+            </li>
+            <li>
+              <i class="pi pi-check" aria-hidden="true"></i>
+              {{ "HOME.PLAN_CONSULT_F3" | t }}
+            </li>
           </ul>
-          <a routerLink="/doappointment" class="plan-btn">Book Consultation</a>
+          <a routerLink="/doappointment" class="plan-btn">{{
+            "HOME.PLAN_CONSULT_CTA" | t
+          }}</a>
         </div>
 
-        <!-- Full Checkup (Featured) -->
         <div class="plan-card featured">
-          <div class="plan-ribbon">Best Value</div>
-          <div class="plan-badge">Premium</div>
-          <h3 class="plan-title">{{ 'HOME.PLAN_CHECKUP' | t }}</h3>
+          <div class="plan-ribbon">{{ "HOME.PLAN_BEST_VALUE" | t }}</div>
+          <div class="plan-badge">{{ "HOME.PLAN_PREMIUM" | t }}</div>
+          <h3 class="plan-title">{{ "HOME.PLAN_CHECKUP" | t }}</h3>
           <div class="plan-price">
             <strong>890</strong>
             <span class="currency">MAD</span>
           </div>
-          <p class="plan-desc">Complete medical screening for active prevention.</p>
+          <p class="plan-desc">{{ "HOME.PLAN_CHECKUP_DESC" | t }}</p>
           <ul class="plan-features">
-            <li><i class="pi pi-check" aria-hidden="true"></i> Full blood & lab tests</li>
-            <li><i class="pi pi-check" aria-hidden="true"></i> Cardiology ECG screening</li>
-            <li><i class="pi pi-check" aria-hidden="true"></i> Comprehensive health report</li>
-            <li><i class="pi pi-check" aria-hidden="true"></i> AMO insurance compatibility</li>
+            <li>
+              <i class="pi pi-check" aria-hidden="true"></i>
+              {{ "HOME.PLAN_CHECKUP_F1" | t }}
+            </li>
+            <li>
+              <i class="pi pi-check" aria-hidden="true"></i>
+              {{ "HOME.PLAN_CHECKUP_F2" | t }}
+            </li>
+            <li>
+              <i class="pi pi-check" aria-hidden="true"></i>
+              {{ "HOME.PLAN_CHECKUP_F3" | t }}
+            </li>
+            <li>
+              <i class="pi pi-check" aria-hidden="true"></i>
+              {{ "HOME.PLAN_CHECKUP_F4" | t }}
+            </li>
           </ul>
-          <a routerLink="/doappointment" class="plan-btn featured-btn">Book Health Checkup</a>
+          <a routerLink="/doappointment" class="plan-btn featured-btn">{{
+            "HOME.PLAN_CHECKUP_CTA" | t
+          }}</a>
         </div>
 
-        <!-- Lab Tests -->
         <div class="plan-card">
-          <div class="plan-badge">Essential</div>
-          <h3 class="plan-title">{{ 'HOME.PLAN_LAB' | t }}</h3>
+          <div class="plan-badge">{{ "HOME.PLAN_ESSENTIAL" | t }}</div>
+          <h3 class="plan-title">{{ "HOME.PLAN_LAB" | t }}</h3>
           <div class="plan-price">
             <strong>180</strong>
             <span class="currency">MAD</span>
           </div>
-          <p class="plan-desc">Fast and certified diagnostic lab checks.</p>
+          <p class="plan-desc">{{ "HOME.PLAN_LAB_DESC" | t }}</p>
           <ul class="plan-features">
-            <li><i class="pi pi-check" aria-hidden="true"></i> Modern lab facility</li>
-            <li><i class="pi pi-check" aria-hidden="true"></i> Online PDF report</li>
-            <li><i class="pi pi-check" aria-hidden="true"></i> Medical team follow-up</li>
+            <li>
+              <i class="pi pi-check" aria-hidden="true"></i>
+              {{ "HOME.PLAN_LAB_F1" | t }}
+            </li>
+            <li>
+              <i class="pi pi-check" aria-hidden="true"></i>
+              {{ "HOME.PLAN_LAB_F2" | t }}
+            </li>
+            <li>
+              <i class="pi pi-check" aria-hidden="true"></i>
+              {{ "HOME.PLAN_LAB_F3" | t }}
+            </li>
           </ul>
-          <a routerLink="/doappointment" class="plan-btn">Book Lab Test</a>
+          <a routerLink="/doappointment" class="plan-btn">{{
+            "HOME.PLAN_LAB_CTA" | t
+          }}</a>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- CTA -->
+  <!-- CTA with photo background -->
   <section class="cta-band-section">
     <div class="wrap">
-      <div class="cta-card-wrapper">
+      <div
+        class="cta-card-wrapper cta-with-photo"
+        [style.--cta-bg]="'url(' + tourPoster + ')'"
+      >
+        <div class="cta-overlay" aria-hidden="true"></div>
         <div class="cta-content">
-          <h2>{{ 'HOME.OFFER_TITLE' | t }}</h2>
-          <p>{{ 'HOME.OFFER_TEXT' | t }}</p>
+          <h2>{{ "HOME.OFFER_TITLE" | t }}</h2>
+          <p>{{ "HOME.OFFER_TEXT" | t }}</p>
         </div>
         <div class="cta-button-wrap">
           <a routerLink="/doappointment" class="btn-solid on-dark">
-            <span>{{ 'HOME.CTA_APPOINTMENT' | t }}</span>
+            <span>{{ "HOME.CTA_APPOINTMENT" | t }}</span>
             <i class="pi pi-calendar" aria-hidden="true"></i>
           </a>
         </div>

@@ -8,4 +8,5 @@ import { CLINIC } from '../../core/branding';
 })
 export class FooterhomeComponent {
   clinic = CLINIC;
+  year = new Date().getFullYear();
 }

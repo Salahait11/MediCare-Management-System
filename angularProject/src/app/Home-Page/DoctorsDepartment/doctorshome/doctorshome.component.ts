@@ -5,8 +5,11 @@ import { DepartmentService } from '../../../Component/admin/department/departmen
 import { DepartmentModel } from '../../../Component/admin/department/department.model';
 import { UserModel } from '../../../user/user.model';
 import { environment } from '../../../../environments/environment';
-
+import { CLINIC } from '../../../core/branding';
 import { LanguageService } from '../../../core/language.service';
+
+const FALLBACK_DOCTOR =
+  'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=600&q=80';
 
 @Component({
   selector: 'app-doctorshome',
@@ -14,6 +17,7 @@ import { LanguageService } from '../../../core/language.service';
   styleUrl: './doctorshome.component.css'
 })
 export class DoctorshomeComponent implements OnInit {
+  clinic = CLINIC;
   departments: DepartmentModel[] = [];
   filteredDepartments: DepartmentModel[] = [];
   doctors: UserModel[] = [];
@@ -91,7 +95,7 @@ export class DoctorshomeComponent implements OnInit {
       }
       return `${this.apiUrl}/imagesDir/${user.image}`;
     }
-    return 'assets/img/logo.png'; // Fallback
+    return FALLBACK_DOCTOR;
   }
 
   getDepartmentName(dept: DepartmentModel): string {

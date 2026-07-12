@@ -18,6 +18,7 @@ import { LoginComponent } from './Login-Page/login/login.component';
 import { AppointmenthomeComponent } from './Home-Page/appointmenthome/appointmenthome.component';
 import { BodyhomeComponent } from './Home-Page/bodyhome/bodyhome.component';
 import { FooterhomeComponent } from './Home-Page/footerhome/footerhome.component';
+import { ContacthomeComponent } from './Home-Page/contacthome/contacthome.component';
 import { NavbarhomeComponent } from './Home-Page/navbarhome/navbarhome.component';
 import { DepartmenthomeComponent } from './Home-Page/departmenthome/departmenthome.component';
 import { DoctorshomeComponent } from './Home-Page/DoctorsDepartment/doctorshome/doctorshome.component';
@@ -112,6 +113,7 @@ import { TextareaModule } from 'primeng/textarea';
     AppointmenthomeComponent,
     BodyhomeComponent,
     FooterhomeComponent,
+    ContacthomeComponent,
     NavbarhomeComponent,
     SalarysettingsComponent,
     LeavetypeComponent,
@@ -179,7 +181,7 @@ import { TextareaModule } from 'primeng/textarea';
     ToolbarModule,
     DialogModule,
     MessageModule,
-    TextareaModule
+    TextareaModule,
   ],
   providers: [
     // withInterceptorsFromDi() is required so HTTP_INTERCEPTORS (AuthInterceptor) actually run

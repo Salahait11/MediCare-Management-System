@@ -10,31 +10,24 @@ import { CardiacdepartmentComponent } from './Home-Page/DoctorsDepartment/cardia
 import { ChilddepartmentComponent } from './Home-Page/DoctorsDepartment/childdepartment/childdepartment.component';
 import { GeneraldepartmentComponent } from './Home-Page/DoctorsDepartment/generaldepartment/generaldepartment.component';
 import { NeurodepartmentComponent } from './Home-Page/DoctorsDepartment/neurodepartment/neurodepartment.component';
-import {
-  OrthopedicsdepartmentComponent
-} from './Home-Page/DoctorsDepartment/orthopedicsdepartment/orthopedicsdepartment.component';
+import { ContacthomeComponent } from './Home-Page/contacthome/contacthome.component';
+import { OrthopedicsdepartmentComponent } from './Home-Page/DoctorsDepartment/orthopedicsdepartment/orthopedicsdepartment.component';
 import { AuthGuard } from './security/guard/authguard.guard';
 import { RoleGuard } from './security/guard/role.guard';
 import { WelcomepageComponent } from './Login-Page/welcomepage/welcomepage.component';
-import { UserListComponent } from "./user/user-list/user-list.component";
+import { UserListComponent } from './user/user-list/user-list.component';
 import { RegisterComponent } from './Login-Page/register/register.component';
 import { AppointmentCreateComponent } from './Component/receptionist/appointment/appointment-create/appointment-create.component';
-import { SalarysettingsComponent } from "./shared/Settings/salarysettings/salarysettings.component";
-import { LeavetypeComponent } from "./shared/Settings/leavetype/leavetype.component";
-import { ChngpassComponent } from "./shared/Settings/chngpass/chngpass.component";
-import { AdminpayrollComponent } from "./shared/payroll/adminpayroll.component";
+import { SalarysettingsComponent } from './shared/Settings/salarysettings/salarysettings.component';
+import { LeavetypeComponent } from './shared/Settings/leavetype/leavetype.component';
+import { ChngpassComponent } from './shared/Settings/chngpass/chngpass.component';
+import { AdminpayrollComponent } from './shared/payroll/adminpayroll.component';
 import { AppointmentListComponent } from './Component/receptionist/appointment/appointment-list/appointment-list.component';
-import { DepartmentListComponent } from "./Component/admin/department/department-list/department-list.component";
-import {
-  ManufacturerListComponent
-} from "./Component/admin/manufacturer/manufacturer-list/manufacturer-list.component";
-import { MedicineListComponent } from "./Component/pharmacist/medicine/medicine-list/medicine-list.component";
-import {
-  MedicineBillPdfComponent
-} from "./Component/pharmacist/medicine-bill/medicine-bill-pdf/medicine-bill-pdf.component";
-import {
-  MedicineBillListComponent
-} from "./Component/pharmacist/medicine-bill/medicine-bill-list/medicine-bill-list.component";
+import { DepartmentListComponent } from './Component/admin/department/department-list/department-list.component';
+import { ManufacturerListComponent } from './Component/admin/manufacturer/manufacturer-list/manufacturer-list.component';
+import { MedicineListComponent } from './Component/pharmacist/medicine/medicine-list/medicine-list.component';
+import { MedicineBillPdfComponent } from './Component/pharmacist/medicine-bill/medicine-bill-pdf/medicine-bill-pdf.component';
+import { MedicineBillListComponent } from './Component/pharmacist/medicine-bill/medicine-bill-list/medicine-bill-list.component';
 import { ReportCreateComponent } from './Component/laboratorist/report/report-create/report-create.component';
 import { ReportListComponent } from './Component/laboratorist/report/report-list/report-list.component';
 import { ReportUpdateComponent } from './Component/laboratorist/report/report-update/report-update.component';
@@ -61,40 +54,55 @@ const R = {
   MEDICAL: ['ADMIN', 'DOCTOR', 'NURSE', 'RECEPTIONIST'],
   CLINICAL_READ: ['ADMIN', 'DOCTOR', 'NURSE', 'RECEPTIONIST', 'PATIENT'],
   ALL_STAFF: ['ADMIN', 'DOCTOR', 'NURSE', 'RECEPTIONIST', 'PHARMACIST', 'LAB'],
-  AUTH: ['ADMIN', 'DOCTOR', 'NURSE', 'RECEPTIONIST', 'PHARMACIST', 'LAB', 'PATIENT'],
+  AUTH: [
+    'ADMIN',
+    'DOCTOR',
+    'NURSE',
+    'RECEPTIONIST',
+    'PHARMACIST',
+    'LAB',
+    'PATIENT',
+  ],
 };
 
 const routes: Routes = [
-
   // ---- Profiles (unified PrimeNG page + Drawer; real User API) ----
   {
     path: 'adminprofile',
     component: ProfilePageComponent,
     canActivate: [AuthGuard, RoleGuard],
-    data: { roles: R.ADMIN, hintKey: 'PROFILE.ADMIN_HINT' }
+    data: { roles: R.ADMIN, hintKey: 'PROFILE.ADMIN_HINT' },
   },
   { path: 'adminprofileedit', redirectTo: 'adminprofile', pathMatch: 'full' },
   {
     path: 'nurseprofile',
     component: ProfilePageComponent,
     canActivate: [AuthGuard, RoleGuard],
-    data: { roles: R.NURSE, hintKey: 'PROFILE.NURSE_HINT' }
+    data: { roles: R.NURSE, hintKey: 'PROFILE.NURSE_HINT' },
   },
   { path: 'nurseprofileedit', redirectTo: 'nurseprofile', pathMatch: 'full' },
   {
     path: 'patientprofile',
     component: ProfilePageComponent,
     canActivate: [AuthGuard, RoleGuard],
-    data: { roles: R.PATIENT, hintKey: 'PROFILE.PATIENT_HINT' }
+    data: { roles: R.PATIENT, hintKey: 'PROFILE.PATIENT_HINT' },
   },
-  { path: 'patientprofileedit', redirectTo: 'patientprofile', pathMatch: 'full' },
+  {
+    path: 'patientprofileedit',
+    redirectTo: 'patientprofile',
+    pathMatch: 'full',
+  },
   {
     path: 'receptionist-profile',
     component: ProfilePageComponent,
     canActivate: [AuthGuard, RoleGuard],
-    data: { roles: R.RECEPTION, hintKey: 'PROFILE.RECEPTIONIST_HINT' }
+    data: { roles: R.RECEPTION, hintKey: 'PROFILE.RECEPTIONIST_HINT' },
   },
-  { path: 'receptionist-profile-edit', redirectTo: 'receptionist-profile', pathMatch: 'full' },
+  {
+    path: 'receptionist-profile-edit',
+    redirectTo: 'receptionist-profile',
+    pathMatch: 'full',
+  },
 
   // ---- Public marketing / home ----
   { path: 'cardiac', component: CardiacdepartmentComponent },
@@ -104,6 +112,7 @@ const routes: Routes = [
   { path: 'orthodepart', component: OrthopedicsdepartmentComponent },
   { path: 'home', component: BodyhomeComponent },
   { path: '', redirectTo: 'home', pathMatch: 'full' },
+  { path: 'contact', component: ContacthomeComponent },
   { path: 'appointment', component: AppointmenthomeComponent },
   { path: 'departmenthome', component: DepartmenthomeComponent },
   { path: 'doctorshome', component: DoctorshomeComponent },
@@ -113,55 +122,55 @@ const routes: Routes = [
     path: 'dashboard',
     component: DashboardComponent,
     canActivate: [AuthGuard],
-    data: { animation: 'dashboard' }
+    data: { animation: 'dashboard' },
   },
   {
     path: 'welcome',
     component: WelcomepageComponent,
     canActivate: [AuthGuard],
-    data: { animation: 'welcome' }
+    data: { animation: 'welcome' },
   },
 
   // ---- Settings (no empty payroll/salary/leave in demos) ----
   {
     path: 'salary',
     redirectTo: 'settings/appearance',
-    pathMatch: 'full'
+    pathMatch: 'full',
   },
   {
     path: 'leave',
     redirectTo: 'settings/appearance',
-    pathMatch: 'full'
+    pathMatch: 'full',
   },
   {
     path: 'payroll',
     redirectTo: 'settings/appearance',
-    pathMatch: 'full'
+    pathMatch: 'full',
   },
   {
     path: 'changepassword',
     component: ChngpassComponent,
-    canActivate: [AuthGuard]
+    canActivate: [AuthGuard],
   },
   {
     path: 'settings/language',
     component: LanguageSettingsComponent,
-    canActivate: [AuthGuard]
+    canActivate: [AuthGuard],
   },
   {
     path: 'settings/appearance',
     component: AppearanceSettingsComponent,
-    canActivate: [AuthGuard]
+    canActivate: [AuthGuard],
   },
   {
     path: 'settings',
     redirectTo: 'settings/appearance',
-    pathMatch: 'full'
+    pathMatch: 'full',
   },
   {
     path: 'activities',
     component: ActivitiesComponent,
-    canActivate: [AuthGuard]
+    canActivate: [AuthGuard],
   },
 
   // Public appointment form (landing) + staff create
@@ -175,7 +184,7 @@ const routes: Routes = [
     path: 'user-list',
     component: UserListComponent,
     canActivate: [AuthGuard, RoleGuard],
-    data: { roles: R.ADMIN }
+    data: { roles: R.ADMIN },
   },
   // Legacy deep-links → list (form is Drawer-only)
   { path: 'user-add', redirectTo: 'user-list', pathMatch: 'full' },
@@ -187,10 +196,14 @@ const routes: Routes = [
     path: 'departments',
     component: DepartmentListComponent,
     canActivate: [AuthGuard, RoleGuard],
-    data: { roles: R.MEDICAL }
+    data: { roles: R.MEDICAL },
   },
   { path: 'departments/add', redirectTo: 'departments', pathMatch: 'full' },
-  { path: 'departments/update/:id', redirectTo: 'departments', pathMatch: 'full' },
+  {
+    path: 'departments/update/:id',
+    redirectTo: 'departments',
+    pathMatch: 'full',
+  },
 
   // ---- Auth (public) ----
   { path: 'login', component: LoginComponent },
@@ -201,7 +214,7 @@ const routes: Routes = [
     path: 'appointment-list',
     component: AppointmentListComponent,
     canActivate: [AuthGuard, RoleGuard],
-    data: { roles: R.MEDICAL }
+    data: { roles: R.MEDICAL },
   },
 
   // ---- Manufacturers (PrimeNG): ADMIN write, PHARMACIST read ----
@@ -209,18 +222,22 @@ const routes: Routes = [
     path: 'manufacturers',
     component: ManufacturerListComponent,
     canActivate: [AuthGuard, RoleGuard],
-    data: { roles: ['ADMIN', 'PHARMACIST'] }
+    data: { roles: ['ADMIN', 'PHARMACIST'] },
   },
   // Form is Drawer-only on list
   { path: 'manufacturers/add', redirectTo: 'manufacturers', pathMatch: 'full' },
-  { path: 'manufacturers/update/:id', redirectTo: 'manufacturers', pathMatch: 'full' },
+  {
+    path: 'manufacturers/update/:id',
+    redirectTo: 'manufacturers',
+    pathMatch: 'full',
+  },
 
   // ---- Pharmacy ----
   {
     path: 'medicines',
     component: MedicineListComponent,
     canActivate: [AuthGuard, RoleGuard],
-    data: { roles: ['ADMIN', 'PHARMACIST', 'DOCTOR'] }
+    data: { roles: ['ADMIN', 'PHARMACIST', 'DOCTOR'] },
   },
   // Form is Drawer-only on list (Phase E.2)
   { path: 'medicines/add', redirectTo: 'medicines', pathMatch: 'full' },
@@ -229,15 +246,19 @@ const routes: Routes = [
     path: 'medicine-bill-list',
     component: MedicineBillListComponent,
     canActivate: [AuthGuard, RoleGuard],
-    data: { roles: ['ADMIN', 'PHARMACIST', 'DOCTOR'] }
+    data: { roles: ['ADMIN', 'PHARMACIST', 'DOCTOR'] },
   },
   // Form is Drawer-only on list (Phase E.2b)
-  { path: 'medicine-bill', redirectTo: 'medicine-bill-list', pathMatch: 'full' },
+  {
+    path: 'medicine-bill',
+    redirectTo: 'medicine-bill-list',
+    pathMatch: 'full',
+  },
   {
     path: 'medicine-bill/invoice/:id',
     component: MedicineBillPdfComponent,
     canActivate: [AuthGuard, RoleGuard],
-    data: { roles: ['ADMIN', 'PHARMACIST', 'DOCTOR', 'PATIENT'] }
+    data: { roles: ['ADMIN', 'PHARMACIST', 'DOCTOR', 'PATIENT'] },
   },
 
   // ---- Laboratory (list + drawer; create/update redirect) ----
@@ -245,7 +266,7 @@ const routes: Routes = [
     path: 'reports',
     component: ReportListComponent,
     canActivate: [AuthGuard, RoleGuard],
-    data: { roles: ['ADMIN', 'LAB', 'DOCTOR', 'PATIENT'] }
+    data: { roles: ['ADMIN', 'LAB', 'DOCTOR', 'PATIENT'] },
   },
   { path: 'reports/create', redirectTo: 'reports', pathMatch: 'full' },
   { path: 'reports/update/:id', redirectTo: 'reports', pathMatch: 'full' },
@@ -253,14 +274,14 @@ const routes: Routes = [
     path: 'reports/:id',
     component: ReportViewComponent,
     canActivate: [AuthGuard, RoleGuard],
-    data: { roles: ['ADMIN', 'LAB', 'DOCTOR', 'PATIENT'] }
+    data: { roles: ['ADMIN', 'LAB', 'DOCTOR', 'PATIENT'] },
   },
   // ---- Lab tests (PrimeNG): ADMIN+LAB write, DOCTOR read ----
   {
     path: 'tests',
     component: TestListComponent,
     canActivate: [AuthGuard, RoleGuard],
-    data: { roles: ['ADMIN', 'LAB', 'DOCTOR'] }
+    data: { roles: ['ADMIN', 'LAB', 'DOCTOR'] },
   },
   { path: 'tests/create', redirectTo: 'tests', pathMatch: 'full' },
   { path: 'tests/update/:id', redirectTo: 'tests', pathMatch: 'full' },
@@ -270,25 +291,24 @@ const routes: Routes = [
     path: 'prescriptions/create',
     component: PrescriptionCreateComponent,
     canActivate: [AuthGuard, RoleGuard],
-    data: { roles: R.DOCTOR }
+    data: { roles: R.DOCTOR },
   },
   {
     path: 'prescriptions',
     component: PrescriptionListComponent,
     canActivate: [AuthGuard, RoleGuard],
-    data: { roles: ['ADMIN', 'DOCTOR', 'PHARMACIST', 'PATIENT', 'NURSE'] }
+    data: { roles: ['ADMIN', 'DOCTOR', 'PHARMACIST', 'PATIENT', 'NURSE'] },
   },
   {
     path: 'prescriptions/:id',
     component: PrescriptionViewComponent,
     canActivate: [AuthGuard, RoleGuard],
-    data: { roles: ['ADMIN', 'DOCTOR', 'PHARMACIST', 'PATIENT', 'NURSE'] }
+    data: { roles: ['ADMIN', 'DOCTOR', 'PHARMACIST', 'PATIENT', 'NURSE'] },
   },
 ];
 
 @NgModule({
   imports: [RouterModule.forRoot(routes)],
-  exports: [RouterModule]
+  exports: [RouterModule],
 })
-export class AppRoutingModule {
-}
+export class AppRoutingModule {}

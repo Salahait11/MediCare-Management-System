@@ -1,19 +1,40 @@
 <header class="pub-header">
+  <!-- Bandeau info -->
   <div class="pub-top">
     <div class="wrap top-row">
-      <span><i class="pi pi-clock" aria-hidden="true"></i> {{ 'NAV.HOURS' | t }}</span>
-      <span class="top-right">
-        <a [href]="'mailto:' + clinic.email"><i class="pi pi-envelope" aria-hidden="true"></i> {{ clinic.email }}</a>
-        <a [href]="'tel:' + clinic.phone"><i class="pi pi-phone" aria-hidden="true"></i> {{ clinic.phone }}</a>
-      </span>
+      <div class="top-left">
+        <span class="top-item">
+          <i class="pi pi-map-marker" aria-hidden="true"></i>
+          {{ clinic.city }}, {{ clinic.country }}
+        </span>
+        <span class="top-sep" aria-hidden="true"></span>
+        <span class="top-item">
+          <i class="pi pi-clock" aria-hidden="true"></i>
+          {{ "NAV.HOURS_SHORT" | t }}
+        </span>
+      </div>
+      <div class="top-right">
+        <a class="top-item" [href]="'tel:' + clinic.phone">
+          <i class="pi pi-phone" aria-hidden="true"></i>
+          {{ clinic.phone }}
+        </a>
+        <a class="top-item" [href]="'mailto:' + clinic.email">
+          <i class="pi pi-envelope" aria-hidden="true"></i>
+          {{ clinic.email }}
+        </a>
+      </div>
     </div>
   </div>
 
-  <nav class="pub-nav" aria-label="Main">
+  <!-- Navigation principale -->
+  <nav class="pub-nav" [attr.aria-label]="'NAV.MAIN' | t">
     <div class="wrap nav-row">
-      <a routerLink="/home" class="brand">
-        <img src="assets/img/logo.png" alt="" width="34" height="34" />
-        <span>{{ 'BRAND.NAME' | t }}</span>
+      <a routerLink="/home" class="brand" (click)="closeMobile()">
+        <img src="assets/img/logo.svg" [alt]="'BRAND.NAME' | t" width="36" height="36" />
+        <span class="brand-text">
+          <strong>{{ "BRAND.NAME" | t }}</strong>
+          <small>{{ clinic.city }}</small>
+        </span>
       </a>
 
       <button
@@ -22,29 +43,112 @@
         (click)="mobileOpen = !mobileOpen"
         [attr.aria-expanded]="mobileOpen"
         aria-controls="pub-menu"
-        [attr.aria-label]="mobileOpen ? ('NAV.CLOSE_MENU' | t) : ('NAV.OPEN_MENU' | t)"
+        [attr.aria-label]="
+          mobileOpen ? ('NAV.CLOSE_MENU' | t) : ('NAV.OPEN_MENU' | t)
+        "
       >
-        <i class="pi" [class.pi-times]="mobileOpen" [class.pi-bars]="!mobileOpen" aria-hidden="true"></i>
+        <i
+          class="pi"
+          [class.pi-times]="mobileOpen"
+          [class.pi-bars]="!mobileOpen"
+          aria-hidden="true"
+        ></i>
       </button>
 
       <div id="pub-menu" class="menu" [class.open]="mobileOpen">
-        <div class="links">
-          <a routerLink="/home" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" (click)="closeMobile()">{{ 'NAV.HOME' | t }}</a>
-          <a routerLink="/doctorshome" routerLinkActive="active" (click)="closeMobile()">{{ 'NAV.DOCTORS' | t }}</a>
-          <a routerLink="/departmenthome" routerLinkActive="active" (click)="closeMobile()">{{ 'NAV.DEPARTMENTS' | t }}</a>
-          <a routerLink="/doappointment" routerLinkActive="active" (click)="closeMobile()">{{ 'NAV.APPOINTMENT' | t }}</a>
-          <a href="#footerhome" (click)="closeMobile()">{{ 'NAV.CONTACT' | t }}</a>
+        <!-- Liens de navigation -->
+        <div class="links" role="navigation">
+          <a
+            routerLink="/home"
+            routerLinkActive="active"
+            [routerLinkActiveOptions]="{ exact: true }"
+            (click)="closeMobile()"
+            >{{ "NAV.HOME" | t }}</a
+          >
+          <a
+            routerLink="/doctorshome"
+            routerLinkActive="active"
+            (click)="closeMobile()"
+            >{{ "NAV.DOCTORS" | t }}</a
+          >
+          <a
+            routerLink="/departmenthome"
+            routerLinkActive="active"
+            (click)="closeMobile()"
+            >{{ "NAV.DEPARTMENTS" | t }}</a
+          >
+          <a
+            routerLink="/contact"
+            routerLinkActive="active"
+            (click)="closeMobile()"
+            >{{ "NAV.CONTACT" | t }}</a
+          >
         </div>
+
+        <!-- Outils + CTA -->
         <div class="actions">
-          <div class="seg" role="group" [attr.aria-label]="'UI.LANGUAGE' | t">
-            <button type="button" [class.on]="languageService.currentLang === 'fr'" (click)="switchLang('fr')">FR</button>
-            <button type="button" [class.on]="languageService.currentLang === 'en'" (click)="switchLang('en')">EN</button>
+          <div class="tools">
+            <div class="seg" role="group" [attr.aria-label]="'UI.LANGUAGE' | t">
+              <button
+                type="button"
+                [class.on]="languageService.currentLang === 'fr'"
+                (click)="switchLang('fr')"
+              >
+                FR
+              </button>
+              <button
+                type="button"
+                [class.on]="languageService.currentLang === 'en'"
+                (click)="switchLang('en')"
+              >
+                EN
+              </button>
+            </div>
+            <button
+              type="button"
+              class="icon-btn"
+              (click)="toggleTheme()"
+              [attr.aria-label]="'UI.THEME' | t"
+            >
+              <i
+                class="pi"
+                [class.pi-sun]="theme.isDark"
+                [class.pi-moon]="!theme.isDark"
+                aria-hidden="true"
+              ></i>
+            </button>
           </div>
-          <button type="button" class="icon-btn" (click)="toggleTheme()" [attr.aria-label]="'UI.THEME' | t">
-            <i class="pi" [class.pi-sun]="theme.isDark" [class.pi-moon]="!theme.isDark" aria-hidden="true"></i>
-          </button>
-          <a routerLink="/doappointment" class="cta" (click)="closeMobile()">{{ 'NAV.APPOINTMENT' | t }}</a>
-          <a routerLink="/login" class="ghost" (click)="closeMobile()">{{ 'NAV.LOGIN' | t }}</a>
+
+          <div class="cta-group">
+            <a
+              routerLink="/doappointment"
+              class="cta"
+              (click)="closeMobile()"
+            >
+              <i class="pi pi-calendar" aria-hidden="true"></i>
+              {{ "NAV.BOOK" | t }}
+            </a>
+            <a routerLink="/login" class="ghost" (click)="closeMobile()">
+              <i class="pi pi-sign-in" aria-hidden="true"></i>
+              {{ "NAV.LOGIN" | t }}
+            </a>
+          </div>
+        </div>
+
+        <!-- Infos contact mobile (si top bar cachée) -->
+        <div class="mobile-meta">
+          <a [href]="'tel:' + clinic.phone">
+            <i class="pi pi-phone" aria-hidden="true"></i>
+            {{ clinic.phone }}
+          </a>
+          <a [href]="'mailto:' + clinic.email">
+            <i class="pi pi-envelope" aria-hidden="true"></i>
+            {{ clinic.email }}
+          </a>
+          <span>
+            <i class="pi pi-clock" aria-hidden="true"></i>
+            {{ "NAV.HOURS_SHORT" | t }}
+          </span>
         </div>
       </div>
     </div>

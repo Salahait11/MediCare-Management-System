@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Clinique Atlas Santé">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0d9488"/>
+      <stop offset="100%" stop-color="#0f766e"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <rect x="220" y="100" width="72" height="184" rx="22" fill="#ffffff"/>
+  <rect x="164" y="156" width="184" height="72" rx="22" fill="#ffffff"/>
+  <path d="M62 410 L144 328 L226 410 Z" fill="#f0fdfa"/>
+  <path d="M154 410 L256 276 L358 410 Z" fill="#f0fdfa"/>
+  <path d="M286 410 L368 318 L450 410 Z" fill="#f0fdfa"/>
+  <path d="M144 328 L118 370 L170 370 Z" fill="#a7f3d0" opacity="0.9"/>
+  <path d="M256 276 L226 328 L286 328 Z" fill="#a7f3d0" opacity="0.9"/>
+  <path d="M368 318 L344 360 L392 360 Z" fill="#a7f3d0" opacity="0.9"/>
+</svg>
