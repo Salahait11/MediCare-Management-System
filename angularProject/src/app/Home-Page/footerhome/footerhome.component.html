@@ -2,43 +2,56 @@
   <div class="wrap foot-grid">
     <div class="brand-col">
       <div class="foot-brand">
-        <img src="assets/img/logo.png" alt="" width="32" height="32" />
+        <img src="assets/img/logo.png" alt="" width="36" height="36" />
         <strong>{{ 'BRAND.NAME' | t }}</strong>
       </div>
-      <p>{{ 'BRAND.TAGLINE' | t }}</p>
-      <p class="meta"><i class="pi pi-map-marker" aria-hidden="true"></i>{{ clinic.address }}</p>
-      <p class="meta">
-        <i class="pi pi-envelope" aria-hidden="true"></i>
-        <a [href]="'mailto:' + clinic.email">{{ clinic.email }}</a>
-      </p>
-      <p class="meta">
-        <i class="pi pi-phone" aria-hidden="true"></i>
-        <a [href]="'tel:' + clinic.phone">{{ clinic.phone }}</a>
-      </p>
+      <p class="tagline">{{ 'BRAND.TAGLINE' | t }}</p>
+      <div class="contact-details">
+        <p class="meta"><i class="pi pi-map-marker" aria-hidden="true"></i>{{ clinic.address }}</p>
+        <p class="meta">
+          <i class="pi pi-envelope" aria-hidden="true"></i>
+          <a [href]="'mailto:' + clinic.email">{{ clinic.email }}</a>
+        </p>
+        <p class="meta">
+          <i class="pi pi-phone" aria-hidden="true"></i>
+          <a [href]="'tel:' + clinic.phone">{{ clinic.phone }}</a>
+        </p>
+      </div>
     </div>
 
-    <div>
+    <div class="links-col">
       <h3>{{ 'FOOTER.QUICK' | t }}</h3>
-      
-      <nav class="links" aria-label="Footer">
-        <a routerLink="/home">{{ 'NAV.HOME' | t }}</a>
-        <a routerLink="/doctorshome">{{ 'NAV.DOCTORS' | t }}</a>
-        <a routerLink="/departmenthome">{{ 'NAV.DEPARTMENTS' | t }}</a>
-        <a routerLink="/doappointment">{{ 'NAV.APPOINTMENT' | t }}</a>
-        <a routerLink="/login">{{ 'NAV.LOGIN' | t }}</a>
+      <nav class="foot-links" aria-label="Footer Quick Links">
+        <a routerLink="/home"><i class="pi pi-chevron-right" aria-hidden="true"></i> {{ 'NAV.HOME' | t }}</a>
+        <a routerLink="/doctorshome"><i class="pi pi-chevron-right" aria-hidden="true"></i> {{ 'NAV.DOCTORS' | t }}</a>
+        <a routerLink="/departmenthome"><i class="pi pi-chevron-right" aria-hidden="true"></i> {{ 'NAV.DEPARTMENTS' | t }}</a>
+        <a routerLink="/doappointment"><i class="pi pi-chevron-right" aria-hidden="true"></i> {{ 'NAV.APPOINTMENT' | t }}</a>
+        <a routerLink="/login"><i class="pi pi-chevron-right" aria-hidden="true"></i> {{ 'NAV.LOGIN' | t }}</a>
       </nav>
     </div>
 
-    <div>
+    <div class="social-col">
       <h3>{{ 'FOOTER.CONTACT' | t }}</h3>
+      <p class="meta city-meta">{{ clinic.city }}, {{ clinic.country }}</p>
+      <p class="meta domain-meta">{{ clinic.domain }}</p>
       
-      <p class="meta">{{ clinic.city }}, {{ clinic.country }}</p>
-      <p class="meta">{{ clinic.domain }}</p>
-      <div class="social">
-        <a href="https://web.whatsapp.com/" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"><i class="pi pi-whatsapp" aria-hidden="true"></i></a>
-        <a href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><i class="pi pi-facebook" aria-hidden="true"></i></a>
-        <a href="https://www.linkedin.com/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><i class="pi pi-linkedin" aria-hidden="true"></i></a>
+      <div class="social-wrap">
+        <span class="follow-lbl">{{ 'FOOTER.FOLLOW' | t }}</span>
+        <div class="social">
+          <a href="https://web.whatsapp.com/" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"><i class="pi pi-whatsapp" aria-hidden="true"></i></a>
+          <a href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><i class="pi pi-facebook" aria-hidden="true"></i></a>
+          <a href="https://www.linkedin.com/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><i class="pi pi-linkedin" aria-hidden="true"></i></a>
+        </div>
       </div>
+    </div>
+
+    <div class="newsletter-col">
+      <h3>{{ 'FOOTER.NEWSLETTER' | t }}</h3>
+      <p class="news-desc">Stay updated with our latest health tips and news.</p>
+      <form class="news-form" (submit)="$event.preventDefault()">
+        <input type="email" [placeholder]="'FOOTER.EMAIL_PLACEHOLDER' | t" class="news-input" required />
+        <button type="submit" class="news-btn">{{ 'FOOTER.SIGNUP' | t }}</button>
+      </form>
     </div>
   </div>
 
