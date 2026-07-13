@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: hms-mysql
+spec:
+  serviceName: "hms-mysql"
+  replicas: 1
+  selector:
+    matchLabels:
+      app: hms-mysql
+  template:
+    metadata:
+      labels:
+        app: hms-mysql
+    spec:
+      containers:
+      - name: mysql
+        image: mysql:8.0
+        envFrom:
+        - configMapRef:
+            name: hms-config
+        - secretRef:
+            name: hms-secrets
+        ports:
+        - containerPort: 3306
+        volumeMounts:
+        - name: mysql-data
+          mountPath: /var/lib/mysql
+  volumeClaimTemplates:
+  - metadata:
+      name: mysql-data
+    spec:
+      accessModes: [ "ReadWriteOnce" ]
+      resources:
+        requests:
+          storage: 10Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: hms-mysql
+spec:
+  ports:
+  - port: 3306
+  selector:
+    app: hms-mysql
+  clusterIP: None

@@ -40,6 +40,11 @@ public class AppointmentController {
         return appointmentService.deleteAppointment(id);
     }
 
+    @GetMapping("/{id}/reminder")
+    public ApiResponse getReminder(@PathVariable Long id) {
+        return appointmentService.getReminderById(id);
+    }
+
     @GetMapping("/getAppointmentsByUserId")
     public ApiResponse getAppointmentsByUserId(@RequestParam Long userId) {
         return appointmentService.getAppointmentsByUserId(userId);

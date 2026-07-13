@@ -26,11 +26,12 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 @Table(name = "users", indexes = {
+    @Index(name = "idx_users_tenant", columnList = "tenant_id"),
         @Index(name = "idx_users_role", columnList = "role"),
         @Index(name = "idx_users_department", columnList = "department_id"),
         @Index(name = "idx_users_role_department", columnList = "role,department_id")
 })
-public class User implements UserDetails {
+public class User extends TenantScopedEntity implements UserDetails {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -42,6 +43,13 @@ public class User implements UserDetails {
 
     @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private String password;
+
+    @JsonIgnore
+    @Column(name = "mfa_secret", length = 128)
+    private String mfaSecret;
+
+    @Column(name = "mfa_enabled", nullable = false)
+    private boolean mfaEnabled = false;
 
     /** Phone number as string (e.g. +212 6XX-XXXXXX). Never use int. */
     @Column(length = 30)
@@ -92,5 +100,10 @@ public class User implements UserDetails {
     @Override
     public String getUsername() {
         return email;
+    }
+
+    @JsonIgnore
+    public boolean requiresMfa() {
+        return mfaEnabled && role != null && role != Role.PATIENT;
     }
 }

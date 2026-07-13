@@ -1,5 +1,6 @@
 package com.hms.projectSpringBoot.hospital.entity;
 
+import com.hms.projectSpringBoot.security.entity.TenantScopedEntity;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -15,8 +16,10 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-@Table(name = "clinic_fiscal_profile")
-public class ClinicFiscalProfile {
+@Table(name = "clinic_fiscal_profile", indexes = {
+    @Index(name = "idx_clinic_fiscal_profile_tenant", columnList = "tenant_id")
+})
+public class ClinicFiscalProfile extends TenantScopedEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

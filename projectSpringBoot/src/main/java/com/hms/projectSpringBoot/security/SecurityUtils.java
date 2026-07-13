@@ -6,6 +6,7 @@ import com.hms.projectSpringBoot.hospital.entity.Diagnostics;
 import com.hms.projectSpringBoot.hospital.entity.Prescription;
 import com.hms.projectSpringBoot.hospital.entity.Report;
 import com.hms.projectSpringBoot.security.entity.Role;
+import com.hms.projectSpringBoot.security.entity.TenantScopedEntity;
 import com.hms.projectSpringBoot.security.entity.User;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -45,6 +46,24 @@ public final class SecurityUtils {
 
     public static boolean isPharmacist(User user) {
         return isRole(user, Role.PHARMACIST);
+    }
+
+    public static String currentTenantId(User user) {
+        if (user == null || user.getTenantId() == null || user.getTenantId().isBlank()) {
+            return TenantScopedEntity.DEFAULT_TENANT_ID;
+        }
+        return user.getTenantId();
+    }
+
+    public static boolean sameTenant(User current, TenantScopedEntity resource) {
+        if (current == null || resource == null) {
+            return false;
+        }
+        String resourceTenant = resource.getTenantId();
+        if (resourceTenant == null || resourceTenant.isBlank()) {
+            resourceTenant = TenantScopedEntity.DEFAULT_TENANT_ID;
+        }
+        return currentTenantId(current).equals(resourceTenant);
     }
 
     public static boolean isLab(User user) {
@@ -113,6 +132,9 @@ public final class SecurityUtils {
         if (current == null || a == null) {
             return false;
         }
+        if (!sameTenant(current, a)) {
+            return false;
+        }
         if (canViewAllAppointments(current)) {
             return true;
         }
@@ -141,6 +163,9 @@ public final class SecurityUtils {
         if (current == null || bill == null) {
             return false;
         }
+        if (!sameTenant(current, bill)) {
+            return false;
+        }
         if (isAdmin(current) || isPharmacist(current) || isRole(current, Role.RECEPTIONIST)) {
             return true;
         }
@@ -160,6 +185,9 @@ public final class SecurityUtils {
 
     public static boolean canAccessPrescription(User current, Prescription rx) {
         if (current == null || rx == null) {
+            return false;
+        }
+        if (!sameTenant(current, rx)) {
             return false;
         }
         if (isAdmin(current) || isRole(current, Role.NURSE) || isPharmacist(current)) {
@@ -183,6 +211,9 @@ public final class SecurityUtils {
         if (current == null || report == null) {
             return false;
         }
+        if (!sameTenant(current, report)) {
+            return false;
+        }
         if (isAdmin(current) || isLab(current) || isDoctor(current) || isRole(current, Role.NURSE)) {
             return true;
         }
@@ -197,6 +228,9 @@ public final class SecurityUtils {
 
     public static boolean canAccessDiagnostics(User current, Diagnostics d) {
         if (current == null || d == null) {
+            return false;
+        }
+        if (!sameTenant(current, d)) {
             return false;
         }
         if (isAdmin(current) || isLab(current) || isRole(current, Role.NURSE)) {

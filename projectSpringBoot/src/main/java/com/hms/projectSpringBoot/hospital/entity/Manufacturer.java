@@ -1,6 +1,7 @@
 package com.hms.projectSpringBoot.hospital.entity;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.hms.projectSpringBoot.security.entity.TenantScopedEntity;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -15,8 +16,10 @@ import java.util.List;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@Table(name = "manufacturers")
-public class Manufacturer {
+@Table(name = "manufacturers", indexes = {
+    @Index(name = "idx_manufacturers_tenant", columnList = "tenant_id")
+})
+public class Manufacturer extends TenantScopedEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

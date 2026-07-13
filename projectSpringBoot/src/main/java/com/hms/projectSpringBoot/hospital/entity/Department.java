@@ -2,6 +2,7 @@ package com.hms.projectSpringBoot.hospital.entity;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.hms.projectSpringBoot.security.entity.User;
+import com.hms.projectSpringBoot.security.entity.TenantScopedEntity;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -12,8 +13,10 @@ import java.util.List;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@Table(name = "departments")
-public class Department {
+@Table(name = "departments", indexes = {
+    @Index(name = "idx_departments_tenant", columnList = "tenant_id")
+})
+public class Department extends TenantScopedEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

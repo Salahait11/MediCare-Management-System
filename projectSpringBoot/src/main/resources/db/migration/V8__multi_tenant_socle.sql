@@ -1,0 +1,31 @@
+ALTER TABLE users ADD COLUMN tenant_id VARCHAR(64) NOT NULL DEFAULT 'main';
+ALTER TABLE doctor_profiles ADD COLUMN tenant_id VARCHAR(64) NOT NULL DEFAULT 'main';
+ALTER TABLE nurse_profiles ADD COLUMN tenant_id VARCHAR(64) NOT NULL DEFAULT 'main';
+ALTER TABLE patient_profiles ADD COLUMN tenant_id VARCHAR(64) NOT NULL DEFAULT 'main';
+ALTER TABLE departments ADD COLUMN tenant_id VARCHAR(64) NOT NULL DEFAULT 'main';
+ALTER TABLE manufacturers ADD COLUMN tenant_id VARCHAR(64) NOT NULL DEFAULT 'main';
+ALTER TABLE medicines ADD COLUMN tenant_id VARCHAR(64) NOT NULL DEFAULT 'main';
+ALTER TABLE tests ADD COLUMN tenant_id VARCHAR(64) NOT NULL DEFAULT 'main';
+ALTER TABLE diagnostics ADD COLUMN tenant_id VARCHAR(64) NOT NULL DEFAULT 'main';
+ALTER TABLE reports ADD COLUMN tenant_id VARCHAR(64) NOT NULL DEFAULT 'main';
+ALTER TABLE appointments ADD COLUMN tenant_id VARCHAR(64) NOT NULL DEFAULT 'main';
+ALTER TABLE bills ADD COLUMN tenant_id VARCHAR(64) NOT NULL DEFAULT 'main';
+ALTER TABLE prescriptions ADD COLUMN tenant_id VARCHAR(64) NOT NULL DEFAULT 'main';
+ALTER TABLE clinic_fiscal_profile ADD COLUMN tenant_id VARCHAR(64) NOT NULL DEFAULT 'main';
+ALTER TABLE invoice_sequences ADD COLUMN tenant_id VARCHAR(64) NOT NULL DEFAULT 'main';
+
+CREATE INDEX idx_users_tenant ON users (tenant_id);
+CREATE INDEX idx_departments_tenant ON departments (tenant_id);
+CREATE INDEX idx_manufacturers_tenant ON manufacturers (tenant_id);
+CREATE INDEX idx_medicines_tenant ON medicines (tenant_id);
+CREATE INDEX idx_tests_tenant ON tests (tenant_id);
+CREATE INDEX idx_diagnostics_tenant ON diagnostics (tenant_id);
+CREATE INDEX idx_reports_tenant ON reports (tenant_id);
+CREATE INDEX idx_appointments_tenant ON appointments (tenant_id);
+CREATE INDEX idx_bills_tenant ON bills (tenant_id);
+CREATE INDEX idx_prescriptions_tenant ON prescriptions (tenant_id);
+CREATE INDEX idx_clinic_fiscal_profile_tenant ON clinic_fiscal_profile (tenant_id);
+CREATE INDEX idx_invoice_sequences_tenant ON invoice_sequences (tenant_id);
+
+ALTER TABLE invoice_sequences DROP INDEX uk_invoice_seq_year_prefix;
+ALTER TABLE invoice_sequences ADD CONSTRAINT uk_invoice_seq_tenant_year_prefix UNIQUE (tenant_id, series_year, prefix);

@@ -1,6 +1,9 @@
 package com.hms.projectSpringBoot.security.service;
 
 import com.hms.projectSpringBoot.security.dto.UserMapper;
+import com.hms.projectSpringBoot.security.repository.UserRepository;
+import com.hms.projectSpringBoot.security.entity.Role;
+import com.hms.projectSpringBoot.security.entity.TenantScopedEntity;
 import com.hms.projectSpringBoot.security.entity.User;
 import com.hms.projectSpringBoot.security.service.RefreshTokenService.RefreshTokenException;
 import com.hms.projectSpringBoot.util.ApiResponse;
@@ -23,23 +26,29 @@ public class AuthService {
     private final AuditService auditService;
     private final RefreshTokenService refreshTokenService;
     private final UserMapper userMapper;
+    private final UserRepository userRepository;
+    private final TotpService totpService;
 
     public AuthService(AuthenticationManager authenticationManager,
                        JwtService jwtService,
                        UserService userService,
                        AuditService auditService,
                        RefreshTokenService refreshTokenService,
-                       UserMapper userMapper) {
+                       UserMapper userMapper,
+                       UserRepository userRepository,
+                       TotpService totpService) {
         this.authenticationManager = authenticationManager;
         this.jwtService = jwtService;
         this.userService = userService;
         this.auditService = auditService;
         this.refreshTokenService = refreshTokenService;
         this.userMapper = userMapper;
+        this.userRepository = userRepository;
+        this.totpService = totpService;
     }
 
     @Transactional
-    public ApiResponse authenticate(String email, String password) {
+    public ApiResponse authenticate(String email, String password, String totpCode) {
         ApiResponse apiResponse = new ApiResponse();
 
         try {
@@ -49,6 +58,18 @@ public class AuthService {
             if (authentication != null && authentication.isAuthenticated()) {
                 User user = (User) authentication.getPrincipal();
                 if (user != null) {
+                    if (user.requiresMfa()) {
+                        if (totpCode == null || totpCode.isBlank()) {
+                            auditService.loginFailure(email, "MFA code required");
+                            apiResponse.setMessage("MFA code required");
+                            return apiResponse;
+                        }
+                        if (!totpService.verifyCode(user.getMfaSecret(), totpCode)) {
+                            auditService.loginFailure(email, "Invalid MFA code");
+                            apiResponse.setMessage("Invalid username or password");
+                            return apiResponse;
+                        }
+                    }
                     Map<String, Object> map = issueTokenPair(user);
                     map.put("user", userMapper.toResponse(user));
                     apiResponse.setData(map);
@@ -63,6 +84,77 @@ public class AuthService {
             auditService.loginFailure(email, "Invalid credentials");
             apiResponse.setMessage("Invalid username or password");
         }
+        return apiResponse;
+    }
+
+    @Transactional
+    public ApiResponse setupMfa(User user) {
+        ApiResponse apiResponse = new ApiResponse();
+        if (!isStaff(user)) {
+            apiResponse.setMessage("MFA is available for staff accounts only");
+            return apiResponse;
+        }
+
+        if (user.getMfaSecret() == null || user.getMfaSecret().isBlank()) {
+            user.setMfaSecret(totpService.generateSecret());
+            userRepository.save(user);
+        }
+
+        Map<String, Object> data = new HashMap<>();
+        data.put("issuer", "Clinique Atlas Santé");
+        data.put("account", user.getEmail());
+        data.put("secret", user.getMfaSecret());
+        data.put("otpauthUri", totpService.buildOtpAuthUri(user.getEmail(), user.getMfaSecret()));
+        data.put("enabled", user.isMfaEnabled());
+        apiResponse.setData(data);
+        apiResponse.success(user.isMfaEnabled() ? "MFA already configured" : "MFA secret generated");
+        return apiResponse;
+    }
+
+    @Transactional
+    public ApiResponse confirmMfa(User user, String code) {
+        ApiResponse apiResponse = new ApiResponse();
+        if (!isStaff(user)) {
+            apiResponse.setMessage("MFA is available for staff accounts only");
+            return apiResponse;
+        }
+        if (user.getMfaSecret() == null || user.getMfaSecret().isBlank()) {
+            apiResponse.setMessage("MFA setup is required first");
+            return apiResponse;
+        }
+        if (!totpService.verifyCode(user.getMfaSecret(), code)) {
+            apiResponse.setMessage("Invalid verification code");
+            return apiResponse;
+        }
+
+        user.setMfaEnabled(true);
+        userRepository.save(user);
+        Map<String, Object> data = new HashMap<>();
+        data.put("enabled", true);
+        apiResponse.setData(data);
+        apiResponse.success("MFA enabled");
+        return apiResponse;
+    }
+
+    @Transactional
+    public ApiResponse disableMfa(User user, String code) {
+        ApiResponse apiResponse = new ApiResponse();
+        if (!isStaff(user)) {
+            apiResponse.setMessage("MFA is available for staff accounts only");
+            return apiResponse;
+        }
+        if (user.isMfaEnabled() && !totpService.verifyCode(user.getMfaSecret(), code)) {
+            apiResponse.setMessage("Invalid verification code");
+            return apiResponse;
+        }
+
+        user.setMfaEnabled(false);
+        user.setMfaSecret(null);
+        userRepository.save(user);
+        Map<String, Object> data = new HashMap<>();
+        data.put("enabled", false);
+        apiResponse.setData(data);
+        apiResponse.success("MFA disabled");
         return apiResponse;
     }
 
@@ -147,5 +239,15 @@ public class AuthService {
         map.put("refreshToken", refreshToken);
         map.put("tokenType", "Bearer");
         return map;
+    }
+
+    private void ensureTenant(User user) {
+        if (user != null && (user.getTenantId() == null || user.getTenantId().isBlank())) {
+            user.setTenantId(TenantScopedEntity.DEFAULT_TENANT_ID);
+        }
+    }
+
+    private static boolean isStaff(User user) {
+        return user != null && user.getRole() != null && user.getRole() != Role.PATIENT;
     }
 }

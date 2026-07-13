@@ -8,7 +8,7 @@ import { ThemeService } from '../../core/theme.service';
 @Component({
   selector: 'app-login',
   templateUrl: './login.component.html',
-  styleUrls: ['./login.component.css']
+  styleUrls: ['./login.component.css'],
 })
 export class LoginComponent {
   loginForm: FormGroup;
@@ -22,11 +22,12 @@ export class LoginComponent {
     private router: Router,
     private authService: AuthService,
     public languageService: LanguageService,
-    public theme: ThemeService
+    public theme: ThemeService,
   ) {
     this.loginForm = this.fb.group({
       email: ['', [Validators.required, Validators.email]],
-      password: ['', Validators.required]
+      password: ['', Validators.required],
+      totpCode: [''],
     });
   }
 
@@ -58,24 +59,29 @@ export class LoginComponent {
     }
 
     this.loading = true;
-    const { email, password } = this.loginForm.value;
-    this.authService.login(email, password).subscribe({
-      next: success => {
-        this.loading = false;
-        if (success) {
-          const user = this.authService.getStoredUser() as any;
-          if (user?.preferredLanguage === 'en' || user?.preferredLanguage === 'fr') {
-            this.languageService.setLanguage(user.preferredLanguage);
+    const { email, password, totpCode } = this.loginForm.value;
+    this.authService
+      .login(email, password, totpCode?.trim() || undefined)
+      .subscribe({
+        next: (success) => {
+          this.loading = false;
+          if (success) {
+            const user = this.authService.getStoredUser() as any;
+            if (
+              user?.preferredLanguage === 'en' ||
+              user?.preferredLanguage === 'fr'
+            ) {
+              this.languageService.setLanguage(user.preferredLanguage);
+            }
+            this.router.navigate(['/dashboard']);
+          } else {
+            this.errorMessage = this.languageService.instant('LOGIN.ERROR');
           }
-          this.router.navigate(['/dashboard']);
-        } else {
-          this.errorMessage = this.languageService.instant('LOGIN.ERROR');
-        }
-      },
-      error: () => {
-        this.loading = false;
-        this.errorMessage = this.languageService.instant('LOGIN.SERVER');
-      }
-    });
+        },
+        error: () => {
+          this.loading = false;
+          this.errorMessage = this.languageService.instant('LOGIN.SERVER');
+        },
+      });
   }
 }

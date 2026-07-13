@@ -5,7 +5,7 @@ import {
   OnChanges,
   OnInit,
   Output,
-  SimpleChanges
+  SimpleChanges,
 } from '@angular/core';
 import { NgForm } from '@angular/forms';
 import { MedicineBillService } from '../medicine-bill.service';
@@ -17,11 +17,12 @@ import { ToastService } from '../../../../core/toast.service';
 import { LanguageService } from '../../../../core/language.service';
 import { AuthService } from '../../../../security/service/auth.service';
 import { UserModel } from '../../../../user/user.model';
+import { BillStatus } from '../medicine-bill-status';
 
 @Component({
   selector: 'app-medicine-bill-create',
   templateUrl: './medicine-bill-create.component.html',
-  styleUrls: ['./medicine-bill-create.component.css']
+  styleUrls: ['./medicine-bill-create.component.css'],
 })
 export class MedicineBillCreateComponent implements OnInit, OnChanges {
   @Input() embedded = false;
@@ -47,7 +48,7 @@ export class MedicineBillCreateComponent implements OnInit, OnChanges {
     private medicineService: MedicineService,
     private toast: ToastService,
     private language: LanguageService,
-    private authService: AuthService
+    private authService: AuthService,
   ) {}
 
   ngOnInit(): void {
@@ -77,7 +78,7 @@ export class MedicineBillCreateComponent implements OnInit, OnChanges {
 
   private resetForm(): void {
     this.bill = new MedicineBill();
-    this.bill.status = 'Pending';
+    this.bill.status = BillStatus.PENDING;
     this.bill.amountPaid = 0;
     this.bill.currency = 'MAD';
     this.selectedMedicines = [];
@@ -91,12 +92,13 @@ export class MedicineBillCreateComponent implements OnInit, OnChanges {
     this.medicineService.getAllMedicines().subscribe({
       next: (response: ApiResponse) => {
         if (response?.successful || response?.data?.['medicines']) {
-          this.availableMedicines = (response.data?.['medicines'] as Medicine[]) || [];
+          this.availableMedicines =
+            (response.data?.['medicines'] as Medicine[]) || [];
         }
       },
       error: () => {
         /* non-blocking */
-      }
+      },
     });
   }
 
@@ -121,11 +123,11 @@ export class MedicineBillCreateComponent implements OnInit, OnChanges {
         }
         this.loading = false;
       },
-      error: err => {
+      error: (err) => {
         this.formError = err?.error?.message || this.t('BILL.LOAD_ERROR');
         this.toast.error(this.formError!);
         this.loading = false;
-      }
+      },
     });
   }
 
@@ -136,7 +138,7 @@ export class MedicineBillCreateComponent implements OnInit, OnChanges {
 
   onMedicineSelect(row: Medicine, event: Event): void {
     const selectedId = +(event.target as HTMLSelectElement).value;
-    const found = this.availableMedicines.find(m => m.id === selectedId);
+    const found = this.availableMedicines.find((m) => m.id === selectedId);
     if (found) {
       row.id = found.id;
       row.medicineName = found.medicineName;
@@ -153,7 +155,10 @@ export class MedicineBillCreateComponent implements OnInit, OnChanges {
   }
 
   calculateTotal(): void {
-    this.totalAmount = this.selectedMedicines.reduce((sum, m) => sum + (Number(m.price) || 0), 0);
+    this.totalAmount = this.selectedMedicines.reduce(
+      (sum, m) => sum + (Number(m.price) || 0),
+      0,
+    );
     this.bill.totalAmount = this.totalAmount;
     this.bill.balance = this.calculateBalance();
   }
@@ -167,9 +172,9 @@ export class MedicineBillCreateComponent implements OnInit, OnChanges {
   onPaidChange(): void {
     this.bill.balance = this.calculateBalance();
     if (this.bill.balance <= 0 && this.totalAmount > 0) {
-      this.bill.status = 'Paid';
-    } else if (this.bill.status === 'Paid' && this.bill.balance > 0) {
-      this.bill.status = 'Pending';
+      this.bill.status = BillStatus.PAID;
+    } else if (this.bill.status === BillStatus.PAID && this.bill.balance > 0) {
+      this.bill.status = BillStatus.PENDING;
     }
   }
 
@@ -183,7 +188,10 @@ export class MedicineBillCreateComponent implements OnInit, OnChanges {
       this.toast.warning(this.t('USER.VALIDATION_REQUIRED'));
       return;
     }
-    if (!this.selectedMedicines.length || this.selectedMedicines.every(m => !m.id)) {
+    if (
+      !this.selectedMedicines.length ||
+      this.selectedMedicines.every((m) => !m.id)
+    ) {
       this.formError = this.t('BILL.MEDICINES_REQUIRED');
       this.toast.warning(this.formError);
       return;
@@ -193,7 +201,7 @@ export class MedicineBillCreateComponent implements OnInit, OnChanges {
       this.bill.invoiceDate = this.invoiceDateInput as any;
     }
 
-    this.bill.medicineList = this.selectedMedicines.filter(m => !!m.id);
+    this.bill.medicineList = this.selectedMedicines.filter((m) => !!m.id);
     this.bill.currency = this.bill.currency || 'MAD';
 
     // Attach pharmacist if logged in
@@ -225,11 +233,11 @@ export class MedicineBillCreateComponent implements OnInit, OnChanges {
           this.toast.error(this.formError!);
         }
       },
-      error: err => {
+      error: (err) => {
         this.saving = false;
         this.formError = err?.error?.message || this.t('BILL.SAVE_ERROR');
         this.toast.error(this.formError!);
-      }
+      },
     });
   }
 

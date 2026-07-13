@@ -2,9 +2,12 @@ package com.hms.projectSpringBoot.security.controller;
 
 import com.hms.projectSpringBoot.security.JwtCookieService;
 import com.hms.projectSpringBoot.security.SecurityUtils;
+import com.hms.projectSpringBoot.security.dto.LoginRequestDto;
+import com.hms.projectSpringBoot.security.dto.TotpCodeRequestDto;
 import com.hms.projectSpringBoot.security.dto.UserMapper;
 import com.hms.projectSpringBoot.security.entity.User;
 import com.hms.projectSpringBoot.security.service.AuthService;
+import com.hms.projectSpringBoot.security.service.PrivacyService;
 import com.hms.projectSpringBoot.util.ApiResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -20,31 +23,65 @@ public class AuthRestController {
     private final AuthService authService;
     private final JwtCookieService jwtCookieService;
     private final UserMapper userMapper;
+    private final PrivacyService privacyService;
 
     public AuthRestController(AuthService authService,
                               JwtCookieService jwtCookieService,
-                              UserMapper userMapper) {
+                              UserMapper userMapper,
+                              PrivacyService privacyService) {
         this.authService = authService;
         this.jwtCookieService = jwtCookieService;
         this.userMapper = userMapper;
+        this.privacyService = privacyService;
     }
 
     @PostMapping("/login")
-    public ApiResponse login(@RequestParam(required = false) String email,
-                             @RequestParam(required = false) String password,
+    public ApiResponse login(@RequestBody(required = false) LoginRequestDto body,
                              HttpServletRequest request,
                              HttpServletResponse response) {
+        String email = body != null ? body.email() : null;
+        String password = body != null ? body.password() : null;
+        String totpCode = body != null ? body.totpCode() : null;
         if (email == null || email.isEmpty()) {
             return new ApiResponse(false, "Email is required");
         }
         if (password == null || password.isEmpty()) {
             return new ApiResponse(false, "Password is required");
         }
-        ApiResponse apiResponse = authService.authenticate(email, password);
+        ApiResponse apiResponse = authService.authenticate(email, password, totpCode);
         if (apiResponse.isSuccessful()) {
             attachCookiesAndStripTokens(apiResponse, request, response);
         }
         return apiResponse;
+    }
+
+    @PostMapping("/mfa/setup")
+    public ApiResponse setupMfa() {
+        User user = SecurityUtils.currentUser();
+        if (user == null) {
+            return new ApiResponse(false, "Unauthorized");
+        }
+        return authService.setupMfa(user);
+    }
+
+    @PostMapping("/mfa/confirm")
+    public ApiResponse confirmMfa(@RequestBody(required = false) TotpCodeRequestDto body) {
+        User user = SecurityUtils.currentUser();
+        if (user == null) {
+            return new ApiResponse(false, "Unauthorized");
+        }
+        String code = body != null ? body.code() : null;
+        return authService.confirmMfa(user, code);
+    }
+
+    @PostMapping("/mfa/disable")
+    public ApiResponse disableMfa(@RequestBody(required = false) TotpCodeRequestDto body) {
+        User user = SecurityUtils.currentUser();
+        if (user == null) {
+            return new ApiResponse(false, "Unauthorized");
+        }
+        String code = body != null ? body.code() : null;
+        return authService.disableMfa(user, code);
     }
 
     /**
@@ -117,6 +154,15 @@ public class AuthRestController {
         apiResponse.setData(data);
         apiResponse.success("OK");
         return apiResponse;
+    }
+
+    @GetMapping("/privacy/export")
+    public ApiResponse exportPersonalData() {
+        User user = SecurityUtils.currentUser();
+        if (user == null) {
+            return new ApiResponse(false, "Unauthorized");
+        }
+        return privacyService.exportCurrentUserData(user);
     }
 
     @SuppressWarnings("unchecked")

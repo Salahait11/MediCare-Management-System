@@ -106,6 +106,9 @@ public class JwtService {
         if (user.getRole() != null) {
             claims.put(CLAIM_ROLE, user.getRole().name());
         }
+        if (user.getTenantId() != null) {
+            claims.put("tenant", user.getTenantId());
+        }
 
         Date now = new Date();
         return Jwts.builder()

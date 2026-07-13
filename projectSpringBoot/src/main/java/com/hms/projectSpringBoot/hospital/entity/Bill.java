@@ -1,6 +1,7 @@
 package com.hms.projectSpringBoot.hospital.entity;
 
 import com.hms.projectSpringBoot.security.entity.User;
+import com.hms.projectSpringBoot.security.entity.TenantScopedEntity;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -14,6 +15,7 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 @Table(name = "bills", indexes = {
+    @Index(name = "idx_bills_tenant", columnList = "tenant_id"),
         @Index(name = "idx_bills_patient", columnList = "patient_id"),
         @Index(name = "idx_bills_doctor", columnList = "doctor_id"),
         @Index(name = "idx_bills_pharmacist", columnList = "pharmacist_id"),
@@ -21,7 +23,7 @@ import java.util.List;
         @Index(name = "idx_bills_invoice_date", columnList = "invoiceDate"),
         @Index(name = "idx_bills_patient_invoice", columnList = "patient_id,invoiceDate")
 })
-public class Bill {
+public class Bill extends TenantScopedEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -56,7 +58,9 @@ public class Bill {
     private int totalAmount;
     private int amountPaid;
     private int balance;
-    private String status;
+    @Enumerated(EnumType.STRING)
+    @Column(length = 20)
+    private BillStatus status = BillStatus.PENDING;
     private String description;
     /** ISO currency code — MAD for Morocco. Amounts are whole dirhams (not centimes). */
     @Column(length = 3)

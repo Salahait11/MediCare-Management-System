@@ -4,6 +4,7 @@ import com.hms.projectSpringBoot.hospital.dto.HospitalMapper;
 import com.hms.projectSpringBoot.hospital.entity.Report;
 import com.hms.projectSpringBoot.hospital.repository.ReportRepository;
 import com.hms.projectSpringBoot.security.SecurityUtils;
+import com.hms.projectSpringBoot.security.entity.TenantScopedEntity;
 import com.hms.projectSpringBoot.security.entity.User;
 import com.hms.projectSpringBoot.util.ApiResponse;
 import com.hms.projectSpringBoot.util.PageResponses;
@@ -91,6 +92,7 @@ public class ReportService {
                 apiResponse.setMessage("Access denied: patients cannot create reports.");
                 return apiResponse;
             }
+            report.setTenantId(resolveTenantId(current, report.getTenantId()));
             report.setCreatedAt(LocalDateTime.now());
             report.setUpdatedAt(LocalDateTime.now());
             Report createdReport = reportRepository.save(report);
@@ -127,6 +129,7 @@ public class ReportService {
             existingReport.setTestEntity(updatedReport.getTestEntity());
             existingReport.setTestDate(updatedReport.getTestDate());
             existingReport.setUpdatedAt(LocalDateTime.now());
+            existingReport.setTenantId(existingReport.getTenantId());
 
             reportRepository.save(existingReport);
             apiResponse.setSuccessful(true);
@@ -167,6 +170,16 @@ public class ReportService {
         return reportRepository.findByTestEntityId(testId).stream()
                 .filter(r -> SecurityUtils.canAccessReport(current, r))
                 .toList();
+    }
+
+    private String resolveTenantId(User current, String explicitTenantId) {
+        if (explicitTenantId != null && !explicitTenantId.isBlank()) {
+            return explicitTenantId;
+        }
+        if (current != null && current.getTenantId() != null && !current.getTenantId().isBlank()) {
+            return current.getTenantId();
+        }
+        return TenantScopedEntity.DEFAULT_TENANT_ID;
     }
 
     public List<Report> getReportsByPatientId(Long patientId) {

@@ -2,6 +2,7 @@ package com.hms.projectSpringBoot.hospital.dto;
 
 import com.hms.projectSpringBoot.hospital.entity.Appointment;
 import com.hms.projectSpringBoot.hospital.entity.Bill;
+import com.hms.projectSpringBoot.hospital.entity.BillStatus;
 import com.hms.projectSpringBoot.hospital.entity.Department;
 import com.hms.projectSpringBoot.hospital.entity.Manufacturer;
 import com.hms.projectSpringBoot.hospital.entity.Medicine;
@@ -79,5 +80,13 @@ public interface HospitalMapper {
         User u = new User();
         u.setId(id);
         return u;
+    }
+
+    default BillStatus mapBillStatus(String value) {
+        return BillStatus.fromValue(value);
+    }
+
+    default String mapBillStatus(BillStatus status) {
+        return status == null ? null : status.name();
     }
 }

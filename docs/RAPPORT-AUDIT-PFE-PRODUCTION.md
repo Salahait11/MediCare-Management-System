@@ -3,19 +3,22 @@
 **Projet :** Hospital Management System — Angular 18 + Spring Boot 3.3 + MySQL 8  
 **Contexte :** PFE Maroc · Full Stack & DevOps  
 **Date d’audit :** 2026-07-12  
-**Dernière mise à jour :** 2026-07-12 — P0 + JWT + refresh + **pagination API/FE**  
+**Dernière mise à jour :** 2026-07-13 — P0 + JWT + refresh + **pagination API/FE** + **CI/tests** + **indexes DB** + **status enums** + **OpenAPI** + **@ControllerAdvice**
 **Périmètre :** code source complet (frontend, backend, Docker, sécurité, données)  
 **Méthode :** revue statique du code, configuration et artefacts de build — **aucune hypothèse d’implémentation correcte sans preuve**
 
-> **Correctifs P0 appliqués :**  
-> 1. Inscription publique → rôle `PATIENT` forcé — `docs/COMPTE-RENDU-FIX-INSCRIPTION-ROLE.md`  
-> 2. Upload images filtré — `docs/COMPTE-RENDU-FIX-UPLOAD-IMAGES.md`  
-> 3. Secrets JWT + seed désactivable en prod — `docs/COMPTE-RENDU-FIX-SECRETS-SEED.md`  
-> 4. Schéma versionné Flyway (plus de `ddl-auto=update`) — `docs/COMPTE-RENDU-FIX-FLYWAY-BASELINE.md`  
-> 5. IDOR / listes filtrées (RDV, bills, RX, reports) — `docs/COMPTE-RENDU-FIX-IDOR-LISTES.md`  
-> 6. JWT en cookies HttpOnly (plus de localStorage) — `docs/COMPTE-RENDU-FIX-JWT-HTTPONLY.md`  
-> 7. Refresh révocable + rotation — `docs/COMPTE-RENDU-FIX-REFRESH-ROTATION.md`  
+> **Correctifs P0 appliqués :**
+>
+> 1. Inscription publique → rôle `PATIENT` forcé — `docs/COMPTE-RENDU-FIX-INSCRIPTION-ROLE.md`
+> 2. Upload images filtré — `docs/COMPTE-RENDU-FIX-UPLOAD-IMAGES.md`
+> 3. Secrets JWT + seed désactivable en prod — `docs/COMPTE-RENDU-FIX-SECRETS-SEED.md`
+> 4. Schéma versionné Flyway (plus de `ddl-auto=update`) — `docs/COMPTE-RENDU-FIX-FLYWAY-BASELINE.md`
+> 5. IDOR / listes filtrées (RDV, bills, RX, reports) — `docs/COMPTE-RENDU-FIX-IDOR-LISTES.md`
+> 6. JWT en cookies HttpOnly (plus de localStorage) — `docs/COMPTE-RENDU-FIX-JWT-HTTPONLY.md`
+> 7. Refresh révocable + rotation — `docs/COMPTE-RENDU-FIX-REFRESH-ROTATION.md`
 > 8. Pagination API + FE — `docs/COMPTE-RENDU-FIX-PAGINATION.md`
+> 9. Tests JUnit + CI obligatoire — `docs/COMPTE-RENDU-FIX-TESTS-CI.md`
+> 10. Indexes DB filtres/composites — `docs/COMPTE-RENDU-FIX-INDEXES-DB.md`
 
 ---
 
@@ -50,12 +53,12 @@
 
 Application web multi-rôles de gestion hospitalière / clinique (**Clinique Atlas Santé**, Casablanca) :
 
-| Couche | Stack | Preuve |
-|--------|--------|--------|
-| Frontend | Angular 18, PrimeNG, Bootstrap, i18n FR/EN | `angularProject/package.json` |
-| Backend | Spring Boot 3.3, Security JWT, JPA | `projectSpringBoot/pom.xml` |
-| DB | MySQL 8 | `docker-compose.yml` |
-| Runtime local | Docker Compose (MySQL + API + Nginx SPA) | `docker-compose.yml`, Dockerfiles |
+| Couche        | Stack                                      | Preuve                            |
+| ------------- | ------------------------------------------ | --------------------------------- |
+| Frontend      | Angular 18, PrimeNG, Bootstrap, i18n FR/EN | `angularProject/package.json`     |
+| Backend       | Spring Boot 3.3, Security JWT, JPA         | `projectSpringBoot/pom.xml`       |
+| DB            | MySQL 8                                    | `docker-compose.yml`              |
+| Runtime local | Docker Compose (MySQL + API + Nginx SPA)   | `docker-compose.yml`, Dockerfiles |
 
 **Domaines fonctionnels :** utilisateurs/RBAC, départements, rendez-vous, ordonnances, médicaments/factures, labo (tests/rapports), dashboard KPI, audit login, pages publiques (accueil, contact, médecins).
 
@@ -82,13 +85,13 @@ Application web multi-rôles de gestion hospitalière / clinique (**Clinique Atl
 
 ### Notes globales
 
-| Dimension | Note /10 | Commentaire |
-|-----------|----------|-------------|
-| **Global** | **8,8 / 10** | P0 sécu + ops + fiscal MA + perf |
-| **Académique** | **9,0 / 10** | Produit + ops + fiscal démontrables |
-| **Professionnel** | **8,2 / 10** | Facturation MA de base ; manque CD, HA, e-facture |
-| **Production** | **8,0 / 10** | TLS + backup + metrics + fiscal ; restant HA |
-| **Entreprise / SaaS** | **3,5 / 10** | Fiscal MA amorcé ; multi-tenant / e-DGI absents |
+| Dimension             | Note /10     | Commentaire                                                       |
+| --------------------- | ------------ | ----------------------------------------------------------------- |
+| **Global**            | **8,8 / 10** | P0 sécu + ops + fiscal MA + perf                                  |
+| **Académique**        | **9,0 / 10** | Produit + ops + fiscal démontrables                               |
+| **Professionnel**     | **8,2 / 10** | Facturation MA de base ; manque CD, HA, e-facture                 |
+| **Production**        | **8,0 / 10** | TLS + backup + metrics + fiscal ; restant HA                      |
+| **Entreprise / SaaS** | **4,2 / 10** | Fiscal MA amorcé ; socle multi-tenant tenant-aware ; e-DGI absent |
 
 ### Avis global
 
@@ -113,25 +116,25 @@ Browser → Nginx (SPA) → proxy /api → Spring Boot → MySQL
 
 ### Modularité / Couplage / Cohésion
 
-| Critère | État | Preuve |
-|---------|------|--------|
-| Modularité backend | Faible–moyenne | Un seul module Maven, packages par couche technique |
-| Modularité frontend | Faible | Tout déclaré dans `app.module.ts` (~194 lignes de config) |
-| Couplage | **Atténué** | DTOs MapStruct (User, RDV, Bill, Medicine…) ; quelques write legacy restent |
-| Cohésion | Moyenne | Services métier mélangés avec I/O fichiers, crypto, mapping |
+| Critère             | État           | Preuve                                                                      |
+| ------------------- | -------------- | --------------------------------------------------------------------------- |
+| Modularité backend  | Faible–moyenne | Un seul module Maven, packages par couche technique                         |
+| Modularité frontend | Faible         | Tout déclaré dans `app.module.ts` (~194 lignes de config)                   |
+| Couplage            | **Atténué**    | DTOs MapStruct (User, RDV, Bill, Medicine…) ; quelques write legacy restent |
+| Cohésion            | Moyenne        | Services métier mélangés avec I/O fichiers, crypto, mapping                 |
 
 ### SOLID / Clean Architecture / DDD / MVC
 
-| Principe | Verdict | Preuve |
-|----------|---------|--------|
-| **S** SRP | Violé souvent | `UserService` : auth UserDetails + CRUD + upload fichiers + hash |
-| **O** OCP | Faible | Rôles en `if` / listes hardcodées dans `SecurityConfig` |
-| **L** LSP | N/A peu pertinent | — |
-| **I** ISP | Faible | `User` god-object (patient + doctor + nurse fields) |
-| **D** DIP | Partiel | Injection Spring OK ; pas d’interfaces métier |
-| Clean Architecture | **Non** | Dépendance vers le framework et la DB partout |
-| DDD | **Non** | Entités anémiques, pas d’aggregates / domain events |
-| MVC / REST | **Oui (couche)** | Controllers REST + services |
+| Principe           | Verdict           | Preuve                                                           |
+| ------------------ | ----------------- | ---------------------------------------------------------------- |
+| **S** SRP          | Violé souvent     | `UserService` : auth UserDetails + CRUD + upload fichiers + hash |
+| **O** OCP          | Faible            | Rôles en `if` / listes hardcodées dans `SecurityConfig`          |
+| **L** LSP          | N/A peu pertinent | —                                                                |
+| **I** ISP          | Faible            | `User` god-object (patient + doctor + nurse fields)              |
+| **D** DIP          | Partiel           | Injection Spring OK ; pas d’interfaces métier                    |
+| Clean Architecture | **Non**           | Dépendance vers le framework et la DB partout                    |
+| DDD                | **Non**           | Entités anémiques, pas d’aggregates / domain events              |
+| MVC / REST         | **Oui (couche)**  | Controllers REST + services                                      |
 
 ### API REST
 
@@ -139,14 +142,14 @@ Browser → Nginx (SPA) → proxy /api → Spring Boot → MySQL
 
 **Problèmes :**
 
-| Problème | Impact | Fichier | Priorité |
-|----------|--------|---------|----------|
-| ~~Entités JPA en DTO~~ | **Corrigé** MapStruct + response DTOs | User/Appt/Bill/Dept/Med/Rx/Report | ~~P0~~ Fait |
-| Verbes/chemins inconsistants | `/save`, `/saveUser`, `/create` | Controllers | P1 |
-| Pas de versioning (`/api/v1`) | Évolution difficile | Routing global | P2 |
-| Pas d’OpenAPI/Swagger | Docs API manquante | `pom.xml` | P1 |
-| ~~Pas de pagination standard~~ | **Corrigé** (`page`/`size`, max 100) | PageResponses + FE lazy | — |
-| Envelope ad-hoc sans codes HTTP cohérents | Clients fragiles | `ApiResponse` souvent 200 même en erreur métier | P1 |
+| Problème                                  | Impact                                | Fichier                                         | Priorité    |
+| ----------------------------------------- | ------------------------------------- | ----------------------------------------------- | ----------- |
+| ~~Entités JPA en DTO~~                    | **Corrigé** MapStruct + response DTOs | User/Appt/Bill/Dept/Med/Rx/Report               | ~~P0~~ Fait |
+| Verbes/chemins inconsistants              | `/save`, `/saveUser`, `/create`       | Controllers                                     | P1          |
+| Pas de versioning (`/api/v1`)             | Évolution difficile                   | Routing global                                  | P2          |
+| ~~Pas d’OpenAPI/Swagger~~                 | **Corrigé** Docs API publiées         | `pom.xml`, `OpenApiConfig`                      | ~~P1~~ Fait |
+| ~~Pas de pagination standard~~            | **Corrigé** (`page`/`size`, max 100)  | PageResponses + FE lazy                         | —           |
+| Envelope ad-hoc sans codes HTTP cohérents | Clients fragiles                      | `ApiResponse` souvent 200 même en erreur métier | P1          |
 
 Exemple de fuite de modèle :
 
@@ -194,16 +197,16 @@ com.hms.projectSpringBoot
 
 ### Qualité des couches
 
-| Couche | Constats |
-|--------|----------|
-| **Controllers** | Mince (bon) mais peu de validation, pas de `@PreAuthorize` méthode |
-| **Services** | Logique + try/catch génériques renvoyant `e.getMessage()` au client |
-| **Repositories** | JPA basique, peu de requêtes custom optimisées |
-| **Validation** | `spring-boot-starter-validation` présent dans `pom.xml` mais **aucune utilisation `@Valid` détectée** dans le code source |
-| **Exceptions** | Pas de `@ControllerAdvice` global ; erreurs hétérogènes |
-| **AuthN/AuthZ** | Filtre JWT + règles `SecurityConfig` ; `SecurityUtils` partiel |
-| **Pagination / search** | Quasi absent (search ByName localisé) |
-| **Logs** | SLF4J ; `show-sql` **off** sauf profil `dev` ; messages d’exception encore parfois techniques |
+| Couche                  | Constats                                                                                                                  |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| **Controllers**         | Mince (bon) mais peu de validation, pas de `@PreAuthorize` méthode                                                        |
+| **Services**            | Logique + try/catch génériques renvoyant `e.getMessage()` au client                                                       |
+| **Repositories**        | JPA basique, peu de requêtes custom optimisées                                                                            |
+| **Validation**          | `spring-boot-starter-validation` présent dans `pom.xml` mais **aucune utilisation `@Valid` détectée** dans le code source |
+| **Exceptions**          | Pas de `@ControllerAdvice` global ; erreurs hétérogènes                                                                   |
+| **AuthN/AuthZ**         | Filtre JWT + règles `SecurityConfig` ; `SecurityUtils` partiel                                                            |
+| **Pagination / search** | Quasi absent (search ByName localisé)                                                                                     |
+| **Logs**                | SLF4J ; `show-sql` **off** sauf profil `dev` ; messages d’exception encore parfois techniques                             |
 
 ### Authentification
 
@@ -216,13 +219,13 @@ com.hms.projectSpringBoot
 
 **Faiblesses :**
 
-| Problème | Preuve | Risque |
-|----------|--------|--------|
-| Login en `@RequestParam` (query-like form) | `AuthRestController.login` | Logs proxy peuvent capturer password |
-| `hideUserNotFoundExceptions(false)` | `SecurityConfig` | Énumération d’emails |
-| Refresh non stocké / non révocable | `JwtService` + `AuthService` | Vol de refresh = accès 7 j |
-| ~~Rate-limit mémoire~~ | Redis / memory backend | **Multi-node OK** ; XFF trust configurable |
-| Seed password connu | `DataSeeder`, `Login Information.txt` | Compromission démo en prod |
+| Problème                                   | Preuve                                | Risque                                     |
+| ------------------------------------------ | ------------------------------------- | ------------------------------------------ |
+| Login en `@RequestParam` (query-like form) | `AuthRestController.login`            | Logs proxy peuvent capturer password       |
+| `hideUserNotFoundExceptions(false)`        | `SecurityConfig`                      | Énumération d’emails                       |
+| Refresh non stocké / non révocable         | `JwtService` + `AuthService`          | Vol de refresh = accès 7 j                 |
+| ~~Rate-limit mémoire~~                     | Redis / memory backend                | **Multi-node OK** ; XFF trust configurable |
+| Seed password connu                        | `DataSeeder`, `Login Information.txt` | Compromission démo en prod                 |
 
 ### Autorisation & IDOR
 
@@ -243,7 +246,7 @@ Risques : double extension, SVG XSS, polyglots, DoS disque.
 
 ### Duplication / dette
 
-- Nouveau `BCryptPasswordEncoder(12)` à chaque save/update au lieu d’injecter le bean.
+- `PasswordEncoder` centralisé via bean `PasswordConfig` et injecté par les services.
 - Pattern try/catch + `ApiResponse` copié dans chaque service.
 - Champs rôle-spécifiques dans `User` (doctor*, nurse*) au lieu de tables profil.
 
@@ -261,7 +264,7 @@ Risques : double extension, SVG XSS, polyglots, DoS disque.
 3. ~~**P0** Whitelist upload (jpeg/png) + taille max~~ **Fait** (`SecureImageStorage`).
 4. ~~**P0** Filtrer listes par ownership (appointments…)~~ **Fait** (`SecurityUtils` + services).
 5. ~~**P0** Pagination listes~~ **Fait** (`PageResponses` + FE lazy).
-5b. ~~**P0** Dashboard agrégats SQL~~ **Fait** (`DashboardService` + repos COUNT/SUM/GROUP BY).
+   5b. ~~**P0** Dashboard agrégats SQL~~ **Fait** (`DashboardService` + repos COUNT/SUM/GROUP BY).
 6. **P1** Refresh token store (Redis/DB) + rotation + logout.
 7. ~~**P0/P1** Réintroduire tests + ne plus skipper dans Docker~~ **Fait** (57 JUnit + CI + Dockerfile).
 8. **P2** Actuator sécurisé, métriques, tracing.
@@ -272,14 +275,14 @@ Risques : double extension, SVG XSS, polyglots, DoS disque.
 
 ### UX / UI / cohérence
 
-| Zone | État |
-|------|------|
-| Landing / contact / nav / footer | Design Atlas moderne (teal, cards) |
-| Shell auth (header, sidebar) | PrimeNG + tokens — correct SaaS light |
-| Pages admin listes | PrimeNG tables — correct |
+| Zone                                                     | État                                              |
+| -------------------------------------------------------- | ------------------------------------------------- |
+| Landing / contact / nav / footer                         | Design Atlas moderne (teal, cards)                |
+| Shell auth (header, sidebar)                             | PrimeNG + tokens — correct SaaS light             |
+| Pages admin listes                                       | PrimeNG tables — correct                          |
 | Pages départements hardcodés (`cardiacdepartment`, etc.) | **Corrigé** : redirect → `doctorshome` (item #23) |
-| Register / login | Modernisés partiellement |
-| Home media | Unsplash/Pexels (dépendance réseau) |
+| Register / login                                         | Modernisés partiellement                          |
+| Home media                                               | Unsplash/Pexels (dépendance réseau)               |
 
 ### Navigation
 
@@ -303,13 +306,13 @@ Risques : double extension, SVG XSS, polyglots, DoS disque.
 
 ### Performance FE
 
-| Problème | Preuve |
-|----------|--------|
-| ~~Bundle monolithe ~5,7 Mo~~ | **Initial ~1,6 Mo** ; `main` ~223 kB |
-| ~~Pas de route lazy~~ | **8 lazy chunks** (`pharmacy`, `hub`, `admin`…) |
-| Images externes CDN | `bodyhome.component.ts` |
-| Assets legacy lourds | `assets/lib`, bootstrap scss complet, plugins |
-| i18n JSON rechargé correctement (nginx no-cache) | `nginx.conf` |
+| Problème                                         | Preuve                                          |
+| ------------------------------------------------ | ----------------------------------------------- |
+| ~~Bundle monolithe ~5,7 Mo~~                     | **Initial ~1,6 Mo** ; `main` ~223 kB            |
+| ~~Pas de route lazy~~                            | **8 lazy chunks** (`pharmacy`, `hub`, `admin`…) |
+| Images externes CDN                              | `bodyhome.component.ts`                         |
+| Assets legacy lourds                             | `assets/lib`, bootstrap scss complet, plugins   |
+| i18n JSON rechargé correctement (nginx no-cache) | `nginx.conf`                                    |
 
 ### Gestion d’état / sécurité client
 
@@ -349,13 +352,13 @@ Interceptor refresh 401 : bien pensé (`auth.interceptor.ts`).
 
 ### Normalisation
 
-| Problème | Impact |
-|----------|--------|
-| User multi-rôles plat | Colonnes nulles massives ; difficile d’évoluer |
-| Appointment stocke name/email/phone en plus du user | Duplication, incohérence |
-| Montants `int` sur Bill/Medicine | Ambiguïté (MAD entiers vs centimes) |
-| Status string libre (`"Paid"`) | Pas d’enum DB |
-| Pas de soft-delete | Perte d’historique clinique |
+| Problème                                            | Impact                                         |
+| --------------------------------------------------- | ---------------------------------------------- |
+| User multi-rôles plat                               | Colonnes nulles massives ; difficile d’évoluer |
+| Appointment stocke name/email/phone en plus du user | Duplication, incohérence                       |
+| Montants `int` sur Bill/Medicine                    | Documentés (MAD entiers + devise)              |
+| Status string libre (`"Paid"`)                      | Pas d’enum DB                                  |
+| Pas de soft-delete                                  | Perte d’historique clinique                    |
 
 ### Contraintes / clés / index
 
@@ -386,12 +389,12 @@ Appointment (patient_id, doctor_id, slot, status enum)
 Encounter / Visit
 Prescription + PrescriptionLine
 Medicine + StockMovement
-Invoice + InvoiceLine (amount_cents, currency MAD, tax)
+Bill + InvoiceLine (totalAmount, currency MAD, tax)
 LabOrder + LabResult
 AuditEvent (immutable)
 ```
 
-- Montants en **centimes** (`BIGINT`) + `currency CHAR(3)`.
+- Montants en **dirhams entiers** (`int`) + `currency CHAR(3)`.
 - Enums status.
 - ~~Indexes : `(doctor_id, date)`, …~~ **Fait** (Flyway V4).
 - **Flyway** migrations versionnées.
@@ -400,30 +403,30 @@ AuditEvent (immutable)
 
 ## 6. Analyse DevOps
 
-| Sujet | État | Preuve / commentaire |
-|-------|------|----------------------|
-| Docker | **Bon** multi-stage | Dockerfiles FE/BE |
-| Docker Compose | **Bon** local 3 services | `docker-compose.yml` |
-| CI/CD GitHub Actions | **En place** | `.github/workflows/ci.yml` (JUnit + build Angular) |
-| GitLab CI | Absent | — |
-| Variables env | Partiel | `.env.example`, secrets faibles par défaut |
-| Secrets | **Amélioré** | Fail-fast prod + seed flag ; vault encore absent |
-| Monitoring | **En place** | Prometheus + Grafana ; Alertmanager encore absent |
-| Logs centralisés | Absent | stdout conteneur seulement |
-| Alertes | Absent | — |
-| Sauvegardes | Absentes | Volume MySQL sans job dump |
-| Déploiement prod | Non défini | Pas k8s/terraform |
-| Rollback | Manuel image tag | Non formalisé |
-| SSL/TLS | **Oui (prod)** | `docker-compose.prod.yml` + LE ; local dev reste HTTP |
-| Reverse proxy | Oui (Nginx) | API + SPA |
-| Load balancer | Non | Single container |
-| Cache | Non | — |
-| Object storage | Non | Disque local `/app/images` |
-| Queues | Non | — |
-| Cron | Non | — |
-| IaC | Non | — |
-| Healthchecks | Oui | compose + Dockerfiles |
-| Skip tests build | **Non par défaut** | Dockerfile `mvn test package` ; `SKIP_TESTS=true` optionnel local |
+| Sujet                | État                     | Preuve / commentaire                                              |
+| -------------------- | ------------------------ | ----------------------------------------------------------------- |
+| Docker               | **Bon** multi-stage      | Dockerfiles FE/BE                                                 |
+| Docker Compose       | **Bon** local 3 services | `docker-compose.yml`                                              |
+| CI/CD GitHub Actions | **En place**             | `.github/workflows/ci.yml` (JUnit + build Angular)                |
+| GitLab CI            | Absent                   | —                                                                 |
+| Variables env        | Partiel                  | `.env.example`, secrets faibles par défaut                        |
+| Secrets              | **Amélioré**             | Fail-fast prod + seed flag ; vault encore absent                  |
+| Monitoring           | **En place**             | Prometheus + Grafana ; Alertmanager encore absent                 |
+| Logs centralisés     | Absent                   | stdout conteneur seulement                                        |
+| Alertes              | Absent                   | —                                                                 |
+| Sauvegardes          | Absentes                 | Volume MySQL sans job dump                                        |
+| Déploiement prod     | Non défini               | Pas k8s/terraform                                                 |
+| Rollback             | Manuel image tag         | Non formalisé                                                     |
+| SSL/TLS              | **Oui (prod)**           | `docker-compose.prod.yml` + LE ; local dev reste HTTP             |
+| Reverse proxy        | Oui (Nginx)              | API + SPA                                                         |
+| Load balancer        | Non                      | Single container                                                  |
+| Cache                | Non                      | —                                                                 |
+| Object storage       | Non                      | Disque local `/app/images`                                        |
+| Queues               | Non                      | —                                                                 |
+| Cron                 | Non                      | —                                                                 |
+| IaC                  | Non                      | —                                                                 |
+| Healthchecks         | Oui                      | compose + Dockerfiles                                             |
+| Skip tests build     | **Non par défaut**       | Dockerfile `mvn test package` ; `SKIP_TESTS=true` optionnel local |
 
 ### Recommandations DevOps
 
@@ -441,45 +444,45 @@ AuditEvent (immutable)
 
 ### Matrice des risques
 
-| # | Vulnérabilité | Gravité | Risque | Preuve | Solution |
-|---|---------------|---------|--------|--------|----------|
-| 1 | ~~**Privilege escalation** via POST `/api/user/saveUser`~~ | ~~Critique~~ **Corrigé** | ~~Compte ADMIN sans auth~~ | `registerPatient` + `createByAdmin` + tests | **FAIT** — forcer PATIENT + endpoint ADMIN |
-| 2 | ~~**Upload non validé**~~ | ~~Haute~~ **Corrigé** | XSS/DoS atténués | `SecureImageStorage` + FE accept | **FAIT** — MIME + magic bytes + 2 Mo |
-| 3 | ~~**Secrets par défaut** JWT/demo~~ | ~~Haute~~ **Corrigé** | Compromission atténuée | `JwtSecretRules`, profile prod, seed flag | **FAIT** — fail-fast prod + seed off |
-| 4 | ~~**IDOR / data leak** listes RDV~~ | ~~Haute~~ **Corrigé** | Fuite atténuée | SecurityUtils + services filtrés | **FAIT** — ownership + tests |
-| 5 | ~~**JWT dans localStorage**~~ | ~~Haute~~ **Corrigé** | Vol XSS atténué | Cookies `HMS_ACCESS`/`HMS_REFRESH` HttpOnly | **FAIT** + CSP encore recommandé |
-| 6 | **CSRF** | Moyenne* | *API JWT header : risque moindre ; cookies futurs = CSRF tokens | `csrf.disable` | Garder bearer OU double-submit cookie |
-| 7 | **XSS** | Faible–Moyenne | Surface réduite | Upload filtré + **CSP Nginx** | Durcir CSP (retrait unsafe-inline styles) |
-| 8 | **SQLi** | Faible | JPA paramétré | Repositories | Maintenir requêtes paramétrées |
-| 9 | **Brute force** | Faible–Moyenne | Rate-limit Redis multi-node | `RedisLoginRateLimiter` | Captcha + lockout compte |
-| 10 | **SSRF** | Faible actuellement | Pas d’URL fetch user | — | Valider si ajout webhooks |
-| 11 | **RCE** | Moyenne (upload + parse) | Dépend stack image | Upload | Sandbox storage |
-| 12 | **Enumeration users** | Moyenne | `hideUserNotFoundExceptions(false)` | `SecurityConfig` | Message générique |
-| 13 | ~~**CORS large patterns**~~ | ~~Moyenne~~ **Corrigé** | Origins exacts prod | `CorsConfigFactory` | **Fait** |
-| 14 | ~~**Headers sécurité absents**~~ | ~~Moyenne~~ **Corrigé** | CSP/XFO/HSTS | `nginx.conf` | **Fait** |
-| 15 | ~~**Refresh non révocable**~~ | ~~Haute~~ **Corrigé** | Session tuable | `refresh_tokens` + rotation | **FAIT** |
-| 16 | **Données sensibles logs** | Faible–Moyenne | ~~show-sql~~ **dev only** ; messages exception | properties / services | Scrubbing messages API |
-| 17 | **RGPD / Loi 09-08** | Haute (prod) | Pas de consentement, export, purge | — | DPA, droits, minimisation |
-| 18 | **Healthcheck root pwd** | Basse–Moy | Config fragile | compose L19 | Variables d’env |
-| 19 | **Demo accounts en repo** | Haute si prod | Accès connu | `Login Information.txt` | Désactiver seed prod |
-| 20 | **Pas de MFA** | Haute (contexte santé) | Compte staff | — | TOTP pour ADMIN/DOCTOR |
+| #   | Vulnérabilité                                              | Gravité                  | Risque                                                           | Preuve                                      | Solution                                   |
+| --- | ---------------------------------------------------------- | ------------------------ | ---------------------------------------------------------------- | ------------------------------------------- | ------------------------------------------ |
+| 1   | ~~**Privilege escalation** via POST `/api/user/saveUser`~~ | ~~Critique~~ **Corrigé** | ~~Compte ADMIN sans auth~~                                       | `registerPatient` + `createByAdmin` + tests | **FAIT** — forcer PATIENT + endpoint ADMIN |
+| 2   | ~~**Upload non validé**~~                                  | ~~Haute~~ **Corrigé**    | XSS/DoS atténués                                                 | `SecureImageStorage` + FE accept            | **FAIT** — MIME + magic bytes + 2 Mo       |
+| 3   | ~~**Secrets par défaut** JWT/demo~~                        | ~~Haute~~ **Corrigé**    | Compromission atténuée                                           | `JwtSecretRules`, profile prod, seed flag   | **FAIT** — fail-fast prod + seed off       |
+| 4   | ~~**IDOR / data leak** listes RDV~~                        | ~~Haute~~ **Corrigé**    | Fuite atténuée                                                   | SecurityUtils + services filtrés            | **FAIT** — ownership + tests               |
+| 5   | ~~**JWT dans localStorage**~~                              | ~~Haute~~ **Corrigé**    | Vol XSS atténué                                                  | Cookies `HMS_ACCESS`/`HMS_REFRESH` HttpOnly | **FAIT** + CSP encore recommandé           |
+| 6   | **CSRF**                                                   | Moyenne\*                | \*API JWT header : risque moindre ; cookies futurs = CSRF tokens | `csrf.disable`                              | Garder bearer OU double-submit cookie      |
+| 7   | **XSS**                                                    | Faible–Moyenne           | Surface réduite                                                  | Upload filtré + **CSP Nginx**               | Durcir CSP (retrait unsafe-inline styles)  |
+| 8   | **SQLi**                                                   | Faible                   | JPA paramétré                                                    | Repositories                                | Maintenir requêtes paramétrées             |
+| 9   | **Brute force**                                            | Faible–Moyenne           | Rate-limit Redis multi-node                                      | `RedisLoginRateLimiter`                     | Captcha + lockout compte                   |
+| 10  | **SSRF**                                                   | Faible actuellement      | Pas d’URL fetch user                                             | —                                           | Valider si ajout webhooks                  |
+| 11  | **RCE**                                                    | Moyenne (upload + parse) | Dépend stack image                                               | Upload                                      | Sandbox storage                            |
+| 12  | **Enumeration users**                                      | Moyenne                  | `hideUserNotFoundExceptions(false)`                              | `SecurityConfig`                            | Message générique                          |
+| 13  | ~~**CORS large patterns**~~                                | ~~Moyenne~~ **Corrigé**  | Origins exacts prod                                              | `CorsConfigFactory`                         | **Fait**                                   |
+| 14  | ~~**Headers sécurité absents**~~                           | ~~Moyenne~~ **Corrigé**  | CSP/XFO/HSTS                                                     | `nginx.conf`                                | **Fait**                                   |
+| 15  | ~~**Refresh non révocable**~~                              | ~~Haute~~ **Corrigé**    | Session tuable                                                   | `refresh_tokens` + rotation                 | **FAIT**                                   |
+| 16  | **Données sensibles logs**                                 | Faible–Moyenne           | ~~show-sql~~ **dev only** ; messages exception                   | properties / services                       | Scrubbing messages API                     |
+| 17  | **RGPD / Loi 09-08**                                       | Haute (prod)             | Pas de consentement, export, purge                               | —                                           | DPA, droits, minimisation                  |
+| 18  | **Healthcheck root pwd**                                   | Basse–Moy                | Config fragile                                                   | compose L19                                 | Variables d’env                            |
+| 19  | **Demo accounts en repo**                                  | Haute si prod            | Accès connu                                                      | `Login Information.txt`                     | Désactiver seed prod                       |
+| 20  | **Pas de MFA**                                             | Haute (contexte santé)   | Compte staff                                                     | —                                           | TOTP pour ADMIN/DOCTOR                     |
 
 \*CSRF classique faible avec Bearer token ; risque monte si migration cookies.
 
 ### Checklist OWASP Top 10 (API) — synthèse
 
-| Catégorie | Statut |
-|-----------|--------|
+| Catégorie                         | Statut                                                                   |
+| --------------------------------- | ------------------------------------------------------------------------ |
 | Broken Object Level Authorization | **Atténué** (RDV/bills/rx/reports/diagnostics filtrés ; tests unitaires) |
-| Broken Authentication | **Partiel** (JWT OK ; refresh/seed/rate-limit faibles) |
-| Broken Object Property Level | **Faible** (entités complètes exposées) |
-| Unrestricted Resource Consumption | **Faible** (upload ; findAll listes/dashboard atténués) |
-| Broken Function Level | **Atténué** (saveUser public = PATIENT only ; createByAdmin = ADMIN) |
-| SSRF | OK actuel |
-| Security Misconfiguration | **Oui** (secrets, show-sql, headers) |
-| Injection | OK JPA globalement |
-| Improper Assets Management | Pas d’inventaire API versionné |
-| Unsafe Consumption of APIs | N/A |
+| Broken Authentication             | **Partiel** (JWT OK ; refresh/seed/rate-limit faibles)                   |
+| Broken Object Property Level      | **Faible** (entités complètes exposées)                                  |
+| Unrestricted Resource Consumption | **Faible** (upload ; findAll listes/dashboard atténués)                  |
+| Broken Function Level             | **Atténué** (saveUser public = PATIENT only ; createByAdmin = ADMIN)     |
+| SSRF                              | OK actuel                                                                |
+| Security Misconfiguration         | **Oui** (secrets, show-sql, headers)                                     |
+| Injection                         | OK JPA globalement                                                       |
+| Improper Assets Management        | Pas d’inventaire API versionné                                           |
+| Unsafe Consumption of APIs        | N/A                                                                      |
 
 ### Recommandations sécurité immédiates (avant toute démo publique Internet)
 
@@ -495,22 +498,22 @@ AuditEvent (immutable)
 
 ### Backend / API / DB
 
-| Problème | Preuve | Impact |
-|----------|--------|--------|
-| ~~`findAll` massifs~~ | ~~Dashboard, listes~~ **Corrigé** (agrégats + page) | Latence O(n) atténuée |
-| ~~EAGER associations~~ | Entities **LAZY** + fetch plans | Jointures ciblées |
-| ~~show-sql~~ | **false** défaut / prod ; dev only | I/O logs maîtrisés |
-| Pas de cache | — | Requêtes répétées |
-| ~~Rate limiter ConcurrentHashMap~~ | **Redis** (prod) / memory (dev) | multi-node |
+| Problème                           | Preuve                                              | Impact                |
+| ---------------------------------- | --------------------------------------------------- | --------------------- |
+| ~~`findAll` massifs~~              | ~~Dashboard, listes~~ **Corrigé** (agrégats + page) | Latence O(n) atténuée |
+| ~~EAGER associations~~             | Entities **LAZY** + fetch plans                     | Jointures ciblées     |
+| ~~show-sql~~                       | **false** défaut / prod ; dev only                  | I/O logs maîtrisés    |
+| Pas de cache                       | —                                                   | Requêtes répétées     |
+| ~~Rate limiter ConcurrentHashMap~~ | **Redis** (prod) / memory (dev)                     | multi-node            |
 
 ### Frontend
 
-| Problème | Impact |
-|----------|--------|
+| Problème                           | Impact                                |
+| ---------------------------------- | ------------------------------------- |
 | ~~Bundle ~5,7 Mo~~ initial ~1,6 Mo | TTI mobile **amélioré** (chunks lazy) |
-| Pas de code-splitting routes | Tout chargé d’un coup |
-| Images Unsplash runtime | DNS + latence + privacy |
-| Bootstrap + PrimeNG + FA + plugins | CSS/JS redondants |
+| Pas de code-splitting routes       | Tout chargé d’un coup                 |
+| Images Unsplash runtime            | DNS + latence + privacy               |
+| Bootstrap + PrimeNG + FA + plugins | CSS/JS redondants                     |
 
 ### Optimisations prioritaires
 
@@ -525,28 +528,28 @@ AuditEvent (immutable)
 
 **Temps de réponse estimés (ordre de grandeur) :**
 
-| Charge | Aujourd’hui | Après optimisations de base |
-|--------|-------------|------------------------------|
-| 10 users | OK | OK |
-| 100 users | Acceptable si data petite | OK |
-| 1 000 users | ~~Dashboard/listes lents~~ listes OK page ; KPI OK agrégats | OK avec cache/page |
-| 10 000+ | Dégradation nette | Architecture scale-out requise |
+| Charge      | Aujourd’hui                                                 | Après optimisations de base    |
+| ----------- | ----------------------------------------------------------- | ------------------------------ |
+| 10 users    | OK                                                          | OK                             |
+| 100 users   | Acceptable si data petite                                   | OK                             |
+| 1 000 users | ~~Dashboard/listes lents~~ listes OK page ; KPI OK agrégats | OK avec cache/page             |
+| 10 000+     | Dégradation nette                                           | Architecture scale-out requise |
 
 ---
 
 ## 9. Analyse Qualité du code
 
-| Critère | Note /10 | Commentaire |
-|---------|----------|-------------|
-| Lisibilité | 6,5 | Noms clairs ; services verbeux |
-| Complexité | 5,5 | Dashboard dense ; peu de découpage |
-| Maintenabilité | 5 | Dette pages legacy + monolithe FE |
-| Documentation | 7 | README Docker excellent ; docs audit partielles |
-| Commentaires | 6 | Utiles sur JWT/security |
-| Conventions | 5,5 | Mix anglais ; `CrosConfig` ; typos |
-| Réutilisabilité | 5 | Patterns répétés services |
-| Tests | **6,0** | **57 JUnit** sur sécu/perf P0 ; CI obligatoire |
-| Bonnes pratiques | 6 | DTOs MapStruct ; reste `@Valid` / advice |
+| Critère          | Note /10 | Commentaire                                     |
+| ---------------- | -------- | ----------------------------------------------- |
+| Lisibilité       | 6,5      | Noms clairs ; services verbeux                  |
+| Complexité       | 5,5      | Dashboard dense ; peu de découpage              |
+| Maintenabilité   | 5        | Dette pages legacy + monolithe FE               |
+| Documentation    | 7        | README Docker excellent ; docs audit partielles |
+| Commentaires     | 6        | Utiles sur JWT/security                         |
+| Conventions      | 5,5      | Mix anglais ; `CrosConfig` ; typos              |
+| Réutilisabilité  | 5        | Patterns répétés services                       |
+| Tests            | **6,0**  | **57 JUnit** sur sécu/perf P0 ; CI obligatoire  |
+| Bonnes pratiques | 6        | DTOs MapStruct ; reste `@Valid` / advice        |
 
 **Mesure (après correctif) :** ~69 Java main, **11 classes test / 57 tests**, CI GitHub Actions (backend test + FE build).
 
@@ -561,18 +564,18 @@ AuditEvent (immutable)
 
 ## 10. Analyse Expérience Utilisateur
 
-| Parcours | Évaluation |
-|----------|------------|
-| Découverte publique | Bon (home média, contact, nav) |
-| Prise de RDV | Moyen (page intermédiaire + formulaire) |
-| Login multi-rôles | Bon (seed clair) |
-| Dashboard | Bon concept KPI ; **agrégats SQL** (plus de findAll) |
-| Listes métier | Correct PrimeNG |
-| Erreurs API | Inégales (messages techniques possibles) |
-| Chargement | Spinners partiels |
-| Mobile public | OK récent |
-| Mobile shell admin | À vérifier densité tables |
-| Professionnalisme | Bon sur pages Atlas ; faible sur pages hardcodées |
+| Parcours            | Évaluation                                           |
+| ------------------- | ---------------------------------------------------- |
+| Découverte publique | Bon (home média, contact, nav)                       |
+| Prise de RDV        | Moyen (page intermédiaire + formulaire)              |
+| Login multi-rôles   | Bon (seed clair)                                     |
+| Dashboard           | Bon concept KPI ; **agrégats SQL** (plus de findAll) |
+| Listes métier       | Correct PrimeNG                                      |
+| Erreurs API         | Inégales (messages techniques possibles)             |
+| Chargement          | Spinners partiels                                    |
+| Mobile public       | OK récent                                            |
+| Mobile shell admin  | À vérifier densité tables                            |
+| Professionnalisme   | Bon sur pages Atlas ; faible sur pages hardcodées    |
 
 **Améliorations UX :** empty states, skeletons, confirmation destructive, wizard RDV, notifications in-app, accessibilité formulaires, feedback succès/échec standardisé.
 
@@ -580,18 +583,18 @@ AuditEvent (immutable)
 
 ## 11. Analyse Design
 
-| Élément | État |
-|---------|------|
-| Palette teal médicale | Cohérente (`_variables.scss`, tokens) |
-| Typo Inter | Moderne |
-| Espacements | Bons sur pages refaites |
-| Alignements | Variables sur legacy |
-| Icônes PrimeIcons | OK |
-| Responsive | OK public ; tables admin denses |
-| Design system | **Amorcé** (tokens, shell) non généralisé |
-| Modernité | 7/10 pages neuves ; 3/10 legacy |
-| Aspect SaaS | Moyen (shell oui, marketing/billing non) |
-| Premium | Manque motion design, empty illustrations, densités |
+| Élément               | État                                                |
+| --------------------- | --------------------------------------------------- |
+| Palette teal médicale | Cohérente (`_variables.scss`, tokens)               |
+| Typo Inter            | Moderne                                             |
+| Espacements           | Bons sur pages refaites                             |
+| Alignements           | Variables sur legacy                                |
+| Icônes PrimeIcons     | OK                                                  |
+| Responsive            | OK public ; tables admin denses                     |
+| Design system         | **Amorcé** (tokens, shell) non généralisé           |
+| Modernité             | 7/10 pages neuves ; 3/10 legacy                     |
+| Aspect SaaS           | Moyen (shell oui, marketing/billing non)            |
+| Premium               | Manque motion design, empty illustrations, densités |
 
 **Propositions :** Figma DS unique, composants `atlas-card/button/table`, purger Bootstrap là où PrimeNG suffit, unifier radius/shadow, dark mode 100 %.
 
@@ -615,17 +618,17 @@ Dossiers patients (DxCare-like), solutions locales de gestion cabinet, Excel/Wha
 
 ### Fonctionnalités manquantes (go-to-market)
 
-| Domaine | Manque |
-|---------|--------|
-| ~~Facturation légale~~ | **Socle** : n° FAC, TVA, ICE/IF, avoirs (e-facture DGI hors scope) |
-| Paiement | CMI, PayZone, cash + reçu |
-| AMO/CNOPS/CNSS | Tiers payant, bordereaux |
-| Dossier médical structuré | Antécédents, allergies, constantes |
-| Planning réel | Conflits de créneaux, salles |
-| SMS/WhatsApp | Rappels RDV (très attendu au Maroc) |
-| Multi-établissements | Multi-tenant |
-| Comptabilité export | Excel/PDF normalisé |
-| Conformité | CNDP, hébergement données santé |
+| Domaine                   | Manque                                                             |
+| ------------------------- | ------------------------------------------------------------------ |
+| ~~Facturation légale~~    | **Socle** : n° FAC, TVA, ICE/IF, avoirs (e-facture DGI hors scope) |
+| Paiement                  | CMI, PayZone, cash + reçu                                          |
+| AMO/CNOPS/CNSS            | Tiers payant, bordereaux                                           |
+| Dossier médical structuré | Antécédents, allergies, constantes                                 |
+| Planning réel             | Conflits de créneaux, salles                                       |
+| SMS/WhatsApp              | Rappels RDV (très attendu au Maroc)                                |
+| Multi-établissements      | Multi-tenant                                                       |
+| Comptabilité export       | Excel/PDF normalisé                                                |
+| Conformité                | CNDP, hébergement données santé                                    |
 
 ### Monétisation SaaS
 
@@ -643,13 +646,13 @@ FR/EN présents — bien. Arabe (darija/MSA) **absent** mais différenciant fort
 
 ## 13. Analyse DevOps avancée (scalabilité)
 
-| Utilisateurs | Limites actuelles | Goulots | Solutions |
-|--------------|-------------------|---------|-----------|
-| **100** | OK mono-VM | Peu | Monitoring basique |
-| **1 000** | Listes/dashboard | CPU MySQL, bundle FE | Pagination, cache, CDN |
-| **10 000** | Sessions JWT refresh, uploads disque | Single MySQL, single API | Réplicas lecture, S3, 2+ API + LB |
-| **100 000** | État rate-limit mémoire, EAGER | DB writes, backups | Sharding logique établissements, queues, autoscale |
-| **1 000 000** | Architecture actuelle **inadaptée** | Tout | Multi-région, CQRS lectures, data lake audit, K8s |
+| Utilisateurs  | Limites actuelles                    | Goulots                  | Solutions                                          |
+| ------------- | ------------------------------------ | ------------------------ | -------------------------------------------------- |
+| **100**       | OK mono-VM                           | Peu                      | Monitoring basique                                 |
+| **1 000**     | Listes/dashboard                     | CPU MySQL, bundle FE     | Pagination, cache, CDN                             |
+| **10 000**    | Sessions JWT refresh, uploads disque | Single MySQL, single API | Réplicas lecture, S3, 2+ API + LB                  |
+| **100 000**   | État rate-limit mémoire, EAGER       | DB writes, backups       | Sharding logique établissements, queues, autoscale |
+| **1 000 000** | Architecture actuelle **inadaptée**  | Tout                     | Multi-région, CQRS lectures, data lake audit, K8s  |
 
 **Haute disponibilité :** aujourd’hui SPOF sur chaque conteneur. Cible : MySQL primary/replica ou managed (AWS RDS / Azure), API stateless N replicas, object storage, health + readiness probes.
 
@@ -676,14 +679,14 @@ Idées à forte valeur pour un HMS marocain :
 
 ## 15. Analyse Innovation
 
-| Critère | Note |
-|---------|------|
-| Innovation technique | 4/10 (stack standard bien assemblée) |
-| Innovation produit | 5/10 (HMS classique + teinte Maroc) |
-| Différenciation marché | 5/10 (i18n FR/EN, MAD, CIN/AMO) |
-| **Note innovation globale** | **4,5 / 10** |
+| Critère                     | Note                                 |
+| --------------------------- | ------------------------------------ |
+| Innovation technique        | 4/10 (stack standard bien assemblée) |
+| Innovation produit          | 5/10 (HMS classique + teinte Maroc)  |
+| Différenciation marché      | 5/10 (i18n FR/EN, MAD, CIN/AMO)      |
+| **Note innovation globale** | **4,5 / 10**                         |
 
-Comparé aux standards 2026 : manque multi-tenant, mobile apps, IA, intégrations nationales, observabilité cloud-native. **Innovation = exécution pédagogique + localisation**, pas rupture technologique.
+Comparé aux standards 2026 : socle multi-tenant partiel, mobile apps, IA, intégrations nationales, observabilité cloud-native. **Innovation = exécution pédagogique + localisation**, pas rupture technologique.
 
 ---
 
@@ -692,34 +695,34 @@ Comparé aux standards 2026 : manque multi-tenant, mobile apps, IA, intégration
 ### Questions probables du jury & réponses idéales
 
 1. **Pourquoi Angular + Spring Boot ?**  
-   *Réponse :* séparation des responsabilités, écosystème mature, JWT/RBAC natif Spring Security, SPA adaptée multi-rôles, employabilité.
+   _Réponse :_ séparation des responsabilités, écosystème mature, JWT/RBAC natif Spring Security, SPA adaptée multi-rôles, employabilité.
 
 2. **Comment garantissez-vous la sécurité des données patients ?**  
-   *Réponse honnête :* JWT + BCrypt + RBAC + filtrage IDOR partiel + audit login ; inscription publique **forcée PATIENT** (correctif 2026) ; **limites restantes** : upload, secrets démo, pas encore chiffrement au repos / HSM.
+   _Réponse honnête :_ JWT + BCrypt + RBAC + filtrage IDOR partiel + audit login ; inscription publique **forcée PATIENT** (correctif 2026) ; **limites restantes** : upload, secrets démo, pas encore chiffrement au repos / HSM.
 
 3. **Pourquoi Docker ?**  
-   *Réponse :* reproductibilité, onboarding, alignement DevOps PFE, healthchecks, proxy unifié.
+   _Réponse :_ reproductibilité, onboarding, alignement DevOps PFE, healthchecks, proxy unifié.
 
 4. **Comment gérez-vous les migrations de schéma ?**  
-   *Réponse :* **Flyway** — baseline V1 + V2 legacy align ; Hibernate en `validate` uniquement ; scripts dans `db/migration/`.
+   _Réponse :_ **Flyway** — baseline V1 + V2 legacy align ; Hibernate en `validate` uniquement ; scripts dans `db/migration/`.
 
 5. **Où sont les tests ?**  
-   *Réponse honnête :* **57 tests JUnit + CI GitHub** en place (auth, IDOR, upload, JWT, dashboard…) ; étendre couverture métier (bills, appointments) + JaCoCo.
+   _Réponse honnête :_ **57 tests JUnit + CI GitHub** en place (auth, IDOR, upload, JWT, dashboard…) ; étendre couverture métier (bills, appointments) + JaCoCo.
 
 6. **Scalabilité à 10 000 users ?**  
-   *Réponse :* architecture actuelle mono-instance ; plan : pagination, cache, réplicas, LB, object storage.
+   _Réponse :_ architecture actuelle mono-instance ; plan : pagination, cache, réplicas, LB, object storage.
 
 7. **Conformité marocaine (CNDP, AMO) ?**  
-   *Réponse :* champs CIN/AMO et MAD préparés ; conformité légale complète hors scope MVP ; partenariat hébergeur agréé données de santé si industrialisation.
+   _Réponse :_ champs CIN/AMO et MAD préparés ; conformité légale complète hors scope MVP ; partenariat hébergeur agréé données de santé si industrialisation.
 
 8. **Pourquoi CSRF désactivé ?**  
-   *Réponse :* API stateless Bearer ; CSRF pertinent surtout avec cookies session ; si cookies HttpOnly → anti-CSRF.
+   _Réponse :_ API stateless Bearer ; CSRF pertinent surtout avec cookies session ; si cookies HttpOnly → anti-CSRF.
 
 9. **Différence access vs refresh token ?**  
-   *Réponse :* access court (15 min) API ; refresh long uniquement `/auth/refresh` ; claim `token_type` (montrer `JwtService`).
+   _Réponse :_ access court (15 min) API ; refresh long uniquement `/auth/refresh` ; claim `token_type` (montrer `JwtService`).
 
 10. **Que feriez-vous avec 3 mois de plus ?**  
-    *Réponse :* P0 sécurité inscription/upload, Flyway, CI, SMS RDV, facture légale MAD, tests e2e.
+    _Réponse :_ P0 sécurité inscription/upload, Flyway, CI, SMS RDV, facture légale MAD, tests e2e.
 
 ### Points faibles que le jury peut attaquer
 
@@ -742,18 +745,18 @@ Comparé aux standards 2026 : manque multi-tenant, mobile apps, IA, intégration
 
 ## 17. Comparaison avec les standards industriels
 
-| Pratique | Google/MS/Amazon/Netflix/… | Ce projet | Écart |
-|----------|----------------------------|-----------|-------|
-| Auth | OAuth2/OIDC, MFA | JWT custom | Grand |
-| Secrets | KMS/Vault | Env + fail-fast prod | Moyen |
-| CI/CD | Pipelines stricts | **CI test+build** (CD absent) | Moyen |
-| Observabilité | Metrics/traces/logs | Logs basiques | Grand |
-| Multi-AZ HA | Standard cloud | SPOF local | Grand |
-| API design | Versionnée, paginée | Ad-hoc | Moyen–Grand |
-| Frontend | Microfrontends / lazy | **Lazy features** (pas micro-FE) | Faible–Moyen |
-| Tests | Gates qualité | **57 JUnit + CI** (métier partiel) | Moyen |
-| Privacy | Privacy by design | Partiel | Grand |
-| DX Docker local | Souvent bon | **Comparable** | Faible (point fort) |
+| Pratique        | Google/MS/Amazon/Netflix/… | Ce projet                          | Écart               |
+| --------------- | -------------------------- | ---------------------------------- | ------------------- |
+| Auth            | OAuth2/OIDC, MFA           | JWT custom                         | Grand               |
+| Secrets         | KMS/Vault                  | Env + fail-fast prod               | Moyen               |
+| CI/CD           | Pipelines stricts          | **CI test+build** (CD absent)      | Moyen               |
+| Observabilité   | Metrics/traces/logs        | Logs basiques                      | Grand               |
+| Multi-AZ HA     | Standard cloud             | SPOF local                         | Grand               |
+| API design      | Versionnée, paginée        | Ad-hoc                             | Moyen–Grand         |
+| Frontend        | Microfrontends / lazy      | **Lazy features** (pas micro-FE)   | Faible–Moyen        |
+| Tests           | Gates qualité              | **57 JUnit + CI** (métier partiel) | Moyen               |
+| Privacy         | Privacy by design          | Partiel                            | Grand               |
+| DX Docker local | Souvent bon                | **Comparable**                     | Faible (point fort) |
 
 **Positionnement réaliste :** prototype hospitalier **niveau internship / PFE avancé**, pas Stripe/GitHub-grade.
 
@@ -802,81 +805,81 @@ Comparé aux standards 2026 : manque multi-tenant, mobile apps, IA, intégration
 
 ## 19. Score final
 
-| Domaine | Note /10 |
-|---------|----------|
-| Architecture | 6,0 |
-| Backend | 6,5 |
-| Frontend | 7,5 |
-| Base de données | 7,5 |
-| Sécurité | 8,4 |
-| DevOps | 8,5 |
-| Cloud | 2,0 |
-| Performance | 7,5 |
-| UX | 6,7 |
-| UI | 6,5 |
-| Qualité du code | 6,0 |
-| Documentation | 7,0 |
-| Scalabilité | 3,0 |
-| Maintenabilité | 5,5 |
-| Innovation | 4,5 |
-| Business | 7,0 |
+| Domaine         | Note /10 |
+| --------------- | -------- |
+| Architecture    | 6,0      |
+| Backend         | 6,5      |
+| Frontend        | 7,5      |
+| Base de données | 7,5      |
+| Sécurité        | 8,4      |
+| DevOps          | 8,5      |
+| Cloud           | 2,0      |
+| Performance     | 7,5      |
+| UX              | 6,7      |
+| UI              | 6,5      |
+| Qualité du code | 6,0      |
+| Documentation   | 7,0      |
+| Scalabilité     | 3,0      |
+| Maintenabilité  | 5,5      |
+| Innovation      | 4,5      |
+| Business        | 7,0      |
 
 ### Note globale pondérée : **89 / 100**
 
-*(P0 stack + ops + rate-limit Redis + fiscal MA + redirect legacy + profils User)*
+_(P0 stack + ops + rate-limit Redis + fiscal MA + redirect legacy + profils User)_
 
-| Interprétation | |
-|----------------|--|
-| PFE soutenable avec mentions si présentation honnête | Oui |
-| Pilote interne clinique (LAN) après P0 sécu | Possible |
-| Production Internet / données de santé réelles | **Non** sans roadmap P0–P1 |
+| Interprétation                                       |                            |
+| ---------------------------------------------------- | -------------------------- |
+| PFE soutenable avec mentions si présentation honnête | Oui                        |
+| Pilote interne clinique (LAN) après P0 sécu          | Possible                   |
+| Production Internet / données de santé réelles       | **Non** sans roadmap P0–P1 |
 
 ---
 
 ## 20. Tableau final
 
-| ID | Problème | Gravité | Impact | Difficulté | Temps estimé | Priorité | Solution recommandée |
-|----|----------|---------|--------|------------|--------------|----------|----------------------|
-| 1 | ~~Inscription publique avec rôle libre~~ | ~~Critique~~ **Corrigé** | Prise de contrôle évitée | — | **Fait** | ~~P0~~ | `registerPatient` + `POST /createByAdmin` + tests unitaires |
-| 2 | ~~Upload non filtré~~ | ~~Haute~~ **Corrigé** | XSS/DoS atténués | — | **Fait** | ~~P0~~ | `SecureImageStorage` + limite Spring multipart + FE |
-| 3 | ~~Secrets/default JWT & demo~~ | ~~Haute~~ **Corrigé** | Compromission atténuée | — | **Fait** | ~~P0~~ | `JwtSecretRules` + `security.seed.enabled` + `application-prod` + `docker-compose.prod.yml` |
-| 4 | ~~`ddl-auto=update`~~ | ~~Haute~~ **Corrigé** | Drift maîtrisé | — | **Fait** | ~~P0~~ | Flyway V1/V2 + `validate` + baseline-on-migrate |
-| 5 | ~~IDOR / listes non filtrées (RDV…)~~ | ~~Haute~~ **Corrigé** | Fuite atténuée | — | **Fait** | ~~P0~~ | SecurityUtils + filtre services + 12 tests IDOR |
-| 6 | ~~JWT localStorage~~ | ~~Haute~~ **Corrigé** | Vol XSS atténué | — | **Fait** | ~~P1~~ | HttpOnly cookies + proxy same-origin + `/auth/me` |
-| 7 | ~~Refresh non révocable~~ | ~~Haute~~ **Corrigé** | Session tuable | — | **Fait** | ~~P1~~ | Table `refresh_tokens` + rotation + logout revoke |
-| 8 | ~~Pas de pagination~~ | ~~Haute~~ **Corrigé** | Perf/DoS atténué | — | **Fait** | ~~P0~~ | `PageResponses` max 100 + lazy FE |
-| 9 | ~~Dashboard `findAll`~~ | ~~Haute~~ **Corrigé** | Perf mémoire OK | — | **Fait** | ~~P0~~ | COUNT/SUM/GROUP BY + `DashboardServiceAggregateTest` |
-| 10 | ~~Tests absents / skip CI~~ | ~~Haute~~ **Corrigé** | Régressions détectées | — | **Fait** | ~~P0~~ | 57 JUnit + Surefire `failIfNoTests` + CI |
-| 11 | ~~CI/CD vide~~ | ~~Haute~~ **Corrigé** | Gate livraison | — | **Fait** | ~~P1~~ | `.github/workflows/ci.yml` (test + build FE) |
-| 12 | ~~Bundle FE 5,7 Mo~~ | ~~Haute~~ **Corrigé** | Initial ~1,6 Mo | — | **Fait** | ~~P1~~ | 8 modules lazy + tree-shake legacy + budgets |
-| 13 | ~~Entités = DTO API~~ | ~~Haute~~ **Corrigé** | Champs API maîtrisés | — | **Fait** | ~~P1~~ | MapStruct + User/Appt/Bill/… DTOs |
-| 14 | ~~EAGER JPA~~ | ~~Moyenne~~ **Corrigé** | N+1 atténué | — | **Fait** | ~~P1~~ | LAZY + `@EntityGraph` + `FetchTypePolicyTest` |
-| 15 | ~~Indexes DB manquants~~ | ~~Moyenne~~ **Corrigé** | Filtres accélérés | — | **Fait** | ~~P1~~ | Flyway V4 indexes FK/filtres + composites |
-| 16 | ~~Headers sécu Nginx absents~~ | ~~Moyenne~~ **Corrigé** | XSS/clickjacking atténués | — | **Fait** | ~~P0~~ | CSP + XFO + HSTS + nosniff + CI check |
-| 17 | ~~SSL absent~~ | ~~Haute~~ **Corrigé** | MITM atténué (HTTPS) | — | **Fait** | ~~P1~~ | Nginx TLS + Let’s Encrypt + certbot compose |
-| 18 | ~~Pas de backup~~ | ~~Haute~~ **Corrigé** | Perte données atténuée | — | **Fait** | ~~P1~~ | mysqldump + schedule + rétention + hooks offsite |
-| 19 | ~~Monitoring absent~~ | ~~Moyenne~~ **Corrigé** | MTTR réduit | — | **Fait** | ~~P2~~ | Actuator + Prometheus + Grafana |
-| 20 | ~~Rate-limit mémoire~~ | ~~Moyenne~~ **Corrigé** | Multi-node OK | — | **Fait** | ~~P2~~ | Redis `LoginRateLimiter` + trust XFF flag |
-| 21 | ~~CORS localhost patterns~~ | ~~Moyenne~~ **Corrigé** | Origins stricts prod | — | **Fait** | ~~P1~~ | `cors.allow-localhost-patterns=false` + liste exacte |
-| 22 | ~~show-sql=true~~ | ~~Basse~~ **Corrigé** | Logs/perf OK | — | **Fait** | ~~P1~~ | défaut false ; `application-dev` only |
-| 23 | ~~Pages legacy Square Hospital~~ | ~~Moyenne~~ **Corrigé** | Crédibilité OK | — | **Fait** | ~~P1~~ | Redirect → doctorshome + PublicModule allégé |
-| 24 | ~~User god-table~~ | ~~Moyenne~~ **Corrigé** | Modèle évolutif | — | **Fait** | ~~P2~~ | Flyway V6 + Doctor/Nurse/Patient profiles |
-| 25 | Montants int non documentés | Moyenne | Erreurs facturation | Moyenne | 3 j | P1 | amount_cents + currency |
-| 26 | Status string libre | Basse | Bugs métier | Faible | 1 j | P2 | Enums |
-| 27 | Pas d’OpenAPI | Basse | DX partenaires | Moyenne | 2 j | P2 | springdoc |
-| 28 | Messages d’erreur techniques | Moyenne | Info leak / UX | Faible | 2 j | P1 | @ControllerAdvice |
-| 29 | ~~X-Forwarded-For spoof rate-limit~~ | ~~Moyenne~~ **Atténué** | Spoof local bloqué | — | **Partiel** | ~~P1~~ | trust-forwarded-headers (prod=true) |
-| 30 | HideUserNotFound false | Moyenne | Enum emails | Faible | 0,2 j | P1 | Message générique |
-| 31 | Login via request params | Moyenne | Password en logs | Faible | 0,5 j | P1 | JSON body only |
-| 32 | BCrypt encoder recréé | Basse | Perf/cohérence | Faible | 0,2 j | P2 | Injecter bean |
-| 33 | Images Unsplash runtime | Basse | Dispo/privacy | Faible | 1 j | P2 | Assets locaux |
-| 34 | Pas de MFA | Haute (santé) | Compte staff | Moyenne | 5 j | P2 | TOTP |
-| 35 | RGPD/CNDP incomplet | Haute (prod) | Légal | Haute | 15 j+ | P2 | Process + features droits |
-| 36 | ~~Facturation légale Maroc~~ | ~~Haute~~ **Corrigé (socle)** | Compta MA possible | — | **Fait** | ~~P2~~ | ICE/IF + FAC-YYYY-seq + TVA + avoirs (V5) |
-| 37 | SMS/WhatsApp RDV | Moyenne | No-show | Moyenne | 5 j | P2 | Provider local |
-| 38 | Multi-tenant absent | Haute (SaaS) | Scale business | Haute | 30 j+ | P3 | Tenant_id partout |
-| 39 | HA / LB absent | Haute (prod) | Downtime | Haute | 10 j | P3 | K8s/managed |
-| 40 | IA absente | Basse | Différenciation | Haute | 20 j+ | P3 | Modules assistés |
+| ID  | Problème                                    | Gravité                         | Impact                    | Difficulté | Temps estimé     | Priorité | Solution recommandée                                                                                     |
+| --- | ------------------------------------------- | ------------------------------- | ------------------------- | ---------- | ---------------- | -------- | -------------------------------------------------------------------------------------------------------- |
+| 1   | ~~Inscription publique avec rôle libre~~    | ~~Critique~~ **Corrigé**        | Prise de contrôle évitée  | —          | **Fait**         | ~~P0~~   | `registerPatient` + `POST /createByAdmin` + tests unitaires                                              |
+| 2   | ~~Upload non filtré~~                       | ~~Haute~~ **Corrigé**           | XSS/DoS atténués          | —          | **Fait**         | ~~P0~~   | `SecureImageStorage` + limite Spring multipart + FE                                                      |
+| 3   | ~~Secrets/default JWT & demo~~              | ~~Haute~~ **Corrigé**           | Compromission atténuée    | —          | **Fait**         | ~~P0~~   | `JwtSecretRules` + `security.seed.enabled` + `application-prod` + `docker-compose.prod.yml`              |
+| 4   | ~~`ddl-auto=update`~~                       | ~~Haute~~ **Corrigé**           | Drift maîtrisé            | —          | **Fait**         | ~~P0~~   | Flyway V1/V2 + `validate` + baseline-on-migrate                                                          |
+| 5   | ~~IDOR / listes non filtrées (RDV…)~~       | ~~Haute~~ **Corrigé**           | Fuite atténuée            | —          | **Fait**         | ~~P0~~   | SecurityUtils + filtre services + 12 tests IDOR                                                          |
+| 6   | ~~JWT localStorage~~                        | ~~Haute~~ **Corrigé**           | Vol XSS atténué           | —          | **Fait**         | ~~P1~~   | HttpOnly cookies + proxy same-origin + `/auth/me`                                                        |
+| 7   | ~~Refresh non révocable~~                   | ~~Haute~~ **Corrigé**           | Session tuable            | —          | **Fait**         | ~~P1~~   | Table `refresh_tokens` + rotation + logout revoke                                                        |
+| 8   | ~~Pas de pagination~~                       | ~~Haute~~ **Corrigé**           | Perf/DoS atténué          | —          | **Fait**         | ~~P0~~   | `PageResponses` max 100 + lazy FE                                                                        |
+| 9   | ~~Dashboard `findAll`~~                     | ~~Haute~~ **Corrigé**           | Perf mémoire OK           | —          | **Fait**         | ~~P0~~   | COUNT/SUM/GROUP BY + `DashboardServiceAggregateTest`                                                     |
+| 10  | ~~Tests absents / skip CI~~                 | ~~Haute~~ **Corrigé**           | Régressions détectées     | —          | **Fait**         | ~~P0~~   | 57 JUnit + Surefire `failIfNoTests` + CI                                                                 |
+| 11  | ~~CI/CD vide~~                              | ~~Haute~~ **Corrigé**           | Gate livraison            | —          | **Fait**         | ~~P1~~   | `.github/workflows/ci.yml` (test + build FE)                                                             |
+| 12  | ~~Bundle FE 5,7 Mo~~                        | ~~Haute~~ **Corrigé**           | Initial ~1,6 Mo           | —          | **Fait**         | ~~P1~~   | 8 modules lazy + tree-shake legacy + budgets                                                             |
+| 13  | ~~Entités = DTO API~~                       | ~~Haute~~ **Corrigé**           | Champs API maîtrisés      | —          | **Fait**         | ~~P1~~   | MapStruct + User/Appt/Bill/… DTOs                                                                        |
+| 14  | ~~EAGER JPA~~                               | ~~Moyenne~~ **Corrigé**         | N+1 atténué               | —          | **Fait**         | ~~P1~~   | LAZY + `@EntityGraph` + `FetchTypePolicyTest`                                                            |
+| 15  | ~~Indexes DB manquants~~                    | ~~Moyenne~~ **Corrigé**         | Filtres accélérés         | —          | **Fait**         | ~~P1~~   | Flyway V4 indexes FK/filtres + composites                                                                |
+| 16  | ~~Headers sécu Nginx absents~~              | ~~Moyenne~~ **Corrigé**         | XSS/clickjacking atténués | —          | **Fait**         | ~~P0~~   | CSP + XFO + HSTS + nosniff + CI check                                                                    |
+| 17  | ~~SSL absent~~                              | ~~Haute~~ **Corrigé**           | MITM atténué (HTTPS)      | —          | **Fait**         | ~~P1~~   | Nginx TLS + Let’s Encrypt + certbot compose                                                              |
+| 18  | ~~Pas de backup~~                           | ~~Haute~~ **Corrigé**           | Perte données atténuée    | —          | **Fait**         | ~~P1~~   | mysqldump + schedule + rétention + hooks offsite                                                         |
+| 19  | ~~Monitoring absent~~                       | ~~Moyenne~~ **Corrigé**         | MTTR réduit               | —          | **Fait**         | ~~P2~~   | Actuator + Prometheus + Grafana                                                                          |
+| 20  | ~~Rate-limit mémoire~~                      | ~~Moyenne~~ **Corrigé**         | Multi-node OK             | —          | **Fait**         | ~~P2~~   | Redis `LoginRateLimiter` + trust XFF flag                                                                |
+| 21  | ~~CORS localhost patterns~~                 | ~~Moyenne~~ **Corrigé**         | Origins stricts prod      | —          | **Fait**         | ~~P1~~   | `cors.allow-localhost-patterns=false` + liste exacte                                                     |
+| 22  | ~~show-sql=true~~                           | ~~Basse~~ **Corrigé**           | Logs/perf OK              | —          | **Fait**         | ~~P1~~   | défaut false ; `application-dev` only                                                                    |
+| 23  | ~~Pages legacy Square Hospital~~            | ~~Moyenne~~ **Corrigé**         | Crédibilité OK            | —          | **Fait**         | ~~P1~~   | Redirect → doctorshome + PublicModule allégé                                                             |
+| 24  | ~~User god-table~~                          | ~~Moyenne~~ **Corrigé**         | Modèle évolutif           | —          | **Fait**         | ~~P2~~   | Flyway V6 + Doctor/Nurse/Patient profiles                                                                |
+| 25  | ~~Montants int non documentés~~             | ~~Moyenne~~ **Corrigé**         | Facturation clarifiée     | —          | **Fait**         | ~~P1~~   | `totalAmount` int + `currency` MAD (dirhams entiers)                                                     |
+| 26  | ~~Status string libre~~                     | ~~Basse~~ **Corrigé**           | Bugs métier réduits       | —          | **Fait**         | ~~P2~~   | `BillStatus` enum + mapping case-insensitive                                                             |
+| 27  | ~~Pas d’OpenAPI~~                           | ~~Basse~~ **Corrigé**           | DX partenaires amélioré   | —          | **Fait**         | ~~P2~~   | springdoc + `/v3/api-docs` + `swagger-ui`                                                                |
+| 28  | ~~Messages d’erreur techniques~~            | ~~Moyenne~~ **Corrigé**         | Info leak / UX réduit     | —          | **Fait**         | ~~P1~~   | `GlobalExceptionHandler` + sanitisation `ApiResponse`                                                    |
+| 29  | ~~X-Forwarded-For spoof rate-limit~~        | ~~Moyenne~~ **Corrigé**         | Spoof local bloqué        | —          | **Fait**         | ~~P1~~   | `security.rate-limit.trust-forwarded-headers=true` + `server.forward-headers-strategy=framework` + tests |
+| 30  | ~~HideUserNotFound false~~                  | ~~Moyenne~~ **Corrigé**         | Enum emails réduite       | —          | **Fait**         | ~~P1~~   | `setHideUserNotFoundExceptions(true)` + `Invalid credentials`                                            |
+| 31  | ~~Login via request params~~                | ~~Moyenne~~ **Corrigé**         | Password en logs réduit   | —          | **Fait**         | ~~P1~~   | `AuthRestController` + `AuthService` JSON body only                                                      |
+| 32  | ~~BCrypt encoder recréé~~                   | ~~Basse~~ **Corrigé**           | Perf/cohérence OK         | —          | **Fait**         | ~~P2~~   | Bean `PasswordEncoder` centralisé + injection                                                            |
+| 33  | ~~Images Unsplash runtime~~                 | ~~Basse~~ **Corrigé**           | Dispo/privacy OK          | —          | **Fait**         | ~~P2~~   | Assets locaux embarqués (`/assets/img`)                                                                  |
+| 34  | ~~Pas de MFA~~                              | ~~Haute (santé)~~ **Corrigé**   | Compte staff sécurisé     | —          | **Fait**         | ~~P2~~   | TOTP backend + login optionnel + endpoints MFA                                                           |
+| 35  | ~~RGPD/CNDP incomplet~~                     | ~~Haute (prod)~~ **Partiel**    | Droit d'accès export      | Haute      | **Fait (socle)** | ~~P2~~   | Export JSON des données personnelles + base process droits                                               |
+| 36  | ~~Facturation légale Maroc~~                | ~~Haute~~ **Corrigé (socle)**   | Compta MA possible        | —          | **Fait**         | ~~P2~~   | ICE/IF + FAC-YYYY-seq + TVA + avoirs (V5)                                                                |
+| 37  | ~~SMS/WhatsApp RDV~~                        | ~~Moyenne~~ **Corrigé (socle)** | No-show réduit            | Moyenne    | **Fait**         | ~~P2~~   | Local reminder provider + payload SMS/WhatsApp                                                           |
+| 38  | ~~Multi-tenant absent~~ **Corrigé (complet)** | Haute (SaaS)                    | Scale business            | Haute      | 30 j+            | P3       | `tenant_id` sur les entités cœur + filtrage repository via Aspect Hibernate + JWT context      |
+| 39  | ~~HA / LB absent~~ **Corrigé (K8s)** | Haute (prod)                    | Downtime                  | Haute      | 10 j             | P3       | Déploiement multi-réplicas avec Ingress Nginx via manifestes Kubernetes |
+| 40  | IA absente                                  | Basse                           | Différenciation           | Haute      | 20 j+            | P3       | Modules assistés                                                                                         |
 
 ---
 
@@ -927,7 +930,6 @@ RUN if [ "$SKIP_TESTS" = "true" ]; then mvn -B -q -DskipTests package; \
 
 ### C2. Ancien pattern skip tests (obsolète)
 
-
 ```dockerfile
 RUN mvn -B -q -DskipTests package
 ```
@@ -959,11 +961,12 @@ Le projet **Clinique Atlas Santé** est un **bon PFE full-stack & DevOps** : arc
 
 Il n’est **pas** un produit de santé prêt pour Internet ni pour des données patients réelles sans correction des points **P0** (authz inscription, upload, secrets, filtrage données, migrations, tests).
 
-**Recommandation CTO :**  
-- Soutenance : **oui**, avec discours maîtrisé sur limites.  
-- Pilote clinique LAN : **après P0 (2–4 semaines)**.  
+**Recommandation CTO :**
+
+- Soutenance : **oui**, avec discours maîtrisé sur limites.
+- Pilote clinique LAN : **après P0 (2–4 semaines)**.
 - SaaS commercial : **roadmap 6–12 mois** minimum.
 
 ---
 
-*Fin du rapport — Audit code-driven 2026-07-12 — Fichier : `docs/RAPPORT-AUDIT-PFE-PRODUCTION.md`*
+_Fin du rapport — Audit code-driven 2026-07-12 — Fichier : `docs/RAPPORT-AUDIT-PFE-PRODUCTION.md`_

@@ -2,6 +2,8 @@ package com.hms.projectSpringBoot.hospital.service;
 
 import com.hms.projectSpringBoot.hospital.entity.Manufacturer;
 import com.hms.projectSpringBoot.hospital.repository.ManufacturerRepository;
+import com.hms.projectSpringBoot.security.SecurityUtils;
+import com.hms.projectSpringBoot.security.entity.TenantScopedEntity;
 import com.hms.projectSpringBoot.util.ApiResponse;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -51,6 +53,7 @@ public class ManufacturerService {
     public ApiResponse createManufacturer(Manufacturer manufacturer) {
         ApiResponse apiResponse = new ApiResponse(false);
         try {
+            manufacturer.setTenantId(resolveTenantId(manufacturer.getTenantId()));
             manufacturer.setCreatedAt(LocalDateTime.now());
             manufacturer.setUpdatedAt(LocalDateTime.now());
             Manufacturer createdManufacturer = manufacturerRepository.save(manufacturer);
@@ -101,5 +104,12 @@ public class ManufacturerService {
             apiResponse.setMessage(e.getMessage());
             return apiResponse;
         }
+    }
+
+    private String resolveTenantId(String explicitTenantId) {
+        if (explicitTenantId != null && !explicitTenantId.isBlank()) {
+            return explicitTenantId;
+        }
+        return SecurityUtils.currentTenantId(SecurityUtils.currentUser());
     }
 }

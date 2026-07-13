@@ -29,6 +29,7 @@ public class UserResponseDto {
     private Date birthday;
     private String address;
     private String image;
+    private boolean mfaEnabled;
     private String doctorDegree;
     private String doctorSpeciality;
     private String doctorLicense;

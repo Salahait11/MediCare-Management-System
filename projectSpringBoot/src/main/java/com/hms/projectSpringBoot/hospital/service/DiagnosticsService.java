@@ -3,6 +3,7 @@ package com.hms.projectSpringBoot.hospital.service;
 import com.hms.projectSpringBoot.hospital.entity.Diagnostics;
 import com.hms.projectSpringBoot.hospital.repository.DiagnosticsRepository;
 import com.hms.projectSpringBoot.security.SecurityUtils;
+import com.hms.projectSpringBoot.security.entity.TenantScopedEntity;
 import com.hms.projectSpringBoot.security.entity.User;
 import com.hms.projectSpringBoot.util.ApiResponse;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -84,6 +85,7 @@ public class DiagnosticsService {
             if (SecurityUtils.isDoctor(current) && !SecurityUtils.isAdmin(current)) {
                 diagnostics.setDoctor(current);
             }
+            diagnostics.setTenantId(resolveTenantId(current, diagnostics.getTenantId()));
             diagnostics.setCreatedAt(LocalDateTime.now());
             diagnostics.setUpdatedAt(LocalDateTime.now());
             Diagnostics savedDiagnostics = diagnosticsRepository.save(diagnostics);
@@ -113,6 +115,7 @@ public class DiagnosticsService {
                 diagnostics.setUpdatedAt(LocalDateTime.now());
                 diagnostics.setDoctor(updatedDiagnostics.getDoctor());
                 diagnostics.setPatient(updatedDiagnostics.getPatient());
+                diagnostics.setTenantId(diagnostics.getTenantId());
                 Diagnostics savedDiagnostics = diagnosticsRepository.save(diagnostics);
 
                 apiResponse.setSuccessful(true);
@@ -172,5 +175,15 @@ public class DiagnosticsService {
         return diagnosticsRepository.findByDoctorId(doctorId).stream()
                 .filter(d -> SecurityUtils.canAccessDiagnostics(current, d))
                 .toList();
+    }
+
+    private String resolveTenantId(User current, String explicitTenantId) {
+        if (explicitTenantId != null && !explicitTenantId.isBlank()) {
+            return explicitTenantId;
+        }
+        if (current != null && current.getTenantId() != null && !current.getTenantId().isBlank()) {
+            return current.getTenantId();
+        }
+        return TenantScopedEntity.DEFAULT_TENANT_ID;
     }
 }

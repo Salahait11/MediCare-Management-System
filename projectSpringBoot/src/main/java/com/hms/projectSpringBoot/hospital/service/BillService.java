@@ -8,6 +8,7 @@ import com.hms.projectSpringBoot.hospital.fiscal.FiscalInvoiceService;
 import com.hms.projectSpringBoot.hospital.repository.BillRepository;
 import com.hms.projectSpringBoot.hospital.repository.MedicineRepository;
 import com.hms.projectSpringBoot.security.SecurityUtils;
+import com.hms.projectSpringBoot.security.entity.TenantScopedEntity;
 import com.hms.projectSpringBoot.security.entity.User;
 import com.hms.projectSpringBoot.security.repository.UserRepository;
 import com.hms.projectSpringBoot.util.ApiResponse;
@@ -150,6 +151,7 @@ public class BillService {
             if (bill.getCurrency() == null || bill.getCurrency().isBlank()) {
                 bill.setCurrency("MAD");
             }
+            bill.setTenantId(resolveTenantId(current, bill.getTenantId()));
 
             // Moroccan fiscal finalization: sequential number + HT/TVA/TTC
             if (finalizeFiscal) {
@@ -196,6 +198,7 @@ public class BillService {
                 }
                 updatedBill.setDoctor(user);
             }
+            updatedBill.setTenantId(existing.getTenantId());
             billRepository.save(updatedBill);
             apiResponse.setSuccessful(true);
             apiResponse.setMessage("Bill updated successfully.");
@@ -243,6 +246,16 @@ public class BillService {
             bill.setMedicineList(meds);
         }
         return bill;
+    }
+
+    private String resolveTenantId(User current, String explicitTenantId) {
+        if (explicitTenantId != null && !explicitTenantId.isBlank()) {
+            return explicitTenantId;
+        }
+        if (current != null && current.getTenantId() != null && !current.getTenantId().isBlank()) {
+            return current.getTenantId();
+        }
+        return TenantScopedEntity.DEFAULT_TENANT_ID;
     }
 
     public ApiResponse deleteBill(Long id) {

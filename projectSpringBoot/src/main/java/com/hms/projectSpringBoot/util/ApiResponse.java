@@ -6,6 +6,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 
 @Getter
@@ -41,8 +42,39 @@ public class ApiResponse {
 
     public ApiResponse error(String message) {
         this.successful = false;
-        this.message = message;
+        setMessage(message);
         return this;
+    }
+
+    public void setMessage(String message) {
+        this.message = sanitize(message);
+    }
+
+    private String sanitize(String message) {
+        if (message == null || message.isBlank()) {
+            return "Une erreur est survenue.";
+        }
+        String normalized = message.trim();
+        String lower = normalized.toLowerCase(Locale.ROOT);
+        boolean technical = normalized.contains("\n")
+                || lower.contains("exception")
+                || lower.contains("stack trace")
+                || lower.contains("caused by")
+                || lower.contains("org.")
+                || lower.contains("java.")
+                || lower.contains("jakarta.")
+                || lower.contains("hibernate")
+                || lower.contains("springframework")
+                || lower.contains("sqlstate")
+                || lower.contains("sql syntax")
+                || lower.contains("error fetching")
+                || lower.contains("failed to")
+                || lower.contains("could not")
+                || lower.contains("constraint violation");
+        if (technical) {
+            return "Une erreur est survenue. Veuillez réessayer.";
+        }
+        return normalized;
     }
 
 }

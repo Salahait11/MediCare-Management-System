@@ -2,6 +2,8 @@ package com.hms.projectSpringBoot.hospital.fiscal;
 
 import com.hms.projectSpringBoot.hospital.entity.InvoiceSequence;
 import com.hms.projectSpringBoot.hospital.repository.InvoiceSequenceRepository;
+import com.hms.projectSpringBoot.security.SecurityUtils;
+import com.hms.projectSpringBoot.security.entity.TenantScopedEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -37,6 +39,7 @@ public class InvoiceNumberGenerator {
                             .lastValue(0L)
                             .updatedAt(LocalDateTime.now(CASABLANCA))
                             .build();
+                        created.setTenantId(currentTenantId());
                     return sequenceRepository.saveAndFlush(created);
                 });
 
@@ -48,5 +51,9 @@ public class InvoiceNumberGenerator {
         sequenceRepository.save(seq);
 
         return String.format("%s-%d-%06d", p, year, next);
+    }
+
+    private String currentTenantId() {
+        return SecurityUtils.currentTenantId(SecurityUtils.currentUser());
     }
 }

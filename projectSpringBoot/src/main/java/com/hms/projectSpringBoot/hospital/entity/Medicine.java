@@ -1,5 +1,6 @@
 package com.hms.projectSpringBoot.hospital.entity;
 
+import com.hms.projectSpringBoot.security.entity.TenantScopedEntity;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -14,11 +15,12 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 @Table(name = "medicines", indexes = {
+    @Index(name = "idx_medicines_tenant", columnList = "tenant_id"),
         @Index(name = "idx_medicines_manufacturer", columnList = "manufacturer_id"),
         @Index(name = "idx_medicines_stock", columnList = "stock"),
         @Index(name = "idx_medicines_name", columnList = "medicineName")
 })
-public class Medicine {
+public class Medicine extends TenantScopedEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

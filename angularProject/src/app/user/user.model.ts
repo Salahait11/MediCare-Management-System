@@ -11,6 +11,7 @@ export class UserModel {
   amoNumber!: string;
   /** Preferred UI language: fr | en */
   preferredLanguage: string = 'fr';
+  mfaEnabled!: boolean;
   age!: number;
   gender!: string;
   birthday!: Date;
@@ -33,7 +34,7 @@ export enum Role {
   NURSE = 'NURSE',
   RECEPTIONIST = 'RECEPTIONIST',
   PHARMACIST = 'PHARMACIST',
-  LAB = 'LAB'
+  LAB = 'LAB',
 }
 
 export const UserRoleMap: { value: Role; label: string }[] = [
@@ -43,5 +44,5 @@ export const UserRoleMap: { value: Role; label: string }[] = [
   { value: Role.NURSE, label: 'Nurse' },
   { value: Role.RECEPTIONIST, label: 'Receptionist' },
   { value: Role.PHARMACIST, label: 'Pharmacist' },
-  { value: Role.LAB, label: 'Lab' }
+  { value: Role.LAB, label: 'Lab' },
 ];

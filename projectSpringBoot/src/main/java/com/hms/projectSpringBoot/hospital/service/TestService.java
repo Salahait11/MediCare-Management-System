@@ -2,6 +2,7 @@ package com.hms.projectSpringBoot.hospital.service;
 
 import com.hms.projectSpringBoot.hospital.entity.TestEntity;
 import com.hms.projectSpringBoot.hospital.repository.TestRepository;
+import com.hms.projectSpringBoot.security.SecurityUtils;
 import com.hms.projectSpringBoot.util.ApiResponse;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -51,6 +52,7 @@ public class TestService {
     public ApiResponse createTest(TestEntity testEntity) {
         ApiResponse apiResponse = new ApiResponse(false);
         try {
+            testEntity.setTenantId(resolveTenantId(testEntity.getTenantId()));
             testEntity.setCreatedAt(LocalDateTime.now());
             TestEntity createdTest = testRepository.save(testEntity);
             apiResponse.setSuccessful(true);
@@ -104,6 +106,13 @@ public class TestService {
             apiResponse.setMessage(e.getMessage());
             return apiResponse;
         }
+    }
+
+    private String resolveTenantId(String explicitTenantId) {
+        if (explicitTenantId != null && !explicitTenantId.isBlank()) {
+            return explicitTenantId;
+        }
+        return SecurityUtils.currentTenantId(SecurityUtils.currentUser());
     }
 
 }

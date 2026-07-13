@@ -9,6 +9,7 @@ import com.hms.projectSpringBoot.security.entity.DoctorProfile;
 import com.hms.projectSpringBoot.security.entity.NurseProfile;
 import com.hms.projectSpringBoot.security.entity.PatientProfile;
 import com.hms.projectSpringBoot.security.entity.Role;
+import com.hms.projectSpringBoot.security.entity.TenantScopedEntity;
 import com.hms.projectSpringBoot.security.entity.User;
 import com.hms.projectSpringBoot.security.repository.UserRepository;
 import com.hms.projectSpringBoot.security.upload.ImageUploadException;
@@ -230,6 +231,7 @@ public class UserService implements UserDetailsService {
     private ApiResponse persistNewUser(User user, MultipartFile avatar) {
         ApiResponse response = new ApiResponse();
         try {
+            user.setTenantId(resolveTenantId());
             if (user.getEmail() == null || user.getEmail().isBlank()) {
                 return response.error("Email is required");
             }
@@ -299,6 +301,8 @@ public class UserService implements UserDetailsService {
                 oldUser.setPassword(passwordEncoder.encode(dto.getPassword()));
             }
 
+            oldUser.setTenantId(resolveTenantId(oldUser));
+
             syncProfilesFromDto(oldUser, dto);
 
             userRepository.save(oldUser);
@@ -353,6 +357,21 @@ public class UserService implements UserDetailsService {
         return update(dto, avatar);
     }
 
+    private String resolveTenantId() {
+        return resolveTenantId(SecurityUtils.currentUser());
+    }
+
+    private String resolveTenantId(User user) {
+        if (user != null && user.getTenantId() != null && !user.getTenantId().isBlank()) {
+            return user.getTenantId();
+        }
+        User current = SecurityUtils.currentUser();
+        if (current != null && current.getTenantId() != null && !current.getTenantId().isBlank()) {
+            return current.getTenantId();
+        }
+        return TenantScopedEntity.DEFAULT_TENANT_ID;
+    }
+
     public ApiResponse findById(Long id) {
         ApiResponse response = new ApiResponse();
         try {
@@ -387,7 +406,7 @@ public class UserService implements UserDetailsService {
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
         User user = userRepository.findByEmail(email).orElse(null);
         if (user == null) {
-            throw new UsernameNotFoundException("User not found");
+            throw new UsernameNotFoundException("Invalid credentials");
         } else {
             return user;
         }

@@ -6,14 +6,52 @@
 
   <header class="auth-top">
     <a routerLink="/home" class="auth-logo">
-      <span class="logo-mark"><img src="assets/img/logo.svg" [alt]="'BRAND.NAME' | t" width="30" height="30" /></span>
-      <span class="logo-text">{{ 'BRAND.NAME' | t }}</span>
+      <span class="logo-mark"
+        ><img
+          src="assets/img/logo.svg"
+          [alt]="'BRAND.NAME' | t"
+          title="{{ 'BRAND.NAME' | t }}"
+          width="30"
+          height="30"
+      /></span>
+      <span class="logo-text">{{ "BRAND.NAME" | t }}</span>
     </a>
-    <div class="auth-top-actions" role="group" [attr.aria-label]="'UI.LANGUAGE' | t">
-      <button type="button" class="pill" [class.on]="languageService.currentLang === 'fr'" (click)="switchLang('fr')" [attr.aria-pressed]="languageService.currentLang === 'fr'">FR</button>
-      <button type="button" class="pill" [class.on]="languageService.currentLang === 'en'" (click)="switchLang('en')" [attr.aria-pressed]="languageService.currentLang === 'en'">EN</button>
-      <button type="button" class="pill icon" (click)="toggleTheme()" [attr.aria-label]="'UI.THEME' | t">
-        <i class="pi" [class.pi-sun]="theme.isDark" [class.pi-moon]="!theme.isDark" aria-hidden="true"></i>
+    <div
+      class="auth-top-actions"
+      role="group"
+      [attr.aria-label]="'UI.LANGUAGE' | t"
+    >
+      <button
+        type="button"
+        class="pill"
+        [class.on]="languageService.currentLang === 'fr'"
+        (click)="switchLang('fr')"
+        [attr.aria-pressed]="languageService.currentLang === 'fr'"
+      >
+        FR
+      </button>
+      <button
+        type="button"
+        class="pill"
+        [class.on]="languageService.currentLang === 'en'"
+        (click)="switchLang('en')"
+        [attr.aria-pressed]="languageService.currentLang === 'en'"
+      >
+        EN
+      </button>
+      <button
+        type="button"
+        class="pill icon"
+        (click)="toggleTheme()"
+        title="{{ 'UI.THEME' | t }}"
+        [attr.aria-label]="'UI.THEME' | t"
+      >
+        <i
+          class="pi"
+          [class.pi-sun]="theme.isDark"
+          [class.pi-moon]="!theme.isDark"
+          aria-hidden="true"
+        ></i>
       </button>
     </div>
   </header>
@@ -22,31 +60,37 @@
     <section class="auth-side" aria-hidden="true">
       <span class="side-kicker">
         <i class="pi pi-verified" aria-hidden="true"></i>
-        {{ 'HOME.ABOUT_BADGE' | t }}
+        {{ "HOME.ABOUT_BADGE" | t }}
       </span>
-      <h1 class="side-title">{{ 'BRAND.TAGLINE' | t }}</h1>
-      <p class="side-copy">{{ 'HOME.ABOUT_TEXT' | t }}</p>
-      
+      <h1 class="side-title">{{ "BRAND.TAGLINE" | t }}</h1>
+      <p class="side-copy">{{ "HOME.ABOUT_TEXT" | t }}</p>
+
       <div class="side-stats">
         <div class="stat-box">
-          <div class="stat-icon-wrap"><i class="pi pi-shield" aria-hidden="true"></i></div>
+          <div class="stat-icon-wrap">
+            <i class="pi pi-shield" aria-hidden="true"></i>
+          </div>
           <div>
             <strong>24/7</strong>
-            <span>{{ 'HOME.POINT_HOURS' | t }}</span>
+            <span>{{ "HOME.POINT_HOURS" | t }}</span>
           </div>
         </div>
         <div class="stat-box">
-          <div class="stat-icon-wrap"><i class="pi pi-credit-card" aria-hidden="true"></i></div>
+          <div class="stat-icon-wrap">
+            <i class="pi pi-credit-card" aria-hidden="true"></i>
+          </div>
           <div>
             <strong>MAD</strong>
-            <span>{{ 'HOME.POINT_PRICES' | t }}</span>
+            <span>{{ "HOME.POINT_PRICES" | t }}</span>
           </div>
         </div>
         <div class="stat-box">
-          <div class="stat-icon-wrap"><i class="pi pi-verified" aria-hidden="true"></i></div>
+          <div class="stat-icon-wrap">
+            <i class="pi pi-verified" aria-hidden="true"></i>
+          </div>
           <div>
             <strong>AMO</strong>
-            <span>{{ 'HOME.POINT_AWARD' | t }}</span>
+            <span>{{ "HOME.POINT_AWARD" | t }}</span>
           </div>
         </div>
       </div>
@@ -54,13 +98,18 @@
 
     <section class="auth-card" aria-labelledby="login-heading">
       <div class="card-intro">
-        <h2 id="login-heading">{{ 'LOGIN.TITLE' | t }}</h2>
-        <p>{{ 'LOGIN.SUBTITLE' | t }}</p>
+        <h2 id="login-heading">{{ "LOGIN.TITLE" | t }}</h2>
+        <p>{{ "LOGIN.SUBTITLE" | t }}</p>
       </div>
 
-      <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="auth-form" novalidate>
+      <form
+        [formGroup]="loginForm"
+        (ngSubmit)="onSubmit()"
+        class="auth-form"
+        novalidate
+      >
         <div class="field" [class.bad]="showEmailError">
-          <label for="email">{{ 'LOGIN.EMAIL' | t }}</label>
+          <label for="email">{{ "LOGIN.EMAIL" | t }}</label>
           <div class="control">
             <i class="pi pi-envelope control-icon" aria-hidden="true"></i>
             <input
@@ -76,12 +125,12 @@
           </div>
           <small id="email-error" class="err" *ngIf="showEmailError">
             <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
-            {{ 'LOGIN.EMAIL_INVALID' | t }}
+            {{ "LOGIN.EMAIL_INVALID" | t }}
           </small>
         </div>
 
         <div class="field" [class.bad]="showPasswordError">
-          <label for="password">{{ 'LOGIN.PASSWORD' | t }}</label>
+          <label for="password">{{ "LOGIN.PASSWORD" | t }}</label>
           <div class="control">
             <i class="pi pi-lock control-icon" aria-hidden="true"></i>
             <input
@@ -92,21 +141,55 @@
               autocomplete="current-password"
               [placeholder]="'LOGIN.PASSWORD_PH' | t"
               [attr.aria-invalid]="showPasswordError"
-              [attr.aria-describedby]="showPasswordError ? 'password-error' : null"
+              [attr.aria-describedby]="
+                showPasswordError ? 'password-error' : null
+              "
             />
             <button
               type="button"
               class="eye"
               (click)="showPassword = !showPassword"
-              [attr.aria-label]="showPassword ? ('LOGIN.HIDE_PASSWORD' | t) : ('LOGIN.SHOW_PASSWORD' | t)"
+              title="{{
+                showPassword
+                  ? ('LOGIN.HIDE_PASSWORD' | t)
+                  : ('LOGIN.SHOW_PASSWORD' | t)
+              }}"
+              [attr.aria-label]="
+                showPassword
+                  ? ('LOGIN.HIDE_PASSWORD' | t)
+                  : ('LOGIN.SHOW_PASSWORD' | t)
+              "
             >
-              <i class="pi" [class.pi-eye-slash]="showPassword" [class.pi-eye]="!showPassword" aria-hidden="true"></i>
+              <i
+                class="pi"
+                [class.pi-eye-slash]="showPassword"
+                [class.pi-eye]="!showPassword"
+                aria-hidden="true"
+              ></i>
             </button>
           </div>
           <small id="password-error" class="err" *ngIf="showPasswordError">
             <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
-            {{ 'LOGIN.PASSWORD_REQUIRED' | t }}
+            {{ "LOGIN.PASSWORD_REQUIRED" | t }}
           </small>
+        </div>
+
+        <div class="field">
+          <label for="totpCode">{{ "LOGIN.TOTP" | t }}</label>
+          <div class="control">
+            <i class="pi pi-key control-icon" aria-hidden="true"></i>
+            <input
+              pInputText
+              id="totpCode"
+              type="text"
+              formControlName="totpCode"
+              inputmode="numeric"
+              autocomplete="one-time-code"
+              maxlength="6"
+              [placeholder]="'LOGIN.TOTP_PH' | t"
+            />
+          </div>
+          <small class="muted-note">{{ "LOGIN.TOTP_HELP" | t }}</small>
         </div>
 
         <div class="banner error" role="alert" *ngIf="errorMessage">
@@ -116,19 +199,25 @@
 
         <button type="submit" class="btn-auth" [disabled]="loading">
           <i class="pi pi-sign-in" *ngIf="!loading" aria-hidden="true"></i>
-          <i class="pi pi-spin pi-spinner" *ngIf="loading" aria-hidden="true"></i>
-          <span>{{ loading ? ('LOGIN.SUBMITTING' | t) : ('LOGIN.SUBMIT' | t) }}</span>
+          <i
+            class="pi pi-spin pi-spinner"
+            *ngIf="loading"
+            aria-hidden="true"
+          ></i>
+          <span>{{
+            loading ? ("LOGIN.SUBMITTING" | t) : ("LOGIN.SUBMIT" | t)
+          }}</span>
         </button>
       </form>
 
       <div class="card-foot">
         <p>
-          {{ 'LOGIN.NO_ACCOUNT' | t }}
-          <a routerLink="/register">{{ 'LOGIN.REGISTER' | t }}</a>
+          {{ "LOGIN.NO_ACCOUNT" | t }}
+          <a routerLink="/register">{{ "LOGIN.REGISTER" | t }}</a>
         </p>
         <a routerLink="/home" class="back">
           <i class="pi pi-arrow-left" aria-hidden="true"></i>
-          <span>{{ 'LOGIN.BACK_HOME' | t }}</span>
+          <span>{{ "LOGIN.BACK_HOME" | t }}</span>
         </a>
       </div>
     </section>

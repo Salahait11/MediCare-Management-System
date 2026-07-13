@@ -1,0 +1,26 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: hms-ingress
+  annotations:
+    nginx.ingress.kubernetes.io/rewrite-target: /$1
+    nginx.ingress.kubernetes.io/ssl-redirect: "false" # Set to true when TLS is configured
+spec:
+  rules:
+  - host: hms.local
+    http:
+      paths:
+      - path: /api/?(.*)
+        pathType: Prefix
+        backend:
+          service:
+            name: hms-backend
+            port:
+              number: 8080
+      - path: /?(.*)
+        pathType: Prefix
+        backend:
+          service:
+            name: hms-frontend
+            port:
+              number: 80

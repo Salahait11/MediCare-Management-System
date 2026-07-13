@@ -1,4 +1,5 @@
 import { Medicine } from '../medicine/medicine.model';
+import { BillStatus } from './medicine-bill-status';
 
 export class MedicineBill {
   id!: number;
@@ -17,7 +18,7 @@ export class MedicineBill {
   totalAmount!: number;
   amountPaid!: number;
   balance!: number;
-  status!: string;
+  status!: BillStatus;
   description!: string;
   currency: string = 'MAD';
   /** Fiscal breakdown (MAD) */

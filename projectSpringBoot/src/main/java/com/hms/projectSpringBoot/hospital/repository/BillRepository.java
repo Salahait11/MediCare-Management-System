@@ -53,7 +53,7 @@ public interface BillRepository extends JpaRepository<Bill, Long> {
     @Query("SELECT COALESCE(SUM(b.amountPaid), 0) FROM Bill b")
     long sumAmountPaid();
 
-    @Query("SELECT COUNT(b) FROM Bill b WHERE b.status IS NULL OR LOWER(b.status) <> 'paid'")
+        @Query("SELECT COUNT(b) FROM Bill b WHERE b.status IS NULL OR b.status <> com.hms.projectSpringBoot.hospital.entity.BillStatus.PAID")
     long countPendingBills();
 
     @Query(value = """

@@ -26,12 +26,12 @@ export class AuthService {
   private baseUrl: string = `${environment.apiBaseUrl}/api/auth`;
 
   private currentUserSubject = new BehaviorSubject<UserModel | null>(
-    this.getStoredUser()
+    this.getStoredUser(),
   );
   public currentUser$ = this.currentUserSubject.asObservable();
 
   private isAuthenticatedSubject = new BehaviorSubject<boolean>(
-    this.isLoggedIn()
+    this.isLoggedIn(),
   );
   public isAuthenticated$ = this.isAuthenticatedSubject.asObservable();
 
@@ -43,13 +43,17 @@ export class AuthService {
 
   constructor(private httpClient: HttpClient) {}
 
-  login(email: string, password: string): Observable<boolean> {
-    let params = new HttpParams();
-    params = params.append('email', email);
-    params = params.append('password', password);
-
+  login(
+    email: string,
+    password: string,
+    totpCode?: string,
+  ): Observable<boolean> {
     return this.httpClient
-      .post<ApiResponse>(this.baseUrl + '/login', {}, { params, ...this.creds })
+      .post<ApiResponse>(
+        this.baseUrl + '/login',
+        { email, password, totpCode },
+        this.creds,
+      )
       .pipe(
         map((response) => {
           if (response.successful) {
@@ -58,7 +62,7 @@ export class AuthService {
           }
           this.clearSessionLocal();
           return false;
-        })
+        }),
       );
   }
 
@@ -88,7 +92,7 @@ export class AuthService {
         finalize(() => {
           this.refreshInFlight = null;
         }),
-        shareReplay(1)
+        shareReplay(1),
       );
 
     return this.refreshInFlight;
@@ -96,20 +100,26 @@ export class AuthService {
 
   /** Restore session from HttpOnly cookie after page reload. */
   restoreSession(): Observable<boolean> {
-    return this.httpClient.get<ApiResponse>(this.baseUrl + '/me', this.creds).pipe(
-      map((response) => {
-        if (response.successful && response.data && (response.data as any).user) {
-          this.persistSession(response.data);
-          return true;
-        }
-        this.clearSessionLocal();
-        return false;
-      }),
-      catchError(() => {
-        this.clearSessionLocal();
-        return of(false);
-      })
-    );
+    return this.httpClient
+      .get<ApiResponse>(this.baseUrl + '/me', this.creds)
+      .pipe(
+        map((response) => {
+          if (
+            response.successful &&
+            response.data &&
+            (response.data as any).user
+          ) {
+            this.persistSession(response.data);
+            return true;
+          }
+          this.clearSessionLocal();
+          return false;
+        }),
+        catchError(() => {
+          this.clearSessionLocal();
+          return of(false);
+        }),
+      );
   }
 
   private persistSession(data: any): void {
@@ -135,14 +145,19 @@ export class AuthService {
   }
 
   getRole(): Observable<Role | null> {
-    return this.currentUser$.pipe(map((user) => this.normalizeRole(user?.role)));
+    return this.currentUser$.pipe(
+      map((user) => this.normalizeRole(user?.role)),
+    );
   }
 
   normalizeRole(role: Role | string | null | undefined): Role | null {
     if (role == null || role === '') {
       return null;
     }
-    const raw = String(role).toUpperCase().replace(/^ROLE_/, '').trim();
+    const raw = String(role)
+      .toUpperCase()
+      .replace(/^ROLE_/, '')
+      .trim();
     const match = (Object.values(Role) as string[]).find((r) => r === raw);
     return (match as Role) || null;
   }
@@ -179,6 +194,26 @@ export class AuthService {
       .pipe(catchError(() => of(null)))
       .subscribe(() => this.clearSessionLocal());
     this.clearSessionLocal();
+  }
+
+  exportPersonalData(): void {
+    this.httpClient
+      .get<ApiResponse>(this.baseUrl + '/privacy/export', this.creds)
+      .pipe(catchError(() => of(null)))
+      .subscribe((response) => {
+        if (!response || !response.successful) {
+          return;
+        }
+        const blob = new Blob([JSON.stringify(response.data, null, 2)], {
+          type: 'application/json;charset=utf-8',
+        });
+        const url = URL.createObjectURL(blob);
+        const anchor = document.createElement('a');
+        anchor.href = url;
+        anchor.download = 'personal-data-export.json';
+        anchor.click();
+        URL.revokeObjectURL(url);
+      });
   }
 
   updateSessionUser(user: UserModel): void {

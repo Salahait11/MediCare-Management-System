@@ -4,6 +4,7 @@ import com.hms.projectSpringBoot.hospital.dto.HospitalMapper;
 import com.hms.projectSpringBoot.hospital.entity.Prescription;
 import com.hms.projectSpringBoot.hospital.repository.PrescriptionRepository;
 import com.hms.projectSpringBoot.security.SecurityUtils;
+import com.hms.projectSpringBoot.security.entity.TenantScopedEntity;
 import com.hms.projectSpringBoot.security.entity.User;
 import com.hms.projectSpringBoot.util.ApiResponse;
 import com.hms.projectSpringBoot.util.PageResponses;
@@ -96,6 +97,7 @@ public class PrescriptionService {
             if (SecurityUtils.isDoctor(current) && !SecurityUtils.isAdmin(current)) {
                 prescription.setDoctor(current);
             }
+            prescription.setTenantId(resolveTenantId(current, prescription.getTenantId()));
             prescription.setCreatedAt(LocalDateTime.now());
             Prescription createdPrescription = prescriptionRepository.save(prescription);
             apiResponse.setSuccessful(true);
@@ -127,6 +129,7 @@ public class PrescriptionService {
             prescription.setPatient(updatedPrescription.getPatient());
             prescription.setMedicines(updatedPrescription.getMedicines());
             prescription.setUpdatedAt(LocalDateTime.now());
+            prescription.setTenantId(prescription.getTenantId());
             Prescription savedPrescription = prescriptionRepository.save(prescription);
             apiResponse.setSuccessful(true);
             apiResponse.setMessage("Prescription updated successfully.");
@@ -135,6 +138,16 @@ public class PrescriptionService {
             apiResponse.setMessage(e.getMessage());
         }
         return apiResponse;
+    }
+
+    private String resolveTenantId(User current, String explicitTenantId) {
+        if (explicitTenantId != null && !explicitTenantId.isBlank()) {
+            return explicitTenantId;
+        }
+        if (current != null && current.getTenantId() != null && !current.getTenantId().isBlank()) {
+            return current.getTenantId();
+        }
+        return TenantScopedEntity.DEFAULT_TENANT_ID;
     }
 
     public ApiResponse deletePrescription(Long id) {

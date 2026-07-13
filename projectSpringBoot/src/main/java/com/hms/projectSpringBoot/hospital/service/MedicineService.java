@@ -6,6 +6,8 @@ import com.hms.projectSpringBoot.hospital.entity.Manufacturer;
 import com.hms.projectSpringBoot.hospital.entity.Medicine;
 import com.hms.projectSpringBoot.hospital.repository.ManufacturerRepository;
 import com.hms.projectSpringBoot.hospital.repository.MedicineRepository;
+import com.hms.projectSpringBoot.security.SecurityUtils;
+import com.hms.projectSpringBoot.security.entity.TenantScopedEntity;
 import com.hms.projectSpringBoot.util.ApiResponse;
 import com.hms.projectSpringBoot.util.PageResponses;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -77,6 +79,7 @@ public class MedicineService {
     public ApiResponse saveMedicine(Medicine medicine) {
         ApiResponse apiResponse = new ApiResponse(false);
         try {
+            medicine.setTenantId(resolveTenantId(medicine.getTenantId()));
             medicine.setCreatedAt(LocalDateTime.now());
             Medicine savedMedicine = medicineRepository.save(medicine);
             apiResponse.setSuccessful(true);
@@ -224,6 +227,13 @@ public class MedicineService {
             apiResponse.setMessage(e.getMessage());
             return apiResponse;
         }
+    }
+
+    private String resolveTenantId(String explicitTenantId) {
+        if (explicitTenantId != null && !explicitTenantId.isBlank()) {
+            return explicitTenantId;
+        }
+        return SecurityUtils.currentTenantId(SecurityUtils.currentUser());
     }
 
 }

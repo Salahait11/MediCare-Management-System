@@ -4,6 +4,7 @@ import com.hms.projectSpringBoot.hospital.dto.DepartmentRequestDto;
 import com.hms.projectSpringBoot.hospital.dto.HospitalMapper;
 import com.hms.projectSpringBoot.hospital.entity.Department;
 import com.hms.projectSpringBoot.hospital.repository.DepartmentRepository;
+import com.hms.projectSpringBoot.security.SecurityUtils;
 import com.hms.projectSpringBoot.security.repository.UserRepository;
 import com.hms.projectSpringBoot.util.ApiResponse;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -61,6 +62,7 @@ public class DepartmentService {
     public ApiResponse createDepartment(Department department) {
         ApiResponse apiResponse = new ApiResponse(false);
         try {
+            department.setTenantId(resolveTenantId(department.getTenantId()));
             Department savedDepartment = departmentRepository.save(department);
             apiResponse.setSuccessful(true);
             apiResponse.setMessage("Department created successfully.");
@@ -91,6 +93,13 @@ public class DepartmentService {
             apiResponse.setMessage("Error updating department: " + e.getMessage());
         }
         return apiResponse;
+    }
+
+    private String resolveTenantId(String explicitTenantId) {
+        if (explicitTenantId != null && !explicitTenantId.isBlank()) {
+            return explicitTenantId;
+        }
+        return SecurityUtils.currentTenantId(SecurityUtils.currentUser());
     }
 
     public ApiResponse updateDepartment(int id, DepartmentRequestDto dto) {

@@ -9,14 +9,15 @@ import { ToastService } from '../../../../core/toast.service';
 import { LanguageService } from '../../../../core/language.service';
 import { AuthService } from '../../../../security/service/auth.service';
 import { Role } from '../../../../user/user.model';
+import { BillStatus } from '../medicine-bill-status';
 
-export type BillStatusFilter = 'ALL' | 'Paid' | 'Pending';
+export type BillStatusFilter = 'ALL' | BillStatus.PAID | BillStatus.PENDING;
 
 @Component({
   selector: 'app-medicine-bill-list',
   templateUrl: './medicine-bill-list.component.html',
   styleUrls: ['./medicine-bill-list.component.css'],
-  providers: [ConfirmationService]
+  providers: [ConfirmationService],
 })
 export class MedicineBillListComponent implements OnInit {
   @ViewChild('dt') table?: Table;
@@ -35,8 +36,8 @@ export class MedicineBillListComponent implements OnInit {
 
   readonly statusOptions: { labelKey: string; value: BillStatusFilter }[] = [
     { labelKey: 'BILL.FILTER_ALL', value: 'ALL' },
-    { labelKey: 'BILL.PAID_STATUS', value: 'Paid' },
-    { labelKey: 'BILL.PENDING', value: 'Pending' }
+    { labelKey: 'BILL.PAID_STATUS', value: BillStatus.PAID },
+    { labelKey: 'BILL.PENDING', value: BillStatus.PENDING },
   ];
 
   readonly rowsPerPageOptions = [5, 10, 20, 50];
@@ -47,11 +48,13 @@ export class MedicineBillListComponent implements OnInit {
     private language: LanguageService,
     private confirmation: ConfirmationService,
     private authService: AuthService,
-    private router: Router
+    private router: Router,
   ) {}
 
   ngOnInit(): void {
-    const role = String(this.authService.getStoredUser()?.role || '').toUpperCase();
+    const role = String(
+      this.authService.getStoredUser()?.role || '',
+    ).toUpperCase();
     this.canWrite = role === Role.ADMIN || role === Role.PHARMACIST;
     this.loadBills();
   }
@@ -72,11 +75,11 @@ export class MedicineBillListComponent implements OnInit {
         }
         this.loading = false;
       },
-      error: err => {
+      error: (err) => {
         this.bills = [];
         this.error = err?.error?.message || this.t('BILL.LOAD_ERROR');
         this.loading = false;
-      }
+      },
     });
   }
 
@@ -85,13 +88,15 @@ export class MedicineBillListComponent implements OnInit {
 
     if (this.statusFilter !== 'ALL') {
       list = list.filter(
-        b => String(b.status || '').toLowerCase() === String(this.statusFilter).toLowerCase()
+        (b) =>
+          String(b.status || '').toLowerCase() ===
+          String(this.statusFilter).toLowerCase(),
       );
     }
 
     const q = (this.globalFilter || '').trim().toLowerCase();
     if (q) {
-      list = list.filter(b => {
+      list = list.filter((b) => {
         const hay = [
           b.name,
           b.email,
@@ -100,7 +105,7 @@ export class MedicineBillListComponent implements OnInit {
           b.description,
           String(b.id ?? ''),
           String(b.totalAmount ?? ''),
-          b.invoiceDate ? String(b.invoiceDate) : ''
+          b.invoiceDate ? String(b.invoiceDate) : '',
         ]
           .filter(Boolean)
           .join(' ')
@@ -112,15 +117,15 @@ export class MedicineBillListComponent implements OnInit {
   }
 
   isPaid(b: MedicineBill): boolean {
-    return String(b?.status || '').toLowerCase() === 'paid';
+    return String(b?.status || '').toUpperCase() === BillStatus.PAID;
   }
 
   statusSeverity(b: MedicineBill): 'success' | 'warn' | 'secondary' {
-    const s = String(b?.status || '').toLowerCase();
-    if (s === 'paid') {
+    const s = String(b?.status || '').toUpperCase();
+    if (s === BillStatus.PAID) {
       return 'success';
     }
-    if (s === 'pending') {
+    if (s === BillStatus.PENDING) {
       return 'warn';
     }
     return 'secondary';
@@ -189,7 +194,9 @@ export class MedicineBillListComponent implements OnInit {
     `;
     const w = window.open('', '_blank', 'width=720,height=800');
     if (w) {
-      w.document.write(`<html><head><title>${title}</title></head><body>${printContent}</body></html>`);
+      w.document.write(
+        `<html><head><title>${title}</title></head><body>${printContent}</body></html>`,
+      );
       w.document.close();
       w.focus();
       w.print();
@@ -201,14 +208,16 @@ export class MedicineBillListComponent implements OnInit {
       return;
     }
     this.confirmation.confirm({
-      message: this.t('BILL.DELETE_CONFIRM', { name: bill.name || String(bill.id) }),
+      message: this.t('BILL.DELETE_CONFIRM', {
+        name: bill.name || String(bill.id),
+      }),
       header: this.t('BILL.DELETE'),
       icon: 'pi pi-exclamation-triangle',
       acceptButtonStyleClass: 'p-button-danger',
       rejectButtonStyleClass: 'p-button-text',
       acceptLabel: this.t('BILL.DELETE'),
       rejectLabel: this.t('COMMON.CANCEL'),
-      accept: () => this.deleteBill(bill.id)
+      accept: () => this.deleteBill(bill.id),
     });
   }
 
@@ -222,9 +231,9 @@ export class MedicineBillListComponent implements OnInit {
           this.toast.error(response?.message || this.t('BILL.DELETE_ERROR'));
         }
       },
-      error: err => {
+      error: (err) => {
         this.toast.error(err?.error?.message || this.t('BILL.DELETE_ERROR'));
-      }
+      },
     });
   }
 

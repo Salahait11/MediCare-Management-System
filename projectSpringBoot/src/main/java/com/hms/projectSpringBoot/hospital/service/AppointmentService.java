@@ -5,6 +5,7 @@ import com.hms.projectSpringBoot.hospital.dto.HospitalMapper;
 import com.hms.projectSpringBoot.hospital.entity.Appointment;
 import com.hms.projectSpringBoot.hospital.repository.AppointmentRepository;
 import com.hms.projectSpringBoot.security.SecurityUtils;
+import com.hms.projectSpringBoot.security.entity.TenantScopedEntity;
 import com.hms.projectSpringBoot.security.entity.User;
 import com.hms.projectSpringBoot.security.repository.UserRepository;
 import com.hms.projectSpringBoot.util.ApiResponse;
@@ -28,6 +29,9 @@ public class AppointmentService {
 
     @Autowired
     private HospitalMapper hospitalMapper;
+
+    @Autowired
+    private AppointmentReminderService appointmentReminderService;
 
     public ApiResponse getAllAppointments() {
         return getAllAppointments(0, PageResponses.DEFAULT_SIZE);
@@ -89,6 +93,29 @@ public class AppointmentService {
         }
     }
 
+    public ApiResponse getReminderById(Long id) {
+        ApiResponse apiResponse = new ApiResponse(false);
+        try {
+            User current = SecurityUtils.currentUser();
+            Appointment appointment = appointmentRepository.findDetailedById(id).orElse(null);
+            if (appointment == null) {
+                apiResponse.setMessage("Appointment not found.");
+                return apiResponse;
+            }
+            if (!SecurityUtils.canAccessAppointment(current, appointment)) {
+                apiResponse.setMessage("Access denied for this appointment.");
+                return apiResponse;
+            }
+            apiResponse.setSuccessful(true);
+            apiResponse.setMessage("Reminder payload generated successfully.");
+            apiResponse.setData("reminder", appointmentReminderService.buildReminderPayload(appointment));
+            return apiResponse;
+        } catch (Exception e) {
+            apiResponse.setMessage(e.getMessage());
+            return apiResponse;
+        }
+    }
+
     public ApiResponse createAppointment(AppointmentRequestDto dto) {
         return createAppointment(toAppointmentEntity(dto));
     }
@@ -97,6 +124,7 @@ public class AppointmentService {
         ApiResponse apiResponse = new ApiResponse(false);
         try {
             User current = SecurityUtils.currentUser();
+            appointment.setTenantId(resolveTenantId(current, appointment.getTenantId()));
             // Authenticated patient cannot create RDV under another user id
             if (SecurityUtils.isPatient(current)) {
                 appointment.setRequestedBy(current);
@@ -127,6 +155,7 @@ public class AppointmentService {
             apiResponse.setSuccessful(true);
             apiResponse.setMessage("Appointment created successfully.");
             apiResponse.setData("appointment", hospitalMapper.toAppointmentResponse(appointment));
+            apiResponse.setData("reminder", appointmentReminderService.buildReminderPayload(appointment));
             return apiResponse;
         } catch (Exception e) {
             apiResponse.setMessage(e.getMessage());
@@ -172,10 +201,12 @@ public class AppointmentService {
                 userRepository.findById(appointment.getDoctor().getId())
                         .ifPresent(appointment::setDoctor);
             }
+            appointment.setTenantId(existing.getTenantId());
             appointmentRepository.save(appointment);
             apiResponse.setSuccessful(true);
             apiResponse.setMessage("Appointment updated successfully.");
             apiResponse.setData("appointment", hospitalMapper.toAppointmentResponse(appointment));
+            apiResponse.setData("reminder", appointmentReminderService.buildReminderPayload(appointment));
             return apiResponse;
         } catch (Exception e) {
             apiResponse.setMessage(e.getMessage());
@@ -198,6 +229,16 @@ public class AppointmentService {
             a.setDoctor(d);
         }
         return a;
+    }
+
+    private String resolveTenantId(User current, String explicitTenantId) {
+        if (explicitTenantId != null && !explicitTenantId.isBlank()) {
+            return explicitTenantId;
+        }
+        if (current != null && current.getTenantId() != null && !current.getTenantId().isBlank()) {
+            return current.getTenantId();
+        }
+        return TenantScopedEntity.DEFAULT_TENANT_ID;
     }
 
     public ApiResponse deleteAppointment(Long id) {

@@ -2,11 +2,13 @@ package com.hms.projectSpringBoot.hospital.fiscal;
 
 import com.hms.projectSpringBoot.hospital.dto.FiscalProfileDto;
 import com.hms.projectSpringBoot.hospital.entity.Bill;
+import com.hms.projectSpringBoot.hospital.entity.BillStatus;
 import com.hms.projectSpringBoot.hospital.entity.ClinicFiscalProfile;
 import com.hms.projectSpringBoot.hospital.entity.InvoiceType;
 import com.hms.projectSpringBoot.hospital.repository.BillRepository;
 import com.hms.projectSpringBoot.hospital.repository.ClinicFiscalProfileRepository;
 import com.hms.projectSpringBoot.security.SecurityUtils;
+import com.hms.projectSpringBoot.security.entity.TenantScopedEntity;
 import com.hms.projectSpringBoot.security.entity.Role;
 import com.hms.projectSpringBoot.security.entity.User;
 import com.hms.projectSpringBoot.util.ApiResponse;
@@ -66,6 +68,7 @@ public class FiscalInvoiceService {
         }
         ClinicFiscalProfile p = profileRepository.findFirstByActiveTrueOrderByIdAsc()
                 .orElseGet(ClinicFiscalProfile::new);
+        p.setTenantId(resolveTenantId(current, p.getTenantId()));
         p.setLegalName(dto.getLegalName().trim());
         p.setTradeName(dto.getTradeName());
         p.setIce(dto.getIce().trim());
@@ -151,9 +154,8 @@ public class FiscalInvoiceService {
             bill.setInvoiceNumber(numberGenerator.nextNumber(prefix));
         }
         bill.setFiscalFinalized(true);
-        if (bill.getStatus() == null || bill.getStatus().isBlank()
-                || "draft".equalsIgnoreCase(bill.getStatus())) {
-            bill.setStatus("ISSUED");
+        if (bill.getStatus() == null || bill.getStatus() == BillStatus.DRAFT) {
+            bill.setStatus(BillStatus.ISSUED);
         }
         bill.setUpdatedAt(LocalDateTime.now(CASABLANCA));
         return bill;
@@ -178,6 +180,7 @@ public class FiscalInvoiceService {
         }
 
         Bill avoir = new Bill();
+        avoir.setTenantId(original.getTenantId());
         avoir.setInvoiceType(InvoiceType.CREDIT_NOTE.name());
         avoir.setRelatedInvoiceId(original.getId());
         avoir.setName(original.getName());
@@ -256,6 +259,16 @@ public class FiscalInvoiceService {
                 p.getDefaultTvaRate(),
                 p.getLegalFooter() != null ? p.getLegalFooter() : ""
         );
+    }
+
+    private String resolveTenantId(User current, String explicitTenantId) {
+        if (explicitTenantId != null && !explicitTenantId.isBlank()) {
+            return explicitTenantId;
+        }
+        if (current != null && current.getTenantId() != null && !current.getTenantId().isBlank()) {
+            return current.getTenantId();
+        }
+        return TenantScopedEntity.DEFAULT_TENANT_ID;
     }
 
     private static FiscalProfileDto toDto(ClinicFiscalProfile p) {
