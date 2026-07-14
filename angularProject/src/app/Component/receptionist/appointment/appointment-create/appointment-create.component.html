@@ -30,8 +30,60 @@
 
   <div class="atlas-card form-card" *ngIf="!loading && !(successMessage && !embedded)">
     <form #f="ngForm" (ngSubmit)="createOrUpdateAppointment(f)" class="user-form-body" novalidate>
-      <!-- Schedule -->
+      <!-- 1. Selection: Department and Doctor (Public) / Assign Doctor (Embedded) -->
       <section class="form-section">
+        <h3 class="section-title" *ngIf="!embedded">{{ 'MENU.DEPARTMENTS' | t }} & {{ 'KPI.DOCTORS' | t }}</h3>
+        
+        <!-- Embedded: Staff only assign doctor -->
+        <div class="field" *ngIf="embedded && doctors.length">
+          <label for="doctor">{{ 'APPT.ASSIGN_DOCTOR' | t }}</label>
+          <select
+            pInputText class="w-100"
+            id="doctor"
+            name="doctor"
+            [ngModel]="selectedDoctorId"
+            (ngModelChange)="selectedDoctorId = $event"
+          >
+            <option [ngValue]="null">{{ 'APPT.NOT_ASSIGNED' | t }}</option>
+            <option *ngFor="let doc of doctors" [ngValue]="doc.id">{{ doc.name }}</option>
+          </select>
+        </div>
+
+        <!-- Public: Department and Doctor selection -->
+        <div *ngIf="!embedded" class="field-grid">
+          <div class="field">
+            <label for="department">{{ 'MENU.DEPARTMENTS' | t }} <span class="req">*</span></label>
+            <select
+              pInputText class="w-100"
+              id="department"
+              name="department"
+              [(ngModel)]="selectedDepartmentId"
+              (ngModelChange)="onDepartmentChange()"
+              required
+            >
+              <option [ngValue]="null">{{ 'COMMON.SELECT' | t }}</option>
+              <option *ngFor="let dept of filterReservable(departments)" [ngValue]="dept.id">{{ dept.departmentName }}</option>
+            </select>
+          </div>
+          <div class="field" *ngIf="selectedDepartmentId">
+            <label for="publicDoctor">{{ 'KPI.DOCTORS' | t }} <span class="req">*</span></label>
+            <select
+              pInputText class="w-100"
+              id="publicDoctor"
+              name="publicDoctor"
+              [ngModel]="selectedDoctorId"
+              (ngModelChange)="selectedDoctorId = $event"
+              required
+            >
+              <option [ngValue]="null">{{ 'APPT.SELECT_DOCTOR' | t }}</option>
+              <option *ngFor="let doc of filteredPublicDoctors" [ngValue]="doc.id">{{ doc.name }}</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Schedule -->
+      <section class="form-section" *ngIf="embedded || selectedDoctorId">
         <h3 class="section-title">{{ 'APPT.SECTION_SCHEDULE' | t }}</h3>
 
         <!-- Public: chip picker -->
@@ -149,51 +201,6 @@
           ></textarea>
         </div>
 
-        <!-- Staff only: assign doctor (embedded mode) -->
-        <div class="field" *ngIf="embedded && doctors.length">
-          <label for="doctor">{{ 'APPT.ASSIGN_DOCTOR' | t }}</label>
-          <select
-            pInputText class="w-100"
-            id="doctor"
-            name="doctor"
-            [ngModel]="selectedDoctorId"
-            (ngModelChange)="selectedDoctorId = $event"
-          >
-            <option [ngValue]="null">{{ 'APPT.NOT_ASSIGNED' | t }}</option>
-            <option *ngFor="let doc of doctors" [ngValue]="doc.id">{{ doc.name }}</option>
-          </select>
-        </div>
-
-        <!-- Patient/Public: Department and Doctor selection -->
-        <div *ngIf="!embedded" class="field-grid">
-          <div class="field">
-            <label for="department">{{ 'MENU.DEPARTMENTS' | t }}</label>
-            <select
-              pInputText class="w-100"
-              id="department"
-              name="department"
-              [(ngModel)]="selectedDepartmentId"
-              (ngModelChange)="onDepartmentChange()"
-            >
-              <option [ngValue]="null">{{ 'APPT.FILTER_ALL' | t }}</option>
-              <option *ngFor="let dept of departments" [ngValue]="dept.id">{{ dept.departmentName }}</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="publicDoctor">{{ 'KPI.DOCTORS' | t }} <span class="req">*</span></label>
-            <select
-              pInputText class="w-100"
-              id="publicDoctor"
-              name="publicDoctor"
-              [ngModel]="selectedDoctorId"
-              (ngModelChange)="selectedDoctorId = $event"
-              required
-            >
-              <option [ngValue]="null">{{ 'APPT.SELECT_DOCTOR' | t }}</option>
-              <option *ngFor="let doc of filteredPublicDoctors" [ngValue]="doc.id">{{ doc.name }}</option>
-            </select>
-          </div>
-        </div>
       </section>
 
       <div class="form-actions" *ngIf="embedded || selectedTime">

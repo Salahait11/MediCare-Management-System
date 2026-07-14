@@ -185,10 +185,22 @@ export class AppointmentCreateComponent implements OnInit, OnChanges {
   generateAvailableDates(): void {
     this.availableDates = [];
     const today = new Date();
-    for (let i = 1; i <= 14; i++) {
-      const date = new Date();
+    // Exclude time portion for easier comparison
+    today.setHours(0, 0, 0, 0);
+
+    let i = 1; // start from tomorrow, or maybe 0 for today
+    let added = 0;
+    while (added < 14) { // show next 14 valid days
+      const date = new Date(today);
       date.setDate(today.getDate() + i);
-      this.availableDates.push(date);
+      const day = date.getDay();
+      
+      // Skip weekends (0 = Sunday, 6 = Saturday)
+      if (day !== 0 && day !== 6) {
+        this.availableDates.push(date);
+        added++;
+      }
+      i++;
     }
   }
 
@@ -202,12 +214,30 @@ export class AppointmentCreateComponent implements OnInit, OnChanges {
     this.availableTimes = [];
     const intervals = [
       { start: 9, end: 12 },
-      { start: 15, end: 18 }
+      { start: 15, end: 18 } // Exclude 12-14 (lunch) implicitly
     ];
+    
+    const now = new Date();
+    const isToday = this.selectedDate && 
+                    this.selectedDate.getDate() === now.getDate() &&
+                    this.selectedDate.getMonth() === now.getMonth() &&
+                    this.selectedDate.getFullYear() === now.getFullYear();
+
     intervals.forEach(interval => {
       for (let hour = interval.start; hour < interval.end; hour++) {
-        this.availableTimes.push(`${hour.toString().padStart(2, '0')}:00`);
-        this.availableTimes.push(`${hour.toString().padStart(2, '0')}:30`);
+        const timeWhole = `${hour.toString().padStart(2, '0')}:00`;
+        const timeHalf = `${hour.toString().padStart(2, '0')}:30`;
+        
+        if (!isToday || (hour > now.getHours())) {
+          this.availableTimes.push(timeWhole);
+        } else if (isToday && hour === now.getHours() && now.getMinutes() < 0) {
+           // Not letting book if it's the exact same hour and past top of hour
+           this.availableTimes.push(timeWhole);
+        }
+
+        if (!isToday || (hour > now.getHours() || (hour === now.getHours() && now.getMinutes() < 30))) {
+          this.availableTimes.push(timeHalf);
+        }
       }
     });
   }
@@ -244,8 +274,23 @@ export class AppointmentCreateComponent implements OnInit, OnChanges {
     return this.publicDoctors.filter(d => d.departmentId === Number(this.selectedDepartmentId));
   }
 
+  filterReservable(depts: DepartmentModel[]): DepartmentModel[] {
+    const nonReservable = [
+      'urgences', 'pharmacie', 'laboratoire', 'radiologie', 'scanner', 
+      'irm', 'bloc opératoire', 'banque de sang', 'réanimation', 
+      'administration', 'comptabilité', 'cuisine', 'maintenance'
+    ];
+    return depts.filter(d => {
+      const name = d.departmentName.toLowerCase();
+      return !nonReservable.some(blocked => name.includes(blocked));
+    });
+  }
+
   onDepartmentChange(): void {
     this.appointmentModel.doctor = new UserModel();
+    this.selectedDoctorId = null;
+    this.selectedDate = undefined;
+    this.selectedTime = undefined;
   }
 
   onDateInputChange(): void {
@@ -262,6 +307,8 @@ export class AppointmentCreateComponent implements OnInit, OnChanges {
   onDoctorChange(doctorId: number | string | null): void {
     if (doctorId == null || doctorId === '') {
       this.appointmentModel.doctor = new UserModel();
+      this.selectedDate = undefined;
+      this.selectedTime = undefined;
       return;
     }
     const doc = new UserModel();
@@ -271,6 +318,8 @@ export class AppointmentCreateComponent implements OnInit, OnChanges {
       doc.name = found.name;
     }
     this.appointmentModel.doctor = doc;
+    this.selectedDate = undefined;
+    this.selectedTime = undefined;
   }
 
   get selectedDoctorId(): number | null {
