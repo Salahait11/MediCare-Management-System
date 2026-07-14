@@ -1,6 +1,7 @@
 package com.hms.projectSpringBoot.hospital.service;
 
 import com.hms.projectSpringBoot.hospital.dto.DepartmentRequestDto;
+import com.hms.projectSpringBoot.hospital.dto.DepartmentSummaryDto;
 import com.hms.projectSpringBoot.hospital.dto.HospitalMapper;
 import com.hms.projectSpringBoot.hospital.entity.Department;
 import com.hms.projectSpringBoot.hospital.repository.DepartmentRepository;
@@ -29,9 +30,12 @@ public class DepartmentService {
         ApiResponse apiResponse = new ApiResponse(false);
         try {
             List<Department> departments = departmentRepository.findAll();
+            List<DepartmentSummaryDto> dtoList = hospitalMapper.toDepartmentResponseList(departments);
+            dtoList.forEach(dto -> dto.setStaffCount(userRepository.countByDepartment_Id(dto.getId())));
+            
             apiResponse.setSuccessful(true);
             apiResponse.setMessage("Departments fetched successfully.");
-            apiResponse.setData("departments", hospitalMapper.toDepartmentResponseList(departments));
+            apiResponse.setData("departments", dtoList);
         } catch (Exception e) {
             apiResponse.setMessage("Error fetching departments: " + e.getMessage());
         }
@@ -117,9 +121,7 @@ public class DepartmentService {
             // COUNT instead of loading users (LAZY collection)
             long staffCount = userRepository.countByDepartment_Id(id);
             if (staffCount > 0) {
-                apiResponse.setMessage(
-                        "Cannot delete department with assigned staff (" + staffCount
-                                + "). Reassign users first.");
+                apiResponse.setMessage("ERROR_DEPT_HAS_STAFF:" + staffCount);
                 return apiResponse;
             }
             departmentRepository.deleteById(id);

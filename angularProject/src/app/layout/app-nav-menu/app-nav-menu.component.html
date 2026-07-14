@@ -390,6 +390,16 @@
         ><span>{{ "MENU.MANUFACTURERS" | t }}</span>
       </a>
     </li>
+    <li>
+      <a
+        class="menu-link"
+        routerLink="/fiscal-profile"
+        routerLinkActive="active"
+        (click)="onNavigate()"
+      >
+        <i class="pi pi-receipt"></i><span>{{ "MENU.FISCAL_CONFIG" | t }}</span>
+      </a>
+    </li>
 
     <li class="menu-title">{{ "MENU.SECTION_CLINICAL" | t }}</li>
     <li>

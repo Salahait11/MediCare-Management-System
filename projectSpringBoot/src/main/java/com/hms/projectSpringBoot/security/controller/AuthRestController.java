@@ -35,7 +35,7 @@ public class AuthRestController {
         this.privacyService = privacyService;
     }
 
-    @PostMapping("/login")
+    @PostMapping({"/login", "/login/"})
     public ApiResponse login(@RequestBody(required = false) LoginRequestDto body,
                              HttpServletRequest request,
                              HttpServletResponse response) {
@@ -87,7 +87,7 @@ public class AuthRestController {
     /**
      * Refresh using HttpOnly refresh cookie (preferred) or body.refreshToken (legacy).
      */
-    @PostMapping("/refresh")
+    @PostMapping({"/refresh", "/refresh/"})
     public ApiResponse refresh(@RequestBody(required = false) Map<String, String> body,
                                HttpServletRequest request,
                                HttpServletResponse response) {
@@ -110,7 +110,7 @@ public class AuthRestController {
     /**
      * Revokes refresh token server-side and clears HttpOnly cookies.
      */
-    @PostMapping("/logout")
+    @PostMapping({"/logout", "/logout/"})
     public ApiResponse logout(HttpServletRequest request, HttpServletResponse response) {
         String refresh = jwtCookieService.extractRefreshToken(request);
         authService.revokeRefreshToken(refresh);
@@ -121,7 +121,7 @@ public class AuthRestController {
     /**
      * Logout all devices: revoke every active refresh token for the current user.
      */
-    @PostMapping("/logout-all")
+    @PostMapping({"/logout-all", "/logout-all/"})
     public ApiResponse logoutAll(HttpServletRequest request, HttpServletResponse response) {
         User user = SecurityUtils.currentUser();
         if (user == null) {
@@ -141,7 +141,7 @@ public class AuthRestController {
     /**
      * Returns the current authenticated user (from cookie/JWT). Used to restore SPA session.
      */
-    @GetMapping("/me")
+    @GetMapping({"/me", "/me/"})
     public ApiResponse me() {
         User user = SecurityUtils.currentUser();
         if (user == null) {

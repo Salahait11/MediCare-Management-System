@@ -112,7 +112,7 @@ export class DepartmentAddComponent implements OnInit, OnChanges {
       next: (response: ApiResponse) => {
         this.saving = false;
         if (response?.successful) {
-          this.toast.success(response.message || this.t('DEPT.SAVE_OK'));
+          this.toast.success(this.t('DEPT.SAVE_OK'));
           if (this.embedded) {
             this.saved.emit();
           } else {

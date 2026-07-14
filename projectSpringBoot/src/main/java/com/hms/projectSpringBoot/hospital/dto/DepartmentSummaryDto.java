@@ -13,4 +13,5 @@ public class DepartmentSummaryDto {
     private int id;
     private String departmentName;
     private String description;
+    private long staffCount;
 }

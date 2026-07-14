@@ -6,6 +6,7 @@ import { R } from '../../security/route-roles';
 import { UserListComponent } from '../../user/user-list/user-list.component';
 import { DepartmentListComponent } from '../../Component/admin/department/department-list/department-list.component';
 import { ManufacturerListComponent } from '../../Component/admin/manufacturer/manufacturer-list/manufacturer-list.component';
+import { FiscalProfileComponent } from '../../Component/admin/fiscal-profile/fiscal-profile.component';
 
 const routes: Routes = [
   {
@@ -34,6 +35,12 @@ const routes: Routes = [
   },
   { path: 'manufacturers/add', redirectTo: 'manufacturers', pathMatch: 'full' },
   { path: 'manufacturers/update/:id', redirectTo: 'manufacturers', pathMatch: 'full' },
+  {
+    path: 'fiscal-profile',
+    component: FiscalProfileComponent,
+    canActivate: [AuthGuard, RoleGuard],
+    data: { roles: R.ADMIN },
+  }
 ];
 
 @NgModule({

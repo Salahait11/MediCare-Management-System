@@ -1,0 +1,60 @@
+.atlas-page {
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.page-title {
+  color: var(--text-color);
+}
+
+.atlas-card {
+  background-color: var(--surface-card);
+  border-radius: var(--border-radius, 12px);
+  border: 1px solid var(--surface-border);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.03);
+  transition: box-shadow 0.2s;
+}
+
+.atlas-card:hover {
+  box-shadow: 0 6px 15px rgba(0, 0, 0, 0.06);
+}
+
+.icon-box {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cursor-pointer {
+  cursor: pointer;
+}
+
+/* Enhanced input fields styling */
+:host ::ng-deep .p-inputtext, 
+:host ::ng-deep .p-inputnumber-input {
+  border-radius: 6px;
+}
+
+:host ::ng-deep .p-inputtext:enabled:hover,
+:host ::ng-deep .p-inputnumber-input:enabled:hover {
+  border-color: var(--primary-color);
+}
+
+:host ::ng-deep .p-inputtext:enabled:focus,
+:host ::ng-deep .p-inputnumber-input:enabled:focus {
+  box-shadow: 0 0 0 0.15rem rgba(var(--primary-color-rgb), 0.2);
+  border-color: var(--primary-color);
+}
+
+:host ::ng-deep .p-inputgroup-addon {
+  border-radius: 6px;
+  background-color: var(--surface-ground);
+  border-color: var(--surface-border);
+}
+
+.p-error {
+  font-size: 0.85rem;
+}

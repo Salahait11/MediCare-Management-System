@@ -87,8 +87,8 @@ export class DepartmentListComponent implements OnInit {
     });
   }
 
-  staffCount(d: DepartmentModel): number {
-    return Array.isArray(d?.users) ? d.users.length : 0;
+  staffCount(d: DepartmentModel | any): number {
+    return d.staffCount ?? (Array.isArray(d?.users) ? d.users.length : 0);
   }
 
   openCreate(): void {
@@ -137,10 +137,15 @@ export class DepartmentListComponent implements OnInit {
     this.departmentService.deleteDepartment(id).subscribe({
       next: (response: ApiResponse) => {
         if (response?.successful) {
-          this.toast.success(response.message || this.t('DEPT.DELETE_OK'));
+          this.toast.success(this.t('DEPT.DELETE_OK'));
           this.loadDepartments();
         } else {
-          this.toast.error(response?.message || this.t('DEPT.DELETE_ERROR'));
+          let msg = response?.message || this.t('DEPT.DELETE_ERROR');
+          if (msg.startsWith('ERROR_DEPT_HAS_STAFF:')) {
+            const count = msg.split(':')[1];
+            msg = this.t('DEPT.ERROR_HAS_STAFF', { count: count });
+          }
+          this.toast.error(msg);
         }
       },
       error: err => {

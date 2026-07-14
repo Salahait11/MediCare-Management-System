@@ -28,19 +28,18 @@
       </div>
 
       <div class="field-grid">
-        <div class="field" [class.field-invalid]="invalid(f, 'dosageForm')">
-          <label for="dosageForm">{{ 'MED.DOSAGE' | t }} <span class="req">*</span></label>
-          <input pInputText id="dosageForm" name="dosageForm" class="w-100" [(ngModel)]="medicine.dosageForm" required />
+        <div class="field">
+          <label for="dosageForm">{{ 'MED.DOSAGE' | t }}</label>
+          <input pInputText id="dosageForm" name="dosageForm" class="w-100" [(ngModel)]="medicine.dosageForm" />
         </div>
-        <div class="field" [class.field-invalid]="invalid(f, 'medicineStrength')">
-          <label for="medicineStrength">{{ 'MED.STRENGTH_SHORT' | t }} <span class="req">*</span></label>
+        <div class="field">
+          <label for="medicineStrength">{{ 'MED.STRENGTH_SHORT' | t }}</label>
           <input
             pInputText
             id="medicineStrength"
             name="medicineStrength"
             class="w-100"
             [(ngModel)]="medicine.medicineStrength"
-            required
           />
         </div>
       </div>

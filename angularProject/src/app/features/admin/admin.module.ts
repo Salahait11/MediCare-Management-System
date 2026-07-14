@@ -7,6 +7,7 @@ import { DepartmentListComponent } from '../../Component/admin/department/depart
 import { DepartmentAddComponent } from '../../Component/admin/department/department-add/department-add.component';
 import { ManufacturerListComponent } from '../../Component/admin/manufacturer/manufacturer-list/manufacturer-list.component';
 import { ManufacturerAddComponent } from '../../Component/admin/manufacturer/manufacturer-add/manufacturer-add.component';
+import { FiscalProfileComponent } from '../../Component/admin/fiscal-profile/fiscal-profile.component';
 
 @NgModule({
   declarations: [
@@ -16,6 +17,7 @@ import { ManufacturerAddComponent } from '../../Component/admin/manufacturer/man
     DepartmentAddComponent,
     ManufacturerListComponent,
     ManufacturerAddComponent,
+    FiscalProfileComponent,
   ],
   imports: [SharedModule, AdminRoutingModule],
 })

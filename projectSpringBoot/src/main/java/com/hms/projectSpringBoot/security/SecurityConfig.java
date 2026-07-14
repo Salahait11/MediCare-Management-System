@@ -84,7 +84,6 @@ public class SecurityConfig {
                         // Public self-registration only — role forced to PATIENT in UserService
                         .requestMatchers(HttpMethod.POST, "/api/user/saveUser").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/departments", "/api/departments/", "/api/departments/**", "/api/user/findUsersByRole").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/appointments/save").permitAll()
                         .requestMatchers("/images/**", "/imagesDir/**").permitAll()
 
                         // ---- Dashboard KPIs: any authenticated role ----

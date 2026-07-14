@@ -1,0 +1,224 @@
+<div class="atlas-page p-3 p-md-4">
+  <div class="form-page-head d-flex align-items-center justify-content-between mb-4">
+    <div>
+      <h1 class="page-title m-0 d-flex align-items-center gap-2">
+        <i class="pi pi-receipt text-primary fs-4"></i>
+        {{ 'MENU.FISCAL_CONFIG' | t }}
+      </h1>
+      <p class="text-muted mt-2 mb-0">
+        Gérez les informations légales, coordonnées et paramètres de facturation de la clinique.
+      </p>
+    </div>
+    <div class="form-actions" *ngIf="!loading">
+      <p-button
+        type="button"
+        icon="pi pi-save"
+        [label]="'COMMON.SAVE' | t"
+        [loading]="saving"
+        [disabled]="fiscalForm.invalid || saving"
+        (onClick)="onSubmit()"
+        [rounded]="true"
+        styleClass="shadow-sm"
+      ></p-button>
+    </div>
+  </div>
+
+  <div *ngIf="loading" class="atlas-card p-3 mb-4 shadow-sm">
+    <app-skeleton [lines]="5"></app-skeleton>
+  </div>
+
+  <p-message severity="error" [text]="error || ''" styleClass="w-100 mb-4" *ngIf="error && !loading"></p-message>
+
+  <form *ngIf="!loading" [formGroup]="fiscalForm" (ngSubmit)="onSubmit()" class="fiscal-form-layout">
+    
+    <div class="row g-4">
+      <!-- Left Column (Identity & Contact) -->
+      <div class="col-12 col-lg-7">
+        
+        <!-- Informations Légales Card -->
+        <div class="atlas-card p-4 mb-4">
+          <div class="d-flex align-items-center gap-2 mb-4 pb-3 border-bottom">
+            <div class="icon-box bg-primary bg-opacity-10 text-primary rounded-circle d-flex align-items-center justify-content-center">
+              <i class="pi pi-briefcase fs-5"></i>
+            </div>
+            <h3 class="m-0 fs-5 fw-semibold">Informations Légales</h3>
+          </div>
+          
+          <div class="row g-3">
+            <div class="col-12 col-md-6 field">
+              <label for="legalName" class="fw-medium text-muted mb-2 d-block">Raison Sociale <span class="text-danger">*</span></label>
+              <p-iconField styleClass="w-100">
+                <p-inputIcon styleClass="pi pi-building" />
+                <input pInputText id="legalName" formControlName="legalName" class="w-100" placeholder="Ex: Clinique Atlas Santé SARL" />
+              </p-iconField>
+              <small class="text-danger d-block mt-1" *ngIf="fiscalForm.get('legalName')?.invalid && fiscalForm.get('legalName')?.touched">Ce champ est requis</small>
+            </div>
+
+            <div class="col-12 col-md-6 field">
+              <label for="tradeName" class="fw-medium text-muted mb-2 d-block">Nom Commercial</label>
+              <input pInputText id="tradeName" formControlName="tradeName" class="w-100" />
+            </div>
+
+            <div class="col-12 col-md-6 field">
+              <label for="ice" class="fw-medium text-muted mb-2 d-block">ICE <i class="pi pi-info-circle" pTooltip="Identifiant Commun de l'Entreprise"></i></label>
+              <input pInputText id="ice" formControlName="ice" class="w-100" placeholder="15 chiffres" />
+            </div>
+
+            <div class="col-12 col-md-6 field">
+              <label for="ifTaxId" class="fw-medium text-muted mb-2 d-block">Identifiant Fiscal (IF)</label>
+              <input pInputText id="ifTaxId" formControlName="ifTaxId" class="w-100" />
+            </div>
+
+            <div class="col-12 col-md-6 field">
+              <label for="rc" class="fw-medium text-muted mb-2 d-block">Registre de Commerce (RC)</label>
+              <input pInputText id="rc" formControlName="rc" class="w-100" />
+            </div>
+
+            <div class="col-12 col-md-6 field">
+              <label for="patente" class="fw-medium text-muted mb-2 d-block">Taxe Professionnelle (Patente)</label>
+              <input pInputText id="patente" formControlName="patente" class="w-100" />
+            </div>
+            
+            <div class="col-12 col-md-6 field">
+              <label for="cnss" class="fw-medium text-muted mb-2 d-block">N° Affiliation CNSS</label>
+              <input pInputText id="cnss" formControlName="cnss" class="w-100" />
+            </div>
+            
+            <div class="col-12 col-md-6 field">
+              <label for="capitalMad" class="fw-medium text-muted mb-2 d-block">Capital Social (MAD)</label>
+              <p-inputNumber inputId="capitalMad" formControlName="capitalMad" mode="currency" currency="MAD" locale="fr-MA" styleClass="w-100"></p-inputNumber>
+            </div>
+          </div>
+        </div>
+
+        <!-- Coordonnées Card -->
+        <div class="atlas-card p-4">
+          <div class="d-flex align-items-center gap-2 mb-4 pb-3 border-bottom">
+            <div class="icon-box bg-success bg-opacity-10 text-success rounded-circle d-flex align-items-center justify-content-center">
+              <i class="pi pi-map-marker fs-5"></i>
+            </div>
+            <h3 class="m-0 fs-5 fw-semibold">Coordonnées</h3>
+          </div>
+          
+          <div class="row g-3">
+            <div class="col-12 field">
+              <label for="addressLine" class="fw-medium text-muted mb-2 d-block">Adresse Principale</label>
+              <p-iconField styleClass="w-100">
+                <p-inputIcon styleClass="pi pi-home" />
+                <input pInputText id="addressLine" formControlName="addressLine" class="w-100" />
+              </p-iconField>
+            </div>
+
+            <div class="col-12 col-md-4 field">
+              <label for="city" class="fw-medium text-muted mb-2 d-block">Ville</label>
+              <input pInputText id="city" formControlName="city" class="w-100" />
+            </div>
+
+            <div class="col-12 col-md-4 field">
+              <label for="postalCode" class="fw-medium text-muted mb-2 d-block">Code Postal</label>
+              <input pInputText id="postalCode" formControlName="postalCode" class="w-100" />
+            </div>
+
+            <div class="col-12 col-md-4 field">
+              <label for="country" class="fw-medium text-muted mb-2 d-block">Pays</label>
+              <input pInputText id="country" formControlName="country" class="w-100" />
+            </div>
+
+            <div class="col-12 col-md-4 field">
+              <label for="phone" class="fw-medium text-muted mb-2 d-block">Téléphone</label>
+              <p-iconField styleClass="w-100">
+                <p-inputIcon styleClass="pi pi-phone" />
+                <input pInputText id="phone" formControlName="phone" class="w-100" />
+              </p-iconField>
+            </div>
+
+            <div class="col-12 col-md-4 field">
+              <label for="email" class="fw-medium text-muted mb-2 d-block">Email Contact</label>
+              <p-iconField styleClass="w-100">
+                <p-inputIcon styleClass="pi pi-envelope" />
+                <input pInputText id="email" formControlName="email" class="w-100" />
+              </p-iconField>
+            </div>
+
+            <div class="col-12 col-md-4 field">
+              <label for="website" class="fw-medium text-muted mb-2 d-block">Site Web</label>
+              <p-iconField styleClass="w-100">
+                <p-inputIcon styleClass="pi pi-globe" />
+                <input pInputText id="website" formControlName="website" class="w-100" />
+              </p-iconField>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Right Column (Billing & Finance) -->
+      <div class="col-12 col-lg-5">
+        
+        <div class="atlas-card p-4 sticky-top" style="top: 1.5rem; z-index: 10;">
+          <div class="d-flex align-items-center gap-2 mb-4 pb-3 border-bottom">
+            <div class="icon-box bg-warning bg-opacity-10 text-warning rounded-circle d-flex align-items-center justify-content-center">
+              <i class="pi pi-credit-card fs-5"></i>
+            </div>
+            <h3 class="m-0 fs-5 fw-semibold">Facturation & Finance</h3>
+          </div>
+          
+          <div class="row g-3">
+            
+            <div class="col-12 field">
+              <label for="invoicePrefix" class="fw-medium text-muted mb-2 d-block">Préfixe de Facturation</label>
+              <p-iconField styleClass="w-100">
+                <p-inputIcon styleClass="pi pi-file" />
+                <input pInputText id="invoicePrefix" formControlName="invoicePrefix" class="w-100" placeholder="ex: FAC-2024-" />
+              </p-iconField>
+              <small class="text-muted mt-1 d-block">Les factures générées utiliseront ce préfixe.</small>
+            </div>
+            
+            <div class="col-12 field">
+              <label for="defaultTvaRate" class="fw-medium text-muted mb-2 d-block">Taux TVA par défaut (%)</label>
+              <p-inputGroup styleClass="w-100">
+                <p-inputNumber inputId="defaultTvaRate" formControlName="defaultTvaRate" styleClass="w-100"></p-inputNumber>
+                <p-inputGroupAddon>%</p-inputGroupAddon>
+              </p-inputGroup>
+            </div>
+
+            <div class="col-12 field">
+              <label for="bankName" class="fw-medium text-muted mb-2 d-block">Établissement Bancaire</label>
+              <p-iconField styleClass="w-100">
+                <p-inputIcon styleClass="pi pi-building-columns" />
+                <input pInputText id="bankName" formControlName="bankName" class="w-100" />
+              </p-iconField>
+            </div>
+
+            <div class="col-12 field">
+              <label for="bankRib" class="fw-medium text-muted mb-2 d-block">Relevé d'Identité Bancaire (RIB)</label>
+              <input pInputText id="bankRib" formControlName="bankRib" class="w-100" placeholder="24 chiffres" />
+            </div>
+
+            <div class="col-12 field">
+              <label for="legalFooter" class="fw-medium text-muted mb-2 d-block">Mention Légale (Pied de facture)</label>
+              <textarea pInputTextarea id="legalFooter" formControlName="legalFooter" rows="4" class="w-100 p-3 rounded bg-light border" style="resize: none;" placeholder="Sera affiché en bas de toutes les factures émises..."></textarea>
+            </div>
+          </div>
+          
+          <div class="border-top pt-4 mt-4 d-flex justify-content-between align-items-center">
+             <div class="d-flex align-items-center gap-2">
+                 <p-checkbox formControlName="active" [binary]="true" inputId="activeProfile"></p-checkbox>
+                 <label for="activeProfile" class="mb-0 fw-medium cursor-pointer">Profil Actif</label>
+             </div>
+             
+             <p-button
+               type="submit"
+               icon="pi pi-check"
+               [label]="'COMMON.SAVE' | t"
+               [loading]="saving"
+               [disabled]="fiscalForm.invalid || saving"
+             ></p-button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </form>
+</div>

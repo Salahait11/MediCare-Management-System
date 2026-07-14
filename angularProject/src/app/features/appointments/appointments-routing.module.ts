@@ -7,8 +7,11 @@ import { AppointmentListComponent } from '../../Component/receptionist/appointme
 import { AppointmentCreateComponent } from '../../Component/receptionist/appointment/appointment-create/appointment-create.component';
 
 const routes: Routes = [
-  // Public + staff appointment form (landing deep-link)
-  { path: 'doappointment', component: AppointmentCreateComponent },
+  { 
+    path: 'doappointment', 
+    component: AppointmentCreateComponent,
+    canActivate: [AuthGuard]
+  },
   {
     path: 'appointment-list',
     component: AppointmentListComponent,

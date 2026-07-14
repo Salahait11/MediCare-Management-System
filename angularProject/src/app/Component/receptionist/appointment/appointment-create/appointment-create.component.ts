@@ -15,6 +15,9 @@ import { UserModel } from '../../../../user/user.model';
 import { ToastService } from '../../../../core/toast.service';
 import { LanguageService } from '../../../../core/language.service';
 import { ApiResponse } from '../../../../util/api.response.model';
+import { DepartmentModel } from '../../../admin/department/department.model';
+import { DepartmentService } from '../../../admin/department/department.service';
+import { UserService } from '../../../../user/user.service';
 
 @Component({
   selector: 'app-appointment-create',
@@ -42,6 +45,10 @@ export class AppointmentCreateComponent implements OnInit, OnChanges {
   dateInput = '';
   timeInput = '';
 
+  departments: DepartmentModel[] = [];
+  selectedDepartmentId: number | null = null;
+  publicDoctors: UserModel[] = []; // for non-embedded mode
+
   loading = false;
   saving = false;
   submitted = false;
@@ -59,7 +66,9 @@ export class AppointmentCreateComponent implements OnInit, OnChanges {
     private appointmentService: AppointmentService,
     private authService: AuthService,
     private toast: ToastService,
-    private language: LanguageService
+    private language: LanguageService,
+    private departmentService: DepartmentService,
+    private userService: UserService
   ) {}
 
   ngOnInit(): void {
@@ -69,6 +78,8 @@ export class AppointmentCreateComponent implements OnInit, OnChanges {
     } else {
       this.resetForm();
       this.prefillFromSession();
+      this.loadDepartments();
+      this.loadPublicDoctors();
     }
   }
 
@@ -206,6 +217,37 @@ export class AppointmentCreateComponent implements OnInit, OnChanges {
     this.timeInput = time;
   }
 
+  loadDepartments(): void {
+    this.departmentService.getDepartments().subscribe({
+      next: (res) => {
+        if (res.successful && res.data?.['departments']) {
+          this.departments = res.data['departments'];
+        }
+      }
+    });
+  }
+
+  loadPublicDoctors(): void {
+    this.userService.findUsersByRole('DOCTOR', { page: 0, size: 1000 }).subscribe({
+      next: (res) => {
+        if (res.successful && res.data?.['users']) {
+          this.publicDoctors = res.data['users'];
+        }
+      }
+    });
+  }
+
+  get filteredPublicDoctors(): UserModel[] {
+    if (!this.selectedDepartmentId) {
+      return this.publicDoctors;
+    }
+    return this.publicDoctors.filter(d => d.departmentId === Number(this.selectedDepartmentId));
+  }
+
+  onDepartmentChange(): void {
+    this.appointmentModel.doctor = new UserModel();
+  }
+
   onDateInputChange(): void {
     if (this.dateInput) {
       this.selectedDate = new Date(this.dateInput + 'T00:00:00');
@@ -224,7 +266,7 @@ export class AppointmentCreateComponent implements OnInit, OnChanges {
     }
     const doc = new UserModel();
     doc.id = Number(doctorId);
-    const found = this.doctors.find(d => d.id === doc.id);
+    const found = this.doctors.find(d => d.id === doc.id) || this.publicDoctors.find(d => d.id === doc.id);
     if (found) {
       doc.name = found.name;
     }

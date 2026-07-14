@@ -21,6 +21,13 @@ import { ToolbarModule } from 'primeng/toolbar';
 import { DialogModule } from 'primeng/dialog';
 import { MessageModule } from 'primeng/message';
 import { TextareaModule } from 'primeng/textarea';
+import { InputNumberModule } from 'primeng/inputnumber';
+import { TabsModule } from 'primeng/tabs';
+import { CheckboxModule } from 'primeng/checkbox';
+import { IconFieldModule } from 'primeng/iconfield';
+import { InputIconModule } from 'primeng/inputicon';
+import { InputGroupModule } from 'primeng/inputgroup';
+import { InputGroupAddonModule } from 'primeng/inputgroupaddon';
 
 /**
  * Shared UI/pipes/PrimeNG used across feature modules.
@@ -47,6 +54,13 @@ import { TextareaModule } from 'primeng/textarea';
     DialogModule,
     MessageModule,
     TextareaModule,
+    InputNumberModule,
+    TabsModule,
+    CheckboxModule,
+    IconFieldModule,
+    InputIconModule,
+    InputGroupModule,
+    InputGroupAddonModule,
   ],
   exports: [
     CommonModule,
@@ -70,6 +84,13 @@ import { TextareaModule } from 'primeng/textarea';
     DialogModule,
     MessageModule,
     TextareaModule,
+    InputNumberModule,
+    TabsModule,
+    CheckboxModule,
+    IconFieldModule,
+    InputIconModule,
+    InputGroupModule,
+    InputGroupAddonModule,
   ],
 })
 export class SharedModule {}
