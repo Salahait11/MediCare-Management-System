@@ -63,6 +63,16 @@
     <li>
       <a
         class="menu-link"
+        routerLink="/doctor-agenda"
+        routerLinkActive="active"
+        (click)="onNavigate()"
+      >
+        <i class="pi pi-calendar-plus"></i><span>{{ "APPT.AGENDA_TITLE" | t }}</span>
+      </a>
+    </li>
+    <li>
+      <a
+        class="menu-link"
         routerLink="/prescriptions"
         routerLinkActive="active"
         (click)="onNavigate()"
@@ -266,6 +276,16 @@
     <li>
       <a
         class="menu-link"
+        routerLink="/doctor-agenda"
+        routerLinkActive="active"
+        (click)="onNavigate()"
+      >
+        <i class="pi pi-calendar-plus"></i><span>{{ "APPT.AGENDA_TITLE" | t }}</span>
+      </a>
+    </li>
+    <li>
+      <a
+        class="menu-link"
         routerLink="/departments"
         routerLinkActive="active"
         (click)="onNavigate()"
@@ -410,6 +430,16 @@
         (click)="onNavigate()"
       >
         <i class="pi pi-calendar"></i><span>{{ "MENU.APPOINTMENT" | t }}</span>
+      </a>
+    </li>
+    <li>
+      <a
+        class="menu-link"
+        routerLink="/doctor-agenda"
+        routerLinkActive="active"
+        (click)="onNavigate()"
+      >
+        <i class="pi pi-calendar-plus"></i><span>{{ "APPT.AGENDA_TITLE" | t }}</span>
       </a>
     </li>
     <li>

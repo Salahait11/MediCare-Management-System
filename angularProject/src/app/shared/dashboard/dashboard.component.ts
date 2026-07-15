@@ -11,6 +11,8 @@ import { Router } from '@angular/router';
 import { LanguageService } from '../../core/language.service';
 import { ThemeService } from '../../core/theme.service';
 import { Subscription } from 'rxjs';
+import { AppointmentService } from '../../Component/receptionist/appointment/appointment.service';
+import { AppointmentModel } from '../../Component/receptionist/appointment/appointment.model';
 
 export interface KpiCard {
   key: string;
@@ -44,6 +46,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
   chartViews: DashboardChartView[] = [];
   role: string | null = null;
   userName = '';
+  todayAppointments: AppointmentModel[] = [];
+  todayStats = { pending: 0, confirmed: 0, arrived: 0, completed: 0, cancelled: 0, late: 0, total: 0 };
 
   private subs = new Subscription();
 
@@ -52,7 +56,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
     private authService: AuthService,
     private router: Router,
     private languageService: LanguageService,
-    private theme: ThemeService
+    private theme: ThemeService,
+    private appointmentService: AppointmentService
   ) {}
 
   ngOnInit(): void {
@@ -84,6 +89,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
   load(): void {
     this.loading = true;
     this.error = null;
+    this.loadTodayAppointments();
     this.dashboardService.getKpis().subscribe({
       next: res => {
         if (res?.successful && res.data?.['kpis']) {
@@ -106,6 +112,56 @@ export class DashboardComponent implements OnInit, OnDestroy {
         this.chartViews = [];
       }
     });
+  }
+
+  private loadTodayAppointments(): void {
+    const role = (this.role || '').toUpperCase();
+    if (role !== Role.RECEPTIONIST && role !== Role.DOCTOR && role !== Role.ADMIN && role !== Role.NURSE) {
+      this.todayAppointments = [];
+      return;
+    }
+    this.appointmentService.getAllAppointments({ page: 0, size: 500 }).subscribe({
+      next: res => {
+        if (res?.successful && res.data?.['appointments']) {
+          const all = res.data['appointments'] as AppointmentModel[];
+          const todayStr = this.formatDateStr(new Date());
+          const user = this.authService.getStoredUser();
+
+          let todays = all.filter(a => this.formatDateStr(new Date(a.date)) === todayStr);
+
+          if (role === Role.DOCTOR && user?.id) {
+            todays = todays.filter(a => a.doctor?.id === user.id);
+          }
+
+          todays.sort((a, b) => (a.time || '').localeCompare(b.time || ''));
+
+          const now = new Date();
+          const nowH = now.getHours();
+          const nowM = now.getMinutes();
+
+          this.todayAppointments = todays.slice(0, 20);
+          this.todayStats = {
+            pending:   todays.filter(a => a.status === 'PENDING').length,
+            confirmed: todays.filter(a => a.status === 'CONFIRMED' && !this.isLate(a, nowH, nowM)).length,
+            arrived:   todays.filter(a => a.status === 'ARRIVED').length,
+            completed: todays.filter(a => a.status === 'COMPLETED').length,
+            cancelled: todays.filter(a => a.status === 'CANCELLED').length,
+            late:      todays.filter(a => a.status === 'CONFIRMED' && this.isLate(a, nowH, nowM)).length,
+            total:     todays.length
+          };
+        }
+      }
+    });
+  }
+
+  private formatDateStr(d: Date): string {
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  private isLate(a: AppointmentModel, nowH: number, nowM: number): boolean {
+    if (!a.time) return false;
+    const [h, m] = a.time.split(':').map(Number);
+    return h < nowH || (h === nowH && m <= nowM);
   }
 
   private buildCards(): void {

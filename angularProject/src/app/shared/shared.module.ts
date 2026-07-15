@@ -6,6 +6,7 @@ import { RouterModule } from '@angular/router';
 import { TranslatePipe } from '../core/translate.pipe';
 import { MadCurrencyPipe } from '../core/mad-currency.pipe';
 import { SkeletonComponent } from './ui/skeleton/skeleton.component';
+import { NotificationDropdownComponent } from './ui/notification-dropdown/notification-dropdown.component';
 
 import { ButtonModule } from 'primeng/button';
 import { DrawerModule } from 'primeng/drawer';
@@ -34,7 +35,7 @@ import { InputGroupAddonModule } from 'primeng/inputgroupaddon';
  * ChartModule is intentionally NOT here (lazy with dashboard only).
  */
 @NgModule({
-  declarations: [TranslatePipe, MadCurrencyPipe, SkeletonComponent],
+  declarations: [TranslatePipe, MadCurrencyPipe, SkeletonComponent, NotificationDropdownComponent],
   imports: [
     CommonModule,
     FormsModule,
@@ -70,6 +71,7 @@ import { InputGroupAddonModule } from 'primeng/inputgroupaddon';
     TranslatePipe,
     MadCurrencyPipe,
     SkeletonComponent,
+    NotificationDropdownComponent,
     ButtonModule,
     DrawerModule,
     AvatarModule,

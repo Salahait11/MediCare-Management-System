@@ -45,6 +45,10 @@ export class AppointmentCreateComponent implements OnInit, OnChanges {
   dateInput = '';
   timeInput = '';
 
+  bookedTimes: string[] = [];
+  originalTime?: string;
+  originalDate?: string;
+
   departments: DepartmentModel[] = [];
   selectedDepartmentId: number | null = null;
   publicDoctors: UserModel[] = []; // for non-embedded mode
@@ -60,6 +64,14 @@ export class AppointmentCreateComponent implements OnInit, OnChanges {
     { labelKey: 'COMMON.MALE', value: 'Male' },
     { labelKey: 'COMMON.FEMALE', value: 'Female' },
     { labelKey: 'COMMON.OTHER', value: 'Other' }
+  ];
+
+  readonly statusOptions = [
+    { labelKey: 'APPT.STATUS_PENDING', value: 'PENDING' },
+    { labelKey: 'APPT.STATUS_CONFIRMED', value: 'CONFIRMED' },
+    { labelKey: 'APPT.STATUS_ARRIVED', value: 'ARRIVED' },
+    { labelKey: 'APPT.STATUS_COMPLETED', value: 'COMPLETED' },
+    { labelKey: 'APPT.STATUS_CANCELLED', value: 'CANCELLED' }
   ];
 
   currentStep = 1;
@@ -145,11 +157,15 @@ export class AppointmentCreateComponent implements OnInit, OnChanges {
   private resetForm(): void {
     this.appointmentModel = new AppointmentModel();
     this.appointmentModel.gender = 'Male';
+    this.appointmentModel.status = 'PENDING';
     this.selectedDate = undefined;
     this.selectedTime = undefined;
     this.dateInput = '';
     this.timeInput = '';
     this.availableTimes = [];
+    this.bookedTimes = [];
+    this.originalTime = undefined;
+    this.originalDate = undefined;
     this.submitted = false;
     this.formError = null;
     this.successMessage = null;
@@ -175,13 +191,15 @@ export class AppointmentCreateComponent implements OnInit, OnChanges {
             const d = new Date(raw.date);
             this.selectedDate = d;
             this.dateInput = this.toInputDate(d);
+            this.originalDate = this.dateInput;
           }
           if (raw.time) {
             const t = String(raw.time).slice(0, 5);
             this.selectedTime = t;
             this.timeInput = t;
+            this.originalTime = t;
           }
-          this.generateAvailableTimes();
+          this.fetchBookedTimes();
         } else {
           this.formError = response?.message || this.t('APPT.LOAD_ERROR');
           this.toast.error(this.formError!);
@@ -221,7 +239,7 @@ export class AppointmentCreateComponent implements OnInit, OnChanges {
   onDateSelect(date: Date): void {
     this.selectedDate = date;
     this.dateInput = this.toInputDate(date);
-    this.generateAvailableTimes();
+    this.fetchBookedTimes();
   }
 
   generateAvailableTimes(): void {
@@ -241,17 +259,50 @@ export class AppointmentCreateComponent implements OnInit, OnChanges {
       for (let hour = interval.start; hour < interval.end; hour++) {
         const timeWhole = `${hour.toString().padStart(2, '0')}:00`;
         const timeHalf = `${hour.toString().padStart(2, '0')}:30`;
-        
+
         if (!isToday || (hour > now.getHours())) {
-          this.availableTimes.push(timeWhole);
+          this.addTimeIfNotBooked(timeWhole);
         } else if (isToday && hour === now.getHours() && now.getMinutes() < 0) {
            // Not letting book if it's the exact same hour and past top of hour
-           this.availableTimes.push(timeWhole);
+           this.addTimeIfNotBooked(timeWhole);
         }
 
         if (!isToday || (hour > now.getHours() || (hour === now.getHours() && now.getMinutes() < 30))) {
-          this.availableTimes.push(timeHalf);
+          this.addTimeIfNotBooked(timeHalf);
         }
+      }
+    });
+  }
+
+  private addTimeIfNotBooked(time: string): void {
+    if (this.bookedTimes.includes(time)) {
+      if (this.id && this.originalTime === time && this.originalDate === this.toInputDate(this.selectedDate!)) {
+        this.availableTimes.push(time);
+      }
+    } else {
+      this.availableTimes.push(time);
+    }
+  }
+
+  fetchBookedTimes(): void {
+    if (!this.selectedDoctorId || !this.selectedDate) {
+      this.bookedTimes = [];
+      this.generateAvailableTimes();
+      return;
+    }
+    const d = this.toInputDate(this.selectedDate);
+    this.appointmentService.getBookedTimes(this.selectedDoctorId, d).subscribe({
+      next: (res) => {
+        if (res.successful && res.data?.['times']) {
+          this.bookedTimes = res.data['times'];
+        } else {
+          this.bookedTimes = [];
+        }
+        this.generateAvailableTimes();
+      },
+      error: () => {
+        this.bookedTimes = [];
+        this.generateAvailableTimes();
       }
     });
   }
@@ -317,7 +368,7 @@ export class AppointmentCreateComponent implements OnInit, OnChanges {
   onDateInputChange(): void {
     if (this.dateInput) {
       this.selectedDate = new Date(this.dateInput + 'T00:00:00');
-      this.generateAvailableTimes();
+      this.fetchBookedTimes();
     }
   }
 
@@ -341,6 +392,9 @@ export class AppointmentCreateComponent implements OnInit, OnChanges {
     this.appointmentModel.doctor = doc;
     this.selectedDate = undefined;
     this.selectedTime = undefined;
+    this.timeInput = '';
+    this.dateInput = '';
+    this.fetchBookedTimes();
   }
 
   get selectedDoctorId(): number | null {

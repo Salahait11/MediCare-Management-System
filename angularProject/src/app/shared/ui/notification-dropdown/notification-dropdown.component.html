@@ -1,0 +1,47 @@
+<div class="notif-wrapper" (click)="$event.stopPropagation()">
+  <button type="button" class="notif-bell" (click)="toggle()" [attr.aria-label]="'NOTIF.TITLE' | t">
+    <i class="pi pi-bell"></i>
+    <span class="notif-badge" *ngIf="unreadCount > 0">{{ unreadCount > 99 ? '99+' : unreadCount }}</span>
+  </button>
+
+  <div class="notif-dropdown" *ngIf="open">
+    <div class="notif-header">
+      <span class="notif-title">{{ 'NOTIF.TITLE' | t }}</span>
+      <div class="notif-actions">
+        <button type="button" class="notif-action-btn" (click)="markAllRead()" [disabled]="unreadCount === 0">
+          <i class="pi pi-check"></i> {{ 'NOTIF.MARK_ALL_READ' | t }}
+        </button>
+        <button type="button" class="notif-action-btn" (click)="refresh()">
+          <i class="pi pi-refresh"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="notif-list" *ngIf="notifications.length > 0; else emptyNotif">
+      <button
+        type="button"
+        class="notif-item"
+        *ngFor="let n of notifications"
+        [class.unread]="!n.read"
+        [class]="'notif-item ' + toneClass(n.type)"
+        (click)="handleClick(n)"
+      >
+        <span class="notif-icon"><i [class]="iconClass(n.type)"></i></span>
+        <div class="notif-body">
+          <span class="notif-msg">{{ n.messageKey | t:n.messageParams }}</span>
+          <span class="notif-time">{{ n.timestamp | date:'HH:mm' }}</span>
+        </div>
+        <span class="notif-dismiss" (click)="$event.stopPropagation(); notificationService.dismiss(n.id)">
+          <i class="pi pi-times"></i>
+        </span>
+      </button>
+    </div>
+
+    <ng-template #emptyNotif>
+      <div class="notif-empty">
+        <i class="pi pi-bell-slash"></i>
+        <p>{{ 'NOTIF.EMPTY' | t }}</p>
+      </div>
+    </ng-template>
+  </div>
+</div>

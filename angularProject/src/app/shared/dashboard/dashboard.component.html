@@ -41,6 +41,36 @@
     </button>
   </div>
 
+  <!-- ═══ AUJOURD'HUI — Agenda du jour ═══ -->
+  <div class="today-section" *ngIf="!loading && !error && todayAppointments.length > 0 && (role === 'RECEPTIONIST' || role === 'DOCTOR' || role === 'ADMIN')">
+    <div class="today-header">
+      <h3><i class="pi pi-calendar-clock"></i> {{ 'DASH.TODAY_TITLE' | t }}</h3>
+      <div class="today-stats">
+        <span class="stat-badge stat-total">{{ todayStats.total }}</span>
+        <span class="stat-badge stat-pending"  *ngIf="todayStats.pending > 0"    [routerLink]="'/appointment-list'">{{ todayStats.pending }} {{ 'DASH.TODAY_PENDING' | t }}</span>
+        <span class="stat-badge stat-arrived"  *ngIf="todayStats.arrived > 0"    [routerLink]="'/appointment-list'">{{ todayStats.arrived }} {{ 'DASH.TODAY_ARRIVED' | t }}</span>
+        <span class="stat-badge stat-late"     *ngIf="todayStats.late > 0"       [routerLink]="'/appointment-list'">{{ todayStats.late }} {{ 'DASH.TODAY_LATE' | t }}</span>
+        <span class="stat-badge stat-completed"*ngIf="todayStats.completed > 0"  [routerLink]="'/appointment-list'">{{ todayStats.completed }} {{ 'DASH.TODAY_COMPLETED' | t }}</span>
+      </div>
+    </div>
+
+    <div class="today-timeline">
+      <div class="tl-item" *ngFor="let a of todayAppointments" [class]="'tl-item status-' + (a.status || '').toLowerCase()">
+        <div class="tl-time">{{ a.time }}</div>
+        <div class="tl-dot"></div>
+        <div class="tl-card" (click)="go('/appointment-list')">
+          <div class="tl-name">{{ a.name }}</div>
+          <div class="tl-meta">
+            <span class="tl-status" [class]="'tl-status status-' + (a.status || '').toLowerCase()">
+              {{ ('APPT.STATUS_' + a.status) | t }}
+            </span>
+            <span class="tl-doctor" *ngIf="a.doctor?.name">{{ a.doctor?.name }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Phase C — Chart.js via PrimeNG (data from API only) -->
   <div class="charts-grid" *ngIf="!loading && !error && chartViews.length">
     <div class="atlas-card chart-card" *ngFor="let chart of chartViews">

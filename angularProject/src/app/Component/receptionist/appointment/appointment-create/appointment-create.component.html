@@ -7,17 +7,17 @@
       <!-- Step 1 -->
       <div class="wizard-step" [class.active]="currentStep === 1" [class.completed]="currentStep > 1">
         <div class="wizard-step-circle"><i class="pi pi-check" *ngIf="currentStep > 1"></i><span *ngIf="currentStep === 1">1</span></div>
-        <div class="wizard-step-label">Service & Médecin</div>
+        <div class="wizard-step-label">{{ 'APPT.STEP1_TITLE' | t }}</div>
       </div>
       <!-- Step 2 -->
       <div class="wizard-step" [class.active]="currentStep === 2" [class.completed]="currentStep > 2">
         <div class="wizard-step-circle"><i class="pi pi-check" *ngIf="currentStep > 2"></i><span *ngIf="currentStep <= 2">2</span></div>
-        <div class="wizard-step-label">Date & Heure</div>
+        <div class="wizard-step-label">{{ 'APPT.STEP2_TITLE' | t }}</div>
       </div>
       <!-- Step 3 -->
       <div class="wizard-step" [class.active]="currentStep === 3" [class.completed]="submitted">
         <div class="wizard-step-circle">3</div>
-        <div class="wizard-step-label">Informations</div>
+        <div class="wizard-step-label">{{ 'APPT.STEP3_TITLE' | t }}</div>
       </div>
     </div>
 
@@ -33,8 +33,8 @@
         
         <!-- STEP 1 PANE -->
         <div class="wizard-pane" [class.active]="currentStep === 1 || embedded">
-          <h2 class="pane-title" *ngIf="!embedded">Service et Médecin</h2>
-          <p class="pane-subtitle" *ngIf="!embedded">Sélectionnez le service puis le praticien de votre choix.</p>
+          <h2 class="pane-title" *ngIf="!embedded">{{ 'APPT.PANE1_TITLE' | t }}</h2>
+          <p class="pane-subtitle" *ngIf="!embedded">{{ 'APPT.PANE1_SUBTITLE' | t }}</p>
           
           <!-- Embedded Staff dropdown -->
           <div class="field" *ngIf="embedded && doctors.length">
@@ -90,8 +90,8 @@
 
         <!-- STEP 2 PANE -->
         <div class="wizard-pane" [class.active]="currentStep === 2 || embedded">
-          <h2 class="pane-title" *ngIf="!embedded">Vos disponibilités</h2>
-          <p class="pane-subtitle" *ngIf="!embedded">Choisissez une date et une heure pour votre rendez-vous.</p>
+          <h2 class="pane-title" *ngIf="!embedded">{{ 'APPT.PANE2_TITLE' | t }}</h2>
+          <p class="pane-subtitle" *ngIf="!embedded">{{ 'APPT.PANE2_SUBTITLE' | t }}</p>
 
           <div *ngIf="!embedded">
             <div class="date-scroll">
@@ -137,8 +137,8 @@
 
         <!-- STEP 3 PANE -->
         <div class="wizard-pane" [class.active]="currentStep === 3 || embedded">
-          <h2 class="pane-title" *ngIf="!embedded">Informations du patient</h2>
-          <p class="pane-subtitle" *ngIf="!embedded">Renseignez vos coordonnées pour valider le rendez-vous.</p>
+          <h2 class="pane-title" *ngIf="!embedded">{{ 'APPT.PANE3_TITLE' | t }}</h2>
+          <p class="pane-subtitle" *ngIf="!embedded">{{ 'APPT.PANE3_SUBTITLE' | t }}</p>
 
           <div class="field" [class.mt-4]="embedded">
             <label for="name">{{ 'APPT.PATIENT_NAME' | t }} <span class="req">*</span></label>
@@ -173,6 +173,22 @@
                 <ng-template pTemplate="item" let-opt><span>{{ opt.labelKey | t }}</span></ng-template>
               </p-select>
             </div>
+            <div class="field" *ngIf="embedded">
+              <label for="status">{{ 'APPT.STATUS' | t }} <span class="req">*</span></label>
+              <p-select
+                id="status"
+                name="status"
+                [options]="statusOptions"
+                optionValue="value"
+                [(ngModel)]="appointmentModel.status"
+                [placeholder]="'APPT.STATUS_PLACEHOLDER' | t"
+                styleClass="w-100 p-select-lg modern-input"
+                [required]="true"
+              >
+                <ng-template pTemplate="selectedItem" let-opt><span *ngIf="opt">{{ opt.labelKey | t }}</span></ng-template>
+                <ng-template pTemplate="item" let-opt><span>{{ opt.labelKey | t }}</span></ng-template>
+              </p-select>
+            </div>
           </div>
 
           <div class="field">
@@ -196,7 +212,7 @@
           type="button"
           icon="pi pi-arrow-left"
           [text]="true"
-          label="Précédent"
+          [label]="'COMMON.PREVIOUS' | t"
           (onClick)="prevStep()"
           styleClass="p-button-secondary p-button-lg btn-nav"
         />
@@ -217,7 +233,7 @@
           type="button"
           icon="pi pi-arrow-right"
           iconPos="right"
-          label="Suivant"
+          [label]="'COMMON.NEXT' | t"
           (onClick)="nextStep()"
           [disabled]="(currentStep === 1 && !selectedDoctorId) || (currentStep === 2 && !selectedTime)"
           styleClass="p-button-rounded p-button-lg btn-nav btn-next"

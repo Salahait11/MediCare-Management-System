@@ -15,7 +15,9 @@ import { SharedModule } from './shared/shared.module';
 
 import { registerLocaleData } from '@angular/common';
 import localeFr from '@angular/common/locales/fr';
+import localeEn from '@angular/common/locales/en';
 registerLocaleData(localeFr, 'fr');
+registerLocaleData(localeEn, 'en');
 import { atlasPrimeNGConfig } from './core/primeng.config';
 import { AuthInterceptor } from './security/interceptor/auth.interceptor';
 import { StorageUtil } from './util/storage.util';

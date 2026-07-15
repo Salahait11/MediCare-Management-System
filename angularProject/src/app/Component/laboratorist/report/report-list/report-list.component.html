@@ -66,7 +66,7 @@
     >
       <ng-template pTemplate="header">
         <tr>
-          <th pSortableColumn="id" style="width: 4.5rem">{{ 'LAB.ID' | t }} <p-sortIcon field="id" /></th>
+
           <th pSortableColumn="reportName">{{ 'LAB.REPORT_NAME' | t }} <p-sortIcon field="reportName" /></th>
           <th>{{ 'LAB.SELECT_PATIENT' | t }}</th>
           <th pSortableColumn="sampleId" style="width: 8rem">{{ 'LAB.SAMPLE_ID' | t }} <p-sortIcon field="sampleId" /></th>
@@ -77,7 +77,7 @@
       </ng-template>
       <ng-template pTemplate="body" let-r>
         <tr>
-          <td>{{ r.id }}</td>
+
           <td>
             <div class="entity-cell">
               <p-avatar [label]="(r.reportName || 'R').charAt(0).toUpperCase()" shape="circle" styleClass="entity-avatar" />
@@ -99,7 +99,7 @@
       </ng-template>
       <ng-template pTemplate="emptymessage">
         <tr>
-          <td colspan="7">
+          <td colspan="6">
             <div class="empty-state">
               <i class="pi pi-file empty-icon"></i>
               <h3>{{ 'LAB.EMPTY_TITLE' | t }}</h3>

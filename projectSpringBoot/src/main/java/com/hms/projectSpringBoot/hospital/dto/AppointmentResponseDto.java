@@ -24,6 +24,7 @@ public class AppointmentResponseDto {
     private Date date;
     private Time time;
     private String notes;
+    private String status;
     private UserSummaryDto requestedBy;
     private UserSummaryDto doctor;
 }

@@ -29,6 +29,7 @@ public class AppointmentRequestDto {
     private Date date;
     private Time time;
     private String notes;
+    private String status;
     private Long requestedById;
     private Long doctorId;
     private IdRef requestedBy;

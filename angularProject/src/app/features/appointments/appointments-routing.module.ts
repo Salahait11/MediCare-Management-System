@@ -5,6 +5,7 @@ import { RoleGuard } from '../../security/guard/role.guard';
 import { R } from '../../security/route-roles';
 import { AppointmentListComponent } from '../../Component/receptionist/appointment/appointment-list/appointment-list.component';
 import { AppointmentCreateComponent } from '../../Component/receptionist/appointment/appointment-create/appointment-create.component';
+import { DoctorAgendaComponent } from '../../Component/receptionist/appointment/doctor-agenda/doctor-agenda.component';
 
 const routes: Routes = [
   { 
@@ -15,6 +16,12 @@ const routes: Routes = [
   {
     path: 'appointment-list',
     component: AppointmentListComponent,
+    canActivate: [AuthGuard, RoleGuard],
+    data: { roles: R.CLINICAL_READ },
+  },
+  {
+    path: 'doctor-agenda',
+    component: DoctorAgendaComponent,
     canActivate: [AuthGuard, RoleGuard],
     data: { roles: R.CLINICAL_READ },
   },

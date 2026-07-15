@@ -340,4 +340,25 @@ public class AppointmentService {
             return apiResponse;
         }
     }
+
+    public ApiResponse getBookedTimes(Long doctorId, String date) {
+        ApiResponse apiResponse = new ApiResponse(false);
+        try {
+            java.time.LocalDate d = java.time.LocalDate.parse(date);
+            java.sql.Date sqlDate = java.sql.Date.valueOf(d);
+            List<Appointment> apps = appointmentRepository.findByDoctorId(doctorId);
+            List<String> bookedTimes = apps.stream()
+                .filter(a -> a.getDate() != null && a.getDate().toString().equals(sqlDate.toString()))
+                .map(a -> a.getTime().toString())
+                .map(t -> t.length() > 5 ? t.substring(0, 5) : t)
+                .collect(Collectors.toList());
+            apiResponse.setSuccessful(true);
+            apiResponse.setMessage("Booked times fetched successfully.");
+            apiResponse.setData("times", bookedTimes);
+            return apiResponse;
+        } catch (Exception e) {
+            apiResponse.setMessage(e.getMessage());
+            return apiResponse;
+        }
+    }
 }

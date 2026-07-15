@@ -91,9 +91,7 @@
     >
       <ng-template pTemplate="header">
         <tr>
-          <th pSortableColumn="id" style="width: 4.5rem">
-            {{ 'COMMON.ID' | t }} <p-sortIcon field="id" />
-          </th>
+
           <th pSortableColumn="name">
             {{ 'APPT.PATIENT_NAME' | t }} <p-sortIcon field="name" />
           </th>
@@ -109,6 +107,9 @@
           <th pSortableColumn="time" style="width: 6rem">
             {{ 'APPT.TIME' | t }} <p-sortIcon field="time" />
           </th>
+          <th pSortableColumn="notes">
+            {{ 'APPT.NOTES' | t }} <p-sortIcon field="notes" />
+          </th>
           <th style="width: 9rem">{{ 'APPT.STATUS' | t }}</th>
           <th>{{ 'APPT.DOCTOR' | t }}</th>
           <th style="width: 9rem; text-align: right">{{ 'COMMON.ACTIONS' | t }}</th>
@@ -117,7 +118,7 @@
 
       <ng-template pTemplate="body" let-appt>
         <tr>
-          <td>{{ appt.id }}</td>
+
           <td>
             <div class="entity-cell">
               <p-avatar
@@ -132,6 +133,11 @@
           <td>{{ appt.phone || '—' }}</td>
           <td>{{ appt.date | date: 'shortDate' }}</td>
           <td>{{ appt.time || '—' }}</td>
+          <td>
+            <div class="notes-cell" [pTooltip]="appt.notes || ''" tooltipPosition="top">
+              {{ appt.notes || '—' }}
+            </div>
+          </td>
           <td>
             <p-tag
               [value]="statusLabelKey(appt) | t"

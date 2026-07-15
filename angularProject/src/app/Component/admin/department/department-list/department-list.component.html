@@ -71,9 +71,7 @@
     >
       <ng-template pTemplate="header">
         <tr>
-          <th pSortableColumn="id" style="width: 5rem">
-            {{ 'DEPT.ID' | t }} <p-sortIcon field="id" />
-          </th>
+
           <th pSortableColumn="departmentName">
             {{ 'DEPT.NAME' | t }} <p-sortIcon field="departmentName" />
           </th>
@@ -87,7 +85,7 @@
 
       <ng-template pTemplate="body" let-dept>
         <tr>
-          <td>{{ dept.id }}</td>
+
           <td>
             <div class="entity-cell">
               <p-avatar
@@ -139,7 +137,7 @@
 
       <ng-template pTemplate="emptymessage">
         <tr>
-          <td colspan="5">
+          <td colspan="4">
             <div class="empty-state">
               <i class="pi pi-sitemap empty-icon"></i>
               <h3>{{ 'DEPT.EMPTY_TITLE' | t }}</h3>

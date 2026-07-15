@@ -206,12 +206,28 @@ export class AppointmentListComponent implements OnInit {
     this.table?.clear();
   }
 
-  statusSeverity(a: AppointmentModel): 'success' | 'warn' {
-    return this.isAssigned(a) ? 'success' : 'warn';
+  statusSeverity(a: AppointmentModel): any {
+    switch (a.status) {
+      case 'ARRIVED': return 'success';
+      case 'CONFIRMED': return 'info';
+      case 'COMPLETED': return 'secondary';
+      case 'CANCELLED': return 'danger';
+      case 'PENDING': return 'warn';
+      default:
+        return this.isAssigned(a) ? 'success' : 'warn';
+    }
   }
 
   statusLabelKey(a: AppointmentModel): string {
-    return this.isAssigned(a) ? 'APPT.STATUS_ASSIGNED' : 'APPT.STATUS_PENDING';
+    switch (a.status) {
+      case 'ARRIVED': return 'APPT.STATUS_ARRIVED';
+      case 'CONFIRMED': return 'APPT.STATUS_CONFIRMED';
+      case 'COMPLETED': return 'APPT.STATUS_COMPLETED';
+      case 'CANCELLED': return 'APPT.STATUS_CANCELLED';
+      case 'PENDING': return 'APPT.STATUS_PENDING';
+      default:
+        return this.isAssigned(a) ? 'APPT.STATUS_ASSIGNED' : 'APPT.STATUS_PENDING';
+    }
   }
 
   doctorName(a: AppointmentModel): string {

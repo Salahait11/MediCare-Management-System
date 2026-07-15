@@ -59,4 +59,9 @@ public class AppointmentController {
     public ApiResponse getAppointmentsByName(@RequestParam String name) {
         return appointmentService.getAppointmentsByName(name);
     }
+
+    @GetMapping("/booked-times")
+    public ApiResponse getBookedTimes(@RequestParam Long doctorId, @RequestParam String date) {
+        return appointmentService.getBookedTimes(doctorId, date);
+    }
 }

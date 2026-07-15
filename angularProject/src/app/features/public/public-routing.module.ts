@@ -6,12 +6,14 @@ import { ContacthomeComponent } from '../../Home-Page/contacthome/contacthome.co
 import { DepartmenthomeComponent } from '../../Home-Page/departmenthome/departmenthome.component';
 import { DoctorshomeComponent } from '../../Home-Page/DoctorsDepartment/doctorshome/doctorshome.component';
 
+import { GuestGuard } from '../../security/guard/guest.guard';
+
 /**
  * Absolute paths from root (parent loadChildren path is '').
  * Legacy Square Hospital department pages redirect to the unified doctors list.
  */
 const routes: Routes = [
-  { path: 'home', component: BodyhomeComponent },
+  { path: 'home', component: BodyhomeComponent, canActivate: [GuestGuard] },
   { path: 'contact', component: ContacthomeComponent },
   { path: 'appointment', component: AppointmenthomeComponent },
   { path: 'departmenthome', component: DepartmenthomeComponent },

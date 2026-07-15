@@ -79,4 +79,14 @@ export class AppointmentService {
       }
     );
   }
+
+  getBookedTimes(doctorId: number, date: string): Observable<ApiResponse> {
+    return this.httpClient.get<ApiResponse>(
+      `${this.apiUrl}/booked-times`,
+      {
+        ...this.creds,
+        params: { doctorId: doctorId, date: date },
+      }
+    );
+  }
 }

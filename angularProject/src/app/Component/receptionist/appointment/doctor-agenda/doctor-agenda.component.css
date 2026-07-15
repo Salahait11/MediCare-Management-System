@@ -1,0 +1,816 @@
+/* ═══════════════════════════════════════════════════════════
+   AGENDA MÉDECIN
+   ═══════════════════════════════════════════════════════════ */
+
+/* ─── 1. PAGE ─── */
+.agenda-page {
+  padding: 1.5rem;
+  min-height: calc(100vh - 80px);
+  background: var(--p-surface-50);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+/* ─── 2. CARD ─── */
+.agenda-card {
+  background: var(--p-surface-0);
+  border: 1px solid var(--p-surface-200);
+  border-radius: 14px;
+  box-shadow: 0 1px 6px rgba(0,0,0,0.04);
+  overflow: hidden;
+}
+
+/* ─── 3. EN-TÊTE ─── */
+.agenda-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem 0;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.header-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, var(--p-primary-500), var(--p-primary-600));
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+  flex-shrink: 0;
+  box-shadow: 0 3px 10px rgba(15, 118, 110, 0.25);
+}
+
+.header-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--p-text-color);
+  margin: 0;
+  line-height: 1.3;
+}
+
+.header-subtitle {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--p-text-muted-color);
+  line-height: 1.4;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.header-date {
+  font-size: 0.82rem;
+  color: var(--p-text-muted-color);
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: var(--p-surface-0);
+  border: 1px solid var(--p-surface-200);
+  border-radius: 8px;
+  padding: 0.4rem 0.75rem;
+  white-space: nowrap;
+}
+
+.header-count-badge {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--p-primary-700);
+  background: var(--p-primary-50);
+  border: 1px solid var(--p-primary-200);
+  border-radius: 8px;
+  padding: 0.4rem 0.75rem;
+  white-space: nowrap;
+}
+
+/* ─── 4. DOCTOR CARD (vue médecin connecté) ─── */
+.doctor-card {
+  background: linear-gradient(135deg, var(--p-primary-50), #fff);
+  border: 1px solid var(--p-primary-200);
+  border-radius: 14px;
+  box-shadow: 0 2px 12px rgba(15, 118, 110, 0.08);
+}
+
+.doctor-card-body {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 1.5rem;
+}
+
+.doctor-card-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.doctor-card-name {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--p-text-color);
+}
+
+.doctor-card-label {
+  font-size: 0.78rem;
+  color: var(--p-primary-600);
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.doctor-refresh-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid var(--p-surface-200);
+  background: var(--p-surface-0);
+  color: var(--p-text-muted-color);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  flex-shrink: 0;
+}
+
+.doctor-refresh-btn:hover:not(:disabled) {
+  background: var(--p-surface-100);
+  color: var(--p-primary-600);
+  border-color: var(--p-primary-300);
+}
+
+.doctor-refresh-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+.spinning {
+  animation: spin 0.8s linear infinite;
+}
+
+/* ─── 5. SÉLECTEUR (non-docteur) ─── */
+.selector-card {
+  padding: 1.25rem 1.5rem;
+}
+
+.selector-body {
+  display: flex;
+  align-items: flex-end;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.selector-field {
+  flex: 1;
+  min-width: 220px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.field-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--p-text-muted-color);
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.selector-actions {
+  flex-shrink: 0;
+}
+
+.doctor-option {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.2rem 0;
+}
+
+.doctor-info {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.doctor-name {
+  font-weight: 600;
+  font-size: 0.875rem;
+  color: var(--p-text-color);
+}
+
+.doctor-dept {
+  font-size: 0.75rem;
+  color: var(--p-text-muted-color);
+}
+
+/* ─── 6. STATS STRIP ─── */
+.stats-strip {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.stat-item {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 0.85rem;
+  border-radius: 10px;
+  background: var(--p-surface-0);
+  border: 1.5px solid var(--p-surface-200);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  font-size: 0.8rem;
+  color: var(--p-text-muted-color);
+}
+
+.stat-item:hover {
+  border-color: var(--stat-color, #0ea5e9);
+  background: color-mix(in srgb, var(--stat-color, #0ea5e9) 6%, var(--p-surface-0));
+}
+
+.stat-item.active {
+  background: var(--stat-color, #0ea5e9);
+  border-color: var(--stat-color, #0ea5e9);
+  color: #fff;
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--stat-color, #0ea5e9) 40%, transparent);
+}
+
+.stat-count {
+  font-weight: 700;
+  font-size: 0.9rem;
+  min-width: 1.2em;
+  text-align: center;
+}
+
+.stat-icon {
+  font-size: 0.78rem;
+  display: flex;
+}
+
+.stat-label {
+  font-weight: 500;
+}
+
+/* ─── 7. FILTER ROW ─── */
+.filter-row {
+  display: flex;
+  align-items: center;
+}
+
+.filter-chips {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.35rem 0.8rem;
+  border-radius: 8px;
+  border: 1.5px solid var(--p-surface-200);
+  font-size: 0.78rem;
+  font-weight: 500;
+  cursor: pointer;
+  background: var(--p-surface-0);
+  color: var(--p-text-muted-color);
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+
+.chip:hover {
+  background: var(--p-surface-100);
+  color: var(--p-text-color);
+  border-color: var(--p-surface-300);
+}
+
+.chip.active {
+  background: #1e293b;
+  color: #fff;
+  border-color: #1e293b;
+  box-shadow: 0 2px 6px rgba(30, 41, 59, 0.2);
+}
+
+.chip-confirmed.active { background: #0ea5e9; border-color: #0ea5e9; box-shadow: 0 2px 6px rgba(14,165,233,0.25); }
+.chip-pending.active   { background: #f59e0b; border-color: #f59e0b; box-shadow: 0 2px 6px rgba(245,158,11,0.25); }
+.chip-arrived.active   { background: #22c55e; border-color: #22c55e; box-shadow: 0 2px 6px rgba(34,197,94,0.25);  }
+.chip-completed.active { background: #64748b; border-color: #64748b; box-shadow: 0 2px 6px rgba(100,116,139,0.25);}
+.chip-cancelled.active { background: #ef4444; border-color: #ef4444; box-shadow: 0 2px 6px rgba(239,68,68,0.25);  }
+
+/* ─── 8. CALENDRIER ─── */
+.calendar-card {
+  padding: 1.25rem;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+}
+
+.calendar-wrapper {
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+/* ─── 9. ÉTAT VIDE ─── */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 4rem 2rem;
+  text-align: center;
+  gap: 0.75rem;
+}
+
+.empty-icon {
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--p-primary-50), var(--p-primary-100));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 0.5rem;
+}
+
+.empty-icon i {
+  font-size: 2.5rem;
+  color: var(--p-primary-500);
+}
+
+.empty-state h3 {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--p-text-color);
+  margin: 0;
+}
+
+.empty-state p {
+  font-size: 0.875rem;
+  color: var(--p-text-muted-color);
+  max-width: 300px;
+  margin: 0;
+  line-height: 1.5;
+}
+
+/* ─── 10. ANIMATION ─── */
+.fade-in {
+  animation: fadeIn 0.35s ease-in-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   FULLCALENDAR OVERRIDES
+   ═══════════════════════════════════════════════════════════ */
+
+:host ::ng-deep .fc {
+  font-family: 'Inter', var(--p-font-family, sans-serif);
+  font-size: 0.9rem;
+  color: var(--p-text-color);
+}
+
+:host ::ng-deep .fc-toolbar-title {
+  font-size: 1.15rem !important;
+  font-weight: 700 !important;
+  color: var(--p-text-color) !important;
+  text-transform: capitalize;
+}
+
+:host ::ng-deep .fc-header-toolbar {
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem !important;
+  align-items: center;
+}
+
+:host ::ng-deep .fc-toolbar-chunk {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+:host ::ng-deep .fc-button,
+:host ::ng-deep .fc-button-primary {
+  background-color: var(--p-surface-0) !important;
+  border: 1.5px solid var(--p-surface-300) !important;
+  color: var(--p-text-color) !important;
+  font-size: 0.8rem !important;
+  font-weight: 500 !important;
+  padding: 0.4rem 0.85rem !important;
+  border-radius: 8px !important;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.05) !important;
+  transition: all 0.15s ease !important;
+  cursor: pointer !important;
+  line-height: 1.4 !important;
+  outline: none !important;
+}
+
+:host ::ng-deep .fc-button:hover,
+:host ::ng-deep .fc-button-primary:not(:disabled):hover {
+  background-color: var(--p-surface-100) !important;
+  border-color: var(--p-primary-400) !important;
+  color: var(--p-primary-600) !important;
+}
+
+:host ::ng-deep .fc-button-primary:not(:disabled).fc-button-active,
+:host ::ng-deep .fc-button-primary:not(:disabled):active {
+  background-color: var(--p-primary-500) !important;
+  border-color: var(--p-primary-500) !important;
+  color: #fff !important;
+  box-shadow: 0 2px 8px rgba(20, 184, 166, 0.35) !important;
+}
+
+:host ::ng-deep .fc-today-button {
+  background-color: var(--p-primary-50) !important;
+  border-color: var(--p-primary-200) !important;
+  color: var(--p-primary-700) !important;
+  font-weight: 600 !important;
+}
+
+:host ::ng-deep .fc-today-button:not(:disabled):hover {
+  background-color: var(--p-primary-100) !important;
+  border-color: var(--p-primary-400) !important;
+}
+
+:host ::ng-deep .fc-button:disabled,
+:host ::ng-deep .fc-button-primary:disabled {
+  background-color: var(--p-surface-100) !important;
+  border-color: var(--p-surface-200) !important;
+  color: var(--p-text-muted-color) !important;
+  cursor: not-allowed !important;
+  opacity: 0.6 !important;
+}
+
+:host ::ng-deep .fc-button-group {
+  display: flex;
+  gap: 0;
+}
+
+:host ::ng-deep .fc-button-group .fc-button:first-child {
+  border-radius: 8px 0 0 8px !important;
+}
+
+:host ::ng-deep .fc-button-group .fc-button:last-child {
+  border-radius: 0 8px 8px 0 !important;
+}
+
+:host ::ng-deep .fc-button-group .fc-button:not(:first-child):not(:last-child) {
+  border-radius: 0 !important;
+}
+
+:host ::ng-deep .fc-button-group .fc-button:not(:first-child) {
+  border-left-width: 0 !important;
+}
+
+:host ::ng-deep .fc-col-header-cell {
+  background-color: var(--p-surface-50);
+  border-color: var(--p-surface-200) !important;
+}
+
+:host ::ng-deep .fc-col-header-cell-cushion {
+  color: var(--p-text-color);
+  font-weight: 600;
+  padding: 10px 8px;
+  text-transform: uppercase;
+  font-size: 0.78rem;
+  letter-spacing: 0.5px;
+  text-decoration: none !important;
+}
+
+:host ::ng-deep .fc-theme-standard th,
+:host ::ng-deep .fc-theme-standard td,
+:host ::ng-deep .fc-scrollgrid {
+  border-color: var(--p-surface-200) !important;
+}
+
+:host ::ng-deep .fc-daygrid-day:hover .fc-daygrid-day-frame {
+  background-color: var(--p-surface-50);
+}
+
+:host ::ng-deep .fc-daygrid-day-number {
+  color: var(--p-text-color);
+  font-size: 0.875rem;
+  padding: 6px 8px;
+  text-decoration: none !important;
+}
+
+:host ::ng-deep .fc-day-today {
+  background-color: var(--p-primary-50) !important;
+}
+
+:host ::ng-deep .fc-day-today .fc-daygrid-day-number {
+  background: var(--p-primary-500);
+  color: #fff;
+  border-radius: 50%;
+  width: 26px;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+}
+
+:host ::ng-deep .fc-timegrid-slot-label-cushion {
+  color: var(--p-text-muted-color);
+  font-size: 0.78rem;
+  font-weight: 500;
+}
+
+:host ::ng-deep .fc-timegrid-slot-minor {
+  border-top-style: dashed !important;
+  border-color: var(--p-surface-100) !important;
+}
+
+:host ::ng-deep .fc-event {
+  border: none !important;
+  border-radius: 6px !important;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.12) !important;
+  transition: transform 0.15s ease, box-shadow 0.15s ease !important;
+  cursor: pointer !important;
+  overflow: hidden !important;
+}
+
+:host ::ng-deep .fc-event:hover {
+  transform: translateY(-2px) scale(1.02) !important;
+  box-shadow: 0 5px 12px rgba(0,0,0,0.18) !important;
+  z-index: 5 !important;
+}
+
+:host ::ng-deep .fc-event-main {
+  color: #fff !important;
+  padding: 0 !important;
+  height: 100% !important;
+}
+
+.custom-event-content {
+  padding: 3px 6px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+}
+
+.event-time {
+  font-size: 0.72rem;
+  font-weight: 600;
+  opacity: 0.9;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  margin-bottom: 2px;
+}
+
+.event-title {
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1.2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+:host ::ng-deep .fc-daygrid-event .custom-event-content {
+  flex-direction: row;
+  align-items: center;
+  padding: 2px 5px;
+  gap: 4px;
+}
+
+:host ::ng-deep .fc-daygrid-event .event-time {
+  margin-bottom: 0;
+  font-size: 0.68rem;
+}
+
+:host ::ng-deep .fc-daygrid-event .event-time i {
+  display: none;
+}
+
+:host ::ng-deep .fc-daygrid-event .event-title {
+  font-size: 0.72rem;
+  -webkit-line-clamp: 1;
+}
+
+:host ::ng-deep .fc-daygrid-more-link {
+  font-size: 0.75rem;
+  color: var(--p-primary-600);
+  font-weight: 600;
+  padding: 2px 4px;
+}
+
+:host ::ng-deep .fc-scrollgrid {
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--p-surface-200) !important;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   DIALOG
+   ═══════════════════════════════════════════════════════════ */
+
+:host ::ng-deep .appt-dialog .p-dialog-header {
+  background: var(--p-surface-0);
+  border-bottom: 1px solid var(--p-surface-200);
+  padding: 1.25rem 1.5rem;
+}
+
+:host ::ng-deep .appt-dialog .p-dialog-content {
+  padding: 1.5rem;
+  background: var(--p-surface-0);
+}
+
+:host ::ng-deep .appt-dialog .p-dialog-footer {
+  background: var(--p-surface-50);
+  border-top: 1px solid var(--p-surface-200);
+  padding: 0.875rem 1.5rem;
+  display: flex;
+  gap: 0.5rem;
+  justify-content: flex-end;
+}
+
+.appt-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.detail-patient {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--p-surface-100);
+}
+
+.patient-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.patient-name {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--p-text-color);
+  margin: 0;
+}
+
+.patient-phone {
+  font-size: 0.85rem;
+  color: var(--p-text-muted-color);
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.detail-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+}
+
+.detail-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.detail-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  background: var(--p-surface-50);
+  border: 1px solid var(--p-surface-200);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--p-primary-500);
+  flex-shrink: 0;
+  font-size: 0.9rem;
+}
+
+.detail-lbl {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--p-text-muted-color);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 2px;
+}
+
+.detail-val {
+  display: block;
+  font-size: 0.9rem;
+  color: var(--p-text-color);
+  font-weight: 500;
+}
+
+.notes-val {
+  background: var(--p-surface-50);
+  padding: 0.5rem 0.75rem;
+  border-radius: 8px;
+  border: 1px solid var(--p-surface-200);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.65rem;
+  border-radius: 12px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.status-confirmed  { background: #e0f2fe; color: #0369a1; }
+.status-pending    { background: #fef3c7; color: #92400e; }
+.status-arrived    { background: #dcfce7; color: #166534; }
+.status-completed  { background: #f1f5f9; color: #475569; }
+.status-cancelled  { background: #fee2e2; color: #b91c1c; }
+
+/* ═══════════════════════════════════════════════════════════
+   RESPONSIVE
+   ═══════════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+  .agenda-page {
+    padding: 1rem;
+    gap: 0.85rem;
+  }
+
+  .agenda-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .header-right {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .selector-body {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .selector-actions {
+    width: 100%;
+  }
+
+  .stats-strip {
+    gap: 0.35rem;
+  }
+
+  .stat-item {
+    padding: 0.35rem 0.6rem;
+    font-size: 0.72rem;
+  }
+
+  :host ::ng-deep .fc-header-toolbar {
+    flex-direction: column;
+    align-items: flex-start !important;
+  }
+
+  :host ::ng-deep .fc-toolbar-title {
+    font-size: 1rem !important;
+  }
+
+  :host ::ng-deep .fc-button,
+  :host ::ng-deep .fc-button-primary {
+    padding: 0.35rem 0.65rem !important;
+    font-size: 0.75rem !important;
+  }
+}

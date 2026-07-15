@@ -45,6 +45,8 @@
       tooltipPosition="bottom"
     />
 
+    <app-notification-dropdown *ngIf="authService.isLoggedIn()"></app-notification-dropdown>
+
     <ng-container *ngIf="(authService.getRole() | async) as role">
       <div class="user-menu-wrap" (click)="$event.stopPropagation()">
         <button type="button" class="user-chip" (click)="toggleMenu($event)">

@@ -83,6 +83,13 @@
   white-space: nowrap;
 }
 
+.notes-cell {
+  max-width: 150px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .empty-state {
   text-align: center;
   padding: 2.5rem 1rem;

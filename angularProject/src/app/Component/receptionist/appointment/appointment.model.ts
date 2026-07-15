@@ -12,6 +12,7 @@ export class AppointmentModel {
   date!: Date;
   time!: string;
   notes!: string;
+  status?: string;
 
   requestedBy: UserModel = new UserModel();
   doctor?: UserModel;

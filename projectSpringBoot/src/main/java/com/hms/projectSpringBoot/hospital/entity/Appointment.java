@@ -37,6 +37,9 @@ public class Appointment extends TenantScopedEntity {
     private Time time;
     private String notes;
 
+    @Column(name = "status", length = 50)
+    private String status = "PENDING";
+
     /** LAZY — use AppointmentRepository entity graphs (doctor, requestedBy). */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "userId")

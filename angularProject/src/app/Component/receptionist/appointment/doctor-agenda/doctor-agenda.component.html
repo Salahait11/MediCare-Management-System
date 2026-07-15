@@ -1,0 +1,253 @@
+<div class="agenda-page">
+
+  <!-- ═══════════════ EN-TÊTE ═══════════════ -->
+  <div class="agenda-header">
+    <div class="header-left">
+      <div class="header-icon">
+        <i class="pi pi-calendar-clock"></i>
+      </div>
+      <div>
+        <h1 class="header-title">{{ 'APPT.AGENDA_TITLE' | t }}</h1>
+        <p class="header-subtitle">{{ 'AGENDA.SUBTITLE' | t }}</p>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="header-date">
+        <i class="pi pi-calendar"></i>
+        {{ today | date:'EEEE dd MMMM yyyy':'':currentLang }}
+      </div>
+      <span class="header-count-badge" *ngIf="selectedDoctorId">
+        {{ events.length }} {{ 'AGENDA.EVENT_COUNT' | t:{count: events.length} }}
+      </span>
+    </div>
+  </div>
+
+  <!-- ═══════════════ PANNEAU MÉDECIN ═══════════════ -->
+  <div class="doctor-card" *ngIf="isDoctor && selectedDoctorId">
+    <div class="doctor-card-body">
+      <p-avatar
+        [label]="getDoctorName().charAt(0).toUpperCase()"
+        shape="circle"
+        size="large"
+        [style]="{'background': 'linear-gradient(135deg, #0f766e, #0d9488)', 'color': '#fff', 'font-size': '1.5rem', 'font-weight': '700'}">
+      </p-avatar>
+      <div class="doctor-card-info">
+        <span class="doctor-card-name">{{ getDoctorName() }}</span>
+        <span class="doctor-card-label">{{ 'AGENDA.MY_AGENDA' | t }}</span>
+      </div>
+      <button class="doctor-refresh-btn" (click)="onDoctorChange()" [disabled]="loading">
+        <i class="pi pi-refresh" [class.spinning]="loading"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- Sélecteur pour les autres rôles -->
+  <div class="agenda-card selector-card" *ngIf="!isDoctor">
+    <div class="selector-body">
+      <div class="selector-field">
+        <label for="doctorSelect" class="field-label">
+          <i class="pi pi-user"></i> {{ 'AGENDA.SELECT_DOCTOR_LABEL' | t }}
+        </label>
+        <p-select
+          id="doctorSelect"
+          name="doctorSelect"
+          [options]="doctors"
+          [(ngModel)]="selectedDoctorId"
+          (ngModelChange)="onDoctorChange()"
+          [placeholder]="'APPT.SELECT_DOCTOR' | t"
+          optionLabel="name"
+          optionValue="id"
+          styleClass="w-100"
+          [showClear]="true"
+          [filter]="true"
+          [filterPlaceholder]="'AGENDA.SEARCH_DOCTOR' | t"
+          appendTo="body"
+        >
+          <ng-template pTemplate="selectedItem" let-doctor>
+            <div class="doctor-option" *ngIf="doctor">
+              <p-avatar
+                [label]="doctor.name?.charAt(0)?.toUpperCase()"
+                shape="circle"
+                size="normal"
+                [style]="{'background-color': '#0f766e', 'color': '#fff', 'font-weight': '700'}">
+              </p-avatar>
+              <div class="doctor-info">
+                <span class="doctor-name">{{ doctor.name }}</span>
+                <span class="doctor-dept">{{ doctor.department?.name || ('AGENDA.GENERAL_MEDICINE' | t) }}</span>
+              </div>
+            </div>
+          </ng-template>
+          <ng-template pTemplate="item" let-doctor>
+            <div class="doctor-option">
+              <p-avatar
+                [label]="doctor.name?.charAt(0)?.toUpperCase()"
+                shape="circle"
+                [style]="{'background-color': '#ccfbf1', 'color': '#0f766e', 'font-weight': '700'}">
+              </p-avatar>
+              <div class="doctor-info">
+                <span class="doctor-name">{{ doctor.name }}</span>
+                <span class="doctor-dept">{{ doctor.department?.name || ('AGENDA.GENERAL_MEDICINE' | t) }}</span>
+              </div>
+            </div>
+          </ng-template>
+        </p-select>
+      </div>
+      <div class="selector-actions">
+        <p-button
+          type="button"
+          icon="pi pi-refresh"
+          [label]="'AGENDA.REFRESH' | t"
+          severity="secondary"
+          [outlined]="true"
+          (onClick)="onDoctorChange()"
+          [loading]="loading"
+          [disabled]="!selectedDoctorId">
+        </p-button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ STATS STRIP ═══════════════ -->
+  <div class="stats-strip" *ngIf="selectedDoctorId && events.length > 0">
+    <div
+      class="stat-item"
+      *ngFor="let s of statusCounts"
+      (click)="setFilter(s.status)"
+      [class.active]="currentFilter === s.status"
+      [style]="{'--stat-color': s.color}"
+    >
+      <span class="stat-count">{{ s.count }}</span>
+      <span class="stat-icon"><i [class]="s.icon"></i></span>
+      <span class="stat-label">{{ s.label | t }}</span>
+    </div>
+  </div>
+
+  <!-- ═══════════════ CHARGEMENT ═══════════════ -->
+  <div class="agenda-card" *ngIf="loading">
+    <app-skeleton [lines]="12"></app-skeleton>
+  </div>
+
+  <!-- ═══════════════ BARRE DE FILTRES ═══════════════ -->
+  <div class="filter-row" *ngIf="!loading && selectedDoctorId">
+    <div class="filter-chips">
+      <button class="chip" [class.active]="currentFilter === 'ALL'" (click)="setFilter('ALL')">
+        <i class="pi pi-th-large"></i> {{ 'AGENDA.FILTER_ALL' | t }}
+      </button>
+      <button class="chip chip-confirmed" [class.active]="currentFilter === 'CONFIRMED'" (click)="setFilter('CONFIRMED')">
+        <i class="pi pi-check-circle"></i> {{ 'AGENDA.FILTER_CONFIRMED' | t }}
+      </button>
+      <button class="chip chip-pending" [class.active]="currentFilter === 'PENDING'" (click)="setFilter('PENDING')">
+        <i class="pi pi-clock"></i> {{ 'AGENDA.FILTER_PENDING' | t }}
+      </button>
+      <button class="chip chip-arrived" [class.active]="currentFilter === 'ARRIVED'" (click)="setFilter('ARRIVED')">
+        <i class="pi pi-user-check"></i> {{ 'AGENDA.FILTER_ARRIVED' | t }}
+      </button>
+      <button class="chip chip-completed" [class.active]="currentFilter === 'COMPLETED'" (click)="setFilter('COMPLETED')">
+        <i class="pi pi-check"></i> {{ 'AGENDA.FILTER_COMPLETED' | t }}
+      </button>
+      <button class="chip chip-cancelled" [class.active]="currentFilter === 'CANCELLED'" (click)="setFilter('CANCELLED')">
+        <i class="pi pi-times-circle"></i> {{ 'AGENDA.FILTER_CANCELLED' | t }}
+      </button>
+    </div>
+  </div>
+
+  <!-- ═══════════════ CALENDRIER ═══════════════ -->
+  <div class="agenda-card calendar-card fade-in" *ngIf="!loading">
+
+    <!-- État vide -->
+    <div *ngIf="!selectedDoctorId" class="empty-state">
+      <div class="empty-icon">
+        <i class="pi pi-calendar-plus"></i>
+      </div>
+      <h3>{{ 'AGENDA.EMPTY_TITLE' | t }}</h3>
+      <p>{{ 'AGENDA.EMPTY_TEXT' | t }}</p>
+    </div>
+
+    <!-- Calendrier -->
+    <div *ngIf="selectedDoctorId" class="calendar-wrapper">
+      <full-calendar [options]="calendarOptions"></full-calendar>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- ═══════════════ DIALOGUE DÉTAILS RDV ═══════════════ -->
+<p-dialog
+  [(visible)]="showEventDialog"
+  [header]="'AGENDA.DIALOG_TITLE' | t"
+  [modal]="true"
+  [style]="{width: '440px'}"
+  [breakpoints]="{'768px': '90vw'}"
+  styleClass="appt-dialog"
+  [draggable]="false"
+  [resizable]="false"
+>
+  <div class="appt-detail" *ngIf="selectedAppointment">
+
+    <div class="detail-patient">
+      <p-avatar
+        [label]="selectedAppointment.name ? selectedAppointment.name.charAt(0).toUpperCase() : '?'"
+        shape="circle"
+        size="large"
+        [style]="{'background': 'linear-gradient(135deg, #0ea5e9, #38bdf8)', 'color': '#fff', 'font-size': '1.25rem', 'font-weight': '700'}">
+      </p-avatar>
+      <div class="patient-meta">
+        <h3 class="patient-name">{{ selectedAppointment.name }}</h3>
+        <span class="patient-phone">
+          <i class="pi pi-phone"></i>
+          {{ selectedAppointment.phone || ('AGENDA.PHONE_MISSING' | t) }}
+        </span>
+      </div>
+    </div>
+
+    <div class="detail-body">
+      <div class="detail-row">
+        <span class="detail-icon"><i class="pi pi-calendar-clock"></i></span>
+        <div>
+          <span class="detail-lbl">{{ 'AGENDA.DATE_TIME_LABEL' | t }}</span>
+          <span class="detail-val">
+            {{ selectedAppointment.date | date:'EEEE dd MMMM yyyy':'':currentLang }}
+            {{ 'AGENDA.AT' | t }} {{ selectedAppointment.time }}
+          </span>
+        </div>
+      </div>
+
+      <div class="detail-row">
+        <span class="detail-icon"><i class="pi pi-tag"></i></span>
+        <div>
+          <span class="detail-lbl">{{ 'AGENDA.STATUS_LABEL' | t }}</span>
+          <span class="status-badge status-{{ selectedAppointment.status | lowercase }}">
+            {{ translateStatus(selectedAppointment.status) }}
+          </span>
+        </div>
+      </div>
+
+      <div class="detail-row" *ngIf="selectedAppointment.notes">
+        <span class="detail-icon"><i class="pi pi-file-edit"></i></span>
+        <div>
+          <span class="detail-lbl">{{ 'AGENDA.NOTES_LABEL' | t }}</span>
+          <span class="detail-val notes-val">{{ selectedAppointment.notes }}</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <ng-template pTemplate="footer">
+    <p-button
+      [label]="'AGENDA.CLOSE' | t"
+      icon="pi pi-times"
+      severity="secondary"
+      [outlined]="true"
+      (onClick)="showEventDialog = false">
+    </p-button>
+    <p-button
+      [label]="'AGENDA.MANAGE_APPT' | t"
+      icon="pi pi-arrow-right"
+      iconPos="right"
+      routerLink="/appointment-list"
+      (onClick)="showEventDialog = false">
+    </p-button>
+  </ng-template>
+</p-dialog>
