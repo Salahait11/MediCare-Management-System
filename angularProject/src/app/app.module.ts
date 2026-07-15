@@ -12,6 +12,10 @@ import { providePrimeNG } from 'primeng/config';
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 import { SharedModule } from './shared/shared.module';
+
+import { registerLocaleData } from '@angular/common';
+import localeFr from '@angular/common/locales/fr';
+registerLocaleData(localeFr, 'fr');
 import { atlasPrimeNGConfig } from './core/primeng.config';
 import { AuthInterceptor } from './security/interceptor/auth.interceptor';
 import { StorageUtil } from './util/storage.util';

@@ -62,6 +62,20 @@ export class AppointmentCreateComponent implements OnInit, OnChanges {
     { labelKey: 'COMMON.OTHER', value: 'Other' }
   ];
 
+  currentStep = 1;
+
+  nextStep(): void {
+    if (this.currentStep < 3) {
+      this.currentStep++;
+    }
+  }
+
+  prevStep(): void {
+    if (this.currentStep > 1) {
+      this.currentStep--;
+    }
+  }
+
   constructor(
     private appointmentService: AppointmentService,
     private authService: AuthService,
@@ -271,7 +285,10 @@ export class AppointmentCreateComponent implements OnInit, OnChanges {
     if (!this.selectedDepartmentId) {
       return this.publicDoctors;
     }
-    return this.publicDoctors.filter(d => d.departmentId === Number(this.selectedDepartmentId));
+    return this.publicDoctors.filter(d => 
+      d.departmentId === Number(this.selectedDepartmentId) || 
+      (d as any).department?.id === Number(this.selectedDepartmentId)
+    );
   }
 
   filterReservable(depts: DepartmentModel[]): DepartmentModel[] {
@@ -284,6 +301,10 @@ export class AppointmentCreateComponent implements OnInit, OnChanges {
       const name = d.departmentName.toLowerCase();
       return !nonReservable.some(blocked => name.includes(blocked));
     });
+  }
+
+  get currentLang(): string {
+    return this.language.currentLang;
   }
 
   onDepartmentChange(): void {

@@ -177,7 +177,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
         break;
       case Role.PATIENT:
         this.cards = [
-          c('myAppt', 'KPI.MY_APPOINTMENTS', k.myAppointments ?? 0, 'fa-calendar', 'primary', '/doappointment'),
+          c('myAppt', 'KPI.MY_APPOINTMENTS', k.myAppointments ?? 0, 'fa-calendar', 'primary', '/appointment-list'),
           c('myRx', 'KPI.MY_PRESCRIPTIONS', k.myPrescriptions ?? 0, 'fa-file-text-o', 'info', '/prescriptions'),
           c('myReports', 'KPI.MY_REPORTS', k.myReports ?? 0, 'fa-flask', 'success', '/reports'),
           c('myBills', 'KPI.MY_BILLS', k.myBills ?? 0, 'fa-money', 'warning', '/medicine-bill-list')
@@ -225,7 +225,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
         { labelKey: 'MENU.PROFILE', path: '/nurseprofile', icon: 'fa-user' }
       ],
       PATIENT: [
-        { labelKey: 'MENU.APPOINTMENT', path: '/doappointment', icon: 'fa-calendar' },
+        { labelKey: 'MENU.APPOINTMENT', path: '/appointment-list', icon: 'fa-calendar' },
         { labelKey: 'MENU.PRESCRIPTION', path: '/prescriptions', icon: 'fa-file-text-o' },
         { labelKey: 'MENU.REPORTS', path: '/reports', icon: 'fa-flask' }
       ]

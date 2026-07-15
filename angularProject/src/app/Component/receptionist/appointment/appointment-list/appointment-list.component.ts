@@ -8,6 +8,8 @@ import { UserModel } from '../../../../user/user.model';
 import { ApiResponse } from '../../../../util/api.response.model';
 import { ToastService } from '../../../../core/toast.service';
 import { LanguageService } from '../../../../core/language.service';
+import { AuthService } from '../../../../security/service/auth.service';
+import { Router } from '@angular/router';
 
 export type ApptStatusFilter = 'ALL' | 'ASSIGNED' | 'UNASSIGNED';
 
@@ -48,8 +50,14 @@ export class AppointmentListComponent implements OnInit {
     private userService: UserService,
     private toast: ToastService,
     private language: LanguageService,
-    private confirmation: ConfirmationService
+    private confirmation: ConfirmationService,
+    private authService: AuthService,
+    private router: Router
   ) {}
+
+  get isPatient(): boolean {
+    return this.authService.getStoredUser()?.role === 'PATIENT';
+  }
 
   ngOnInit(): void {
     this.loadAppointments();
@@ -140,8 +148,12 @@ export class AppointmentListComponent implements OnInit {
   }
 
   openCreate(): void {
-    this.editAppointmentId = null;
-    this.drawerOpen = true;
+    if (this.isPatient) {
+      this.router.navigate(['/doappointment']);
+    } else {
+      this.editAppointmentId = null;
+      this.drawerOpen = true;
+    }
   }
 
   openEdit(appt: AppointmentModel): void {

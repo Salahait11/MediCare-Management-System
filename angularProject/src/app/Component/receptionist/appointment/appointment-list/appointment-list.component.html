@@ -151,6 +151,7 @@
           </td>
           <td class="actions-cell">
             <p-button
+              *ngIf="!isPatient"
               type="button"
               [text]="true"
               [rounded]="true"
@@ -160,6 +161,7 @@
               tooltipPosition="top"
             />
             <p-button
+              *ngIf="!isPatient"
               type="button"
               [text]="true"
               [rounded]="true"

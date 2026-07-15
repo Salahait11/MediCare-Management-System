@@ -16,7 +16,7 @@ const routes: Routes = [
     path: 'appointment-list',
     component: AppointmentListComponent,
     canActivate: [AuthGuard, RoleGuard],
-    data: { roles: R.MEDICAL },
+    data: { roles: R.CLINICAL_READ },
   },
 ];
 
