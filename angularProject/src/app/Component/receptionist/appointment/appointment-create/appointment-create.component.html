@@ -1,272 +1,254 @@
 <div class="appt-wrapper" [class.embedded]="embedded">
   
-  <div class="premium-split-card" *ngIf="!loading && !(successMessage && !embedded)">
+  <div class="wizard-card" *ngIf="!loading && !(successMessage && !embedded)">
     
-    <!-- Left Pane (Only public) -->
-    <div class="pane-left" *ngIf="!embedded">
-      <div class="pane-bg-pattern"></div>
-      <div class="pane-left-content">
-        <div class="brand-icon-large">
-          <i class="pi pi-calendar-plus"></i>
-        </div>
-        <h1 class="pane-title">{{ 'APPT.PUBLIC_TITLE' | t }}</h1>
-        <p class="pane-desc">{{ 'APPT.PUBLIC_HINT' | t }}</p>
-        
-        <div class="features-list mt-4">
-          <div class="feature-item">
-            <i class="pi pi-check-circle"></i>
-            <div class="feature-text">
-              <h4>Réservation immédiate</h4>
-              <p>Choisissez le créneau qui vous convient le mieux.</p>
-            </div>
-          </div>
-          <div class="feature-item">
-            <i class="pi pi-users"></i>
-            <div class="feature-text">
-              <h4>Équipe qualifiée</h4>
-              <p>Consultez les meilleurs spécialistes de notre clinique.</p>
-            </div>
-          </div>
-          <div class="feature-item">
-            <i class="pi pi-bell"></i>
-            <div class="feature-text">
-              <h4>Rappels automatiques</h4>
-              <p>Recevez une notification avant votre rendez-vous.</p>
-            </div>
-          </div>
-        </div>
+    <!-- Header (Steps) -->
+    <div class="wizard-header" *ngIf="!embedded">
+      <!-- Step 1 -->
+      <div class="wizard-step" [class.active]="currentStep === 1" [class.completed]="currentStep > 1">
+        <div class="wizard-step-circle"><i class="pi pi-check" *ngIf="currentStep > 1"></i><span *ngIf="currentStep === 1">1</span></div>
+        <div class="wizard-step-label">Service & Médecin</div>
+      </div>
+      <!-- Step 2 -->
+      <div class="wizard-step" [class.active]="currentStep === 2" [class.completed]="currentStep > 2">
+        <div class="wizard-step-circle"><i class="pi pi-check" *ngIf="currentStep > 2"></i><span *ngIf="currentStep <= 2">2</span></div>
+        <div class="wizard-step-label">Date & Heure</div>
+      </div>
+      <!-- Step 3 -->
+      <div class="wizard-step" [class.active]="currentStep === 3" [class.completed]="submitted">
+        <div class="wizard-step-circle">3</div>
+        <div class="wizard-step-label">Informations</div>
       </div>
     </div>
 
-    <!-- Right Pane (Form) -->
-    <div class="pane-right">
-      <div class="form-page-head" *ngIf="embedded">
-        <h1 class="page-title">{{ (id ? 'APPT.EDIT' : 'APPT.CREATE') | t }}</h1>
-      </div>
+    <!-- Embedded Header -->
+    <div class="form-page-head px-4 pt-4" *ngIf="embedded">
+      <h1 class="page-title">{{ (id ? 'APPT.EDIT' : 'APPT.CREATE') | t }}</h1>
+    </div>
 
-      <p-message severity="error" [text]="formError || ''" styleClass="w-100 mb-3" *ngIf="formError"></p-message>
+    <p-message severity="error" [text]="formError || ''" styleClass="w-100 mx-4 mt-3" *ngIf="formError"></p-message>
 
-      <form #f="ngForm" (ngSubmit)="createOrUpdateAppointment(f)" novalidate>
-        <div class="step-container">
+    <form #f="ngForm" (ngSubmit)="createOrUpdateAppointment(f)" novalidate>
+      <div class="wizard-body">
+        
+        <!-- STEP 1 PANE -->
+        <div class="wizard-pane" [class.active]="currentStep === 1 || embedded">
+          <h2 class="pane-title" *ngIf="!embedded">Service et Médecin</h2>
+          <p class="pane-subtitle" *ngIf="!embedded">Sélectionnez le service puis le praticien de votre choix.</p>
           
-          <!-- STEP 1: Department & Doctor -->
-          <div class="step-box" [class.active]="true" [class.completed]="selectedDoctorId">
-            <div class="step-indicator">1</div>
-            <div class="step-line"></div>
-            
-            <div class="step-header">
-              <h3 class="step-title">
-                {{ embedded ? ('APPT.ASSIGN_DOCTOR' | t) : ('MENU.DEPARTMENTS' | t) + ' & ' + ('KPI.DOCTORS' | t) }}
-              </h3>
-              <p class="step-subtitle">Sélectionnez le service et le praticien.</p>
-            </div>
+          <!-- Embedded Staff dropdown -->
+          <div class="field" *ngIf="embedded && doctors.length">
+            <label>{{ 'APPT.ASSIGN_DOCTOR' | t }}</label>
+            <p-select
+              id="doctor"
+              name="doctor"
+              [options]="doctors"
+              optionLabel="name"
+              optionValue="id"
+              [ngModel]="selectedDoctorId"
+              (ngModelChange)="selectedDoctorId = $event"
+              [placeholder]="'APPT.NOT_ASSIGNED' | t"
+              styleClass="w-100 p-select-lg modern-input"
+              [showClear]="true"
+            ></p-select>
+          </div>
 
-            <!-- Embedded: Staff only assign doctor -->
-            <div class="field" *ngIf="embedded && doctors.length">
+          <!-- Public selection -->
+          <div *ngIf="!embedded" class="field-grid">
+            <div class="field">
+              <label for="department">{{ 'MENU.DEPARTMENTS' | t }} <span class="req">*</span></label>
               <p-select
-                id="doctor"
-                name="doctor"
-                [options]="doctors"
+                id="department"
+                name="department"
+                [options]="filterReservable(departments)"
+                optionLabel="departmentName"
+                optionValue="id"
+                [(ngModel)]="selectedDepartmentId"
+                (ngModelChange)="onDepartmentChange()"
+                [placeholder]="'COMMON.SELECT' | t"
+                styleClass="w-100 p-select-lg modern-input"
+                [required]="true"
+              ></p-select>
+            </div>
+            <div class="field" [style.opacity]="!selectedDepartmentId ? '0.5' : '1'" [style.pointer-events]="!selectedDepartmentId ? 'none' : 'auto'">
+              <label for="publicDoctor">{{ 'KPI.DOCTORS' | t }} <span class="req">*</span></label>
+              <p-select
+                id="publicDoctor"
+                name="publicDoctor"
+                [options]="filteredPublicDoctors"
                 optionLabel="name"
                 optionValue="id"
                 [ngModel]="selectedDoctorId"
                 (ngModelChange)="selectedDoctorId = $event"
-                [placeholder]="'APPT.NOT_ASSIGNED' | t"
+                [placeholder]="'APPT.SELECT_DOCTOR' | t"
                 styleClass="w-100 p-select-lg modern-input"
-                [showClear]="true"
+                [required]="true"
               ></p-select>
             </div>
-
-            <!-- Public: Department and Doctor selection -->
-            <div *ngIf="!embedded" class="field-grid">
-              <div class="field">
-                <label for="department">{{ 'MENU.DEPARTMENTS' | t }} <span class="req">*</span></label>
-                <p-select
-                  id="department"
-                  name="department"
-                  [options]="filterReservable(departments)"
-                  optionLabel="departmentName"
-                  optionValue="id"
-                  [(ngModel)]="selectedDepartmentId"
-                  (ngModelChange)="onDepartmentChange()"
-                  [placeholder]="'COMMON.SELECT' | t"
-                  styleClass="w-100 p-select-lg modern-input"
-                  [required]="true"
-                ></p-select>
-              </div>
-              <div class="field" [style.opacity]="!selectedDepartmentId ? '0.5' : '1'" [style.pointer-events]="!selectedDepartmentId ? 'none' : 'auto'">
-                <label for="publicDoctor">{{ 'KPI.DOCTORS' | t }} <span class="req">*</span></label>
-                <p-select
-                  id="publicDoctor"
-                  name="publicDoctor"
-                  [options]="filteredPublicDoctors"
-                  optionLabel="name"
-                  optionValue="id"
-                  [ngModel]="selectedDoctorId"
-                  (ngModelChange)="selectedDoctorId = $event"
-                  [placeholder]="'APPT.SELECT_DOCTOR' | t"
-                  styleClass="w-100 p-select-lg modern-input"
-                  [required]="true"
-                ></p-select>
-              </div>
-            </div>
           </div>
-
-          <!-- STEP 2: Date & Time -->
-          <div class="step-box" [class.active]="selectedDoctorId" [class.completed]="selectedTime">
-            <div class="step-indicator">2</div>
-            <div class="step-line"></div>
-            
-            <div class="step-header">
-              <h3 class="step-title">{{ 'APPT.SECTION_SCHEDULE' | t }}</h3>
-              <p class="step-subtitle">Choisissez vos disponibilités.</p>
-            </div>
-
-            <div *ngIf="selectedDoctorId || embedded">
-              <!-- Public: modern picker -->
-              <div *ngIf="!embedded" class="picker-container">
-                <div class="date-scroll">
-                  <div
-                    class="date-btn"
-                    *ngFor="let date of availableDates"
-                    [class.selected]="selectedDate && selectedDate.getTime() === date.getTime()"
-                    (click)="onDateSelect(date)"
-                  >
-                    <span class="d-day">{{ date | date: 'EEE' : '' : currentLang }}</span>
-                    <span class="d-num">{{ date | date: 'dd' : '' : currentLang }}</span>
-                    <span class="d-month">{{ date | date: 'MMM' : '' : currentLang }}</span>
-                  </div>
-                </div>
-
-                <div *ngIf="selectedDate" class="time-grid">
-                  <div
-                    class="time-btn"
-                    *ngFor="let time of availableTimes"
-                    [class.selected]="selectedTime === time"
-                    (click)="onTimeSelect(time)"
-                  >
-                    {{ time }}
-                  </div>
-                </div>
-              </div>
-
-              <!-- Embedded: Native Inputs -->
-              <div *ngIf="embedded" class="field-grid">
-                <div class="field">
-                  <label for="dateInput">{{ 'APPT.DATE' | t }} <span class="req">*</span></label>
-                  <input pInputText id="dateInput" name="dateInput" type="date" class="w-100 modern-input" [(ngModel)]="dateInput" (ngModelChange)="onDateInputChange()" required />
-                </div>
-                <div class="field">
-                  <label for="timeInput">{{ 'APPT.TIME' | t }} <span class="req">*</span></label>
-                  <select pInputText class="w-100 modern-input p-inputtext-lg" id="timeInput" name="timeInput" [(ngModel)]="timeInput" (ngModelChange)="onTimeInputChange()" required style="padding: 0.85rem 1rem">
-                    <option value="" disabled>{{ 'APPT.SELECT_TIME' | t }}</option>
-                    <option *ngFor="let time of availableTimes" [value]="time">{{ time }}</option>
-                  </select>
-                </div>
-              </div>
-            </div>
-            <div *ngIf="!selectedDoctorId && !embedded" style="opacity: 0.5; font-style: italic;">
-              Veuillez sélectionner un médecin pour voir ses disponibilités.
-            </div>
-          </div>
-
-          <!-- STEP 3: Patient Information -->
-          <div class="step-box" [class.active]="selectedTime" [class.completed]="submitted">
-            <div class="step-indicator">3</div>
-            
-            <div class="step-header">
-              <h3 class="step-title">{{ 'APPT.SECTION_PATIENT' | t }}</h3>
-              <p class="step-subtitle">Vos coordonnées pour confirmer le rendez-vous.</p>
-            </div>
-
-            <div *ngIf="selectedTime || embedded">
-              <div class="field-grid">
-                <div class="field">
-                  <label for="name">{{ 'APPT.PATIENT_NAME' | t }} <span class="req">*</span></label>
-                  <input pInputText id="name" name="name" class="w-100 p-inputtext-lg modern-input" [(ngModel)]="appointmentModel.name" required minlength="2" />
-                </div>
-                <div class="field">
-                  <label for="email">{{ 'APPT.EMAIL' | t }} <span class="req">*</span></label>
-                  <input pInputText id="email" name="email" type="email" class="w-100 p-inputtext-lg modern-input" [(ngModel)]="appointmentModel.email" required email />
-                </div>
-              </div>
-
-              <div class="field-grid">
-                <div class="field">
-                  <label for="phone">{{ 'APPT.PHONE' | t }} <span class="req">*</span></label>
-                  <input pInputText id="phone" name="phone" type="tel" class="w-100 p-inputtext-lg modern-input" [(ngModel)]="appointmentModel.phone" required />
-                </div>
-                <div class="field">
-                  <label for="gender">{{ 'APPT.GENDER' | t }} <span class="req">*</span></label>
-                  <p-select
-                    id="gender"
-                    name="gender"
-                    [options]="genderOptions"
-                    optionValue="value"
-                    [(ngModel)]="appointmentModel.gender"
-                    [placeholder]="'COMMON.SELECT' | t"
-                    styleClass="w-100 p-select-lg modern-input"
-                    [required]="true"
-                  >
-                    <ng-template pTemplate="selectedItem" let-opt><span *ngIf="opt">{{ opt.labelKey | t }}</span></ng-template>
-                    <ng-template pTemplate="item" let-opt><span>{{ opt.labelKey | t }}</span></ng-template>
-                  </p-select>
-                </div>
-              </div>
-
-              <div class="field">
-                <label for="notes">{{ 'APPT.NOTES' | t }}</label>
-                <textarea
-                  pInputText class="w-100 modern-input"
-                  id="notes"
-                  name="notes"
-                  rows="3"
-                  [(ngModel)]="appointmentModel.notes"
-                  [placeholder]="'APPT.NOTES_PLACEHOLDER' | t"
-                ></textarea>
-              </div>
-
-              <div class="form-actions">
-                <p-button
-                  type="button"
-                  [text]="true"
-                  [label]="'COMMON.CANCEL' | t"
-                  (onClick)="cancel()"
-                  [disabled]="saving"
-                  styleClass="p-button-secondary p-button-lg"
-                />
-                <p-button
-                  type="submit"
-                  icon="pi pi-check"
-                  [label]="(id ? 'COMMON.UPDATE' : 'APPT.SUBMIT') | t"
-                  [loading]="saving"
-                  styleClass="p-button-rounded p-button-lg btn-next"
-                />
-              </div>
-            </div>
-            <div *ngIf="!selectedTime && !embedded" style="opacity: 0.5; font-style: italic;">
-              Veuillez sélectionner un créneau horaire d'abord.
-            </div>
-
-          </div>
-
         </div>
-      </form>
-    </div>
+
+        <!-- STEP 2 PANE -->
+        <div class="wizard-pane" [class.active]="currentStep === 2 || embedded">
+          <h2 class="pane-title" *ngIf="!embedded">Vos disponibilités</h2>
+          <p class="pane-subtitle" *ngIf="!embedded">Choisissez une date et une heure pour votre rendez-vous.</p>
+
+          <div *ngIf="!embedded">
+            <div class="date-scroll">
+              <div
+                class="date-btn"
+                *ngFor="let date of availableDates"
+                [class.selected]="selectedDate && selectedDate.getTime() === date.getTime()"
+                (click)="onDateSelect(date)"
+              >
+                <span class="d-day">{{ date | date: 'EEE' : '' : currentLang }}</span>
+                <span class="d-num">{{ date | date: 'dd' : '' : currentLang }}</span>
+                <span class="d-month">{{ date | date: 'MMM' : '' : currentLang }}</span>
+              </div>
+            </div>
+
+            <div *ngIf="selectedDate" class="time-grid">
+              <div
+                class="time-btn"
+                *ngFor="let time of availableTimes"
+                [class.selected]="selectedTime === time"
+                (click)="onTimeSelect(time)"
+              >
+                {{ time }}
+              </div>
+            </div>
+          </div>
+
+          <!-- Embedded Native Input -->
+          <div *ngIf="embedded" class="field-grid mt-4">
+            <div class="field">
+              <label for="dateInput">{{ 'APPT.DATE' | t }} <span class="req">*</span></label>
+              <input pInputText id="dateInput" name="dateInput" type="date" class="w-100 modern-input" [(ngModel)]="dateInput" (ngModelChange)="onDateInputChange()" required />
+            </div>
+            <div class="field">
+              <label for="timeInput">{{ 'APPT.TIME' | t }} <span class="req">*</span></label>
+              <select pInputText class="w-100 modern-input p-inputtext-lg" id="timeInput" name="timeInput" [(ngModel)]="timeInput" (ngModelChange)="onTimeInputChange()" required style="padding: 0.85rem 1rem">
+                <option value="" disabled>{{ 'APPT.SELECT_TIME' | t }}</option>
+                <option *ngFor="let time of availableTimes" [value]="time">{{ time }}</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 3 PANE -->
+        <div class="wizard-pane" [class.active]="currentStep === 3 || embedded">
+          <h2 class="pane-title" *ngIf="!embedded">Informations du patient</h2>
+          <p class="pane-subtitle" *ngIf="!embedded">Renseignez vos coordonnées pour valider le rendez-vous.</p>
+
+          <div class="field" [class.mt-4]="embedded">
+            <label for="name">{{ 'APPT.PATIENT_NAME' | t }} <span class="req">*</span></label>
+            <input pInputText id="name" name="name" class="w-100 p-inputtext-lg modern-input" [(ngModel)]="appointmentModel.name" required minlength="2" />
+          </div>
+          
+          <div class="field-grid">
+            <div class="field">
+              <label for="email">{{ 'APPT.EMAIL' | t }} <span class="req">*</span></label>
+              <input pInputText id="email" name="email" type="email" class="w-100 p-inputtext-lg modern-input" [(ngModel)]="appointmentModel.email" required email />
+            </div>
+            <div class="field">
+              <label for="phone">{{ 'APPT.PHONE' | t }} <span class="req">*</span></label>
+              <input pInputText id="phone" name="phone" type="tel" class="w-100 p-inputtext-lg modern-input" [(ngModel)]="appointmentModel.phone" required />
+            </div>
+          </div>
+
+          <div class="field-grid">
+            <div class="field">
+              <label for="gender">{{ 'APPT.GENDER' | t }} <span class="req">*</span></label>
+              <p-select
+                id="gender"
+                name="gender"
+                [options]="genderOptions"
+                optionValue="value"
+                [(ngModel)]="appointmentModel.gender"
+                [placeholder]="'COMMON.SELECT' | t"
+                styleClass="w-100 p-select-lg modern-input"
+                [required]="true"
+              >
+                <ng-template pTemplate="selectedItem" let-opt><span *ngIf="opt">{{ opt.labelKey | t }}</span></ng-template>
+                <ng-template pTemplate="item" let-opt><span>{{ opt.labelKey | t }}</span></ng-template>
+              </p-select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="notes">{{ 'APPT.NOTES' | t }}</label>
+            <textarea
+              pInputText class="w-100 modern-input"
+              id="notes"
+              name="notes"
+              rows="3"
+              [(ngModel)]="appointmentModel.notes"
+              [placeholder]="'APPT.NOTES_PLACEHOLDER' | t"
+            ></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer Actions -->
+      <div class="wizard-footer">
+        <p-button
+          *ngIf="currentStep > 1 && !embedded"
+          type="button"
+          icon="pi pi-arrow-left"
+          [text]="true"
+          label="Précédent"
+          (onClick)="prevStep()"
+          styleClass="p-button-secondary p-button-lg btn-nav"
+        />
+        <p-button
+          *ngIf="embedded"
+          type="button"
+          [text]="true"
+          [label]="'COMMON.CANCEL' | t"
+          (onClick)="cancel()"
+          [disabled]="saving"
+          styleClass="p-button-secondary p-button-lg btn-nav"
+        />
+
+        <div style="flex:1"></div>
+
+        <p-button
+          *ngIf="currentStep < 3 && !embedded"
+          type="button"
+          icon="pi pi-arrow-right"
+          iconPos="right"
+          label="Suivant"
+          (onClick)="nextStep()"
+          [disabled]="(currentStep === 1 && !selectedDoctorId) || (currentStep === 2 && !selectedTime)"
+          styleClass="p-button-rounded p-button-lg btn-nav btn-next"
+        />
+        
+        <p-button
+          *ngIf="currentStep === 3 || embedded"
+          type="submit"
+          icon="pi pi-check"
+          [label]="(id ? 'COMMON.UPDATE' : 'APPT.SUBMIT') | t"
+          [loading]="saving"
+          styleClass="p-button-rounded p-button-lg btn-nav btn-next"
+        />
+      </div>
+    </form>
   </div>
 
   <!-- Loading state -->
-  <div *ngIf="loading" class="w-100 p-5">
+  <div *ngIf="loading" class="w-100 p-5" style="max-width: 900px; margin: 0 auto;">
     <app-skeleton [lines]="8"></app-skeleton>
   </div>
 
   <!-- Success State -->
-  <div class="premium-split-card" style="align-items: center; justify-content: center; min-height: 500px;" *ngIf="!embedded && successMessage && !loading">
+  <div class="wizard-card" *ngIf="!embedded && successMessage && !loading">
     <div class="success-pane">
       <i class="pi pi-check-circle"></i>
       <h2>{{ 'APPT.PUBLIC_SUCCESS_TITLE' | t }}</h2>
       <p>{{ successMessage }}</p>
-      <p-button type="button" icon="pi pi-calendar-plus" [label]="'APPT.PUBLIC_BOOK_ANOTHER' | t" (onClick)="bookAnother()" styleClass="p-button-rounded p-button-lg btn-next" />
+      <div class="mt-4">
+        <p-button type="button" icon="pi pi-calendar-plus" [label]="'APPT.PUBLIC_BOOK_ANOTHER' | t" (onClick)="bookAnother(); currentStep = 1" styleClass="p-button-rounded p-button-lg btn-next" />
+      </div>
     </div>
   </div>
 
