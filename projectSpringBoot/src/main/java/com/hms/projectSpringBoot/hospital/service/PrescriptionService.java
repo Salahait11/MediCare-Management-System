@@ -12,6 +12,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.Collections;
@@ -20,6 +21,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 @Service
+@Transactional(readOnly = true)
 public class PrescriptionService {
 
     @Autowired
@@ -86,6 +88,7 @@ public class PrescriptionService {
         return apiResponse;
     }
 
+    @Transactional
     public ApiResponse createPrescription(Prescription prescription) {
         ApiResponse apiResponse = new ApiResponse(false);
         try {
@@ -109,6 +112,7 @@ public class PrescriptionService {
         return apiResponse;
     }
 
+    @Transactional
     public ApiResponse updatePrescription(Long id, Prescription updatedPrescription) {
         ApiResponse apiResponse = new ApiResponse(false);
         try {
@@ -150,6 +154,7 @@ public class PrescriptionService {
         return TenantScopedEntity.DEFAULT_TENANT_ID;
     }
 
+    @Transactional
     public ApiResponse deletePrescription(Long id) {
         ApiResponse apiResponse = new ApiResponse(false);
         try {
