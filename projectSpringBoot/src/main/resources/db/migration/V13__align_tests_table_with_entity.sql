@@ -14,22 +14,7 @@
 -- =============================================================================
 
 -- ---- Add status column (lab workflow state machine) -------------------------
-ALTER TABLE tests
-    ADD COLUMN IF NOT EXISTS status VARCHAR(30) NOT NULL DEFAULT 'PENDING',
-    ADD COLUMN IF NOT EXISTS priority VARCHAR(20) NOT NULL DEFAULT 'NORMAL';
-
--- ---- Add user FK columns (patient / requesting doctor / lab technician) -----
-ALTER TABLE tests
-    ADD COLUMN IF NOT EXISTS patient_id       BIGINT NULL,
-    ADD COLUMN IF NOT EXISTS doctor_id        BIGINT NULL,
-    ADD COLUMN IF NOT EXISTS lab_technician_id BIGINT NULL;
-
--- ---- Add workflow timestamps ------------------------------------------------
-ALTER TABLE tests
-    ADD COLUMN IF NOT EXISTS collected_at  DATETIME(6) NULL,
-    ADD COLUMN IF NOT EXISTS started_at    DATETIME(6) NULL,
-    ADD COLUMN IF NOT EXISTS completed_at  DATETIME(6) NULL,
-    ADD COLUMN IF NOT EXISTS validated_at  DATETIME(6) NULL;
+-- Columns status, priority, patient_id, doctor_id, lab_technician_id, collected_at, started_at, completed_at, validated_at are already created in V10. We only need to define indices and FK constraints.
 
 -- ---- Indexes (match @Index on TestEntity) -----------------------------------
 -- idx_tests_tenant already exists from V8

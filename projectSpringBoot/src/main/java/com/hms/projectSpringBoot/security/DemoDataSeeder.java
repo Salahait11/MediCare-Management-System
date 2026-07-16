@@ -328,7 +328,6 @@ public class DemoDataSeeder implements CommandLineRunner {
         u.setRole(role);
         u.setGender(gender);
         u.setAddress(address);
-        u.setAge(age);
         u.setPreferredLanguage(lang);
         u.setBirthday(java.sql.Date.valueOf(LocalDate.now().minusYears(age).minusDays(rnd.nextInt(365))));
         return u;
@@ -392,7 +391,6 @@ public class DemoDataSeeder implements CommandLineRunner {
                 a.setPhone(patient != null ? patient.getCell() : phonePrefixes.get(rnd.nextInt(phonePrefixes.size())) + "-" + String.format("%03d-%04d", rnd.nextInt(999), rnd.nextInt(9999)));
                 a.setGender(patient != null ? patient.getGender() : GENDERS[rnd.nextInt(2)]);
                 int age = 15 + rnd.nextInt(65);
-                a.setAge(String.valueOf(age));
                 a.setBirthday(java.sql.Date.valueOf(LocalDate.now().minusYears(age).minusDays(rnd.nextInt(365))));
                 a.setDate(java.sql.Date.valueOf(date));
                 int hour = 8 + rnd.nextInt(9);

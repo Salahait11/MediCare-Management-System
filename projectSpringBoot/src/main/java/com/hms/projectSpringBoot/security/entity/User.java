@@ -59,9 +59,19 @@ public class User extends TenantScopedEntity implements UserDetails {
     @Column(length = 5)
     private String preferredLanguage = "fr";
 
-    private int age;
     private String gender;
     private Date birthday;
+
+    @Transient
+    public int getAge() {
+        if (birthday == null) {
+            return 0;
+        }
+        java.time.LocalDate birth = new java.sql.Date(birthday.getTime()).toLocalDate();
+        java.time.LocalDate now = java.time.LocalDate.now();
+        int ageYears = java.time.Period.between(birth, now).getYears();
+        return ageYears >= 0 ? ageYears : 0;
+    }
     private String address;
     private String image;
 

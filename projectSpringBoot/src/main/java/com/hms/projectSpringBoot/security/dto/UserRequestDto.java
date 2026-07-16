@@ -39,7 +39,6 @@ public class UserRequestDto {
     private String cin;
     private String amoNumber;
     private String preferredLanguage;
-    private Integer age;
     private String gender;
     private Date birthday;
     private String address;

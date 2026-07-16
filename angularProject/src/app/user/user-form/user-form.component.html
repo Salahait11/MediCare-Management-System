@@ -116,10 +116,6 @@
       <h3 class="section-title">{{ 'USER.SECTION_PROFILE' | t }}</h3>
 
       <div class="field-grid">
-        <div class="field">
-          <label for="age">{{ 'USER.AGE' | t }}</label>
-          <input pInputText id="age" name="age" type="number" class="w-100" [(ngModel)]="user.age" min="0" max="120" />
-        </div>
         <div class="field" [class.field-invalid]="invalid(f, 'gender')">
           <label for="gender">{{ 'USER.GENDER' | t }} <span class="req">*</span></label>
           <select
@@ -134,11 +130,10 @@
             <option value="other">{{ 'COMMON.OTHER' | t }}</option>
           </select>
         </div>
-      </div>
-
-      <div class="field">
-        <label for="birthday">{{ 'USER.BIRTHDAY' | t }}</label>
-        <input pInputText id="birthday" name="birthday" type="date" class="w-100" [(ngModel)]="user.birthday" />
+        <div class="field">
+          <label for="birthday">{{ 'USER.BIRTHDAY' | t }}</label>
+          <input pInputText id="birthday" name="birthday" type="date" class="w-100" [(ngModel)]="user.birthday" />
+        </div>
       </div>
 
       <div class="field">

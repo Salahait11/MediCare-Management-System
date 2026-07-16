@@ -156,7 +156,7 @@ public class DataSeeder implements CommandLineRunner {
         user.setCell(phone);
         user.setGender("Other");
         user.setAddress(address);
-        user.setAge(30);
+        user.setBirthday(java.sql.Date.valueOf(java.time.LocalDate.now().minusYears(30)));
         user.setPreferredLanguage(lang);
         if (role == Role.PATIENT && (cin != null || amo != null)) {
             user.setPatientProfile(PatientProfile.of(user, cin, amo));

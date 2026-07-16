@@ -24,7 +24,6 @@ public class AppointmentRequestDto {
     private String email;
     private String phone;
     private String gender;
-    private String age;
     private Date birthday;
     private Date date;
     private Time time;

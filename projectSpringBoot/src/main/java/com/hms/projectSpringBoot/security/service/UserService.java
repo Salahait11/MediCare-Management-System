@@ -336,7 +336,6 @@ public class UserService implements UserDetailsService {
                 .cin(pp != null ? pp.getCin() : null)
                 .amoNumber(pp != null ? pp.getAmoNumber() : null)
                 .preferredLanguage(user.getPreferredLanguage())
-                .age(user.getAge())
                 .gender(user.getGender())
                 .birthday(user.getBirthday())
                 .address(user.getAddress())

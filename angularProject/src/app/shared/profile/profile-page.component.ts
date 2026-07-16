@@ -109,6 +109,15 @@ export class ProfilePageComponent implements OnInit {
       return;
     }
     this.editUser = { ...this.user, password: '' as any };
+    if (this.editUser.birthday) {
+      const dateVal = new Date(this.editUser.birthday);
+      if (!isNaN(dateVal.getTime())) {
+        const year = dateVal.getFullYear();
+        const month = String(dateVal.getMonth() + 1).padStart(2, '0');
+        const day = String(dateVal.getDate()).padStart(2, '0');
+        this.editUser.birthday = `${year}-${month}-${day}` as any;
+      }
+    }
     this.submitted = false;
     this.formError = null;
     this.drawerOpen = true;

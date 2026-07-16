@@ -32,8 +32,18 @@ public class Appointment extends TenantScopedEntity {
     private String email;
     private String phone;
     private String gender;
-    private String age;
     private Date birthday;
+
+    @Transient
+    public String getAge() {
+        if (birthday == null) {
+            return null;
+        }
+        java.time.LocalDate birth = birthday.toLocalDate();
+        java.time.LocalDate now = java.time.LocalDate.now();
+        int ageYears = java.time.Period.between(birth, now).getYears();
+        return String.valueOf(ageYears >= 0 ? ageYears : 0);
+    }
     private Date date;
     private Time time;
     private String notes;
