@@ -7,7 +7,7 @@ import frLocale from '@fullcalendar/core/locales/fr';
 import { AppointmentService } from '../appointment.service';
 import { UserService } from '../../../../user/user.service';
 import { UserModel } from '../../../../user/user.model';
-import { AppointmentModel } from '../appointment.model';
+import { AppointmentModel, AppointmentStatus } from '../appointment.model';
 import { LanguageService } from '../../../../core/language.service';
 import { AuthService } from '../../../../security/service/auth.service';
 import { ApiResponse } from '../../../../util/api.response.model';
@@ -47,10 +47,16 @@ export class DoctorAgendaComponent implements OnInit {
       map.set(s, (map.get(s) || 0) + 1);
     }
     return [
+      { status: 'VERY_URGENT', count: map.get('VERY_URGENT') || 0, label: 'APPT.STATUS_VERY_URGENT', color: '#dc2626', icon: 'pi pi-exclamation-triangle' },
+      { status: 'URGENT', count: map.get('URGENT') || 0, label: 'APPT.STATUS_URGENT', color: '#f97316', icon: 'pi pi-exclamation-circle' },
       { status: 'CONFIRMED', count: map.get('CONFIRMED') || 0, label: 'AGENDA.FILTER_CONFIRMED', color: '#0ea5e9', icon: 'pi pi-check-circle' },
       { status: 'PENDING',   count: map.get('PENDING') || 0,   label: 'AGENDA.FILTER_PENDING',   color: '#f59e0b', icon: 'pi pi-clock' },
       { status: 'ARRIVED',   count: map.get('ARRIVED') || 0,   label: 'AGENDA.FILTER_ARRIVED',   color: '#22c55e', icon: 'pi pi-user-check' },
+      { status: 'WAITING',   count: map.get('WAITING') || 0,   label: 'APPT.STATUS_WAITING',   color: '#3b82f6', icon: 'pi pi-chair' },
+      { status: 'IN_CONSULTATION', count: map.get('IN_CONSULTATION') || 0, label: 'APPT.STATUS_IN_CONSULTATION', color: '#8b5cf6', icon: 'pi pi-stethoscope' },
       { status: 'COMPLETED', count: map.get('COMPLETED') || 0, label: 'AGENDA.FILTER_COMPLETED', color: '#64748b', icon: 'pi pi-check' },
+      { status: 'LATE',      count: map.get('LATE') || 0,      label: 'APPT.STATUS_LATE',      color: '#f59e0b', icon: 'pi pi-clock' },
+      { status: 'NO_SHOW',   count: map.get('NO_SHOW') || 0,   label: 'APPT.STATUS_NO_SHOW',   color: '#ef4444', icon: 'pi pi-user-minus' },
       { status: 'CANCELLED', count: map.get('CANCELLED') || 0, label: 'AGENDA.FILTER_CANCELLED', color: '#ef4444', icon: 'pi pi-times-circle' },
     ];
   }

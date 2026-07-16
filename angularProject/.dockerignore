@@ -1,9 +1,62 @@
-node_modules
-dist
-.git
+# =============================================================================
+# angularProject/.dockerignore
+# Context: angularProject/ directory only (build context for the frontend image)
+# =============================================================================
+# Goal: send only what the Angular build needs to the Docker daemon.
+# Smaller context = faster transfers + smaller layer snapshots.
+# =============================================================================
+
+# ── Dependencies (never copy — installed inside Docker by npm ci) ─────────────
+node_modules/
+.npm/
+
+# ── Build artifacts (rebuilt inside Docker) ──────────────────────────────────
+dist/
+.angular/
+
+# ── Version control ───────────────────────────────────────────────────────────
+.git/
 .gitignore
-*.md
+.gitattributes
+
+# ── IDE / Editor configs ──────────────────────────────────────────────────────
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+.editorconfig
+
+# ── OS artefacts ─────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ── Test & coverage output ───────────────────────────────────────────────────
+coverage/
+karma-results/
+
+# ── CI / tooling ─────────────────────────────────────────────────────────────
+.github/
+.cache/
+tmp/
+*.log
 build-output.log
-.angular
-coverage
+
+# ── Documentation / non-build files ─────────────────────────────────────────
+*.md
+docs/
+scripts/
+
+# ── Dev-only config (not needed inside the image) ────────────────────────────
+proxy.conf.json
 db.json
+check_translations.js
+server.ts
+
+# ── Environment files (secrets must NOT go into the image) ───────────────────
+.env
+.env.*
+*.env

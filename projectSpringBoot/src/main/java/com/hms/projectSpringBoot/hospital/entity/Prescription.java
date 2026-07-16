@@ -35,6 +35,9 @@ public class Prescription extends TenantScopedEntity {
     private Date prescriptionDate;
     private String notes;
 
+    @Column(length = 30)
+    private String status;
+
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 

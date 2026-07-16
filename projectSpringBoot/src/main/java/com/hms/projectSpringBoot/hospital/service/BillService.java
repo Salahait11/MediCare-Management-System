@@ -3,6 +3,7 @@ package com.hms.projectSpringBoot.hospital.service;
 import com.hms.projectSpringBoot.hospital.dto.BillRequestDto;
 import com.hms.projectSpringBoot.hospital.dto.HospitalMapper;
 import com.hms.projectSpringBoot.hospital.entity.Bill;
+import com.hms.projectSpringBoot.hospital.entity.BillStatus;
 import com.hms.projectSpringBoot.hospital.entity.Medicine;
 import com.hms.projectSpringBoot.hospital.fiscal.FiscalInvoiceService;
 import com.hms.projectSpringBoot.hospital.repository.BillRepository;
@@ -17,6 +18,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.time.ZoneId;
@@ -345,6 +347,80 @@ public class BillService {
             apiResponse.setSuccessful(true);
             apiResponse.setMessage("Bills fetched successfully.");
             apiResponse.setData("bill", hospitalMapper.toBillResponseList(bills));
+            return apiResponse;
+        } catch (Exception e) {
+            apiResponse.setMessage(e.getMessage());
+            return apiResponse;
+        }
+    }
+
+    // ─── Partial Payment ───
+
+    @Transactional
+    public ApiResponse addPayment(Long billId, Long amount, String method, String reference, String notes) {
+        ApiResponse apiResponse = new ApiResponse(false);
+        try {
+            User current = SecurityUtils.currentUser();
+            if (current == null) {
+                apiResponse.setMessage("Unauthorized.");
+                return apiResponse;
+            }
+
+            Bill bill = billRepository.findById(billId).orElse(null);
+            if (bill == null) {
+                apiResponse.setMessage("Bill not found.");
+                return apiResponse;
+            }
+            if (!SecurityUtils.canAccessBill(current, bill)) {
+                apiResponse.setMessage("Access denied for this bill.");
+                return apiResponse;
+            }
+
+            if (bill.getStatus().isTerminal()) {
+                apiResponse.setMessage("Cannot add payment to a " + bill.getStatus() + " bill.");
+                return apiResponse;
+            }
+
+            if (amount == null || amount <= 0) {
+                apiResponse.setMessage("Invalid payment amount.");
+                return apiResponse;
+            }
+
+            long paidBefore = bill.getAmountPaid();
+            long totalAmount = bill.getTotalAmount();
+            long newPaid = paidBefore + amount;
+
+            if (newPaid > totalAmount) {
+                apiResponse.setMessage("Payment exceeds total amount due (" + (totalAmount - paidBefore) + " MAD remaining).");
+                return apiResponse;
+            }
+
+            bill.setAmountPaid((int) newPaid);
+            
+            // Update status based on payment
+            if (newPaid >= totalAmount) {
+                bill.setStatus(BillStatus.PAID);
+            } else if (newPaid > 0) {
+                bill.setStatus(BillStatus.PARTIALLY_PAID);
+            }
+            
+            bill.setUpdatedAt(LocalDateTime.now());
+            billRepository.save(bill);
+
+            // TODO: Create Payment entity record for audit trail
+            // Payment payment = new Payment();
+            // payment.setBill(bill);
+            // payment.setAmount(amount);
+            // payment.setMethod(method);
+            // payment.setReference(reference);
+            // payment.setNotes(notes);
+            // payment.setCreatedBy(current);
+            // paymentRepository.save(payment);
+
+            apiResponse.setSuccessful(true);
+            apiResponse.setMessage("Payment of " + amount + " MAD recorded. " + 
+                (bill.getStatus() == BillStatus.PAID ? "Bill fully paid." : "Remaining: " + (totalAmount - newPaid) + " MAD"));
+            apiResponse.setData("bill", hospitalMapper.toBillResponse(bill));
             return apiResponse;
         } catch (Exception e) {
             apiResponse.setMessage(e.getMessage());

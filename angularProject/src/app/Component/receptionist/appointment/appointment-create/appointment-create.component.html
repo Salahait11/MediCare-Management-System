@@ -86,6 +86,34 @@
               ></p-select>
             </div>
           </div>
+
+          <!-- Available Doctors with Slots (when department and date selected) -->
+          <div *ngIf="!embedded && showDoctorSelection && selectedDate && selectedDepartmentId" class="mt-4 p-3 bg-blue-50 rounded-lg border border-blue-200">
+            <h4 class="mb-3">{{ 'APPT.AVAILABLE_DOCTORS' | t }} ({{ availableDoctors.length }})</h4>
+            <div *ngIf="loadingDoctors" class="text-center py-3">
+              <i class="pi pi-spin pi-spinner text-blue-500" style="font-size: 1.5rem;"></i>
+              <p class="mt-2 text-muted">{{ 'APPT.LOADING_DOCTORS' | t }}</p>
+            </div>
+            <div *ngIf="!loadingDoctors && availableDoctors.length === 0" class="text-center py-3 text-muted">
+              {{ 'APPT.NO_AVAILABLE_DOCTORS' | t }}
+            </div>
+            <div *ngIf="!loadingDoctors && availableDoctors.length > 0" class="row">
+              <div class="col-12 col-md-6 col-lg-4 mb-3" *ngFor="let doctor of availableDoctors">
+                <div class="doctor-slot-card p-3 bg-white rounded border h-100" (click)="onAvailableDoctorSelect(doctor)" style="cursor: pointer;">
+                  <div class="d-flex align-items-center mb-2">
+                    <p-avatar [label]="doctor.name.charAt(0)" styleClass="mr-2" size="normal"></p-avatar>
+                    <div>
+                      <strong>{{ doctor.name }}</strong>
+                      <div class="text-sm text-muted">{{ doctor.slotCount }} {{ 'APPT.AVAILABLE_SLOTS' | t }}</div>
+                    </div>
+                  </div>
+                  <div class="slot-chips flex-wrap gap-1">
+                    <span class="slot-chip badge bg-light text-dark px-2 py-1 me-1 mb-1" *ngFor="let slot of doctor.availableSlots">{{ slot }}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
 
         <!-- STEP 2 PANE -->
@@ -182,6 +210,22 @@
                 optionValue="value"
                 [(ngModel)]="appointmentModel.status"
                 [placeholder]="'APPT.STATUS_PLACEHOLDER' | t"
+                styleClass="w-100 p-select-lg modern-input"
+                [required]="true"
+              >
+                <ng-template pTemplate="selectedItem" let-opt><span *ngIf="opt">{{ opt.labelKey | t }}</span></ng-template>
+                <ng-template pTemplate="item" let-opt><span>{{ opt.labelKey | t }}</span></ng-template>
+              </p-select>
+            </div>
+            <div class="field" *ngIf="embedded">
+              <label for="priority">{{ 'APPT.PRIORITY' | t }} <span class="req">*</span></label>
+              <p-select
+                id="priority"
+                name="priority"
+                [options]="priorityOptions"
+                optionValue="value"
+                [(ngModel)]="appointmentModel.priority"
+                [placeholder]="'COMMON.SELECT' | t"
                 styleClass="w-100 p-select-lg modern-input"
                 [required]="true"
               >

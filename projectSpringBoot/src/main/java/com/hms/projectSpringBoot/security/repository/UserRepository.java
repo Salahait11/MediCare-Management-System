@@ -36,6 +36,8 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     long countByRole(Role role);
 
+    List<User> findByDepartmentIdAndRole(Long departmentId, Role role);
+
     /** Avoid loading users collection on Department when checking delete safety. */
     long countByDepartment_Id(Integer departmentId);
 

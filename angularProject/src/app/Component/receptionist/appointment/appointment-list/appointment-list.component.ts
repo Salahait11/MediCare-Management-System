@@ -3,7 +3,7 @@ import { Table } from 'primeng/table';
 import { ConfirmationService } from 'primeng/api';
 import { AppointmentService } from '../appointment.service';
 import { UserService } from '../../../../user/user.service';
-import { AppointmentModel } from '../appointment.model';
+import { AppointmentModel, AppointmentStatus } from '../appointment.model';
 import { UserModel } from '../../../../user/user.model';
 import { ApiResponse } from '../../../../util/api.response.model';
 import { ToastService } from '../../../../core/toast.service';
@@ -11,7 +11,7 @@ import { LanguageService } from '../../../../core/language.service';
 import { AuthService } from '../../../../security/service/auth.service';
 import { Router } from '@angular/router';
 
-export type ApptStatusFilter = 'ALL' | 'ASSIGNED' | 'UNASSIGNED';
+export type ApptStatusFilter = 'ALL' | 'ASSIGNED' | 'UNASSIGNED' | 'PENDING' | 'CONFIRMED' | 'ARRIVED' | 'WAITING' | 'IN_CONSULTATION' | 'COMPLETED' | 'CANCELLED' | 'NO_SHOW' | 'LATE';
 
 @Component({
   selector: 'app-appointment-list',
@@ -40,7 +40,16 @@ export class AppointmentListComponent implements OnInit {
   readonly statusOptions: { labelKey: string; value: ApptStatusFilter }[] = [
     { labelKey: 'APPT.FILTER_ALL', value: 'ALL' },
     { labelKey: 'APPT.FILTER_ASSIGNED', value: 'ASSIGNED' },
-    { labelKey: 'APPT.FILTER_UNASSIGNED', value: 'UNASSIGNED' }
+    { labelKey: 'APPT.FILTER_UNASSIGNED', value: 'UNASSIGNED' },
+    { labelKey: 'APPT.FILTER_PENDING', value: 'PENDING' },
+    { labelKey: 'APPT.FILTER_CONFIRMED', value: 'CONFIRMED' },
+    { labelKey: 'APPT.FILTER_ARRIVED', value: 'ARRIVED' },
+    { labelKey: 'APPT.FILTER_WAITING', value: 'WAITING' },
+    { labelKey: 'APPT.FILTER_IN_CONSULTATION', value: 'IN_CONSULTATION' },
+    { labelKey: 'APPT.FILTER_COMPLETED', value: 'COMPLETED' },
+    { labelKey: 'APPT.FILTER_CANCELLED', value: 'CANCELLED' },
+    { labelKey: 'APPT.FILTER_NO_SHOW', value: 'NO_SHOW' },
+    { labelKey: 'APPT.FILTER_LATE', value: 'LATE' }
   ];
 
   readonly rowsPerPageOptions = [5, 10, 20, 50];
@@ -208,11 +217,17 @@ export class AppointmentListComponent implements OnInit {
 
   statusSeverity(a: AppointmentModel): any {
     switch (a.status) {
-      case 'ARRIVED': return 'success';
-      case 'CONFIRMED': return 'info';
-      case 'COMPLETED': return 'secondary';
-      case 'CANCELLED': return 'danger';
-      case 'PENDING': return 'warn';
+      case AppointmentStatus.ARRIVED: return 'success';
+      case AppointmentStatus.WAITING: return 'info';
+      case AppointmentStatus.IN_CONSULTATION: return 'info';
+      case AppointmentStatus.CONFIRMED: return 'info';
+      case AppointmentStatus.COMPLETED: return 'secondary';
+      case AppointmentStatus.CANCELLED: return 'danger';
+      case AppointmentStatus.NO_SHOW: return 'danger';
+      case AppointmentStatus.LATE: return 'warn';
+      case AppointmentStatus.PENDING: return 'warn';
+      case AppointmentStatus.URGENT: return 'danger';
+      case AppointmentStatus.VERY_URGENT: return 'danger';
       default:
         return this.isAssigned(a) ? 'success' : 'warn';
     }
@@ -220,11 +235,17 @@ export class AppointmentListComponent implements OnInit {
 
   statusLabelKey(a: AppointmentModel): string {
     switch (a.status) {
-      case 'ARRIVED': return 'APPT.STATUS_ARRIVED';
-      case 'CONFIRMED': return 'APPT.STATUS_CONFIRMED';
-      case 'COMPLETED': return 'APPT.STATUS_COMPLETED';
-      case 'CANCELLED': return 'APPT.STATUS_CANCELLED';
-      case 'PENDING': return 'APPT.STATUS_PENDING';
+      case AppointmentStatus.ARRIVED: return 'APPT.STATUS_ARRIVED';
+      case AppointmentStatus.WAITING: return 'APPT.STATUS_WAITING';
+      case AppointmentStatus.IN_CONSULTATION: return 'APPT.STATUS_IN_CONSULTATION';
+      case AppointmentStatus.CONFIRMED: return 'APPT.STATUS_CONFIRMED';
+      case AppointmentStatus.COMPLETED: return 'APPT.STATUS_COMPLETED';
+      case AppointmentStatus.CANCELLED: return 'APPT.STATUS_CANCELLED';
+      case AppointmentStatus.NO_SHOW: return 'APPT.STATUS_NO_SHOW';
+      case AppointmentStatus.LATE: return 'APPT.STATUS_LATE';
+      case AppointmentStatus.PENDING: return 'APPT.STATUS_PENDING';
+      case AppointmentStatus.URGENT: return 'APPT.STATUS_URGENT';
+      case AppointmentStatus.VERY_URGENT: return 'APPT.STATUS_VERY_URGENT';
       default:
         return this.isAssigned(a) ? 'APPT.STATUS_ASSIGNED' : 'APPT.STATUS_PENDING';
     }

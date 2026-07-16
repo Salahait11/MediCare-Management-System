@@ -3,25 +3,33 @@ FROM maven:3.9-eclipse-temurin-17 AS build
 # Use repository root as build context so tests can read repo-level files
 WORKDIR /app
 
-# Copy the entire repository into the image so tests that assert the
-# presence of files at the project root (docker-compose.yml, docker/, angularProject/nginx.conf, etc.)
-# can succeed during the Maven test phase.
-COPY . /app
-
-# Run Maven from the projectSpringBoot module
+# Cache Maven dependencies using BuildKit cache mounts
+COPY projectSpringBoot/pom.xml /app/projectSpringBoot/
 WORKDIR /app/projectSpringBoot
-RUN mvn -B -q -f pom.xml dependency:go-offline
+RUN --mount=type=cache,target=/root/.m2 \
+    mvn -B -q dependency:go-offline
+
+# Only copy exactly what is needed for tests to pass instead of the entire repository
+WORKDIR /app
+COPY projectSpringBoot projectSpringBoot
+COPY docker docker
+COPY docker-compose.yml .
+COPY angularProject/nginx.conf angularProject/nginx.conf
+
+WORKDIR /app/projectSpringBoot
 
 # Default: run unit tests then package (CI-aligned).
 # Local speed only: docker compose build --build-arg SKIP_TESTS=true
 ARG SKIP_TESTS=false
-RUN if [ "$SKIP_TESTS" = "true" ]; then \
+# Reduce Docker memory usage
+ENV MAVEN_OPTS="-Xmx1g"
+RUN --mount=type=cache,target=/root/.m2 \
+    if [ "$SKIP_TESTS" = "true" ]; then \
       echo "WARNING: SKIP_TESTS=true — unit tests not run in image build"; \
-      mvn -B -q -f pom.xml -DskipTests package; \
+      mvn -B -q -DskipTests package; \
     else \
-      mvn -B -q -f pom.xml test package; \
+      mvn -B -q test package; \
     fi
-
 # ---- Runtime stage ----
 FROM eclipse-temurin:17-jre-alpine
 WORKDIR /app

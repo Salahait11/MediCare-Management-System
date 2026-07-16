@@ -33,4 +33,9 @@ public interface ReportRepository extends JpaRepository<Report, Long> {
     Page<Report> findByPatientId(Long patientId, Pageable pageable);
 
     long countByPatientId(Long patientId);
+
+    /** Report has no doctor/status fields — always returns 0. */
+    default long countByDoctorIdAndStatus(Long doctorId, String status) {
+        return 0L;
+    }
 }

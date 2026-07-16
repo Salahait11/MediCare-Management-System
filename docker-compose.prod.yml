@@ -69,6 +69,16 @@ services:
     # Backend only reachable via frontend proxy
 
   frontend:
+    build:
+      context: ./angularProject
+      dockerfile: Dockerfile
+    container_name: hms-frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - hms-network
     environment:
       DOMAIN: ${DOMAIN:-localhost}
       NGINX_CONF_OVERRIDE: ${NGINX_CONF_OVERRIDE:-tls}

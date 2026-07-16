@@ -8,7 +8,7 @@ import {
   SimpleChanges
 } from '@angular/core';
 import { NgForm } from '@angular/forms';
-import { AppointmentModel } from '../appointment.model';
+import { AppointmentModel, AppointmentStatus, AppointmentPriority } from '../appointment.model';
 import { AppointmentService } from '../appointment.service';
 import { AuthService } from '../../../../security/service/auth.service';
 import { UserModel } from '../../../../user/user.model';
@@ -49,6 +49,11 @@ export class AppointmentCreateComponent implements OnInit, OnChanges {
   originalTime?: string;
   originalDate?: string;
 
+  /** Available doctors with slots for selected department/date */
+  availableDoctors: any[] = [];
+  loadingDoctors = false;
+  showDoctorSelection = false;
+
   departments: DepartmentModel[] = [];
   selectedDepartmentId: number | null = null;
   publicDoctors: UserModel[] = []; // for non-embedded mode
@@ -67,11 +72,21 @@ export class AppointmentCreateComponent implements OnInit, OnChanges {
   ];
 
   readonly statusOptions = [
-    { labelKey: 'APPT.STATUS_PENDING', value: 'PENDING' },
-    { labelKey: 'APPT.STATUS_CONFIRMED', value: 'CONFIRMED' },
-    { labelKey: 'APPT.STATUS_ARRIVED', value: 'ARRIVED' },
-    { labelKey: 'APPT.STATUS_COMPLETED', value: 'COMPLETED' },
-    { labelKey: 'APPT.STATUS_CANCELLED', value: 'CANCELLED' }
+    { labelKey: 'APPT.STATUS_PENDING', value: AppointmentStatus.PENDING },
+    { labelKey: 'APPT.STATUS_CONFIRMED', value: AppointmentStatus.CONFIRMED },
+    { labelKey: 'APPT.STATUS_ARRIVED', value: AppointmentStatus.ARRIVED },
+    { labelKey: 'APPT.STATUS_WAITING', value: AppointmentStatus.WAITING },
+    { labelKey: 'APPT.STATUS_IN_CONSULTATION', value: AppointmentStatus.IN_CONSULTATION },
+    { labelKey: 'APPT.STATUS_COMPLETED', value: AppointmentStatus.COMPLETED },
+    { labelKey: 'APPT.STATUS_CANCELLED', value: AppointmentStatus.CANCELLED },
+    { labelKey: 'APPT.STATUS_NO_SHOW', value: AppointmentStatus.NO_SHOW },
+    { labelKey: 'APPT.STATUS_LATE', value: AppointmentStatus.LATE }
+  ];
+
+  readonly priorityOptions = [
+    { labelKey: 'APPT.PRIORITY_NORMAL', value: AppointmentPriority.NORMAL },
+    { labelKey: 'APPT.PRIORITY_URGENT', value: AppointmentPriority.URGENT },
+    { labelKey: 'APPT.PRIORITY_VERY_URGENT', value: AppointmentPriority.VERY_URGENT }
   ];
 
   currentStep = 1;
@@ -157,7 +172,8 @@ export class AppointmentCreateComponent implements OnInit, OnChanges {
   private resetForm(): void {
     this.appointmentModel = new AppointmentModel();
     this.appointmentModel.gender = 'Male';
-    this.appointmentModel.status = 'PENDING';
+    this.appointmentModel.status = AppointmentStatus.PENDING;
+    this.appointmentModel.priority = AppointmentPriority.NORMAL;
     this.selectedDate = undefined;
     this.selectedTime = undefined;
     this.dateInput = '';
@@ -217,29 +233,21 @@ export class AppointmentCreateComponent implements OnInit, OnChanges {
   generateAvailableDates(): void {
     this.availableDates = [];
     const today = new Date();
-    // Exclude time portion for easier comparison
     today.setHours(0, 0, 0, 0);
 
-    let i = 1; // start from tomorrow, or maybe 0 for today
+    let i = 1;
     let added = 0;
-    while (added < 14) { // show next 14 valid days
+    while (added < 14) {
       const date = new Date(today);
       date.setDate(today.getDate() + i);
       const day = date.getDay();
       
-      // Skip weekends (0 = Sunday, 6 = Saturday)
       if (day !== 0 && day !== 6) {
         this.availableDates.push(date);
         added++;
       }
       i++;
     }
-  }
-
-  onDateSelect(date: Date): void {
-    this.selectedDate = date;
-    this.dateInput = this.toInputDate(date);
-    this.fetchBookedTimes();
   }
 
   generateAvailableTimes(): void {
@@ -363,13 +371,61 @@ export class AppointmentCreateComponent implements OnInit, OnChanges {
     this.selectedDoctorId = null;
     this.selectedDate = undefined;
     this.selectedTime = undefined;
+    this.availableDoctors = [];
+    this.showDoctorSelection = true;
+  }
+
+  onDateSelect(date: Date): void {
+    this.selectedDate = date;
+    this.dateInput = this.toInputDate(date);
+    if (this.selectedDepartmentId && this.showDoctorSelection) {
+      this.loadAvailableDoctors();
+    } else {
+      this.fetchBookedTimes();
+    }
   }
 
   onDateInputChange(): void {
     if (this.dateInput) {
       this.selectedDate = new Date(this.dateInput + 'T00:00:00');
-      this.fetchBookedTimes();
+      if (this.selectedDepartmentId && this.showDoctorSelection) {
+        this.loadAvailableDoctors();
+      } else {
+        this.fetchBookedTimes();
+      }
     }
+  }
+
+  loadAvailableDoctors(): void {
+    if (!this.selectedDepartmentId || !this.selectedDate) {
+      return;
+    }
+    this.loadingDoctors = true;
+    const d = this.toInputDate(this.selectedDate);
+    const priority = this.appointmentModel.priority || 'NORMAL';
+    this.appointmentService.getAvailableDoctors(this.selectedDepartmentId, d, priority).subscribe({
+      next: (res) => {
+        if (res.successful && res.data?.['doctors']) {
+          this.availableDoctors = res.data['doctors'];
+        } else {
+          this.availableDoctors = [];
+        }
+        this.loadingDoctors = false;
+      },
+      error: () => {
+        this.availableDoctors = [];
+        this.loadingDoctors = false;
+      }
+    });
+  }
+
+  onAvailableDoctorSelect(doctor: any): void {
+    const doc = new UserModel();
+    doc.id = doctor.id;
+    doc.name = doctor.name;
+    this.appointmentModel.doctor = doc;
+    this.selectedDoctorId = doctor.id;
+    this.fetchBookedTimes();
   }
 
   onTimeInputChange(): void {

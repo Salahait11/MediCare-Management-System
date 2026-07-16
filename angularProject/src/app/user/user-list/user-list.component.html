@@ -12,8 +12,8 @@
     />
   </div>
 
-  <!-- Toolbar: search + role filter -->
-  <div class="atlas-card users-toolbar mb-3">
+  <!-- Toolbar: search + refresh -->
+  <div class="atlas-card users-toolbar mb-2">
     <div class="toolbar-row">
       <span class="p-input-icon-left search-wrap">
         <i class="pi pi-search"></i>
@@ -27,32 +27,6 @@
         />
       </span>
 
-      <p-select
-        [options]="roleOptions"
-        [(ngModel)]="roleFilter"
-        optionValue="value"
-        [placeholder]="'USER.FILTER_ROLE' | t"
-        [showClear]="true"
-        styleClass="role-filter"
-        [style]="{ minWidth: '11rem' }"
-      >
-        <ng-template pTemplate="selectedItem" let-opt>
-          <span *ngIf="opt">{{ opt.labelKey | t }}</span>
-        </ng-template>
-        <ng-template pTemplate="item" let-opt>
-          <span>{{ opt.labelKey | t }}</span>
-        </ng-template>
-      </p-select>
-
-      <p-button
-        type="button"
-        [text]="true"
-        icon="pi pi-filter-slash"
-        [label]="'USER.CLEAR_FILTERS' | t"
-        (onClick)="clearFilters()"
-        [disabled]="!globalFilter && !roleFilter"
-      />
-
       <p-button
         type="button"
         [outlined]="true"
@@ -62,6 +36,18 @@
         [loading]="loading"
       />
     </div>
+  </div>
+
+  <!-- Role tabs -->
+  <div class="role-tabs-bar">
+    <button
+      *ngFor="let tab of allTabs"
+      class="role-tab"
+      [class.active]="activeTab === tab.value"
+      (click)="onTabSelect(tab.value)"
+    >
+      {{ tab.labelKey | t }}
+    </button>
   </div>
 
   <p-message severity="error" [text]="error || ''" styleClass="w-100 mb-3" *ngIf="!loading && error"></p-message>

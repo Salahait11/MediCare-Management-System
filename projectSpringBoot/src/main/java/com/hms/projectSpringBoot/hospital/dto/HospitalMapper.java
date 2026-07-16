@@ -72,7 +72,9 @@ public interface HospitalMapper {
 
     TestSummaryDto toTestSummary(TestEntity test);
 
-    // Nested User → summary via UserMapper (uses = UserMapper)
+    List<TestSummaryDto> toTestSummaryList(List<TestEntity> tests);
+
+
     default User mapUserIdOnly(Long id) {
         if (id == null) {
             return null;

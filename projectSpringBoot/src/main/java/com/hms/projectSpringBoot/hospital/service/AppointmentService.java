@@ -3,6 +3,8 @@ package com.hms.projectSpringBoot.hospital.service;
 import com.hms.projectSpringBoot.hospital.dto.AppointmentRequestDto;
 import com.hms.projectSpringBoot.hospital.dto.HospitalMapper;
 import com.hms.projectSpringBoot.hospital.entity.Appointment;
+import com.hms.projectSpringBoot.hospital.entity.AppointmentPriority;
+import com.hms.projectSpringBoot.hospital.entity.AppointmentStatus;
 import com.hms.projectSpringBoot.hospital.repository.AppointmentRepository;
 import com.hms.projectSpringBoot.security.SecurityUtils;
 import com.hms.projectSpringBoot.security.entity.TenantScopedEntity;
@@ -14,8 +16,14 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import com.hms.projectSpringBoot.hospital.service.AuditLogService;
+
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
@@ -32,6 +40,9 @@ public class AppointmentService {
 
     @Autowired
     private AppointmentReminderService appointmentReminderService;
+
+    @Autowired
+    private AuditLogService auditLogService;
 
     public ApiResponse getAllAppointments() {
         return getAllAppointments(0, PageResponses.DEFAULT_SIZE);
@@ -124,6 +135,10 @@ public class AppointmentService {
         ApiResponse apiResponse = new ApiResponse(false);
         try {
             User current = SecurityUtils.currentUser();
+            if (current == null) {
+                apiResponse.setMessage("Unauthorized.");
+                return apiResponse;
+            }
             appointment.setTenantId(resolveTenantId(current, appointment.getTenantId()));
             // Authenticated patient cannot create RDV under another user id
             if (SecurityUtils.isPatient(current)) {
@@ -200,6 +215,15 @@ public class AppointmentService {
             } else if (appointment.getDoctor() != null && appointment.getDoctor().getId() != null) {
                 userRepository.findById(appointment.getDoctor().getId())
                         .ifPresent(appointment::setDoctor);
+            }
+            // Doctors cannot assign appointments to other doctors via update either
+            if (SecurityUtils.isDoctor(current)
+                    && !SecurityUtils.canViewAllAppointments(current)
+                    && appointment.getDoctor() != null
+                    && appointment.getDoctor().getId() != null
+                    && !appointment.getDoctor().getId().equals(current.getId())) {
+                apiResponse.setMessage("Access denied: cannot assign appointment to another doctor.");
+                return apiResponse;
             }
             appointment.setTenantId(existing.getTenantId());
             appointmentRepository.save(appointment);
@@ -355,6 +379,283 @@ public class AppointmentService {
             apiResponse.setSuccessful(true);
             apiResponse.setMessage("Booked times fetched successfully.");
             apiResponse.setData("times", bookedTimes);
+            return apiResponse;
+        } catch (Exception e) {
+            apiResponse.setMessage(e.getMessage());
+            return apiResponse;
+        }
+    }
+
+    // ─── Status Transition ───
+
+    @Transactional
+    public ApiResponse updateStatus(Long id, AppointmentStatus newStatus, String reason) {
+        ApiResponse apiResponse = new ApiResponse(false);
+        try {
+            User current = SecurityUtils.currentUser();
+            Appointment existing = appointmentRepository.findDetailedById(id).orElse(null);
+            if (existing == null) {
+                apiResponse.setMessage("Appointment not found.");
+                return apiResponse;
+            }
+            if (!SecurityUtils.canAccessAppointment(current, existing)) {
+                apiResponse.setMessage("Access denied for this appointment.");
+                return apiResponse;
+            }
+            
+            AppointmentStatus currentStatus = existing.getStatus();
+            if (!currentStatus.canTransitionTo(newStatus)) {
+                apiResponse.setMessage("Invalid status transition: " + currentStatus + " → " + newStatus);
+                return apiResponse;
+            }
+            
+            existing.setStatus(newStatus);
+            
+            // Track timestamps based on new status
+            switch (newStatus) {
+                case ARRIVED -> existing.setArrivedAt(java.time.LocalDateTime.now());
+                case IN_CONSULTATION -> existing.setConsultationStartedAt(java.time.LocalDateTime.now());
+                case NO_SHOW -> existing.setNoShowAt(java.time.LocalDateTime.now());
+                case CANCELLED -> {
+                    existing.setCancellationReason(reason);
+                    existing.setCancelledBy(current != null ? current.getRole().name() : "SYSTEM");
+                }
+                default -> {}
+            }
+            
+            appointmentRepository.save(existing);
+            
+            // Audit log
+            auditLogService.logStatusChange("APPOINTMENT", existing.getId(), current, 
+                currentStatus.getValue(), newStatus.getValue());
+            
+            apiResponse.setSuccessful(true);
+            apiResponse.setMessage("Status updated to " + newStatus.getLabelFr());
+            apiResponse.setData("appointment", hospitalMapper.toAppointmentResponse(existing));
+            return apiResponse;
+        } catch (Exception e) {
+            apiResponse.setMessage(e.getMessage());
+            return apiResponse;
+        }
+    }
+
+    // ─── Available Doctors with Slots ───
+
+    public ApiResponse getAvailableDoctors(Long departmentId, String dateStr, String priority) {
+        ApiResponse apiResponse = new ApiResponse(false);
+        try {
+            java.time.LocalDate date = java.time.LocalDate.parse(dateStr);
+            java.sql.Date sqlDate = java.sql.Date.valueOf(date);
+            
+            List<User> doctors = userRepository.findByDepartmentIdAndRole(departmentId, 
+                com.hms.projectSpringBoot.security.entity.Role.DOCTOR);
+            
+            List<Map<String, Object>> result = doctors.stream().map(doc -> {
+                List<Appointment> booked = appointmentRepository.findByDoctorId(doc.getId());
+                List<String> bookedTimes = booked.stream()
+                    .filter(a -> a.getDate() != null && a.getDate().toString().equals(sqlDate.toString()))
+                    .filter(a -> a.getStatus() != AppointmentStatus.CANCELLED && a.getStatus() != AppointmentStatus.NO_SHOW)
+                    .map(a -> a.getTime().toString().substring(0, 5))
+                    .collect(Collectors.toList());
+                
+                List<String> allSlots = generateTimeSlots();
+                List<String> available = allSlots.stream()
+                    .filter(s -> !bookedTimes.contains(s))
+                    .collect(Collectors.toList());
+                
+                Map<String, Object> docInfo = Map.of(
+                    "id", doc.getId(),
+                    "name", doc.getName(),
+                    "availableSlots", available,
+                    "slotCount", available.size()
+                );
+                return docInfo;
+            }).filter(m -> (Integer) m.get("slotCount") > 0)
+            .collect(Collectors.toList());
+            
+            // Sort by priority if URGENT/VERY_URGENT
+            if ("URGENT".equalsIgnoreCase(priority) || "VERY_URGENT".equalsIgnoreCase(priority)) {
+                result.sort((a, b) -> Integer.compare((Integer) b.get("slotCount"), (Integer) a.get("slotCount")));
+            }
+            
+            apiResponse.setSuccessful(true);
+            apiResponse.setMessage("Available doctors retrieved");
+            apiResponse.setData("doctors", result);
+            return apiResponse;
+        } catch (Exception e) {
+            apiResponse.setMessage(e.getMessage());
+            return apiResponse;
+        }
+    }
+
+    private List<String> generateTimeSlots() {
+        List<String> slots = new ArrayList<>();
+        for (int hour = 9; hour < 12; hour++) {
+            slots.add(String.format("%02d:00", hour));
+            slots.add(String.format("%02d:30", hour));
+        }
+        for (int hour = 15; hour < 18; hour++) {
+            slots.add(String.format("%02d:00", hour));
+            slots.add(String.format("%02d:30", hour));
+        }
+        return slots;
+    }
+
+    // ─── Waiting Room ───
+
+    public ApiResponse getWaitingRoom(Long doctorId) {
+        ApiResponse apiResponse = new ApiResponse(false);
+        try {
+            User current = SecurityUtils.currentUser();
+            if (!SecurityUtils.canQueryAsDoctorId(current, doctorId)) {
+                apiResponse.setMessage("Access denied for this doctor.");
+                return apiResponse;
+            }
+            
+            List<Appointment> waiting = appointmentRepository.findByDoctorIdAndStatusIn(doctorId, 
+                List.of(AppointmentStatus.ARRIVED, AppointmentStatus.WAITING, AppointmentStatus.IN_CONSULTATION));
+            
+            List<Map<String, Object>> result = waiting.stream().map(a -> {
+                String patientName = a.getRequestedBy() != null ? a.getRequestedBy().getName() : a.getName();
+                return Map.<String, Object>of(
+                    "id", a.getId(),
+                    "patientName", patientName,
+                    "status", a.getStatus().getValue(),
+                    "statusLabel", a.getStatus().getLabelFr(),
+                    "arrivedAt", a.getArrivedAt(),
+                    "priority", a.getPriority().getValue(),
+                    "time", a.getTime() != null ? a.getTime().toString().substring(0, 5) : null
+                );
+            }).sorted((a, b) -> {
+                // Sort by priority (URGENT first), then by arrival time
+                int p1 = AppointmentPriority.valueOf(a.get("priority").toString()).getSortOrder();
+                int p2 = AppointmentPriority.valueOf(b.get("priority").toString()).getSortOrder();
+                if (p1 != p2) return Integer.compare(p1, p2);
+                
+                java.time.LocalDateTime t1 = (java.time.LocalDateTime) a.get("arrivedAt");
+                java.time.LocalDateTime t2 = (java.time.LocalDateTime) b.get("arrivedAt");
+                if (t1 == null && t2 == null) return 0;
+                if (t1 == null) return 1;
+                if (t2 == null) return -1;
+                return t1.compareTo(t2);
+            }).collect(Collectors.toList());
+            
+            apiResponse.setSuccessful(true);
+            apiResponse.setMessage("Waiting room retrieved");
+            apiResponse.setData("patients", result);
+            return apiResponse;
+        } catch (Exception e) {
+            apiResponse.setMessage(e.getMessage());
+            return apiResponse;
+        }
+    }
+
+    // ─── Rescheduling ───
+
+    @Transactional
+    public ApiResponse reschedule(Long id, String newDate, String newTime, String reason) {
+        ApiResponse apiResponse = new ApiResponse(false);
+        try {
+            User current = SecurityUtils.currentUser();
+            Appointment existing = appointmentRepository.findDetailedById(id).orElse(null);
+            if (existing == null) {
+                apiResponse.setMessage("Appointment not found.");
+                return apiResponse;
+            }
+            if (!SecurityUtils.canAccessAppointment(current, existing)) {
+                apiResponse.setMessage("Access denied for this appointment.");
+                return apiResponse;
+            }
+
+            // Only allow rescheduling for non-terminal states
+            if (existing.getStatus().isTerminal()) {
+                apiResponse.setMessage("Cannot reschedule a " + existing.getStatus().getValue() + " appointment.");
+                return apiResponse;
+            }
+
+            java.time.LocalDate date = java.time.LocalDate.parse(newDate);
+            java.time.LocalTime time = java.time.LocalTime.parse(newTime);
+            java.sql.Date sqlDate = java.sql.Date.valueOf(date);
+            java.sql.Time sqlTime = java.sql.Time.valueOf(time);
+
+            // Check if new slot is available
+            List<Appointment> conflicts = appointmentRepository.findByDoctorId(existing.getDoctor().getId());
+            boolean slotTaken = conflicts.stream()
+                .filter(a -> a.getDate() != null && a.getDate().equals(sqlDate))
+                .filter(a -> a.getTime() != null && a.getTime().toString().startsWith(newTime.substring(0, 5)))
+                .filter(a -> a.getId() != id)
+                .filter(a -> a.getStatus() != AppointmentStatus.CANCELLED && a.getStatus() != AppointmentStatus.NO_SHOW)
+                .findAny()
+                .isPresent();
+
+            if (slotTaken) {
+                apiResponse.setMessage("Selected time slot is not available.");
+                return apiResponse;
+            }
+
+            // Store old values for audit
+            String oldDate = existing.getDate() != null ? existing.getDate().toString() : null;
+            String oldTime = existing.getTime() != null ? existing.getTime().toString().substring(0, 5) : null;
+
+            existing.setDate(sqlDate);
+            existing.setTime(sqlTime);
+            appointmentRepository.save(existing);
+
+            // Audit log
+            auditLogService.logAction("APPOINTMENT", existing.getId(), "RESCHEDULE", current,
+                Map.of("date", oldDate, "time", oldTime),
+                Map.of("date", newDate, "time", newTime),
+                "Rescheduled: " + (reason != null ? reason : "No reason provided"));
+
+            apiResponse.setSuccessful(true);
+            apiResponse.setMessage("Appointment rescheduled successfully");
+            apiResponse.setData("appointment", hospitalMapper.toAppointmentResponse(existing));
+            return apiResponse;
+        } catch (Exception e) {
+            apiResponse.setMessage(e.getMessage());
+            return apiResponse;
+        }
+    }
+
+    // ─── Cancellation with Actor Tracking ───
+
+    @Transactional
+    public ApiResponse cancel(Long id, String reason, String cancelledBy) {
+        ApiResponse apiResponse = new ApiResponse(false);
+        try {
+            User current = SecurityUtils.currentUser();
+            Appointment existing = appointmentRepository.findDetailedById(id).orElse(null);
+            if (existing == null) {
+                apiResponse.setMessage("Appointment not found.");
+                return apiResponse;
+            }
+            if (!SecurityUtils.canAccessAppointment(current, existing)) {
+                apiResponse.setMessage("Access denied for this appointment.");
+                return apiResponse;
+            }
+
+            if (existing.getStatus().isTerminal()) {
+                apiResponse.setMessage("Cannot cancel a " + existing.getStatus().getValue() + " appointment.");
+                return apiResponse;
+            }
+
+            // Determine who cancelled
+            String actor = cancelledBy != null ? cancelledBy : (current != null ? current.getRole().name() : "SYSTEM");
+            
+            existing.setStatus(AppointmentStatus.CANCELLED);
+            existing.setCancellationReason(reason);
+            existing.setCancelledBy(actor);
+            appointmentRepository.save(existing);
+
+            // Audit log
+            auditLogService.logAction("APPOINTMENT", existing.getId(), "CANCEL", current,
+                Map.of("status", existing.getStatus().getValue()),
+                Map.of("status", "CANCELLED", "cancelledBy", actor, "reason", reason),
+                "Cancelled by " + actor + ": " + (reason != null ? reason : "No reason provided"));
+
+            apiResponse.setSuccessful(true);
+            apiResponse.setMessage("Appointment cancelled by " + actor);
+            apiResponse.setData("appointment", hospitalMapper.toAppointmentResponse(existing));
             return apiResponse;
         } catch (Exception e) {
             apiResponse.setMessage(e.getMessage());

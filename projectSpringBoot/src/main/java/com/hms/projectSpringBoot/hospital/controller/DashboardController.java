@@ -19,4 +19,9 @@ public class DashboardController {
     public ApiResponse kpis() {
         return dashboardService.getKpis();
     }
+
+    @GetMapping("/action")
+    public ApiResponse actionDashboard() {
+        return dashboardService.getActionDashboard();
+    }
 }

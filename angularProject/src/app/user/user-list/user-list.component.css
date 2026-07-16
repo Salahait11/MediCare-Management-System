@@ -119,3 +119,34 @@
 :host ::ng-deep .user-form-drawer .p-drawer-content {
   padding: 1rem 1.15rem 1.5rem;
 }
+
+/* ───── Role tabs ───── */
+.role-tabs-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0;
+  margin-bottom: 0.75rem;
+  border-bottom: 1px solid var(--atlas-border);
+}
+
+.role-tab {
+  padding: 0.55rem 1.1rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--atlas-text-muted);
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+  white-space: nowrap;
+}
+
+.role-tab:hover {
+  color: var(--atlas-primary);
+}
+
+.role-tab.active {
+  color: var(--atlas-primary);
+  border-bottom-color: var(--atlas-primary);
+}

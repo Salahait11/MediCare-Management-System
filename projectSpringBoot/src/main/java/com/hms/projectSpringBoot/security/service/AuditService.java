@@ -1,7 +1,7 @@
 package com.hms.projectSpringBoot.security.service;
 
 import com.hms.projectSpringBoot.security.entity.AuditLog;
-import com.hms.projectSpringBoot.security.repository.AuditLogRepository;
+import com.hms.projectSpringBoot.security.repository.SecurityAuditLogRepository;
 import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -15,10 +15,10 @@ public class AuditService {
 
     private static final Logger log = LoggerFactory.getLogger(AuditService.class);
 
-    private final AuditLogRepository auditLogRepository;
+    private final SecurityAuditLogRepository securityAuditLogRepository;
 
-    public AuditService(AuditLogRepository auditLogRepository) {
-        this.auditLogRepository = auditLogRepository;
+    public AuditService(SecurityAuditLogRepository securityAuditLogRepository) {
+        this.securityAuditLogRepository = securityAuditLogRepository;
     }
 
     @Transactional
@@ -31,7 +31,7 @@ public class AuditService {
             entry.setSuccess(success);
             entry.setDetails(truncate(details, 500));
             entry.setIpAddress(resolveClientIp());
-            auditLogRepository.save(entry);
+            securityAuditLogRepository.save(entry);
         } catch (Exception e) {
             // Audit must never break the main flow
             log.warn("Failed to write audit log: {}", e.getMessage());

@@ -111,6 +111,10 @@ services:
     networks:
       - hms-network
 
+  # ── Frontend (Angular SPA served by nginx) ────────────────────────────────
+  # Build:  docker compose build frontend
+  # Access: http://localhost:${FRONTEND_PORT:-4200}
+  # API calls are proxied to http://backend:8080 by nginx — no CORS needed.
   frontend:
     build:
       context: ./angularProject
@@ -121,7 +125,19 @@ services:
       backend:
         condition: service_healthy
     ports:
+      # Host port is configurable via FRONTEND_PORT env var (default 4200)
+      # Maps to container port 80 where nginx listens
       - '${FRONTEND_PORT:-4200}:80'
+    healthcheck:
+      test:
+        [
+          'CMD-SHELL',
+          'wget -qO- http://127.0.0.1/ > /dev/null 2>&1 || exit 1',
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
     networks:
       - hms-network
 

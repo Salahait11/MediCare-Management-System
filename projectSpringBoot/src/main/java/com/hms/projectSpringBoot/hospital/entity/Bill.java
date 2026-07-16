@@ -7,6 +7,7 @@ import lombok.*;
 
 import java.sql.Date;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 @Entity
@@ -113,8 +114,39 @@ public class Bill extends TenantScopedEntity {
     @JoinColumn(name = "pharmacist_id")
     private User pharmacist;
 
-    @ManyToMany(fetch = FetchType.LAZY)
+@ManyToMany(fetch = FetchType.LAZY)
     @org.hibernate.annotations.BatchSize(size = 25)
-    private List<Medicine> medicineList;
+    private List<Medicine> medicineList = new ArrayList<>();
 
+    @OneToMany(mappedBy = "bill", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    @org.hibernate.annotations.BatchSize(size = 25)
+    private List<BillPayment> payments = new ArrayList<>();
+
+    // Helper methods for partial payments
+    public int getTotalPaid() {
+        return payments.stream()
+            .filter(p -> p.getPaymentStatus() == PaymentStatus.CONFIRMED)
+            .mapToInt(BillPayment::getAmount)
+            .sum();
+    }
+
+    public int getRemainingBalance() {
+        return amountTtc - getTotalPaid();
+    }
+
+    public boolean isFullyPaid() {
+        return getRemainingBalance() <= 0;
+    }
+
+    public void addPayment(BillPayment payment) {
+        payments.add(payment);
+        payment.setBill(this);
+        this.amountPaid = getTotalPaid();
+        this.balance = getRemainingBalance();
+        if (isFullyPaid()) {
+            this.status = BillStatus.PAID;
+        } else if (amountPaid > 0) {
+            this.status = BillStatus.PARTIALLY_PAID;
+        }
+    }
 }

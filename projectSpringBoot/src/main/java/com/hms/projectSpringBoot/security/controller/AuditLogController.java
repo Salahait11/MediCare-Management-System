@@ -1,6 +1,6 @@
 package com.hms.projectSpringBoot.security.controller;
 
-import com.hms.projectSpringBoot.security.repository.AuditLogRepository;
+import com.hms.projectSpringBoot.security.repository.SecurityAuditLogRepository;
 import com.hms.projectSpringBoot.util.ApiResponse;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -13,16 +13,16 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/audit")
 public class AuditLogController {
 
-    private final AuditLogRepository auditLogRepository;
+    private final SecurityAuditLogRepository securityAuditLogRepository;
 
-    public AuditLogController(AuditLogRepository auditLogRepository) {
-        this.auditLogRepository = auditLogRepository;
+    public AuditLogController(SecurityAuditLogRepository securityAuditLogRepository) {
+        this.securityAuditLogRepository = securityAuditLogRepository;
     }
 
     @GetMapping("/recent")
     public ApiResponse recent() {
         ApiResponse response = new ApiResponse();
-        response.setData("logs", auditLogRepository.findTop50ByOrderByCreatedAtDesc());
+        response.setData("logs", securityAuditLogRepository.findTop50ByOrderByCreatedAtDesc());
         response.success("Recent audit logs");
         return response;
     }

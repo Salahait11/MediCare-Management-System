@@ -8,7 +8,7 @@ import lombok.Setter;
 
 import java.time.LocalDateTime;
 
-@Entity
+@Entity(name = "SecurityAuditLog")
 @Getter
 @Setter
 @NoArgsConstructor

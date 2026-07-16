@@ -1,11 +1,76 @@
-**/node_modules
-**/dist
-**/target
-**/.git
-**/.idea
-**/.angular
-**/coverage
-**/ScreenShot
-**/*.md
-**/build-output.log
-**/.env
+# =============================================================================
+# Root .dockerignore
+# Context: project root (used by backend Dockerfile at projectSpringBoot/)
+# =============================================================================
+# Keep this file focused on what the backend build context needs.
+# The frontend has its own .dockerignore at angularProject/.dockerignore.
+# =============================================================================
+
+# ── Frontend artifacts (not needed for Spring Boot build) ────────────────────
+angularProject/node_modules/
+angularProject/dist/
+angularProject/.angular/
+angularProject/coverage/
+angularProject/build-output.log
+angularProject/.npm/
+
+# ── Java/Maven artifacts (rebuilt inside Docker) ──────────────────────────────
+**/target/
+**/.gradle/
+**/build/
+
+# ── Node (root-level, if any scripts) ────────────────────────────────────────
+node_modules/
+
+# ── Version control ───────────────────────────────────────────────────────────
+.git/
+.gitignore
+.gitattributes
+
+# ── IDE / Editor configs ──────────────────────────────────────────────────────
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# ── OS artefacts ─────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ── CI / tooling ─────────────────────────────────────────────────────────────
+.github/
+.cache/
+tmp/
+
+# ── Logs & debug files ───────────────────────────────────────────────────────
+*.log
+logs.txt
+nginx-logs.txt
+hs_err_pid*.log
+replay_pid*.log
+
+# ── Documentation ────────────────────────────────────────────────────────────
+*.md
+docs/
+
+# ── Test coverage ────────────────────────────────────────────────────────────
+**/coverage/
+**/ScreenShot/
+
+# ── Screenshots / media ──────────────────────────────────────────────────────
+**/*.png
+**/*.jpg
+**/*.jpeg
+**/*.gif
+
+# ── Environment / secrets (never bake into image) ────────────────────────────
+.env
+.env.*
+*.env
+
+# ── Backups (runtime volume, not source) ─────────────────────────────────────
+backups/

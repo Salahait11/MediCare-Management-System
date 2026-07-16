@@ -1,5 +1,9 @@
 package com.hms.projectSpringBoot.hospital.service;
 
+import com.hms.projectSpringBoot.hospital.entity.AppointmentStatus;
+import com.hms.projectSpringBoot.hospital.entity.BillStatus;
+import com.hms.projectSpringBoot.hospital.entity.LabPriority;
+import com.hms.projectSpringBoot.hospital.entity.LabStatus;
 import com.hms.projectSpringBoot.hospital.repository.*;
 import com.hms.projectSpringBoot.security.entity.Role;
 import com.hms.projectSpringBoot.security.entity.User;
@@ -333,5 +337,116 @@ public class DashboardService {
             return null;
         }
         return user;
+    }
+
+    // ─── Action-Oriented Dashboard ───
+
+    public ApiResponse getActionDashboard() {
+        ApiResponse response = new ApiResponse();
+        try {
+            User current = currentUser();
+            if (current == null) {
+                return response.error("Unauthorized");
+            }
+
+            LocalDate today = LocalDate.now();
+            java.sql.Date sqlToday = java.sql.Date.valueOf(today);
+            Role role = current.getRole();
+
+            Map<String, Object> dashboard = new LinkedHashMap<>();
+            dashboard.put("date", today.toString());
+            dashboard.put("role", role.name());
+            dashboard.put("userName", current.getName());
+
+            // Status counts for today
+            Map<String, Long> statusCounts = new LinkedHashMap<>();
+            for (AppointmentStatus status : AppointmentStatus.values()) {
+                long count = appointmentRepository.countByDateAndStatus(sqlToday, status);
+                if (count > 0 || status.isActive()) {
+                    statusCounts.put(status.getValue(), count);
+                }
+            }
+            dashboard.put("todayStatusCounts", statusCounts);
+
+            // Quick stats
+            Map<String, Object> quickStats = new LinkedHashMap<>();
+            quickStats.put("toConfirm", statusCounts.getOrDefault("PENDING", 0L));
+            quickStats.put("waiting", statusCounts.getOrDefault("ARRIVED", 0L) + statusCounts.getOrDefault("WAITING", 0L));
+            quickStats.put("inConsultation", statusCounts.getOrDefault("IN_CONSULTATION", 0L));
+            quickStats.put("late", statusCounts.getOrDefault("LATE", 0L));
+            quickStats.put("noShow", statusCounts.getOrDefault("NO_SHOW", 0L));
+            quickStats.put("completed", statusCounts.getOrDefault("COMPLETED", 0L));
+            dashboard.put("quickStats", quickStats);
+
+            // Role-specific action items
+            List<Map<String, Object>> actions = new ArrayList<>();
+
+            switch (role) {
+                case RECEPTIONIST, NURSE -> {
+                    actions.add(action("Confirmer RDV", "confirm", "PENDING", statusCounts.getOrDefault("PENDING", 0L), "/reception/appointments?filter=PENDING"));
+                    actions.add(action("Patients en retard", "warning", "LATE", statusCounts.getOrDefault("LATE", 0L), "/reception/appointments?filter=LATE"));
+                    actions.add(action("Salle d'attente", "info", "WAITING", statusCounts.getOrDefault("ARRIVED", 0L) + statusCounts.getOrDefault("WAITING", 0L), "/reception/waiting-room"));
+                    actions.add(action("Paiements à effectuer", "cash", "BILLS", billRepository.countPendingBills(), "/reception/bills?filter=PENDING"));
+                    actions.add(action("Factures impayées", "credit_card", "UNPAID", billRepository.countByStatus(com.hms.projectSpringBoot.hospital.entity.BillStatus.PENDING), "/reception/bills?filter=UNPAID"));
+                }
+                case DOCTOR -> {
+                    actions.add(action("Mes patients en attente", "info", "WAITING", statusCounts.getOrDefault("WAITING", 0L) + statusCounts.getOrDefault("IN_CONSULTATION", 0L), "/doctor/waiting-room"));
+                    actions.add(action("Consultations du jour", "assignment", "TODAY", statusCounts.getOrDefault("ARRIVED", 0L) + statusCounts.getOrDefault("WAITING", 0L) + statusCounts.getOrDefault("IN_CONSULTATION", 0L), "/doctor/agenda"));
+                    actions.add(action("Ordonnances à signer", "description", "RX", prescriptionRepository.countByDoctorIdAndStatus(current.getId(), "PENDING"), "/doctor/prescriptions?filter=PENDING"));
+                    actions.add(action("Résultats labo à valider", "verified", "LAB", reportRepository.countByDoctorIdAndStatus(current.getId(), "PENDING"), "/doctor/reports?filter=PENDING"));
+                }
+                case PHARMACIST -> {
+                    long lowStock = medicineRepository.countByStockLessThanEqual(LOW_STOCK_THRESHOLD);
+                    actions.add(action("Ordonnances en attente", "local_pharmacy", "RX", billRepository.countByPharmacistIdAndStatus(current.getId(), com.hms.projectSpringBoot.hospital.entity.BillStatus.PENDING), "/pharmacist/prescriptions?filter=PENDING"));
+                    actions.add(action("Stock faible", "warning", "STOCK", lowStock, "/pharmacist/medicines?filter=LOW_STOCK"));
+                    actions.add(action("Ordonnances à préparer", "inventory", "PREP", billRepository.countByPharmacistIdAndStatus(current.getId(), com.hms.projectSpringBoot.hospital.entity.BillStatus.PENDING), "/pharmacist/medicines/prepare"));
+                }
+                case LAB -> {
+                    actions.add(action("Tests en attente", "science", "TESTS", testRepository.countByStatus(LabStatus.PENDING), "/lab/tests?filter=PENDING"));
+                    actions.add(action("Résultats à valider", "verified", "VALIDATE", testRepository.countByStatus(LabStatus.COMPLETED), "/lab/tests?filter=COMPLETED"));
+                    actions.add(action("Analyses urgentes", "priority_high", "URGENT", testRepository.countByPriority(LabPriority.URGENT), "/lab/tests?filter=URGENT"));
+                }
+                case ADMIN -> {
+                    actions.add(action("Utilisateurs à valider", "people", "USERS", userRepository.countByRole(Role.PATIENT), "/admin/users?filter=PENDING"));
+                    actions.add(action("Rendez-vous globaux", "event", "APPT", appointmentRepository.count(), "/admin/appointments"));
+                    actions.add(action("Facturation globale", "attach_money", "BILLS", billRepository.count(), "/admin/bills"));
+                    actions.add(action("Stock global", "inventory_2", "STOCK", medicineRepository.count(), "/admin/medicines"));
+                }
+                case PATIENT -> {
+                    actions.add(action("Mes RDV à venir", "event", "UPCOMING", appointmentRepository.countByRequestedByIdAndDateAfter(current.getId(), sqlToday), "/patient/appointments"));
+                    actions.add(action("Mes ordonnances", "description", "RX", prescriptionRepository.countByPatientId(current.getId()), "/patient/prescriptions"));
+                    actions.add(action("Mes factures", "receipt", "BILLS", billRepository.countByPatientId(current.getId()), "/patient/bills"));
+                    actions.add(action("Mes résultats", "science", "LAB", reportRepository.countByPatientId(current.getId()), "/patient/reports"));
+                }
+            }
+
+            dashboard.put("actions", actions);
+
+            // Today's appointments summary
+            List<AppointmentStatus> activeStatuses = List.of(
+                AppointmentStatus.CONFIRMED, AppointmentStatus.ARRIVED,
+                AppointmentStatus.WAITING, AppointmentStatus.IN_CONSULTATION,
+                AppointmentStatus.LATE
+            );
+            long totalActive = appointmentRepository.countByDateAndStatusIn(sqlToday, activeStatuses);
+            dashboard.put("totalActiveToday", totalActive);
+
+            response.setData("dashboard", dashboard);
+            response.success("Action dashboard retrieved");
+            return response;
+        } catch (Exception e) {
+            return response.error(e.getMessage());
+        }
+    }
+
+    private Map<String, Object> action(String label, String icon, String key, Long count, String route) {
+        Map<String, Object> a = new LinkedHashMap<>();
+        a.put("label", label);
+        a.put("icon", icon);
+        a.put("key", key);
+        a.put("count", count);
+        a.put("route", route);
+        a.put("hasItems", count > 0);
+        return a;
     }
 }

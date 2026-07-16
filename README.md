@@ -47,31 +47,34 @@ Application web multi-rôles pour une clinique / hôpital :
 | **Infirmier** | Profil / espace infirmier |
 | **Patient** | Profil patient, accès selon droits |
 
-### Architecture (vue simple)
+### Architecture (développement & production)
 
+**En développement (local) :**
 ```
-Navigateur
-    │  http://localhost:4200
+Navigateur ── http://localhost:4200 (Angular dev server)
+    │
+    ▼ (Proxy de dev /api -> localhost:8080)
+Backend Spring Boot (Docker: hms-backend) ── localhost:8080
+    │
     ▼
-┌─────────────────────┐
-│  Frontend (Nginx)   │  Angular
-│  hms-frontend       │
-└──────────┬──────────┘
-           │  /api  et  /images  (proxy)
-           ▼
-┌─────────────────────┐
-│  Backend Spring     │  JWT + RBAC
-│  hms-backend :8080  │
-└──────────┬──────────┘
-           │
-           ▼
-┌─────────────────────┐
-│  MySQL              │  base "hms"
-│  hms-mysql          │  (hôte : port 3307)
-└─────────────────────┘
+MySQL (Docker: hms-mysql) ── localhost:3307
 ```
 
-Ouvrez uniquement **http://localhost:4200** : Nginx relaie l’API vers le backend.
+**En production (Docker complet) :**
+```
+Navigateur ── http://localhost:4200 (ou port HTTPS)
+    │
+    ▼
+Frontend Nginx (Docker: hms-frontend)
+    │
+    ▼ (Proxy Nginx /api)
+Backend Spring Boot (Docker: hms-backend)
+    │
+    ▼
+MySQL (Docker: hms-mysql)
+```
+
+Ouvrez **http://localhost:4200** : en développement, le serveur de développement Angular relaie l'API vers le backend. En production, c'est Nginx.
 
 ---
 
@@ -134,30 +137,34 @@ copy .env.example .env
 Modifiez ports, mots de passe DB, `JWT_SECRET`, `DEMO_PASSWORD`, etc.  
 Les valeurs par défaut fonctionnent déjà pour un usage local.
 
-### Étape C — Démarrer
+### Étape C — Démarrer le Backend (Docker)
 
-**Première fois** (ou après changements de code) :
-
-```powershell
-docker compose up --build -d
-```
-
-| Mot | Signification |
-|-----|----------------|
-| `docker compose` | Orchestre les 3 services |
-| `up` | Démarre |
-| `--build` | Reconstruit les images |
-| `-d` | Mode arrière-plan |
-
-Le **premier build** peut prendre **5 à 15 minutes**.
-
-**Fois suivantes :**
+Depuis la racine du projet, démarrez le backend et les autres services nécessaires (MySQL, Redis, etc.) :
 
 ```powershell
 docker compose up -d
 ```
 
-### Étape D — Vérifier
+Si c'est le premier lancement ou après une modification majeure du backend, forcez le rebuild :
+```powershell
+docker compose up --build -d
+```
+
+### Étape D — Démarrer le Frontend (Local)
+
+Le frontend Angular s'exécute nativement en local pour plus de stabilité et de rapidité :
+
+```powershell
+cd angularProject
+npm install
+npm start
+```
+
+Le frontend est automatiquement configuré pour rediriger ses requêtes d'API vers `http://localhost:8080` grâce au fichier `proxy.conf.json`.
+
+### Étape E — Vérifier
+
+Vérifier le statut des services Docker :
 
 ```powershell
 docker compose ps
@@ -167,7 +174,8 @@ docker compose ps
 |-----------|------|----------------|
 | `hms-mysql` | Base de données | running / healthy |
 | `hms-backend` | API Spring Boot | running / healthy |
-| `hms-frontend` | Site Angular | running / healthy |
+
+*(Note : le conteneur `hms-frontend` n'est plus utilisé en développement local).*
 
 Logs backend :
 
@@ -275,21 +283,20 @@ Détails techniques : [`docs/SECURITY-P0.md`](docs/SECURITY-P0.md)
 
 ## 6. Commandes du quotidien
 
-Toujours depuis la **racine** (dossier contenant `docker-compose.yml`).
-
 | Action | Commande |
 |--------|----------|
-| Démarrer | `docker compose up -d` |
-| Démarrer + rebuild | `docker compose up --build -d` |
-| Statut | `docker compose ps` |
-| Arrêter (garde les données) | `docker compose down` |
-| Arrêter + **supprimer la base** | `docker compose down -v` |
-| Logs backend | `docker compose logs -f backend` |
-| Logs frontend | `docker compose logs -f frontend` |
-| Logs MySQL | `docker compose logs -f mysql` |
-| Redémarrer le backend | `docker compose restart backend` |
+| Démarrer le backend | Depuis la racine : `docker compose up -d` |
+| Démarrer + rebuild backend | Depuis la racine : `docker compose up --build -d` |
+| Statut des conteneurs | Depuis la racine : `docker compose ps` |
+| Arrêter le backend | Depuis la racine : `docker compose down` |
+| Arrêter + supprimer la base | Depuis la racine : `docker compose down -v` |
+| Logs backend | Depuis la racine : `docker compose logs -f backend` |
+| Logs MySQL | Depuis la racine : `docker compose logs -f mysql` |
+| Redémarrer le backend | Depuis la racine : `docker compose restart backend` |
+| **Démarrer le frontend** | `cd angularProject` puis `npm start` |
+| **Installer le frontend** | `cd angularProject` puis `npm install` |
 | **Tests backend (JUnit)** | `cd projectSpringBoot` puis `mvn test` |
-| Build frontend | `cd angularProject` puis `npm ci` / `npm run build` |
+| Build frontend | `cd angularProject` puis `npm run build` |
 
 ### CI (GitHub Actions)
 
@@ -368,16 +375,18 @@ Détail : [`docs/COMPTE-RENDU-FIX-TESTS-CI.md`](docs/COMPTE-RENDU-FIX-TESTS-CI.m
 # 2. Aller au projet
 cd "C:\Users\aitha\OneDrive\Desktop\HospitalManagementSystem-Angular-SpringBoot-MySQL"
 
-# 3. Lancer
-docker compose up --build -d
+# 3. Lancer le backend
+docker compose up -d
 
-# 4. Vérifier
-docker compose ps
+# 4. Lancer le frontend (dans un autre terminal)
+cd angularProject
+npm install    # (uniquement la première fois)
+npm start
 
 # 5. Ouvrir le site
 start http://localhost:4200
 
-# 6. Arrêter plus tard
+# 6. Arrêter le backend plus tard
 docker compose down
 ```
 

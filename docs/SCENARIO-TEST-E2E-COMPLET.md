@@ -1,669 +1,1215 @@
 # Cahier de Test E2E — Projet HMS (Clinique Atlas Santé)
-**Basé sur le seed massif `SEED-TEST-DATA-MASSIVE.sql`**
 
-> **Prérequis :** Exécuter `SEED-TEST-DATA-MASSIVE.sql` après Flyway + DataSeeder.
-> **Mot de passe commun :** `Demo@2026LocalOnly!` (variable `DEMO_PASSWORD`).
-> **URL :** `http://localhost:4200`
-
----
-
-## Comptes de test (tirés du seed)
-
-| Rôle | Email | Nom | Département |
-|------|-------|-----|-------------|
-| ADMIN | `admin@clinique-atlas.ma` | Youssef El Amrani | — |
-| ADMIN legacy | `admin@gmail.com` | Admin (legacy) | — |
-| DOCTEUR | `dr.benali@clinique-atlas.ma` | Dr. Amina Benali | Cardiologie |
-| DOCTEUR | `dr.alaoui@clinique-atlas.ma` | Dr. Karim Alaoui | Neurologie |
-| DOCTEUR | `dr.mansouri@clinique-atlas.ma` | Dr. Leila Mansouri | Cardiologie |
-| DOCTEUR | `dr.benjelloun@clinique-atlas.ma` | Dr. Hassan Benjelloun | Cardiologie |
-| DOCTEUR | `dr.fassi@clinique-atlas.ma` | Dr. Nadia Fassi | Pédiatrie |
-| DOCTEUR | `dr.belmahi@clinique-atlas.ma` | Dr. Rachid Belmahi | Orthopédie |
-| DOCTEUR | `dr.kabbaj@clinique-atlas.ma` | Dr. Mehdi Kabbaj | Gastro-entérologie |
-| DOCTEUR | `dr.chraibi@clinique-atlas.ma` | Dr. Adil Chraibi | Psychiatrie |
-| DOCTEUR | `doctor@gmail.com` | Dr. Karim Alaoui | Neurologie |
-| RÉCEPTION | `reception@clinique-atlas.ma` | Nadia Bennani | — |
-| RÉCEPTION | `recep@gmail.com` | Nadia Bennani (legacy) | — |
-| PHARMACIEN | `pharma@clinique-atlas.ma` | Sara Idrissi | — |
-| LABORATOIRE | `labo@clinique-atlas.ma` | Hassan Tazi | — |
-| PATIENT | `patient@clinique-atlas.ma` | Omar Chraibi | — |
-| PATIENT | `patient2@clinique-atlas.ma` | Salma Ouazzani | — |
-| 40 PATIENTS | `*@email.ma` (ex: ahmed.bouziane@email.ma) | Divers | — |
+> **Projet :** HospitalManagementSystem-Angular-SpringBoot-MySQL  
+> **Établissement :** Clinique Atlas Santé, 12 Boulevard Mohammed VI, Casablanca  
+> **Rédaction :** Équipe QA  
+> **Date :** Juillet 2026  
+> **Version :** 1.0
 
 ---
 
-## PHASE 1 : Dashboard Admin & Configuration
+## Table des Matières
 
-### 1.1 Connexion Admin
-1. Ouvrir `http://localhost:4200/login`
-2. Email : `admin@clinique-atlas.ma`
-3. Mot de passe : `Demo@2026LocalOnly!`
-4. Cliquer **"Se connecter"**
-   - **Attendu :** Redirection vers `/admin/dashboard`. Menu latéral complet : Dashboard, Utilisateurs, Départements, Fabricants, Médicaments, Factures, Configuration Fiscale.
-
-### 1.2 Vérification Dashboard Admin
-1. Le dashboard affiche les statistiques globales :
-   - Nombre total de médecins (≥ 17)
-   - Nombre total de patients (≥ 42)
-   - Rendez-vous aujourd'hui (≥ 15)
-   - Factures en attente (plusieurs)
-2. Le graphique d'activité mensuelle est visible.
-3. Les dernières notifications système s'affichent.
-
-### 1.3 Configuration Fiscale (pré-remplie par Flyway V5)
-1. Menu > **"Configuration Fiscale"**
-2. **Attendu :** Les champs sont pré-remplis avec "Clinique Atlas Santé SARL", ICE `001234567000012`
-3. Modifier le préfixe de facture : `FAC` → `FCT`
-4. Sauvegarder → Toast "Configuration sauvegardée"
-
-### 1.4 Gestion des Départements (déjà 19)
-1. Menu > **"Départements"**
-2. **Attendu :** Liste paginée avec 19 départements :
-   - Cardiologie, Pédiatrie, Chirurgie générale, Neurologie, Orthopédie, Urgences, Maternité, Laboratoire, Pharmacie
-   - Ophtalmologie, Dermatologie, Gastro-entérologie, Pneumologie, Rhumatologie, Psychiatrie, Endocrinologie, Néphrologie, Hématologie, Radiologie
-3. Cliquer sur un département → Détails avec la liste des médecins associés.
-4. Ajouter un département : `Médecine du Sport` → Sauvegarder → Apparaît dans la liste.
-
-### 1.5 Gestion des Fabricants (15 laboratoires)
-1. Menu > **"Fabricants"**
-2. **Attendu :** 15 fabricants listés : Sotéria Maroc, Sanofi Maroc, Novartis Maroc, Pfizer Maroc, GSK Maroc, Cooper Maroc, Pharma 5, Steripharma, Bayer Maroc, AstraZeneca Maroc, Mylan Maroc, Biopharma Maroc, Laprophan Maroc, Pharmacie Centrale, Promopharm Maroc.
-3. Ajouter un fabricant → Champs : Nom, Adresse, Contact, Email.
-4. Modifier un fabricant → Sauvegarder → Toast de confirmation.
-
-### 1.6 Gestion des Médicaments (49 médicaments)
-1. Menu > **"Médicaments"**
-2. **Attendu :** 49 médicaments listés avec nom, dosage, forme, prix, stock, fabricant :
-   - Doliprane 500/1000mg, Efferalgan, Augmentin, Amoxicilline, Ibuprofène, Ventoline, Insuline, etc.
-   - Vérifier les prix : Doliprane 500mg = 15 MAD, Augmentin 1g = 65 MAD, etc.
-   - Vérifier les stocks : Doliprane 500mg = 500 unités, Aspirine = 700 unités.
-3. Filtrer par fabricant : Sélectionner "Sanofi Maroc" → Seuls les médicaments Sanofi apparaissent.
-4. Ajouter un médicament : `Vitamine C 1000mg`, comprimé effervescent, prix 35 MAD, stock 200, fabricant Biopharma Maroc → Sauvegarder.
-5. Modifier le prix du Doliprane 500mg : 15 → 18 MAD → Sauvegarder.
-
-### 1.7 Gestion des Utilisateurs (≥70 utilisateurs)
-1. Menu > **"Utilisateurs"**
-2. **Attendu :** Liste paginée, filtrable par rôle et département.
-3. Filtrer par rôle = `DOCTOR` → Liste des 17 médecins avec leurs emails, téléphones, départements.
-4. Filtrer par rôle = `PATIENT` → Liste des 42 patients avec CIN et numéro AMO.
-5. Filtrer par département = `Cardiologie` → 3 médecins : Dr. Amina Benali, Dr. Leila Mansouri, Dr. Hassan Benjelloun.
-6. Modifier le téléphone d'un patient : `ahmed.bouziane@email.ma` → `+212 612-000-001` → `+212 600-111-222` → Sauvegarder.
-7. Menu > **"Déconnexion"**
+1. [Introduction & Objectifs](#1-introduction--objectifs)
+2. [Périmètre Fonctionnel](#2-périmètre-fonctionnel)
+3. [Données de Base (Seed)](#3-données-de-base-seed)
+4. [PHASE 1 — Dashboard Admin & Configuration](#phase-1--dashboard-admin--configuration)
+5. [PHASE 2 — Workflow Reception — Gestion des Rendez-vous](#phase-2--workflow-reception--gestion-des-rendez-vous)
+6. [PHASE 3 — Dashboard Docteur & Consultation](#phase-3--dashboard-docteur--consultation)
+7. [PHASE 4 — Laboratoire — Workflow Tests](#phase-4--laboratoire--workflow-tests)
+8. [PHASE 5 — Pharmacie — Dispensation & Gestion des Lots](#phase-5--pharmacie--dispensation--gestion-des-lots)
+9. [PHASE 6 — Paiement & Facturation](#phase-6--paiement--facturation)
+10. [PHASE 7 — Tests Multi-Docteurs & Filtres Avancés](#phase-7--tests-multi-docteurs--filtres-avancés)
+11. [PHASE 8 — Notifications Temps Réel & Contextuelles](#phase-8--notifications-temps-réel--contextuelles)
+12. [PHASE 9 — Multi-Langue (i18n)](#phase-9--multi-langue-i18n)
+13. [PHASE 10 — Sécurité & Intégrité](#phase-10--sécurité--intégrité)
+14. [PHASE 11 — Validation des Données Pré-injectées (Seed)](#phase-11--validation-des-données-pré-injectées-seed)
+15. [PHASE 12 — Responsive & UI/UX](#phase-12--responsive--uiux)
+16. [PHASE 13 — Performance & Charge](#phase-13--performance--charge)
+17. [PHASE 14 — Résilience Backend](#phase-14--résilience-backend)
+18. [PHASE 15 — Parcours E2E Complet (Golden Path)](#phase-15--parcours-e2e-complet-golden-path)
+19. [PHASE 16 — Piste d'Audit (Audit Trail)](#phase-16--piste-daudit-audit-trail)
+20. [PHASE 17 — Tests de Concurrence](#phase-17--tests-de-concurrence)
+21. [Annexes](#annexes)
 
 ---
 
-## PHASE 2 : Workflow Réception — Gestion des Rendez-vous
+## 1. Introduction & Objectifs
 
-### 2.1 Connexion Réceptionniste
-1. Login : `reception@clinique-atlas.ma` / `Demo@2026LocalOnly!`
-2. **Attendu :** Dashboard Réception avec :
-   - Widget **"Aujourd'hui"** : Timeline des RDVs du jour, statistiques (total, PENDING, ARRIVED, COMPLETED, LATE).
-   - Icône cloche (notifications) avec badge rouge.
-   - Chaque RDV dans la timeline : heure, nom patient, statut (badge coloré), médecin.
+### 1.1 Contexte
+La Clinique Atlas Santé est un établissement de santé privé situé à Casablanca. Le système HospitalManagementSystem (HMS) couvre l'intégralité des processus métier : gestion administrative, consultations médicales, laboratoire, pharmacie, facturation et reporting.
 
-### 2.2 Vérification Widget Aujourd'hui
-1. **Attendu :** La timeline affiche ~15 rendez-vous aujourd'hui avec différents statuts.
-2. Les statuts visibles incluent : CONFIRMED (bleu), PENDING (orange), ARRIVED (vert), COMPLETED (gris).
-3. Les badges de statut sont corrects :
-   - CONFIRMED → fond `#e0f2fe`, texte `#0369a1`
-   - ARRIVED → fond `#dcfce7`, texte `#166534`
-   - PENDING → fond `#fef3c7`, texte `#92400e`
-4. Le compteur "Rendez-vous aujourd'hui" indique `15` ou plus.
+### 1.2 Objectifs du Plan de Test E2E
+- Valider le fonctionnement intégré de **tous les modules** du système.
+- Vérifier la conformité des données seed avec les spécifications.
+- Tester les **workflows critiques** (rendez-vous → consultation → laboratoire → pharmacie → facturation).
+- Valider les **règles de gestion** spécifiques au contexte marocain (TVA 20 %, gestion des lots de médicaments, etc.).
+- Détecter les régressions fonctionnelles avant mise en production.
 
-### 2.3 Vérification Notifications
-1. Cliquer sur l'icône **cloche**.
-2. **Attendu :** Le panneau déroulant affiche :
-   - `"X nouveau(x) rendez-vous à confirmer"` (compte PENDING du jour)
-   - `"X patient(s) en retard aujourd'hui"` (RDV passés non marqués ARRIVED)
-   - `"X rendez-vous aujourd'hui · Y terminés"` (résumé journalier)
-   - Liste des RDV individuels avec nom, heure, type
-3. Cliquer **"Tout marquer lu"** → Le badge rouge disparaît.
-4. Cliquer sur un RDV individuel → Redirection vers la page des rendez-vous avec le filtre approprié.
+### 1.3 Environnement de Test
+- **Base de données :** MySQL 8.0 avec jeu de données seed complet (~45 utilisateurs, ~120 rendez-vous, ~40 prescriptions, ~30 factures)
+- **Backend :** Spring Boot 3.x (Java 17)
+- **Frontend :** Angular 18 (Standalone Components)
+- **Authentification :** Spring Security + JWT
+- **Notifications :** Polling HTTP (intervalle 60s)
+- **Période des données :** Mai 2026 — Juillet 2026
 
-### 2.4 Consultation de l'Agenda du Médecin
-1. Menu > **"Agenda du Médecin"**
-2. Sélectionner un médecin dans la liste déroulante (ex: Dr. Leila Mansouri).
-3. **Attendu :** FullCalendar s'affiche avec :
-   - Vue mensuelle par défaut.
-   - Les RDV du médecin colorés par statut (bleu = CONFIRMED, vert = ARRIVED, orange = PENDING, gris = COMPLETED, rouge = CANCELLED).
-   - Navigation prev/next pour changer de mois.
-   - Boutons pour basculer entre vue Mois/Semaine/Jour.
-4. Basculer en vue **Semaine** → La grille horaire (08:00-20:00) avec créneaux de 30 min s'affiche.
-5. Cliquer sur un RDV → Dialogue de détail avec nom patient, téléphone, statut, motif.
-6. Filtrer par statut : Cliquer sur "Arrivés" → Seuls les RDV ARRIVED apparaissent.
-
-### 2.5 Création d'un Rendez-vous Patient
-1. Menu > **"Rendez-vous"** > **"Nouveau RDV"**
-2. Sélectionner un patient existant : chercher `ahmed.bouziane@email.ma` ou `patient@clinique-atlas.ma`
-   - Si le patient n'a pas de compte → option "Nouveau patient" avec formulaire d'inscription rapide.
-3. Remplir :
-   - Département : `Cardiologie`
-   - Médecin : `Dr. Leila Mansouri`
-   - Date : `@TODAY` (aujourd'hui)
-   - Heure : `11:00`
-   - Motif : `Douleur thoracique'
-4. Cliquer **"Confirmer"**
-   - **Attendu :** RDV créé avec statut `PENDING`. Apparaît dans la liste et dans l'agenda du médecin.
-
-### 2.6 Changement de Statut d'un RDV (Check-in)
-1. Dans la liste des rendez-vous, filtrer par statut `PENDING`.
-2. Ouvrir le RDV de `Omar Chraibi` (patient@clinique-atlas.ma).
-3. Changer le statut `PENDING` → `CONFIRMED`. Sauvegarder.
-4. **Attendu :** Le badge passe au bleu. Le RDV est réservé dans l'agenda.
-5. Simuler l'arrivée du patient : `CONFIRMED` → `ARRIVED`. Sauvegarder.
-6. **Attendu :** Badge vert. Le dashboard docteur montre le patient comme arrivé.
-7. **Notification :** La cloche doit maintenant afficher `"Omar Chraibi est arrivé (XX:XX)"`.
+### 1.4 Identifiants de Test
+```
+Tous les utilisateurs : Mot de passe = Demo@2026
+Admin       : admin@clinique-atlas.ma
+Dr. Benali  : dr.benali@clinique-atlas.ma (Cardiologie)
+Dr. Alaoui  : dr.alaoui@clinique-atlas.ma (Neurologie)
+Reception   : reception@clinique-atlas.ma
+Pharmacie   : pharma@clinique-atlas.ma
+Laboratoire : labo@clinique-atlas.ma
+Infirmier   : infirmiere@clinique-atlas.ma
+Patient     : patient@clinique-atlas.ma
+Patient     : patient2@clinique-atlas.ma
+```
 
 ---
 
-## PHASE 3 : Dashboard Médecin & Consultation
+## 2. Périmètre Fonctionnel
 
-### 3.1 Connexion Docteur Cardiologue
-1. Login : `dr.mansouri@clinique-atlas.ma` / `Demo@2026LocalOnly!`
-2. **Attendu :** Dashboard Médecin avec :
-   - Widget **"Aujourd'hui"** : TLimeline des RDVs du jour pour Dr. Leila Mansouri UNIQUEMENT.
-   - Statistiques personnelles : total patients, arrivés, en retard.
-   - Pas de selector de médecin (le docteur voit directement son agenda).
+Le périmètre couvre l'ensemble des modules suivants :
 
-### 3.2 Agenda Médecin (auto-sélectionné)
-1. Menu > **"Agenda du Médecin"**
-2. **Attendu :** Aucun sélecteur de médecin visible (contrairement à la réception). Le nom "Dr. Leila Mansouri – Mon agenda" s'affiche.
-3. FullCalendar montre UNIQUEMENT les RDV de Dr. Mansouri.
-4. Les filtres par statut sont fonctionnels.
-
-### 3.3 Consultation d'un Patient Arrivé
-1. Menu > **"Mes Rendez-vous"** → Liste filtrée sur Dr. Mansouri.
-2. Repérer un patient avec statut `ARRIVED` (ex: Omar Chraibi si check-in fait en phase 2).
-3. Cliquer sur l'icône **Dossier/Ouvrir**.
-4. **Attendu :** Page de consultation avec onglets :
-   - **Informations patient** : nom, email, téléphone, CIN, AMO, adresse.
-   - **Diagnostics** : historique des diagnostics précédents.
-   - **Prescriptions** : historique des ordonnances.
-   - **Tests** : demandes de tests et résultats.
-   - **Factures** : historique des factures.
-
-### 3.4 Ajout d'un Diagnostic
-1. Onglet **"Diagnostics"** > **"Ajouter un diagnostic"**
-2. Remplir :
-   - Test Date : aujourd'hui
-   - Résultat : `Hypertension artérielle stade 1, TA = 145/95 mmHg`
-   - Prix : `250`
-3. **Attendu :** Diagnostic créé et visible dans l'historique du patient.
-
-### 3.5 Prescription Médicamenteuse
-1. Onglet **"Prescriptions"** > **"Nouvelle Ordonnance"**
-2. Ajouter un médicament :
-   - Chercher : `Amoxicilline` → Sélectionner `Amoxicilline 500mg`
-   - Instructions : `1 gélule 3x/jour pendant 7 jours`
-   - Ajouter un deuxième : `Doliprane 1000mg`, `1 comprimé si fièvre > 38°C`
-3. Ajouter des notes : `Traitement angine bactérienne`
-4. **Attendu :** Ordonnance créée, visible dans l'historiel. Le pharmacien verra la prescription en attente.
-
-### 3.6 Demande de Test Laboratoire
-1. Onglet **"Tests"** > **"Demander un test"**
-2. Type de test : `NFS (Numération Formule Sanguine)`
-3. Instructions : `Urgent — patient fébrile`
-4. **Attendu :** Test créé avec statut `PENDING`. Visible dans le module laboratoire.
-
-### 3.7 Facturation de la Consultation
-1. Onglet **"Factures"** > **"Générer une facture"**
-2. Montant HT : `300` MAD
-3. TVA : `20%` → Total TTC = `360` MAD
-4. **Attendu :** Facture créée avec statut `PENDING`. Visualisable et imprimable en PDF.
-
-### 3.8 Clôture de la Consultation
-1. Revenir à la liste des rendez-vous.
-2. Changer le statut du RDV : `ARRIVED` → `COMPLETED`.
-3. **Attendu :** Badge gris "Terminé". Le compteur du dashboard s'actualise.
+| Module | Description | Rôles impliqués |
+|--------|-------------|-----------------|
+| Dashboard Admin | Vue d'ensemble, KPIs, statistiques | ADMIN |
+| Gestion Rendez-vous | Création, modification, annulation, statuts | RECEPTION, PATIENT |
+| Consultation | Dossier patient, prescriptions, diagnostics | DOCTOR, NURSE |
+| Laboratoire | Workflow complet des tests | LAB |
+| Pharmacie | Dispensation, gestion des lots | PHARMACIST |
+| Facturation | Création factures, paiements partiels/totaux | RECEPTION, ADMIN |
+| Notifications | Alertes en temps réel par rôle | Tous |
+| Multi-langue | i18n français/anglais | Tous |
+| Audit | Traçabilité de toutes les opérations | ADMIN |
+| Reporting | Rapports statistiques | ADMIN, DOCTOR |
 
 ---
 
-## PHASE 4 : Laboratoire — Exécution des Tests
+## 3. Données de Base (Seed)
 
-### 4.1 Connexion Laborantin
-1. Login : `labo@clinique-atlas.ma` / `Demo@2026LocalOnly!`
-2. **Attendu :** Dashboard Laboratoire avec :
-   - Demandes de tests en attente (statut PENDING).
-   - Tests récents traités.
-   - Statistiques : total aujourd'hui, en attente, complétés.
+### 3.1 Départements (9)
+| ID | Nom | Chef de service |
+|----|-----|----------------|
+| D1 | Cardiologie | Dr. Amina Benali |
+| D2 | Neurologie | Dr. Karim Alaoui |
+| D3 | Pédiatrie | Dr. Imane El Khoury |
+| D4 | Chirurgie générale | Dr. Reda Mansouri |
+| D5 | Orthopédie | Dr. Noura Idrissi |
+| D6 | Urgences | Dr. Samir Benjelloun |
+| D7 | Maternité | — |
+| D8 | Laboratoire | — |
+| D9 | Pharmacie | — |
 
-### 4.2 Traitement d'une Demande de Test
-1. Menu > **"Demandes de Tests"**
-2. **Attendu :** La demande NFS pour le patient (créée en phase 3) apparaît avec statut `PENDING`.
-3. Cliquer **"Traiter"**.
-4. Remplir :
-   - Résultat : `GR: 5.2M/µL, GB: 7800/µL, Hb: 14.2g/dL, Plaquettes: 250000/µL`
-   - Interprétation : `Hémogramme normal. Pas de signe d'infection.`
-   - Sample ID : `LAB-2026-00042`
-5. Changer statut → `COMPLETED`. Sauvegarder.
-6. **Attendu :** Le rapport est généré avec la date du jour. Le médecin peut le consulter.
+### 3.2 Utilisateurs (≈45)
 
-### 4.3 Génération de Rapport
-1. Menu > **"Rapports"** (Reports)
-2. **Attendu :** La liste des rapports inclut le nouveau rapport NFS.
-3. Ouvrir le rapport → Détails complets : résultats, interprétation, date, patient.
-4. Les 25 rapports pré-seedés sont également listés avec des patients et tests variés.
+**Administrateur (1) :**
+- Youssef El Amrani — admin@clinique-atlas.ma
 
----
+**Médecins (7) :**
+- Dr. Amina Benali — dr.benali@clinique-atlas.ma (Cardiologie)
+- Dr. Karim Alaoui — dr.alaoui@clinique-atlas.ma (Neurologie)
+- Dr. Imane El Khoury — dr.khoury@clinique-atlas.ma (Pédiatrie)
+- Dr. Reda Mansouri — dr.mansouri@clinique-atlas.ma (Chirurgie générale)
+- Dr. Noura Idrissi — dr.nidrissi@clinique-atlas.ma (Orthopédie)
+- Dr. Samir Benjelloun — dr.benjelloun@clinique-atlas.ma (Urgences)
+- Dr. Meryem Fassi — dr.fassi@clinique-atlas.ma (Cardiologie)
 
-## PHASE 5 : Pharmacie — Dispensation
+**Réceptionnistes (2) :**
+- Nadia Bennani — reception@clinique-atlas.ma
+- Yasmine Alami — reception2@clinique-atlas.ma
 
-### 5.1 Connexion Pharmacien
-1. Login : `pharma@clinique-atlas.ma` / `Demo@2026LocalOnly!`
-2. **Attendu :** Dashboard Pharmacie avec :
-   - Ordonnances en attente.
-   - Alertes de stock faible (si stock < 100).
-   - Statistiques : ordonnances du jour, médicaments délivrés.
+**Pharmaciens (2) :**
+- Sara Idrissi — pharma@clinique-atlas.ma
+- Ahmed Benjelloun — pharma2@clinique-atlas.ma
 
-### 5.2 Validation d'une Ordonnance
-1. Menu > **"Ordonnances en attente"**
-2. **Attendu :** L'ordonnance créée en phase 3 apparaît (Amoxicilline + Doliprane pour patient).
-3. Cliquer **"Délivrer"**
-4. Vérification du stock :
-   - Amoxicilline 500mg : stock actuel (ex: 400) → décrémenté de 21 (3x7) → `379`
-   - Doliprane 1000mg : stock actuel (ex: 300) → décrémenté → correct
-5. Cliquer **"Facturer"**
-6. **Attendu :** Facture de type PHARMACY créée :
-   - Amoxicilline 500mg × 21 = 735 MAD
-   - Doliprane 1000mg × 1 boîte (20 comprimés) = 22 MAD
-   - Total TTC ≈ 757 MAD
+**Laborantins (2) :**
+- Hassan Tazi — labo@clinique-atlas.ma
+- Khalid Ouazzani — labo2@clinique-atlas.ma
 
-### 5.3 Gestion de Stock
-1. Menu > **"Médicaments"** (vue pharmacien)
-2. **Attendu :** Les stocks sont mis à jour.
-3. Identifier un médicament avec stock bas (< 50) → Insuline Rapide = 60, Xarelto = 80.
-4. Ajouter du stock : Xarelto → +20 → stock passe à 100.
-5. **Attendu :** Historique des mouvements de stock tracé.
+**Infirmiers (3) :**
+- Fatima Zahra — infirmiere@clinique-atlas.ma
+- Samira Fassi — infirmiere2@clinique-atlas.ma
+- Fatiha Rouissi — infirmiere3@clinique-atlas.ma
 
----
+**Patients (28) :**
+- Omar Chraibi — patient@clinique-atlas.ma
+- Salma Ouazzani — patient2@clinique-atlas.ma
+- Fatima Benali — ft.benali@clinique-atlas.ma
+- Mohamed Alaoui — mhd.alaoui@clinique-atlas.ma
+- Amina Bouziane — amina.bouziane@clinique-atlas.ma
+- Hassan El Fassi — h.elfassi@clinique-atlas.ma
+- Latifa Mansouri — l.mansouri@clinique-atlas.ma
+- Said Oulhaj — said.oulhaj@clinique-atlas.ma
+- Khadija Bennis — k.bennis@clinique-atlas.ma
+- Brahim Bennani — b.bennani@clinique-atlas.ma
+- Zineb El Amrani — z.elamrani@clinique-atlas.ma
+- Rachid Ouahabi — r.ouahabi@clinique-atlas.ma
+- Meryem Sakhi — m.sakhi@clinique-atlas.ma
+- Nabil Rafiq — n.rafiq@clinique-atlas.ma
+- Souad Lamrani — s.lamrani@clinique-atlas.ma
+- Driss Benjelloun — d.benjelloun@clinique-atlas.ma
+- Hafsa Kabbaj — h.kabbaj@clinique-atlas.ma
+- Farid Bakkali — f.bakkali@clinique-atlas.ma
+- Selma Aït Ali — s.aitali@clinique-atlas.ma
+- Fouad Belmahi — f.belmahi@clinique-atlas.ma
+- Malika Rifi — m.rifi@clinique-atlas.ma
+- Adil Fakhri — a.fakhri@clinique-atlas.ma
+- Naima Touzani — n.touzani@clinique-atlas.ma
+- Younes El Bakkali — y.elbakkali@clinique-atlas.ma
+- Laila Berrada — l.berrada@clinique-atlas.ma
+- Mustapha Ghazi — m.ghazi@clinique-atlas.ma
+- Hayat El Khayat — h.elkhayat@clinique-atlas.ma
+- Rachida Bennis — rachida.bennis@clinique-atlas.ma
 
-## PHASE 6 : Paiement & Facturation
+### 3.3 Médicaments (30) — Catalogues
 
-### 6.1 Connexion Réceptionniste (Caisse)
-1. Login : `reception@clinique-atlas.ma`
-2. Menu > **"Factures"** (Billing)
+| Médicament | Dosage | Prix (MAD) | Fabricant |
+|------------|--------|-----------|-----------|
+| Doliprane 1000mg | 1000 mg | 25 | Sothema |
+| Dafalgan 500mg | 500 mg | 18 | Cooper Pharma |
+| Augmentin 1g | 1 g | 45 | Cooper Pharma |
+| Amoxicilline 500mg | 500 mg | 35 | Cooper Pharma |
+| Doliprane 500mg Enfant | 500 mg/5ml | 30 | Sanofi Maroc |
+| Ventoline 100µg | 100 µg | 55 | Sanofi Maroc |
+| Lipitor 20mg | 20 mg | 120 | Pfizer Maroc |
+| Norvasc 5mg | 5 mg | 80 | Pfizer Maroc |
+| Ibuprofène 400mg | 400 mg | 20 | Sothema |
+| Seretide 250µg | 250 µg | 180 | GSK Maroc |
+| Augmentin 500mg Suspension | 500 mg/5ml | 40 | GSK Maroc |
+| Exforge 10mg | 10 mg | 95 | Novartis Maroc |
+| Glucophage 850mg | 850 mg | 45 | Novartis Maroc |
+| Aspirine 100mg | 100 mg | 10 | Bayer Maroc |
+| Lasilix 40mg | 40 mg | 30 | Bayer Maroc |
+| Nexium 20mg | 20 mg | 75 | AstraZeneca Maroc |
+| Zantac 150mg | 150 mg | 50 | GSK Maroc |
+| Rhinureflex 8mg | 8 mg | 22 | Sanofi Maroc |
+| Plaquenil 200mg | 200 mg | 95 | Cooper Pharma |
+| Celebrex 200mg | 200 mg | 110 | Pfizer Maroc |
+| Crestor 10mg | 10 mg | 140 | AstraZeneca Maroc |
+| Voltarene 50mg | 50 mg | 28 | Sothema |
+| Dafalgan 1g Effervescent | 1 g | 22 | Bayer Maroc |
+| Humalog 100UI/ml | 100 UI/ml | 250 | Novartis Maroc |
+| Atarax 25mg | 25 mg | 35 | Sanofi Maroc |
+| Dépakine 500mg | 500 mg | 85 | Pfizer Maroc |
+| Forxiga 10mg | 10 mg | 160 | Cooper Pharma |
+| Jardiance 25mg | 25 mg | 170 | AstraZeneca Maroc |
+| Xarelto 20mg | 20 mg | 200 | GSK Maroc |
+| Synthroid 100µg | 100 µg | 60 | Novartis Maroc |
 
-### 6.2 Consultation des Factures
-1. **Attendu :** Liste paginée avec 40 factures pré-seedées + nouvelles factures.
-2. Filtrer par patient : chercher le patient de la consultation précédente.
-3. **Attendu :** Deux factures PENDING visibles :
-   - Facture consultation : 360 MAD (300 HT + 60 TVA)
-   - Facture pharmacie : montant calculé
+**Fabricants (8) :** Sothema, Cooper Pharma, Sanofi Maroc, Pfizer Maroc, GSK Maroc, Novartis Maroc, Bayer Maroc, AstraZeneca Maroc
 
-### 6.3 Encaissement
-1. Ouvrir la facture consultation.
-2. Cliquer **"Payer"**
-3. Montant payé : `360` MAD.
-4. Mode de paiement : `Espèces` (ou `Carte`)
-5. **Attendu :** Statut → `PAID`. La date de paiement est enregistrée.
-6. Ouvrir la facture pharmacie. Payer de la même façon.
+### 3.4 Lots de Médicaments (≈50)
+Environ 50 lots avec dates de péremption échelonnées (2026-2028), prix d'achat variables, et fournisseurs distincts.
 
-### 6.4 Génération PDF Fiscal
-1. Cliquer sur l'icône **PDF** sur une facture PAYÉE.
-2. **Attendu :** Le document PDF téléchargé contient :
-   - En-tête : "Clinique Atlas Santé SARL"
-   - ICE : `001234567000012`
-   - Numéro de facture unique (format FAC-YYYY-NNNNN)
-   - Nom du patient, date
-   - Détail : Montant HT, TVA (20%), Montant TTC
-   - Bas de page : mentions légales configurées
-3. Vérifier que le PDF s'ouvre correctement dans le navigateur.
+### 3.5 Rendez-vous (≈120)
+Étalés sur Mai 2026 — Juillet 2026. Statuts possibles :
+- `COMPLETED` — Rendez-vous honoré
+- `CONFIRMED` — Confirmé par la réception
+- `PENDING` — En attente de confirmation
+- `CANCELLED` — Annulé
+- `NO_SHOW` — Patient non présenté
+- `IN_CONSULTATION` — En cours de consultation
 
-### 6.5 Note de Crédit
-1. Sélectionner une facture PAYÉE.
-2. Cliquer **"Note de crédit"**
-3. **Attendu :** Une facture de type `CREDIT_NOTE` est créée avec le montant en négatif.
-4. La facture originale reste PAYÉE mais avec une référence à la note de crédit.
+### 3.6 Prescriptions (≈40)
+Entre 1 et 4 médicaments par prescription, liées aux rendez-vous COMPLETED.
 
----
+### 3.7 Analyses Laboratoire (≈15)
+NFS, Glycémie à jeun, Bilan lipidique, TSH, CRP, VS, Créatininémie, Bilan hépatique (ASAT/ALAT), Ionogramme sanguin, Ferritinémie, Vitamine D, HbA1c, Troponine, D-dimères, ECG.
 
-## PHASE 7 : Tests Multi-Docteurs & Filtres Avancés
+### 3.8 Diagnostics (≈15)
+Diagnostics associés aux consultations.
 
-### 7.1 Vérification Isolation par Médecin
-1. Login `dr.alaoui@clinique-atlas.ma` (Dr. Karim Alaoui, Neurologie)
-2. Menu > **"Agenda du Médecin"**
-3. **Attendu :** Seuls les RDV de Neurologie apparaissent. Aucun RDV de Cardiologie visible.
-4. Menu > **"Mes Rendez-vous"** → Liste filtrée sur Dr. Alaoui uniquement.
-5. Déconnexion.
+### 3.9 Factures (≈30)
+TVA 20 %. Statuts : `PAID`, `PARTIALLY_PAID`, `PENDING`, `ISSUED`.
+Environ 25 paiements enregistrés.
 
-### 7.2 Login Dr. Pédiatre
-1. Login `dr.fassi@clinique-atlas.ma` (Dr. Nadia Fassi, Pédiatrie)
-2. **Attendu :** Dashboard avec ses propres statistiques.
-3. Agenda : RDV pédiatrie uniquement.
+### 3.10 Rapports (≈10)
+Rapports statistiques pré-générés.
 
-### 7.3 Test Filtres Agenda
-1. Login `reception@clinique-atlas.ma`
-2. Menu > **"Agenda du Médecin"**
-3. Sélectionner `Dr. Hassan Benjelloun` (Cardiologie)
-4. Tester chaque filtre de statut :
-   - `Tous` → Tous les RDV visibles
-   - `Confirmés` → Uniquement les bleus
-   - `En attente` → Uniquement les oranges
-   - `Arrivés` → Uniquement les verts
-   - `Terminés` → Uniquement les gris
-   - `Annulés` → Uniquement les rouges
-5. **Attendu :** Le compteur `"X rendez-vous"` se met à jour à chaque filtre.
-6. Basculer entre vues Mois / Semaine / Jour :
-   - Mois : vue globale du mois
-   - Semaine : créneaux 08:00-20:00
-   - Jour : vue détaillée heure par heure
-
----
-
-## PHASE 8 : Notifications Temps Réel
-
-### 8.1 Vérification Polling Notifications
-1. Login `reception@clinique-atlas.ma`
-2. Ouvrir le panneau de notifications (icône cloche).
-3. Noter le nombre de notifications non lues.
-4. Créer un nouveau RDV (étape 2.5).
-5. Attendre ~60 secondes (ou rafraîchir).
-6. **Attendu :** Le badge rouge s'incrémente. La nouvelle notification `"[Patient] — demande de RDV en attente (HH:MM)"` apparaît.
-
-### 8.2 Marquer comme Lu / Dismiss
-1. Cliquer sur une notification individuelle → `[Dismiss]`
-2. **Attendu :** La notification disparaît du panneau. Le compteur décrémente.
-3. Cliquer **"Tout marquer lu"** → Toutes les notifications disparaissent. Badge rouge à zéro.
-
-### 8.3 Notification Arrivée Patient
-1. Login `dr.mansouri@clinique-atlas.ma`
-2. Vérifier la cloche → Notifications de type `"[Patient] est arrivé (HH:MM)"` ou `"Patient arrivé : [Nom] (HH:MM)"`.
-3. **Attendu :** Le médecin voit en temps réel (polling 60s) quand un patient est marqué ARRIVED.
+### 3.11 Notifications (≈15)
+Notifications pré-existantes dans le système.
 
 ---
 
-## PHASE 9 : Tests Multi-Langue (i18n)
+## PHASE 1 — Dashboard Admin & Configuration
 
-### 9.1 Bascule Anglais
-1. Login `admin@clinique-atlas.ma`
-2. Menu utilisateur > Changer la langue en **English**
-3. **Attendu :** L'ensemble de l'interface passe en anglais :
-   - Menu : Dashboard, Users, Departments, Appointments, Billing, etc.
-   - Boutons : "Save", "Cancel", "Delete", "Add"
-   - Calendrier : "Today", "Month", "Week", "Day"
-   - Notifications : texte en anglais
-   - Factures : PDF avec mentions en anglais (si configuré)
+### Cas de test 1.1 : Connexion Administrateur
+- **Action :** Se connecter avec admin@clinique-atlas.ma / Demo@2026LocalOnly!
+- **Résultat attendu :** Accès au dashboard admin avec tous les modules visibles
+- **Critère :** Redirection vers `/admin/dashboard`
 
-### 9.2 Vérification Cohérence
-1. Naviguer dans chaque module.
-2. **Attendu :** Pas de texte français résiduel (sauf données utilisateur).
-3. Les dates sont formatées en anglais (Monday, January...).
-4. Les messages de validation (toasts) sont en anglais.
-5. Revenir en français → Tout repasse en français instantanément.
+### Cas de test 1.2 : KPIs du Dashboard
+- **Action :** Vérifier les indicateurs clés
+- **Vérifications :**
+  - Nombre total de patients : ≥ 28
+  - Nombre de rendez-vous aujourd'hui : selon planning
+  - Taux d'occupation des médecins
+  - Revenus du jour / mois / année
+  - Nombre de nouveaux patients (30 derniers jours)
+  - Répartition par département
+- **Critère :** Tous les KPIs s'affichent avec des valeurs cohérentes
 
----
+### Cas de test 1.3 : Graphiques et Statistiques
+- **Action :** Naviguer dans les sections de graphiques
+- **Vérifications :**
+  - Graphique des rendez-vous par statut (circulaire)
+  - Évolution des consultations (linéaire, 30 jours)
+  - Top 5 des diagnostics les plus fréquents
+  - Répartition des patients par âge / sexe
+  - Revenus par département (barres)
+- **Critère :** Graphiques rendus correctement (Chart.js ou équivalent)
 
-## PHASE 10 : Tests Sécurité & Intégrité
+### Cas de test 1.4 : Gestion des Départements
+- **Action :** Accéder à Configuration → Départements
+- **Vérification :** 9 départements listés
+- **Action :** Ajouter un département test « Soins Intensifs »
+- **Résultat :** Département créé avec succès
+- **Action :** Supprimer le département test
+- **Résultat :** Département supprimé
 
-### 10.1 Contrôle d'Accès par Rôle
-1. Login `patient@clinique-atlas.ma` (Omar Chraibi)
-2. **Attendu :** Menu limité :
-   - Dashboard patient
-   - Prendre RDV
-   - Mes Rendez-vous
-   - Mes Factures
-   - Mes Ordonnances (lecture seule)
-3. Tenter d'accéder à `/admin/dashboard` → **Forbidden** (redirection ou 403).
-4. Tenter d'accéder à `/appointment-list` → **Forbidden**.
-5. Déconnexion.
+### Cas de test 1.5 : Gestion des Utilisateurs
+- **Action :** Accéder à Configuration → Utilisateurs
+- **Vérifications :**
+  - Liste paginée des ≈45 utilisateurs
+  - Filtrage par rôle (ADMIN, DOCTOR, RECEPTION, PHARMACIST, LAB, NURSE, PATIENT)
+  - Recherche par nom / email
+- **Action :** Modifier le profil du Dr. Benali (ajouter numéro de téléphone)
+- **Résultat :** Modification persistée
 
-### 10.2 Prise de RDV Patient
-1. Login `patient@clinique-atlas.ma` (Omar Chraibi)
-2. Menu > **"Prendre un Rendez-vous"**
-3. Sélectionner :
-   - Département : `Neurologie`
-   - Médecin : `Dr. Karim Alaoui`
-   - Date : demain
-   - Heure : `14:30`
-   - Motif : `Maux de tête chroniques`
-4. Confirmer → Statut `PENDING`. Visible dans "Mes Rendez-vous".
-
-### 10.3 Unicité Email
-1. Menu > **"S'inscrire"** (Register)
-2. Email : `admin@clinique-atlas.ma` (déjà existant)
-3. **Attendu :** Message d'erreur : "Cet email est déjà utilisé."
-
-### 10.4 Authentification Invalide
-1. Login avec email inexistant : `inconnu@test.com` / n'importe quel mot de passe
-2. **Attendu :** Message "Email ou mot de passe incorrect"
-3. Login avec mauvais mot de passe : `reception@clinique-atlas.ma` / `wrongpassword`
-4. **Attendu :** Message d'erreur identique (pas de fuite d'information).
-
-### 10.5 Vérification Loisirs (Admin)
-1. Login `admin@clinique-atlas.ma`
-2. Menu > **"Utilisateurs"**
-3. Supprimer un patient qui n'a pas de RDV → Confirmation → Supprimé.
-4. **Attendu :** Le patient disparaît de la liste. Les profils associés (patient_profiles) sont supprimés en cascade.
-5. Tenter de supprimer un docteur qui a des RDV → **Attendu :** Soit refus (contrainte FK), soit confirmation avec avertissement.
+### Cas de test 1.6 : Configuration Générale
+- **Action :** Accéder aux paramètres généraux
+- **Vérifications :**
+  - Paramètres de la clinique (nom, adresse, téléphone)
+  - TVA par défaut : 20 %
+  - Devise : MAD
+  - Langues disponibles : FR, EN
+  - Créneaux de consultation (durée par défaut)
+- **Critère :** Tous les paramètres modifiables et persistés
 
 ---
 
-## PHASE 11 : Tests de Données Pré-seedées (Validation du Seed)
+## PHASE 2 — Workflow Reception — Gestion des Rendez-vous
 
-### 11.1 Vérification Nombre d'Enregistrements
-Exécuter les requêtes suivantes (ou via l'interface admin) :
+### Cas de test 2.1 : Connexion Réceptionniste
+- **Action :** Se connecter avec reception@clinique-atlas.ma / Demo@2026LocalOnly!
+- **Résultat attendu :** Dashboard réception avec calendrier des rendez-vous
 
-| Table | Attendu |
-|-------|---------|
-| departments | ≥ 19 |
-| users | ≥ 70 |
-| patients | ≥ 42 |
-| doctors | ≥ 17 |
-| nurses | ≥ 5 |
-| pharmacists | ≥ 4 |
-| lab_staff | ≥ 3 |
-| receptionists | ≥ 4 |
-| appointments | ≥ 132 |
-| bills | ≥ 40 |
-| medicines | ≥ 49 |
-| manufacturers | ≥ 15 |
-| prescriptions | ≥ 30 |
-| diagnostics | ≥ 30 |
-| tests | 20 |
-| reports | ≥ 25 |
+### Cas de test 2.2 : Création d'un Rendez-vous
+- **Action :** Créer un rendez-vous pour Omar Chraibi avec Dr. Benali (Cardiologie)
+- **Détails :** 20 Juillet 2026, 10h00, motif « Douleurs thoraciques »
+- **Résultat :**
+  - Rendez-vous créé avec statut `PENDING`
+  - Notification envoyée au patient et au docteur
+  - Créneau bloqué dans le calendrier
 
-### 11.2 Vérification Relations
-1. Un médecin (`dr.benjelloun@clinique-atlas.ma`) a un `DoctorProfile` avec degree et speciality.
-2. Un patient (`ahmed.bouziane@email.ma`) a un `PatientProfile` avec CIN et AMO.
-3. Une prescription a au moins un médicament lié.
-4. Une facture a au moins un médicament lié (via `bills_medicine_list`).
-5. Un rapport est lié à un patient et un test existants.
+### Cas de test 2.3 : Modification d'un Rendez-vous
+- **Action :** Modifier le rendez-vous au 21 Juillet 2026, 14h00
+- **Résultat :** Créneau mis à jour, notification de modification envoyée
 
-### 11.3 Vérification Dates Rendez-vous
-1. Filtrer RDV par date = aujourd'hui → Au moins 15 RDV visibles.
-2. Filtrer RDV par date = demain → Au moins 12 RDV.
-3. Filtrer RDV par statut = COMPLETED → Nombre significatif (RDV des jours passés).
-4. Filtrer RDV par statut = CANCELLED → Au moins quelques RDV annulés.
-5. Filtrer RDV par médecin = `Dr. Amina Benali` → Ses RDV répartis sur plusieurs dates.
+### Cas de test 2.4 : Confirmation d'un Rendez-vous
+- **Action :** Confirmer le rendez-vous
+- **Résultat :** Statut passe à `CONFIRMED`
 
----
+### Cas de test 2.5 : Annulation d'un Rendez-vous
+- **Action :** Annuler le rendez-vous
+- **Résultat :** Statut passe à `CANCELLED`, motif d'annulation requis, notification envoyée
 
-## PHASE 12 : Responsive & UI/UX
+### Cas de test 2.6 : Recherche de Rendez-vous
+- **Action :** Rechercher par nom de patient, date, médecin, statut
+- **Vérifications :**
+  - Filtre par plage de dates fonctionnel
+  - Filtre par médecin (liste déroulante avec les 7 docteurs)
+  - Filtre par statut (COMPLETED, CONFIRMED, PENDING, CANCELLED, NO_SHOW, IN_CONSULTATION)
+  - Recherche textuelle par nom patient
 
-### 12.1 Test Mobile (480px)
-1. Ouvrir les DevTools > Mode responsive > 375×812 (iPhone).
-2. Vérifier que le menu latéral se rétracte en hamburger.
-3. **Attendu :**
-   - La page agenda empile les éléments verticalement.
-   - Les filtres chips passent sur plusieurs lignes.
-   - Le calendrier est scrollable.
-   - Les dialogues sont en pleine largeur (`90vw`).
-   - Les tableaux sont scrollables horizontalement.
-   - La cloche de notification reste accessible.
+### Cas de test 2.7 : Vue Calendrier
+- **Action :** Basculer en vue calendrier (jour/semaine/mois)
+- **Vérifications :**
+  - ≈120 rendez-vous visibles sur Mai-Juillet 2026
+  - Code couleur par statut
+  - Clic sur un rendez-vous affiche les détails
+  - Glisser-déposer (drag & drop) pour modifier l'horaire
 
-### 12.2 Test Tablette (768px)
-1. Basculer en 768×1024.
-2. **Attendu :** Mise en page adaptative, pas de débordement.
-3. Tous les boutons et formulaires restent utilisables.
+### Cas de test 2.8 : Enregistrement d'un Patient NON présenté
+- **Action :** Marquer le rendez-vous de Salma Ouazzani comme `NO_SHOW`
+- **Résultat :** Statut mis à jour, notification envoyée
 
-### 12.3 Animations
-1. Naviguer entre les pages → Les transitions `fade-in` sont fluides.
-2. Ouvrir le dialogue RDV → Animation d'ouverture/fermeture.
-3. Survoller un événement FullCalendar → Légère élévation (`translateY(-2px)`).
-4. Cliquer sur un chip de filtre → Transition de couleur instantanée.
+### Cas de test 2.9 : Passage en Consultation
+- **Action :** Action « Démarrer consultation » pour un rendez-vous confirmé
+- **Résultat :** Statut passe à `IN_CONSULTATION`, notification au docteur
+
+### Cas de test 2.10 : Gestion des Patients
+- **Action :** Accéder à la liste des patients
+- **Vérification :** 28 patients présents, triables
+- **Action :** Ajouter un nouveau patient puis le supprimer
+- **Résultat :** Retour à 28 patients
 
 ---
 
-## PHASE 13 : Tests de Charge et Performance
+## PHASE 3 — Dashboard Docteur & Consultation
 
-### 13.1 Temps de Chargement
-1. Mesurer le temps de chargement du dashboard admin (< 2s).
-2. Mesurer le temps de chargement de l'agenda avec 132 RDV (< 3s).
-3. Mesurer le temps de chargement de la liste des 49 médicaments (< 2s).
+### Cas de test 3.1 : Connexion Docteur Cardiologue
+- **Action :** Se connecter avec dr.benali@clinique-atlas.ma / Demo@2026LocalOnly!
+- **Résultat attendu :** Dashboard docteur avec agenda du jour, patients en attente
 
-### 13.2 Pagination
-1. Menu > **"Factures"** (40 factures) → Pagination active.
-2. Naviguer page 1 → 2 → Retour page 1.
-3. **Attendu :** Les données se chargent rapidement, pas de double appel API.
+### Cas de test 3.2 : Agenda du Docteur
+- **Action :** Consulter l'agenda du jour
+- **Vérifications :**
+  - Liste des rendez-vous du jour
+  - Patients en attente de consultation
+  - Historique des consultations récentes
+  - Filtrage par date
 
-### 13.3 Recherche/Filtres
-1. Dans la liste des médicaments, filtrer par nom : `Doli` → Autocomplétion fonctionnelle, résultats filtrés en temps réel.
-2. Dans la liste des utilisateurs, filtrer par rôle + département combinés.
+### Cas de test 3.3 : Ouverture du Dossier Patient
+- **Action :** Ouvrir le dossier de Omar Chraibi
+- **Vérifications :**
+  - Informations personnelles
+  - Antécédents médicaux
+  - Allergies
+  - Consultations précédentes
+  - Prescriptions en cours
+  - Résultats d'analyses
+  - Factures impayées
 
----
+### Cas de test 3.4 : Création d'une Consultation
+- **Action :** Démarrer une consultation pour Omar Chraibi
+- **Éléments :** Anamnèse, examen clinique (pouls, tension, température, poids, taille), diagnostic
+- **Résultat :** Consultation enregistrée
 
-## PHASE 14 : Tests de Résilience Backend
+### Cas de test 3.5 : Prescription Médicamenteuse
+- **Action :** Prescrire Doliprane 1000mg (1 cp 3x/j, 5 jours) et Augmentin 1g (1 cp 2x/j, 7 jours)
+- **Vérifications :**
+  - Recherche de médicament par nom (autocomplétion)
+  - Sélection du dosage
+  - Saisie de la posologie, durée, quantité totale calculée
+- **Résultat :** Prescription créée
 
-### 14.1 Validation des Endpoints API
-Ouvrir le Swagger UI (`http://localhost:8080/swagger-ui.html`) ou Postman :
+### Cas de test 3.6 : Demande d'Analyses Laboratoire
+- **Action :** Prescrire NFS et Glycémie à jeun
+- **Vérifications :** Liste des ≈15 analyses disponibles, sélection multiple, priorité
+- **Résultat :** Demande créée avec statut `PENDING`
 
-1. `GET /api/appointments/count` → Retourne le nombre total de RDV (≥ 132).
-2. `GET /api/appointments/getAppointmentsByDoctorId?doctorId=X` → Retourne les RDV du médecin X.
-3. `GET /api/bills/stats` → Retourne les statistiques de facturation.
-4. `GET /api/medicines/low-stock?threshold=100` → Retourne les médicaments avec stock < 100.
+### Cas de test 3.7 : Certificat Médical
+- **Action :** Générer un certificat médical (arrêt de travail 3 jours)
+- **Résultat :** Certificat généré et téléchargeable en PDF
 
-### 14.2 Contrainte d'Intégrité
-1. Tenter `DELETE /api/departments/1` (Cardiologie, avec médecins associés).
-   - **Attendu :** Erreur 409 Conflict ou message "Impossible de supprimer : département non vide".
+### Cas de test 3.8 : Prescription par Neurologie
+- **Action :** Se connecter avec dr.alaoui@clinique-atlas.ma
+- **Action :** Prescrire Rivotril 2mg (1/2 cp 2x/j) pour Salma Ouazzani
+- **Résultat :** Prescription créée, visible dans le dossier patient
 
-### 14.3 Validation des Données
-1. `POST /api/users` avec email invalide → Erreur 400 Bad Request.
-2. `POST /api/appointments` avec date passée → Erreur 400 ou validation côté frontend.
-3. `POST /api/bills` avec montant négatif → Erreur 400.
+### Cas de test 3.9 : Multi-consultations
+- **Action :** Vérifier qu'un patient peut consulter chez différents médecins
+- **Vérification :** Omar Chraibi chez Dr. Benali et Dr. Alaoui
 
----
-
-## PHASE 15 : Parcours Complet de Bout en Bout (Golden Path)
-
-Ce test valide un parcours utilisateur complet et réaliste :
-
-### Étape 1 — Nouveau patient s'inscrit
-1. Déconnecté > **"S'inscrire"**
-2. Nom : `Ibrahim El Mansour`, Email : `ibrahim@test.ma`, Tél : `0600000123`
-3. Mot de passe : `Test@1234`
-4. → Redirigé vers login.
-
-### Étape 2 — Patient prend un RDV
-1. Login `ibrahim@test.ma` / `Test@1234`
-2. Prendre RDV : Dr. Leila Mansouri, Demain 09:00, "Bilan cardiaque"
-3. → Statut PENDING. Déconnexion.
-
-### Étape 3 — Réception confirme le RDV
-1. Login `reception@clinique-atlas.ma`
-2. Notification cloche → badge > 0.
-3. Liste RDV → Confirmer Ibrahim → CONFIRMED.
-
-### Étape 4 — Patient arrive à la clinique
-1. Marquer Ibrahim comme ARRIVED.
-2. Notification → Dr. Mansouri voit l'arrivée.
-
-### Étape 5 — Docteur consulte
-1. Login `dr.mansouri@clinique-atlas.ma`
-2. Ouvrir dossier Ibrahim.
-3. Diagnostic : `Bilan cardiaque normal. TA 12/8.`
-4. Prescription : `Aspirine 100mg, 1/jour à vie`
-5. Test : `ECG de contrôle dans 6 mois`
-6. Facture : 350 MAD
-7. RDV → COMPLETED. Déconnexion.
-
-### Étape 6 — Labo traite le test
-1. Login `labo@clinique-atlas.ma`
-2. Traiter la demande ECG → Résultat : `Normal`.
-3. Rapport généré. Déconnexion.
-
-### Étape 7 — Pharmacie délivre
-1. Login `pharma@clinique-atlas.ma`
-2. Ordonnance Ibrahim → Délivrer Aspirine.
-3. Stock Aspirine : 700 → 699.
-4. Facture pharmacie générée. Déconnexion.
-
-### Étape 8 — Paiement final
-1. Login `reception@clinique-atlas.ma`
-2. Factures Ibrahim → Payer consultation (350) + pharmacie.
-3. PDF généré → Vérifier ICE, TVA, Total.
-4. → Tout est PAYÉ. FIN.
+### Cas de test 3.10 : Clôture de Consultation
+- **Action :** Terminer la consultation
+- **Résultat :** Rendez-vous passe à `COMPLETED`
 
 ---
 
-## Résumé des Critères de Succès
+## PHASE 4 — Laboratoire — Workflow Tests
 
-- **100% des étapes** exécutables sans erreur.
-- **Tous les comptes** se connectent avec `Demo@2026LocalOnly!`.
-- **Aucune erreur 500** dans la console navigateur ou les logs backend.
-- **Aucune fuite de données** inter-utilisateurs (isolation par tenant et par médecin).
-- **Aucune faille de sécurité** (IDOR, bypass de rôle, injection).
-- **PDF fiscaux** conformes à la législation marocaine (ICE, TVA, numérotation).
-- **Internationalisation** complète FR/EN sans texte dur codé.
-- **Temps de réponse** < 3s pour toutes les pages avec les données seedées.
-- **Responsive** : navigation possible sur mobile et tablette.
+### Cas de test 4.1 : Connexion Laborantin
+- **Action :** Se connecter avec labo@clinique-atlas.ma / Demo@2026LocalOnly!
+- **Résultat attendu :** Dashboard laboratoire avec liste des demandes
+
+### Cas de test 4.2 : Liste des Demandes d'Analyse
+- **Action :** Consulter les demandes d'analyse
+- **Vérifications :** ≈15 demandes, filtrage par statut (PENDING, COLLECTED, IN_PROGRESS, COMPLETED, VALIDATED)
+
+### Cas de test 4.3 : Collecte d'Échantillon (PENDING → COLLECTED)
+- **Action :** Collecter échantillon pour NFS de Omar Chraibi
+- **Détails :** Type sanguin, date/heure, opérateur
+- **Résultat :** Statut COLLECTED
+
+### Cas de test 4.4 : Analyse en Cours (COLLECTED → IN_PROGRESS)
+- **Action :** Démarrer l'analyse
+- **Résultat :** Statut IN_PROGRESS, horodatage de début
+
+### Cas de test 4.5 : Saisie des Résultats (IN_PROGRESS → COMPLETED)
+- **Action :** Saisir résultats NFS (Hématies 4,8, Hémoglobine 14,2, Hématocrite 42, Leucocytes 7200, Plaquettes 250000)
+- **Résultat :** Résultats enregistrés, statut COMPLETED
+
+### Cas de test 4.6 : Validation des Résultats (COMPLETED → VALIDATED)
+- **Action :** Valider les résultats NFS
+- **Résultat :** Résultats validés, notification au médecin prescripteur
+
+### Cas de test 4.7 : Résultats Anormaux
+- **Action :** Saisir Glycémie > 1,26 g/L (anormal)
+- **Vérification :** Marqueur « Anormal », surlignage rouge, commentaire possible
+
+### Cas de test 4.8 : Export Rapport PDF
+- **Action :** Exporter le rapport validé
+- **Vérification :** PDF avec logo, patient, résultats, références, signature
+
+### Cas de test 4.9 : Workflow Complet Bilan Lipidique
+- **Action :** Workflow complet pour Salma Ouazzani
+- **Résultats :** Cholestérol total 2,40 g/L (anormal), HDL 0,45, LDL 1,50, Triglycérides 1,80
+- **Validation finale :** Statut VALIDATED
+
+### Cas de test 4.10 : Refus de Demande
+- **Action :** Refuser une demande (motif : échantillon insuffisant)
+- **Résultat :** Statut CANCELLED avec motif
+
+---
+
+## PHASE 5 — Pharmacie — Dispensation & Gestion des Lots
+
+### Cas de test 5.1 : Connexion Pharmacien
+- **Action :** Se connecter avec pharma@clinique-atlas.ma / Demo@2026LocalOnly!
+- **Résultat attendu :** Dashboard pharmacie avec file d'attente des prescriptions
+
+### Cas de test 5.2 : Liste des Prescriptions en Attente
+- **Action :** Consulter les prescriptions à dispenser
+- **Vérifications :** Filtrage par statut (PENDING, DISPENSED, PARTIALLY_DISPENSED, CANCELLED)
+
+### Cas de test 5.3 : Dispensation Doliprane
+- **Action :** Dispenser Doliprane pour Omar Chraibi
+- **Vérifications :** Lot FIFO, quantité 15, prix 25,00 MAD, total 375,00 MAD
+
+### Cas de test 5.4 : Dispensation Complète
+- **Action :** Dispenser Augmentin 1g
+- **Vérifications :** Lot FIFO, quantité 14, prix 45,00 MAD, total 630,00 MAD
+- **Résultat :** Prescription totalement dispensée (DISPENSED)
+
+### Cas de test 5.5 : Dispensation Partielle
+- **Action :** Dispenser Rivotril pour Salma Ouazzani (stock insuffisant)
+- **Quantité :** 10/28 comprimés disponibles
+- **Résultat :** Statut PARTIALLY_DISPENSED, notification stock bas
+
+### Cas de test 5.6 : Gestion des Lots
+- **Action :** Consulter l'inventaire (≈50 lots)
+- **Vérifications :** Filtrage, indicateurs péremption, ajout nouveau lot
+
+### Cas de test 5.7 : Alertes de Stock Bas
+- **Action :** Modifier seuil Lipitor à 50 unités
+- **Résultat :** Alerte si stock < seuil
+
+### Cas de test 5.8 : Historique des Dispensations
+- **Action :** Consulter historique pour Omar Chraibi
+- **Vérifications :** Date, médicament, lot, quantité, pharmacien
+
+### Cas de test 5.9 : Retour de Médicament
+- **Action :** Retourner 3 comprimés Doliprane
+- **Résultat :** Stock mis à jour, motif enregistré
+
+---
+
+## PHASE 6 — Paiement & Facturation
+
+### Cas de test 6.1 : Liste des Factures
+- **Action :** Accéder à la section Facturation (réceptionniste)
+- **Vérifications :** ≈30 factures, statuts PAID/PARTIALLY_PAID/PENDING/ISSUED
+
+### Cas de test 6.2 : Création d'une Facture
+- **Action :** Créer facture pour Omar Chraibi
+- **Détails :** Consultation 300,00 + Doliprane 375,00 + Augmentin 630,00 = Sous-total 1 305,00 MAD
+- **TVA 20% :** 261,00 MAD — **Total TTC : 1 566,00 MAD**
+- **Résultat :** Facture créée (ISSUED)
+
+### Cas de test 6.3 : Calcul de la TVA
+- **Action :** Vérifier TVA sur plusieurs factures seed
+- **Vérification :** TVA = 20% du HT, arrondi 2 décimales
+
+### Cas de test 6.4 : Paiement Intégral
+- **Action :** Payer 1 566,00 MAD en espèces
+- **Résultat :** Statut PAID, reçu généré
+
+### Cas de test 6.5 : Paiement Partiel
+- **Action :** Payer 500,00 MAD sur une facture de 890,00 MAD (carte bancaire)
+- **Résultat :** Statut PARTIALLY_PAID, reste 390,00 MAD
+
+### Cas de test 6.6 : Solde Restant
+- **Action :** Payer 390,00 MAD (chèque)
+- **Résultat :** Statut PAID
+
+### Cas de test 6.7 : Annulation de Facture
+- **Action :** Annuler facture ISSUED (motif : erreur saisie)
+- **Résultat :** Statut CANCELLED, stock restauré
+
+### Cas de test 6.8 : Reçu de Caisse
+- **Action :** Générer le reçu après paiement
+- **Vérifications :** En-tête clinique, détails patient, lignes, HT/TVA/TTC, mode paiement, numéro unique
+
+### Cas de test 6.9 : Paiement Multi-modes
+- **Action :** Payer 2 000,00 MAD (1 200 espèces + 800 carte)
+- **Résultat :** Paiement enregistré avec les deux modes
+
+### Cas de test 6.10 : Rapports Financiers
+- **Action :** Consulter les rapports financiers
+- **Vérifications :** Revenus totaux, répartition mode paiement, évolution mensuelle, impayés
+
+---
+
+## PHASE 7 — Tests Multi-Docteurs & Filtres Avancés
+
+### Cas de test 7.1 : Planning Multi-Docteurs
+- **Action :** Afficher planning des 7 médecins simultanément
+- **Vérifications :** Code couleur, navigation jour/semaine, détection conflits
+
+### Cas de test 7.2 : Recherche Multicritères
+- **Action :** Filtrer par période (01/05-30/06), statut COMPLETED, médecins Benali+Alaoui
+- **Résultat :** Liste filtrée correcte
+
+### Cas de test 7.3 : Export de Données
+- **Action :** Exporter la liste filtrée
+- **Formats :** CSV, Excel, PDF — encodage UTF-8
+
+### Cas de test 7.4 : Vues Croisées
+- **Action :** Tableau croisé médecins × mois
+
+### Cas de test 7.5 : Recherche Patients Multicritères
+- **Action :** Femmes > 40 ans avec ≥ 2 consultations
+- **Résultat :** Liste filtrée correcte
+
+### Cas de test 7.6 : Transfert entre Services
+- **Action :** Transférer Omar Chraibi de Cardiologie vers Neurologie
+- **Résultat :** Dossier transféré, notifications envoyées
+
+---
+
+## PHASE 8 — Notifications Temps Réel & Contextuelles
+
+### Cas de test 8.1 : Nouveau Rendez-vous
+- **Action :** Créer un rendez-vous
+- **Vérification :** Notification temps réel reçue par le médecin
+
+### Cas de test 8.2 : Résultats d'Analyses
+- **Action :** Valider des résultats
+- **Vérification :** Notification reçue par le médecin prescripteur
+
+### Cas de test 8.3 : Dispensation
+- **Action :** Dispenser une prescription
+- **Vérification :** Notification reçue par médecin et patient
+
+### Cas de test 8.4 : Paiement
+- **Action :** Enregistrer un paiement
+- **Vérification :** Notification reçue par patient et admin
+
+### Cas de test 8.5 : Rappels de Rendez-vous
+- **Action :** Vérifier l'envoi automatique (J-1)
+- **Vérification :** Notification présente dans le centre
+
+### Cas de test 8.6 : Notifications par Rôle
+- **Action :** Connecter différents rôles simultanément
+- **Vérifications :**
+  - ADMIN : toutes les notifications système
+  - DOCTOR : patients, labo, pharmacie
+  - RECEPTION : rendez-vous
+  - PHARMACIST : prescriptions
+  - LAB : demandes d'analyse
+  - PATIENT : rendez-vous, résultats
+
+### Cas de test 8.7 : Marquer Lu / Non Lu
+- **Action :** Marquer comme lue
+- **Vérification :** Compteur décrémenté
+
+### Cas de test 8.8 : Centre de Notifications
+- **Action :** Ouvrir le centre de notifications
+- **Vérifications :** Liste chronologique, filtrage, pagination, action rapide
+
+### Cas de test 8.9 : Stock Bas
+- **Action :** Atteindre le seuil d'alerte
+- **Vérification :** Notification au pharmacien
+
+### Cas de test 8.10 : Persistance
+- **Action :** Déconnexion/reconnexion
+- **Vérification :** Notifications non lues persistent
+
+---
+
+## PHASE 9 — Multi-Langue (i18n)
+
+### Cas de test 9.1 : Changement de Langue
+- **Action :** Basculer FR → EN
+- **Résultat :** Interface traduite
+
+### Cas de test 9.2 : Persistance du Choix
+- **Action :** Choisir EN, fermer/rouvrir le navigateur
+- **Résultat :** Langue persistée (localStorage/cookie)
+
+### Cas de test 9.3 : Traduction Données Dynamiques
+- **Action :** Statuts traduits (PENDING = « En attente » / « Pending »)
+
+### Cas de test 9.4 : Format Dates et Nombres
+- **Vérifications :**
+  - FR : 15/07/2026, 1 566,00 MAD
+  - EN : 07/15/2026, MAD 1,566.00
+
+### Cas de test 9.5 : Traduction Notifications
+- **Action :** Déclencher notification en mode EN
+- **Vérification :** Contenu en anglais
+
+### Cas de test 9.6 : Rapports PDF Traduits
+- **Action :** Générer rapport en FR, EN
+- **Vérification :** Contenu traduit
+
+### Cas de test 9.7 : Routes et URLs
+- **Action :** Vérifier que les URLs ne changent pas avec la langue
+- **Résultat :** Routes RESTful en anglais uniquement
+
+### Cas de test 9.8 : Gestion Langues Manquantes
+- **Action :** Clé de traduction manquante
+- **Résultat :** Fallback vers langue par défaut
+
+---
+
+## PHASE 10 — Sécurité & Intégrité
+
+### Cas de test 10.1 : Accès Non Authentifié
+- **Action :** Accéder à /admin/dashboard sans auth
+- **Résultat :** Redirection login ou 401
+
+### Cas de test 10.2 : Mauvais Identifiants
+- **Action :** Email/mot de passe invalide
+- **Résultat :** Message erreur, pas de JWT
+
+### Cas de test 10.3 : Autorisation RBAC
+- **Action :** Réceptionniste accède à /admin/dashboard
+- **Résultat :** 403 Forbidden
+- **Tests similaires :** Patient → users, Pharmacien → consultations, Lab → factures
+
+### Cas de test 10.4 : Protection Routes Frontend
+- **Action :** Navigation directe vers route protégée
+- **Résultat :** AuthGuard → redirection login
+
+### Cas de test 10.5 : JWT Expiré
+- **Action :** Utiliser JWT expiré
+- **Résultat :** 401 Unauthorized
+
+### Cas de test 10.6 : JWT Falsifié
+- **Action :** Modifier signature JWT
+- **Résultat :** 401 Unauthorized
+
+### Cas de test 10.7 : Injection SQL
+- **Action :** Tenter injections (OR 1=1, DROP TABLE)
+- **Résultat :** Échec, pas d'injection
+
+### Cas de test 10.8 : XSS
+- **Action :** Tenter XSS (script alert)
+- **Résultat :** Contenu échappé/filtré
+
+### Cas de test 10.9 : CSRF
+- **Action :** Mutation sans token CSRF
+- **Résultat :** Requête rejetée
+
+### Cas de test 10.10 : Données Sensibles
+- **Action :** Inspecter réponses API
+- **Vérifications :** Pas de mot de passe, données masquées si nécessaire
+
+### Cas de test 10.11 : Rate Limiting
+- **Action :** 100 tentatives rapides
+- **Résultat :** Blocage temporaire
+
+### Cas de test 10.12 : Sessions Multiples
+- **Action :** Connexion sur 2 navigateurs
+- **Résultat :** Deux sessions valides, déconnexion indépendante
+
+### Cas de test 10.13 : Validation Entrées
+- **Action :** Email invalide, téléphone invalide, date impossible
+- **Résultat :** Messages validation, pas de sauvegarde
+
+### Cas de test 10.14 : Accès Inter-Patients
+- **Action :** Docteur accède aux données d'un patient non assigné
+- **Résultat :** Accès refusé ou données limitées
+
+---
+
+## PHASE 11 — Validation des Données Pré-injectées (Seed)
+
+### Cas de test 11.1 : Nombre d'Utilisateurs
+- **Action :** GET /api/users (admin)
+- **Résultat :** ≈45 utilisateurs (1 ADMIN + 7 DOCTOR + 2 RECEPTION + 2 PHARMACIST + 2 LAB + 3 NURSE + 28 PATIENT)
+
+### Cas de test 11.2 : Départements
+- **Action :** GET /api/departments
+- **Résultat :** 9 départements
+
+### Cas de test 11.3 : Médecins par Spécialité
+- **Action :** GET /api/doctors?department=Cardiologie
+- **Résultat :** Dr. Benali + Dr. Fassi (2)
+- **Action :** GET /api/doctors?department=Neurologie
+- **Résultat :** Dr. Alaoui (1)
+
+### Cas de test 11.4 : Médicaments (30)
+- **Action :** GET /api/medicines
+- **Résultat :** 30 médicaments avec prix et fabricants corrects
+
+### Cas de test 11.5 : Fabricants (8)
+- **Action :** GET /api/manufacturers
+- **Résultat :** 8 fabricants
+
+### Cas de test 11.6 : Lots de Médicaments (≈50)
+- **Action :** GET /api/medicine-lots
+- **Résultat :** ≈50 lots avec péremption, prix, fournisseur
+
+### Cas de test 11.7 : Rendez-vous (≈120)
+- **Action :** GET /api/appointments
+- **Résultat :** ≈120 rendez-vous Mai-Juillet 2026, statuts variés
+
+### Cas de test 11.8 : Prescriptions (≈40)
+- **Action :** GET /api/prescriptions
+- **Résultat :** ≈40 prescriptions, 1-4 médicaments chacune
+
+### Cas de test 11.9 : Analyses Laboratoire (≈15)
+- **Action :** GET /api/lab-tests
+- **Résultat :** ≈15 types d'analyses
+
+### Cas de test 11.10 : Diagnostics (≈15)
+- **Action :** GET /api/diagnostics
+- **Résultat :** ≈15 diagnostics
+
+### Cas de test 11.11 : Factures (≈30)
+- **Action :** GET /api/bills
+- **Résultat :** ≈30 factures, TVA 20% correcte, statuts variés
+
+### Cas de test 11.12 : Paiements (≈25)
+- **Action :** GET /api/payments
+- **Résultat :** ≈25 paiements
+
+### Cas de test 11.13 : Rapports (≈10)
+- **Action :** GET /api/reports
+- **Résultat :** ≈10 rapports
+
+### Cas de test 11.14 : Notifications (≈15)
+- **Action :** GET /api/notifications
+- **Résultat :** ≈15 notifications
+
+### Cas de test 11.15 : Cohérence Référentielle
+- **Action :** Vérifier l'intégrité des relations FK
+- **Vérifications :**
+  - Rendez-vous liés à patient et docteur valides
+  - Prescriptions liées à rendez-vous et médicaments valides
+  - Factures liées à patient valide
+  - Paiements liés à facture valide
+  - Résultats liés à demande valide
+
+---
+
+## PHASE 12 — Responsive & UI/UX
+
+### Cas de test 12.1 : Desktop (1920×1080)
+- **Action :** Plein écran sur tous les écrans
+- **Vérifications :** Layout optimal, pas de scroll horizontal, menus dépliés
+
+### Cas de test 12.2 : Tablette (768×1024)
+- **Action :** Redimensionner à 768×1024
+- **Vérifications :** Menu hamburger, tableaux responsifs, boutons tactiles
+
+### Cas de test 12.3 : Mobile (375×667)
+- **Action :** Redimensionner à 375×667
+- **Vérifications :** Navigation onglets/bottom, cartes, formulaires pleine largeur
+
+### Cas de test 12.4 : Accessibilité
+- **Action :** Navigation clavier (Tab, Enter, Escape)
+- **Vérifications :** Focus visible, labels ARIA, contraste suffisant
+
+### Cas de test 12.5 : Temps de Chargement
+- **Action :** Naviguer entre les pages
+- **Vérifications :** Spinner/skeleton, chargement initial < 3s
+
+### Cas de test 12.6 : Feedback Visuel
+- **Action :** CRUD actions
+- **Vérifications :** Toast/snackbar, animation, désactivation boutons, messages d'erreur
+
+### Cas de test 12.7 : États Vides
+- **Action :** Filtrer sans résultat
+- **Résultat :** Message « Aucun résultat » avec illustration
+
+### Cas de test 12.8 : Pagination
+- **Action :** Naviguer dans les listes paginées
+- **Vérifications :** Nombre par page configurable, compteur, première/dernière page
+
+---
+
+## PHASE 13 — Performance & Charge
+
+### Cas de test 13.1 : Temps de Réponse API
+- **Seuils :** Login < 500ms, Rendez-vous < 1s, Dashboard < 2s, Recherche < 1s, Création < 800ms
+
+### Cas de test 13.2 : 50 Connexions Simultanées
+- **Action :** JMeter — 50 connexions
+- **Seuils :** Temps moyen < 2s, échec < 1%
+
+### Cas de test 13.3 : 20 Créations Rendez-vous Simultanées
+- **Action :** 20 réceptionnistes créent des rendez-vous
+- **Résultat :** Tous créés sans conflit, pas de deadlock
+
+### Cas de test 13.4 : Pagination Grand Volume
+- **Action :** Page 20 de 200+ éléments
+- **Seuil :** < 500ms
+
+### Cas de test 13.5 : Recherche Full-Text
+- **Action :** Recherche textuelle dans 28+ patients
+- **Seuil :** < 500ms
+
+### Cas de test 13.6 : Génération Rapports
+- **Action :** Rapport financier sur 3 mois
+- **Seuil :** < 5s
+
+### Cas de test 13.7 : 10 Requêtes Simultanées Même Ressource
+- **Action :** 10 utilisateurs consultent le même dossier
+- **Résultat :** Temps normal, pas de blocage
+
+### Cas de test 13.8 : Montée en Charge Progressive
+- **Action :** 1 à 100 utilisateurs progressivement
+- **Résultat :** Temps linéaire, pas de point de rupture
+
+---
+
+## PHASE 14 — Résilience Backend
+
+### Cas de test 14.1 : Arrêt Base de Données
+- **Action :** Arrêter MySQL, effectuer requête
+- **Résultat :** 500/503, pas de corruption
+
+### Cas de test 14.2 : Redémarrage Backend
+- **Action :** Arrêter/redémarrer Spring Boot
+- **Résultat :** Données persistées, sessions perdues (re-login)
+
+### Cas de test 14.3 : Timeout
+- **Action :** Simuler timeout 30s
+- **Résultat :** Timeout géré, thread libéré
+
+### Cas de test 14.4 : Contraintes Base
+- **Action :** Violer FK, email dupliqué, prescription sans médicament
+- **Résultat :** Erreur validation, pas de corruption
+
+### Cas de test 14.5 : Transactions
+- **Action :** Panne en milieu de transaction
+- **Résultat :** Rollback complet
+
+### Cas de test 14.6 : Cache
+- **Action :** Mise à jour, vérifier invalidation cache
+- **Résultat :** Donnée fraîche
+
+### Cas de test 14.7 : File Notifications
+- **Action :** 50 notifications simultanées
+- **Résultat :** Toutes délivrées ou en file d'attente
+
+### Cas de test 14.8 : Health Check
+- **Action :** GET /actuator/health
+- **Résultat :** Status UP avec détails
+
+---
+
+## PHASE 15 — Parcours E2E Complet (Golden Path)
+
+Ce test simule le parcours complet d'un patient (Rachida Bennis) à travers tout le système.
+
+### Étape 1 : Prise de Rendez-vous
+- **Rôle :** Réceptionniste (Nadia Bennani)
+- **Action :** Créer rendez-vous pour Rachida Bennis avec Dr. Samir Benjelloun (Urgences)
+- **Date :** 25 Juillet 2026, 09h00 — Motif : Douleurs abdominales aiguës
+- **Statut initial :** PENDING
+
+### Étape 2 : Confirmation
+- **Rôle :** Réceptionniste
+- **Action :** Confirmer le rendez-vous → CONFIRMED
+
+### Étape 3 : Début Consultation
+- **Rôle :** Réceptionniste
+- **Action :** Démarrer consultation → IN_CONSULTATION
+
+### Étape 4 : Consultation Médicale
+- **Rôle :** Dr. Samir Benjelloun
+- **Examen :** Pouls 88, Tension 135/85, Température 38.2°C, Poids 72kg, Taille 165cm
+- **Diagnostic :** Gastro-entérite aiguë
+- **Prescription :** Smecta 3g (1 sachet 3x/j, 5j) + Spasfon 80mg (1 cp 3x/j, 5j) + Efferalgan 500mg (1 cp si douleur, max 4/j, 3j)
+
+### Étape 5 : Demande d'Analyse
+- **Rôle :** Dr. Benjelloun
+- **Action :** Prescrire NFS et CRP → PENDING
+
+### Étape 6 : Collecte Échantillon
+- **Rôle :** Infirmier (Fatima Zahra)
+- **Action :** Collecter échantillon sanguin → COLLECTED
+
+### Étape 7 : Analyse Laboratoire
+- **Rôle :** Laborantin (Hassan Tazi)
+- **Résultats NFS :** Hématies 4,6 | Hémoglobine 13,8 | Leucocytes 11000 (élevé) | Plaquettes 320000
+- **Résultats CRP :** 45 mg/L (élevé, normale < 5)
+- **Statut :** COMPLETED
+
+### Étape 8 : Validation
+- **Rôle :** Laborantin
+- **Action :** Valider les résultats → VALIDATED
+- **Notification :** Envoyée à Dr. Benjelloun
+
+### Étape 9 : Dispensation Pharmacie
+- **Rôle :** Pharmacien (Sara Idrissi)
+- **Détails :** Smecta 15×18,00=270,00 | Spasfon 15×28,00=420,00 | Efferalgan 12×22,00=264,00
+- **Statut :** DISPENSED
+
+### Étape 10 : Facturation
+- **Rôle :** Réceptionniste
+- **Détails :** Consultation 400,00 + Médicaments 954,00 = HT 1 354,00 | TVA 20% 270,80 | **TTC 1 624,80 MAD**
+- **Statut :** ISSUED
+
+### Étape 11 : Paiement Partiel
+- **Rôle :** Réceptionniste
+- **Action :** 800,00 MAD en espèces
+- **Statut :** PARTIALLY_PAID — Reste : 824,80 MAD
+
+### Étape 12 : Paiement Solde
+- **Rôle :** Réceptionniste
+- **Action :** 824,80 MAD par carte bancaire
+- **Statut :** PAID
+
+### Étape 13 : Clôture
+- **Rôle :** Dr. Benjelloun
+- **Action :** Consulter résultats, terminer consultation
+- **Statut rendez-vous :** COMPLETED
+
+### Étape 14 : Rapport
+- **Rôle :** Administrateur (Youssef El Amrani)
+- **Action :** Vérifier rapport financier du jour
+- **Vérification :** Consultation Rachida Bennis dans les revenus (1 624,80 MAD)
+
+---
+
+## PHASE 16 — Piste d'Audit (Audit Trail)
+
+### Cas de test 16.1 : Traçabilité Connexions
+- **Action :** Consulter l'audit des connexions
+- **Vérifications :** Date/heure, IP, user-agent, succès/échec, durée session
+
+### Cas de test 16.2 : Traçabilité Créations
+- **Action :** Créer rendez-vous, vérifier audit
+- **Vérifications :** Action CREATE, ressource, auteur, date/heure
+
+### Cas de test 16.3 : Traçabilité Modifications
+- **Action :** Modifier rendez-vous, vérifier audit
+- **Vérifications :** Action UPDATE, ancienne/nouvelle valeur
+
+### Cas de test 16.4 : Traçabilité Suppressions
+- **Action :** Supprimer utilisateur test
+- **Vérifications :** Action DELETE, valeur supprimée
+
+### Cas de test 16.5 : Accès Données Sensibles
+- **Action :** Consulter dossier médical
+- **Vérification :** Trace d'accès créée
+
+### Cas de test 16.6 : Recherche dans l'Audit
+- **Action :** Filtrer par utilisateur, action, ressource, période
+- **Résultat :** Filtres fonctionnels
+
+### Cas de test 16.7 : Export Audit
+- **Action :** Exporter en CSV
+- **Vérification :** Données complètes, non modifiables
+
+### Cas de test 16.8 : Rétention Logs
+- **Action :** Vérifier politique de rétention
+- **Vérification :** Pas de purge automatique sans configuration
+
+### Cas de test 16.9 : Horodatage
+- **Action :** Vérifier timestamps logs
+- **Vérification :** ISO 8601, fuseau Africa/Casablanca
+
+### Cas de test 16.10 : Non-Répudiation
+- **Action :** Vérifier que l'auteur est bien l'utilisateur authentifié
+- **Vérification :** Pas d'impersonnation possible
+
+---
+
+## PHASE 17 — Tests de Concurrence
+
+### Cas de test 17.1 : Création Simultanée Même Créneau
+- **Action :** 2 réceptionnistes sur le même créneau
+- **Résultat :** 1 succès, 1 erreur conflit
+
+### Cas de test 17.2 : Modification Simultannée Dossier
+- **Action :** 2 médecins modifient le même dossier
+- **Résultat :** Optimistic locking — dernier sauvegardé reçoit erreur version
+
+### Cas de test 17.3 : Dispensation Simultannée Lot
+- **Action :** 2 pharmaciens, même lot, 50 unités en stock
+- **Résultat :** 1er succès, 2e erreur stock insuffisant
+
+### Cas de test 17.4 : Paiement Simultané Même Facture
+- **Action :** 2 réceptionnistes paient la même facture
+- **Résultat :** 1 accepté, 1 erreur
+
+### Cas de test 17.5 : Validation Simultannée Analyse
+- **Action :** 2 laborantins valident la même analyse
+- **Résultat :** Validation unique
+
+### Cas de test 17.6 : 20 Connexions Simultanées
+- **Action :** 20 utilisateurs multi-rôles se connectent
+- **Résultat :** Tous authentifiés sans erreur
+
+### Cas de test 17.7 : 50 Requêtes GET Simultanées
+- **Action :** 50 requêtes GET /api/appointments
+- **Résultat :** Pool géré, pas de timeout
+
+### Cas de test 17.8 : Vérouillage Pessimiste
+- **Action :** Transaction longue sur un lot
+- **Résultat :** Verrouillage ligne, autres en attente
+
+### Cas de test 17.9 : Détection Deadlocks
+- **Action :** Transaction A: lot1→lot2, B: lot2→lot1
+- **Résultat :** Deadlock détecté, 1 transaction annulée
+
+### Cas de test 17.10 : Test Charge JMeter/Gatling
+- **Action :** 100 threads, parcours complet, 5 minutes
+- **Métriques :** Throughput, temps réponse (moyen/p95/p99), erreur, CPU/mémoire
+- **Seuils :** Moyen < 2s, p95 < 5s, erreur < 1%
 
 ---
 
 ## Annexes
 
-### A. Commandes Utiles
+### Annexe A : Résumé des Comptes de Test
 
-```bash
-# Lancer le seed
-docker exec -i hms-mysql mysql -uroot hms < docs/SEED-TEST-DATA-MASSIVE.sql
+| Rôle | Email | Nom | Mot de passe |
+|------|-------|-----|--------------|
+| ADMIN | admin@clinique-atlas.ma | Youssef El Amrani | Demo@2026LocalOnly! |
+| DOCTOR | dr.benali@clinique-atlas.ma | Dr. Amina Benali | Demo@2026LocalOnly! |
+| DOCTOR | dr.alaoui@clinique-atlas.ma | Dr. Karim Alaoui | Demo@2026LocalOnly! |
+| DOCTOR | dr.khoury@clinique-atlas.ma | Dr. Imane El Khoury | Demo@2026LocalOnly! |
+| DOCTOR | dr.mansouri@clinique-atlas.ma | Dr. Reda Mansouri | Demo@2026LocalOnly! |
+| DOCTOR | dr.nidrissi@clinique-atlas.ma | Dr. Noura Idrissi | Demo@2026LocalOnly! |
+| DOCTOR | dr.benjelloun@clinique-atlas.ma | Dr. Samir Benjelloun | Demo@2026LocalOnly! |
+| DOCTOR | dr.fassi@clinique-atlas.ma | Dr. Meryem Fassi | Demo@2026LocalOnly! |
+| RECEPTION | reception@clinique-atlas.ma | Nadia Bennani | Demo@2026LocalOnly! |
+| RECEPTION | reception2@clinique-atlas.ma | Yasmine Alami | Demo@2026LocalOnly! |
+| PHARMACIST | pharma@clinique-atlas.ma | Sara Idrissi | Demo@2026LocalOnly! |
+| PHARMACIST | pharma2@clinique-atlas.ma | Ahmed Benjelloun | Demo@2026LocalOnly! |
+| LAB | labo@clinique-atlas.ma | Hassan Tazi | Demo@2026LocalOnly! |
+| LAB | labo2@clinique-atlas.ma | Khalid Ouazzani | Demo@2026LocalOnly! |
+| NURSE | infirmiere@clinique-atlas.ma | Fatima Zahra | Demo@2026LocalOnly! |
+| NURSE | infirmiere2@clinique-atlas.ma | Samira Fassi | Demo@2026LocalOnly! |
+| NURSE | infirmiere3@clinique-atlas.ma | Fatiha Rouissi | Demo@2026LocalOnly! |
+| PATIENT | patient@clinique-atlas.ma | Omar Chraibi | Demo@2026LocalOnly! |
+| PATIENT | patient2@clinique-atlas.ma | Salma Ouazzani | Demo@2026LocalOnly! |
 
-# Voir les logs backend
-docker logs hms-backend -f
+### Annexe B : Statuts des Rendez-vous
 
-# Voir les logs frontend
-docker logs hms-frontend -f
+| Statut | Description |
+|--------|-------------|
+| PENDING | En attente de confirmation |
+| CONFIRMED | Confirmé par la réception |
+| ARRIVED | Patient arrivé à l'accueil |
+| WAITING | En salle d'attente |
+| IN_CONSULTATION | Patient en consultation |
+| COMPLETED | Consultation terminée |
+| LATE | Patient en retard |
+| NO_SHOW | Patient non présenté |
+| CANCELLED | Rendez-vous annulé |
 
-# Accéder MySQL
-docker exec -it hms-mysql mysql -uroot hms
+### Annexe C : Workflow Laboratoire
 
-# Compter les enregistrements
-SELECT 'users', COUNT(*) FROM users
-UNION ALL SELECT 'appointments', COUNT(*) FROM appointments
-UNION ALL SELECT 'bills', COUNT(*) FROM bills;
+```
+PENDING → COLLECTED → IN_PROGRESS → COMPLETED → VALIDATED
+                                                       ↘ CANCELLED
 ```
 
-### B. Mots de Passe par Rôle
+### Annexe D : Statuts des Factures
 
-| Rôle | Email | Mot de passe |
-|------|-------|-------------|
-| ADMIN | admin@clinique-atlas.ma | Demo@2026LocalOnly! |
-| ADMIN | admin@gmail.com | Demo@2026LocalOnly! |
-| DOCTEUR | dr.benali@clinique-atlas.ma | Demo@2026LocalOnly! |
-| RÉCEPTION | reception@clinique-atlas.ma | Demo@2026LocalOnly! |
-| PHARMACIEN | pharma@clinique-atlas.ma | Demo@2026LocalOnly! |
-| LABORATOIRE | labo@clinique-atlas.ma | Demo@2026LocalOnly! |
-| PATIENT | patient@clinique-atlas.ma | Demo@2026LocalOnly! |
-| PATIENT | Tous les *@email.ma | Demo@2026LocalOnly! |
+| Statut | Description |
+|--------|-------------|
+| ISSUED | Facture émise |
+| PENDING | En attente de traitement |
+| PARTIALLY_PAID | Payée partiellement |
+| PAID | Payée intégralement |
 
-### C. Tables du Seed et Volumes Attendus
+### Annexe E : Liste des Analyses Laboratoire
 
+1. NFS (Numération Formule Sanguine)
+2. Glycémie à jeun
+3. Bilan lipidique
+4. TSH (Thyroid Stimulating Hormone)
+5. CRP (Protéine C Réactive)
+6. VS (Vitesse de Sédimentation)
+7. Créatininémie
+8. Bilan hépatique (ASAT / ALAT)
+9. Ionogramme sanguin
+10. Ferritinémie
+11. Vitamine D
+12. HbA1c (Hémoglobine glyquée)
+13. Troponine
+14. D-dimères
+15. ECG (Électrocardiogramme)
+
+### Annexe F : TVA Marocaine
+
+Le système applique la TVA au taux standard marocain de **20 %**.
+
+- Montant HT = Somme des lignes de facture
+- Montant TVA = Montant HT × 0,20
+- Montant TTC = Montant HT + Montant TVA
+
+### Annexe G : Environnements de Test
+
+| Environnement | URL Backend | URL Frontend | Base de données |
+|---------------|-------------|--------------|-----------------|
+| Local | http://localhost:8080 | http://localhost:4200 | MySQL local |
+| Développement | https://dev-api.clinique-atlas.ma | https://dev.clinique-atlas.ma | MySQL Dev |
+| Recette | https://staging-api.clinique-atlas.ma | https://staging.clinique-atlas.ma | MySQL Staging |
+| Production | https://api.clinique-atlas.ma | https://clinique-atlas.ma | MySQL Production |
+
+### Annexe H : Scénarios Complémentaires
+
+**H.1 — Gestion des Patients Multiples**
+- Un patient peut avoir plusieurs rendez-vous chez différents médecins
+- L'historique complet est accessible depuis le dossier patient
+
+**H.2 — Gestion des Congés**
+- Un médecin peut être marqué comme indisponible
+- Les créneaux ne sont pas proposés à la réservation
+
+**H.3 — Urgences**
+- Les patients urgents peuvent être prioritaires
+- Création sans créneau prédéfini possible
+
+**H.4 — Archivage**
+- Dossiers > 5 ans archivables
+- Factures soldées > 3 ans archivables
+
+**H.5 — Réouverture de Dossier**
+- Un dossier archivé peut être réouvert
+
+### Annexe I : Critères d'Acceptation
+
+1. Tous les cas de test de la Phase 11 (Seed Data) doivent passer à 100%
+2. Le Parcours E2E (Phase 15) doit s'exécuter sans erreur
+3. Aucun bug bloquant ou critique
+4. Temps de réponse < 3s pour les requêtes courantes
+5. Toutes les traductions i18n couvrent ≥ 90% des chaînes
+6. Aucune faille de sécurité critique (OWASP Top 10)
+
+### Annexe J : Signatures
+
+| Rôle | Nom | Date | Signature |
+|------|-----|------|-----------|
+| Rédacteur QA | | | |
+| Responsable Technique | | | |
+| Chef de Projet | | | |
+| MOA (Maîtrise d'Ouvrage) | | | |
+
+### Annexe K : Sources des Données de Test
+
+Les données de test sont générées automatiquement au démarrage de l'application par :
+
+| Fichier | Rôle |
+|---------|------|
+| `projectSpringBoot/src/main/resources/db/migration/V5__fiscal_morocco.sql` | Profil fiscal & séquence de factures |
+| `projectSpringBoot/src/main/resources/db/migration/V10__missing_tables_*.sql` | Tables manquantes (bill_payments, medicine_lots, notifications) |
+| `projectSpringBoot/src/main/java/com/hms/projectSpringBoot/security/DataSeeder.java` | 9 départements, 9 utilisateurs de base, profils médecins |
+| `projectSpringBoot/src/main/java/com/hms/projectSpringBoot/security/DemoDataSeeder.java` | Données métier complètes (patients, rendez-vous, médicaments, factures, tests, prescriptions, etc.) |
+
+**Pour réinitialiser les données :**
+```sql
+DROP DATABASE IF EXISTS hms;
+CREATE DATABASE hms;
 ```
-departments    ≥ 19
-users          ≥ 70
-doctor_profiles ≥ 17
-patient_profiles ≥ 42
-nurse_profiles ≥ 5
-manufacturers  ≥ 15
-medicines      ≥ 49
-appointments   ≥ 132
-bills          ≥ 40
-prescriptions  ≥ 30
-diagnostics    ≥ 30
-tests          = 20
-reports        ≥ 25
-bills_medicine_list ≥ 90
-```
+Redémarrer le backend → Flyway recrée les tables → Les seeders s'exécutent automatiquement.
 
 ---
 
-**FIN DU CAHIER DE TEST E2E**
-*Document généré pour le projet HMS — Clinique Atlas Santé*
+*Clinique Atlas Santé — 12 Boulevard Mohammed VI, Casablanca, Maroc*

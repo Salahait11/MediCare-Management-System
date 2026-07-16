@@ -73,4 +73,11 @@ public interface PrescriptionRepository extends JpaRepository<Prescription, Long
     List<Object[]> countByPatientAndMonthSince(
             @Param("patientId") Long patientId,
             @Param("fromDate") java.time.LocalDate fromDate);
+
+    @Query("SELECT COUNT(p) FROM Prescription p WHERE p.doctor.id = :doctorId AND p.status = :status")
+    long countByDoctorIdAndStatus(@Param("doctorId") Long doctorId, @Param("status") String status);
+
+    default long countByPatientId(Long patientId) {
+        return countByPatient_Id(patientId);
+    }
 }

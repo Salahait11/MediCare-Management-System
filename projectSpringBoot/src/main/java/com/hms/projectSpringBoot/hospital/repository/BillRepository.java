@@ -91,4 +91,8 @@ public interface BillRepository extends JpaRepository<Bill, Long> {
     List<Object[]> sumTotalByPharmacistAndMonthSince(
             @Param("pharmacistId") Long pharmacistId,
             @Param("fromDate") LocalDate fromDate);
+
+    long countByStatus(com.hms.projectSpringBoot.hospital.entity.BillStatus status);
+
+    long countByPharmacistIdAndStatus(Long pharmacistId, com.hms.projectSpringBoot.hospital.entity.BillStatus status);
 }

@@ -29,14 +29,22 @@ export class UserListComponent implements OnInit {
   globalFilter = '';
   roleFilter: Role | null = null;
 
-  /** Drawer form (Phase D pilot) */
-  drawerOpen = false;
-  editUserId: number | null = null;
+  /** Tab state */
+  activeTab = 'ALL';
 
-  readonly roleOptions = UserRoleMap.map(r => ({
+  readonly roleTabs = UserRoleMap.map(r => ({
     labelKey: `ROLE.${r.value}`,
     value: r.value as Role
   }));
+
+  readonly allTabs = [
+    { labelKey: 'USER.FILTER_ALL_ROLES', value: 'ALL' },
+    ...this.roleTabs
+  ];
+
+  /** Drawer form (Phase D pilot) */
+  drawerOpen = false;
+  editUserId: number | null = null;
 
   readonly rowsPerPageOptions = [5, 10, 20, 50];
 
@@ -56,7 +64,12 @@ export class UserListComponent implements OnInit {
     this.error = null;
     this.pageIndex = page;
     this.pageSize = size;
-    this.userService.findAllUsers({ page, size }).subscribe({
+
+    const request$ = this.activeTab === 'ALL'
+      ? this.userService.findAllUsers({ page, size })
+      : this.userService.findUsersByRole(this.activeTab, { page, size });
+
+    request$.subscribe({
       next: (response: ApiResponse) => {
         if (response?.successful) {
           this.users = (response.data?.['users'] as UserModel[]) || [];
@@ -79,6 +92,7 @@ export class UserListComponent implements OnInit {
       }
     });
   }
+
 
   onPage(event: { first?: number | null; rows?: number | null }): void {
     const rows = event.rows ?? this.pageSize;
@@ -154,9 +168,15 @@ export class UserListComponent implements OnInit {
     });
   }
 
+  onTabSelect(value: string): void {
+    this.activeTab = value;
+    this.roleFilter = value === 'ALL' ? null : (value as Role);
+    this.loadUsers(0, this.pageSize);
+  }
+
   clearFilters(): void {
     this.globalFilter = '';
-    this.roleFilter = null;
+    this.onTabSelect('ALL');
     this.table?.clear();
   }
 

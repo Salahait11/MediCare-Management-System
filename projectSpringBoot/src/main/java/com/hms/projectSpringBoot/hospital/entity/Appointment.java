@@ -20,7 +20,8 @@ import java.sql.Date;
         @Index(name = "idx_appointments_date", columnList = "date"),
         @Index(name = "idx_appointments_email", columnList = "email"),
         @Index(name = "idx_appointments_doctor_date", columnList = "doctorId,date"),
-        @Index(name = "idx_appointments_user_date", columnList = "userId,date")
+        @Index(name = "idx_appointments_user_date", columnList = "userId,date"),
+        @Index(name = "idx_appointments_status", columnList = "status")
 })
 public class Appointment extends TenantScopedEntity {
 
@@ -37,8 +38,14 @@ public class Appointment extends TenantScopedEntity {
     private Time time;
     private String notes;
 
+    @Enumerated(EnumType.STRING)
     @Column(name = "status", length = 50)
-    private String status = "PENDING";
+    private AppointmentStatus status = AppointmentStatus.PENDING;
+
+    /** Priority/triage level */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "priority", length = 20)
+    private AppointmentPriority priority = AppointmentPriority.NORMAL;
 
     /** LAZY — use AppointmentRepository entity graphs (doctor, requestedBy). */
     @ManyToOne(fetch = FetchType.LAZY)
@@ -48,5 +55,25 @@ public class Appointment extends TenantScopedEntity {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "doctorId")
     private User doctor;
+
+    /** Arrival timestamp (when patient physically arrived) */
+    @Column(name = "arrived_at")
+    private java.time.LocalDateTime arrivedAt;
+
+    /** Consultation start timestamp */
+    @Column(name = "consultation_started_at")
+    private java.time.LocalDateTime consultationStartedAt;
+
+    /** No-show timestamp */
+    @Column(name = "no_show_at")
+    private java.time.LocalDateTime noShowAt;
+
+    /** Cancellation reason */
+    @Column(name = "cancellation_reason", length = 500)
+    private String cancellationReason;
+
+    /** Who cancelled: PATIENT, RECEPTIONIST, DOCTOR, SYSTEM */
+    @Column(name = "cancelled_by", length = 20)
+    private String cancelledBy;
 
 }

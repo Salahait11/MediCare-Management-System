@@ -7,7 +7,7 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 
 @Repository
-public interface AuditLogRepository extends JpaRepository<AuditLog, Long> {
+public interface SecurityAuditLogRepository extends JpaRepository<AuditLog, Long> {
 
     List<AuditLog> findTop50ByOrderByCreatedAtDesc();
 }

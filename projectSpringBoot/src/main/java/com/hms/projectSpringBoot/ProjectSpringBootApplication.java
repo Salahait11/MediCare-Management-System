@@ -6,6 +6,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.autoconfigure.data.redis.RedisAutoConfiguration;
 import org.springframework.boot.autoconfigure.data.redis.RedisRepositoriesAutoConfiguration;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.scheduling.annotation.EnableScheduling;
 
 /**
  * Redis Spring Boot autoconfig is excluded so the app starts without Redis when
@@ -18,6 +19,7 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
         RedisRepositoriesAutoConfiguration.class
 })
 @EnableConfigurationProperties(CorsProperties.class)
+@EnableScheduling
 public class ProjectSpringBootApplication {
 
     public static void main(String[] args) {

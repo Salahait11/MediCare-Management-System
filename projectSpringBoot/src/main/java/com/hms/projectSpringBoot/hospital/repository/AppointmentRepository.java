@@ -1,6 +1,7 @@
 package com.hms.projectSpringBoot.hospital.repository;
 
 import com.hms.projectSpringBoot.hospital.entity.Appointment;
+import com.hms.projectSpringBoot.hospital.entity.AppointmentStatus;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
@@ -56,6 +57,21 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Long> 
     long countByRequestedById(Long userId);
 
     @Query(value = """
+            SELECT a FROM Appointment a
+            WHERE a.date = :date
+            AND a.status = :status
+            """)
+    List<Appointment> findByDateAndStatus(
+            @Param("date") java.sql.Date date,
+            @Param("status") AppointmentStatus status);
+
+    @EntityGraph(attributePaths = {"doctor", "requestedBy"})
+    @Query("SELECT a FROM Appointment a WHERE a.doctor.id = :doctorId AND a.status IN :statuses")
+    List<Appointment> findByDoctorIdAndStatusIn(
+            @Param("doctorId") Long doctorId,
+            @Param("statuses") List<AppointmentStatus> statuses);
+
+    @Query(value = """
             SELECT DATE_FORMAT(a.date, '%Y-%m') AS ym, COUNT(*) AS cnt
             FROM appointments a
             WHERE a.date >= :fromDate
@@ -85,4 +101,19 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Long> 
     List<Object[]> countByPatientAndMonthSince(
             @Param("userId") Long userId,
             @Param("fromDate") java.time.LocalDate fromDate);
+
+    @Query("SELECT COUNT(a) FROM Appointment a WHERE a.date = :date AND a.status = :status")
+    long countByDateAndStatus(
+            @Param("date") java.sql.Date date,
+            @Param("status") AppointmentStatus status);
+
+    @Query("SELECT COUNT(a) FROM Appointment a WHERE a.date = :date AND a.status IN :statuses")
+    long countByDateAndStatusIn(
+            @Param("date") java.sql.Date date,
+            @Param("statuses") List<AppointmentStatus> statuses);
+
+    @Query("SELECT COUNT(a) FROM Appointment a WHERE a.requestedBy.id = :userId AND a.date > :date")
+    long countByRequestedByIdAndDateAfter(
+            @Param("userId") Long userId,
+            @Param("date") java.sql.Date date);
 }
