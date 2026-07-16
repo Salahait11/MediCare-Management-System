@@ -26,6 +26,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Service
+@Transactional(readOnly = true)
 public class BillService {
 
     private static final ZoneId CASABLANCA = ZoneId.of("Africa/Casablanca");
@@ -104,6 +105,7 @@ public class BillService {
         }
     }
 
+    @Transactional
     public ApiResponse createBill(BillRequestDto dto) {
         Bill bill = toBillEntity(dto);
         if (dto.getTvaRate() != null) {
@@ -120,10 +122,12 @@ public class BillService {
         return createBill(bill, finalize, amountIsTtc, dto.getTvaRate());
     }
 
+    @Transactional
     public ApiResponse createBill(Bill bill) {
         return createBill(bill, true, true, null);
     }
 
+    @Transactional
     public ApiResponse createBill(Bill bill, boolean finalizeFiscal, boolean amountIsTtc, Integer tvaRate) {
         ApiResponse apiResponse = new ApiResponse(false);
         try {
@@ -171,10 +175,12 @@ public class BillService {
         }
     }
 
+    @Transactional
     public ApiResponse updateBill(BillRequestDto dto) {
         return updateBill(toBillEntity(dto));
     }
 
+    @Transactional
     public ApiResponse updateBill(Bill updatedBill) {
         ApiResponse apiResponse = new ApiResponse(false);
         try {
@@ -260,6 +266,7 @@ public class BillService {
         return TenantScopedEntity.DEFAULT_TENANT_ID;
     }
 
+    @Transactional
     public ApiResponse deleteBill(Long id) {
         ApiResponse apiResponse = new ApiResponse(false);
         try {
