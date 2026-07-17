@@ -113,6 +113,35 @@ public class PrescriptionService {
     }
 
     @Transactional
+    public ApiResponse updatePrescriptionStatus(Long id, String newStatus, String notes) {
+        ApiResponse apiResponse = new ApiResponse(false);
+        try {
+            User current = SecurityUtils.currentUser();
+            if (current == null) {
+                apiResponse.setMessage("Unauthorized.");
+                return apiResponse;
+            }
+            Prescription prescription = prescriptionRepository.findDetailedById(id).orElse(null);
+            if (prescription == null) {
+                apiResponse.setMessage("Prescription not found.");
+                return apiResponse;
+            }
+            prescription.setStatus(newStatus);
+            if (notes != null && !notes.isBlank()) {
+                prescription.setNotes(notes);
+            }
+            prescription.setUpdatedAt(LocalDateTime.now());
+            Prescription saved = prescriptionRepository.save(prescription);
+            apiResponse.setSuccessful(true);
+            apiResponse.setMessage("Prescription status updated to " + newStatus + ".");
+            apiResponse.setData("prescription", hospitalMapper.toPrescriptionResponse(saved));
+        } catch (Exception e) {
+            apiResponse.setMessage(e.getMessage());
+        }
+        return apiResponse;
+    }
+
+    @Transactional
     public ApiResponse updatePrescription(Long id, Prescription updatedPrescription) {
         ApiResponse apiResponse = new ApiResponse(false);
         try {

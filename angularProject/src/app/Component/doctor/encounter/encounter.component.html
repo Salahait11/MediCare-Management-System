@@ -1,0 +1,182 @@
+<div class="encounter-page">
+  <!-- Loading -->
+  <div class="encounter-loading" *ngIf="loading">
+    <div class="encounter-sidebar-skeleton">
+      <app-skeleton variant="avatar-row"></app-skeleton>
+      <app-skeleton variant="form-field" *ngFor="let f of [1,2,3]"></app-skeleton>
+    </div>
+    <div class="encounter-workspace-skeleton">
+      <app-skeleton variant="form-field" *ngFor="let f of [1,2,3,4,5]"></app-skeleton>
+    </div>
+  </div>
+
+  <!-- Error -->
+  <p-message severity="error" [text]="error || ''" styleClass="w-100 mb-3" *ngIf="!loading && error"></p-message>
+
+  <ng-container *ngIf="!loading && !error && patient">
+    <!-- Header -->
+    <div class="encounter-header">
+      <p-button icon="fa fa-arrow-left" [label]="'ENCOUNTER.BACK' | t" styleClass="p-button-text p-button-sm" (onClick)="goBack()" />
+      <div class="encounter-header-info">
+        <h2 class="encounter-patient-name">{{ patient.name }}</h2>
+        <div class="encounter-patient-meta">
+          <span class="encounter-badge" *ngIf="patient.gender">
+            <i class="fa" [ngClass]="{'fa-mars': patient.gender === 'MALE', 'fa-venus': patient.gender === 'FEMALE'}"></i>
+            {{ patient.gender | t }}
+          </span>
+          <span class="encounter-badge" *ngIf="getPatientAge()">{{ getPatientAge() }} {{ 'ENCOUNTER.YEARS' | t }}</span>
+          <span class="encounter-badge" *ngIf="patient.cell">{{ patient.cell }}</span>
+          <span class="encounter-badge" *ngIf="patient.email">{{ patient.email }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Split Layout -->
+    <div class="encounter-split">
+      <!-- LEFT: Patient Context -->
+      <aside class="encounter-sidebar">
+        <!-- Demographics -->
+        <div class="encounter-card">
+          <h4 class="encounter-card-title">
+            <i class="fa fa-user"></i> {{ 'ENCOUNTER.DEMOGRAPHICS' | t }}
+          </h4>
+          <div class="encounter-demo-grid">
+            <div class="encounter-demo-item">
+              <span class="encounter-demo-label">{{ 'ENCOUNTER.NAME' | t }}</span>
+              <span class="encounter-demo-value">{{ patient.name }}</span>
+            </div>
+            <div class="encounter-demo-item" *ngIf="patient.birthday">
+              <span class="encounter-demo-label">{{ 'ENCOUNTER.DOB' | t }}</span>
+              <span class="encounter-demo-value">{{ formatDate(patient.birthday) }}</span>
+            </div>
+            <div class="encounter-demo-item" *ngIf="patient.cin">
+              <span class="encounter-demo-label">{{ 'ENCOUNTER.CIN' | t }}</span>
+              <span class="encounter-demo-value">{{ patient.cin }}</span>
+            </div>
+            <div class="encounter-demo-item" *ngIf="patient.amoNumber">
+              <span class="encounter-demo-label">{{ 'ENCOUNTER.AMO' | t }}</span>
+              <span class="encounter-demo-value">{{ patient.amoNumber }}</span>
+            </div>
+            <div class="encounter-demo-item" *ngIf="patient.address">
+              <span class="encounter-demo-label">{{ 'ENCOUNTER.ADDRESS' | t }}</span>
+              <span class="encounter-demo-value">{{ patient.address }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Current Medications -->
+        <div class="encounter-card">
+          <h4 class="encounter-card-title">
+            <i class="fa fa-pills"></i> {{ 'ENCOUNTER.MEDICATIONS' | t }}
+            <span class="encounter-count" *ngIf="prescriptions.length > 0">{{ prescriptions.length }}</span>
+          </h4>
+          <div class="encounter-med-list" *ngIf="prescriptions.length > 0">
+            <div class="encounter-med-item" *ngFor="let rx of prescriptions.slice(0, 5)">
+              <div class="encounter-med-name">{{ rx.medicine && rx.medicine.length > 0 ? rx.medicine[0].medicineName : '—' }}</div>
+              <div class="encounter-med-details" *ngIf="rx.medicine && rx.medicine.length > 0">
+                {{ rx.medicine[0].medicineStrength }} · {{ rx.medicine[0].dosageForm }}
+              </div>
+              <div class="encounter-med-date">{{ formatDate(rx.prescriptionDate) }}</div>
+            </div>
+          </div>
+          <div class="encounter-empty" *ngIf="prescriptions.length === 0">
+            <i class="fa fa-check-circle"></i>
+            <span>{{ 'ENCOUNTER.NO_MEDICATIONS' | t }}</span>
+          </div>
+        </div>
+
+        <!-- Allergies -->
+        <div class="encounter-card encounter-card-alert">
+          <h4 class="encounter-card-title">
+            <i class="fa fa-exclamation-triangle"></i> {{ 'ENCOUNTER.ALLERGIES' | t }}
+          </h4>
+          <div class="encounter-allergy-list" *ngIf="patient && patient.allergies && patient.allergies.length > 0">
+            <div class="encounter-allergy-item" *ngFor="let allergy of patient.allergies">
+              <div class="encounter-allergy-substance">
+                <i class="fa fa-warning"></i> {{ allergy.substance }}
+              </div>
+              <div class="encounter-allergy-reaction">{{ allergy.reaction }}</div>
+            </div>
+          </div>
+          <div class="encounter-empty" *ngIf="!patient || !patient.allergies || patient.allergies.length === 0">
+            <i class="fa fa-check-circle"></i>
+            <span>{{ 'ENCOUNTER.NO_ALLERGIES' | t }}</span>
+          </div>
+        </div>
+
+        <!-- Recent Lab Results -->
+        <div class="encounter-card">
+          <h4 class="encounter-card-title">
+            <i class="fa fa-flask"></i> {{ 'ENCOUNTER.LAB_RESULTS' | t }}
+            <span class="encounter-count" *ngIf="reports.length > 0">{{ reports.length }}</span>
+          </h4>
+          <div class="encounter-lab-list" *ngIf="reports.length > 0">
+            <div class="encounter-lab-item" *ngFor="let r of reports.slice(0, 5)">
+              <div class="encounter-lab-name">{{ r.reportName }}</div>
+              <div class="encounter-lab-result">{{ r.reportResult || '—' }}</div>
+              <div class="encounter-lab-date">{{ formatDate(r.testDate || r.createdAt) }}</div>
+            </div>
+          </div>
+          <div class="encounter-empty" *ngIf="reports.length === 0">
+            <i class="fa fa-info-circle"></i>
+            <span>{{ 'ENCOUNTER.NO_LAB_RESULTS' | t }}</span>
+          </div>
+        </div>
+
+        <!-- Visit History -->
+        <div class="encounter-card">
+          <h4 class="encounter-card-title">
+            <i class="fa fa-history"></i> {{ 'ENCOUNTER.VISIT_HISTORY' | t }}
+            <span class="encounter-count" *ngIf="visitHistory.length > 0">{{ visitHistory.length }}</span>
+          </h4>
+          <div class="encounter-visit-list" *ngIf="visitHistory.length > 0">
+            <div class="encounter-visit-item" *ngFor="let v of visitHistory.slice(0, 5)">
+              <div class="encounter-visit-date">{{ formatDate(v.date) }}</div>
+              <div class="encounter-visit-time">{{ v.time }}</div>
+              <div class="encounter-visit-notes" *ngIf="v.notes">{{ v.notes }}</div>
+            </div>
+          </div>
+          <div class="encounter-empty" *ngIf="visitHistory.length === 0">
+            <i class="fa fa-info-circle"></i>
+            <span>{{ 'ENCOUNTER.NO_VISITS' | t }}</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- RIGHT: Workspace -->
+      <main class="encounter-workspace">
+        <!-- Clinical Notes -->
+        <div class="encounter-card encounter-notes-card">
+          <h4 class="encounter-card-title">
+            <i class="fa fa-sticky-note-o"></i> {{ 'ENCOUNTER.CLINICAL_NOTES' | t }}
+          </h4>
+          <textarea
+            class="encounter-notes-editor"
+            [placeholder]="'ENCOUNTER.NOTES_PLACEHOLDER' | t"
+            [(ngModel)]="clinicalNotes"
+            rows="12"
+          ></textarea>
+        </div>
+
+        <!-- Actions -->
+        <div class="encounter-actions">
+          <h4 class="encounter-card-title">
+            <i class="fa fa-bolt"></i> {{ 'ENCOUNTER.ACTIONS' | t }}
+          </h4>
+          <div class="encounter-actions-grid">
+            <p-button icon="fa fa-file-text-o" [label]="'ENCOUNTER.NEW_PRESCRIPTION' | t" styleClass="p-button-outlined encounter-action-btn" (onClick)="newPrescription()" />
+            <p-button icon="fa fa-flask" [label]="'ENCOUNTER.ORDER_LABS' | t" styleClass="p-button-outlined encounter-action-btn" (onClick)="orderLabs()" />
+            <p-button icon="fa fa-check-circle" [label]="'ENCOUNTER.COMPLETE_ENCOUNTER' | t" styleClass="p-button-outlined encounter-action-btn encounter-action-complete" [loading]="saving" (onClick)="completeEncounter()" />
+          </div>
+        </div>
+      </main>
+    </div>
+  </ng-container>
+
+  <!-- Empty state: no patient -->
+  <div class="encounter-empty-state" *ngIf="!loading && !error && !patient">
+    <i class="fa fa-user-times empty-icon"></i>
+    <p>{{ 'ENCOUNTER.PATIENT_NOT_FOUND' | t }}</p>
+    <p-button [label]="'ENCOUNTER.BACK' | t" icon="fa fa-arrow-left" styleClass="p-button-outlined" (onClick)="goBack()" />
+  </div>
+</div>

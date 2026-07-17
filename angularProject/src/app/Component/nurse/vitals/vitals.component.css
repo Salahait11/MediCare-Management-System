@@ -1,0 +1,282 @@
+/* ═══ QUICK VITALS ENTRY ═══ */
+
+.vitals-page {
+  padding: 1.25rem;
+  max-width: 800px;
+}
+
+/* Header */
+.vitals-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.25rem;
+}
+
+.vitals-header h2 {
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--atlas-text);
+  margin: 0;
+}
+
+.vitals-subtitle {
+  font-size: 0.85rem;
+  color: var(--atlas-text-muted);
+  margin: 0.2rem 0 0;
+}
+
+.vitals-saved-msg {
+  animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Form */
+.vitals-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+/* Grid */
+.vitals-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+@media (max-width: 640px) {
+  .vitals-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Field */
+.vitals-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.vitals-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--atlas-text-muted);
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.vitals-label i {
+  color: var(--atlas-primary);
+  font-size: 0.85rem;
+}
+
+/* Input Wrapper */
+.vitals-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  border: 1px solid var(--atlas-border);
+  border-radius: 8px;
+  background: var(--atlas-surface);
+  padding: 0 0.75rem;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  min-height: 48px;
+}
+
+.vitals-input-wrap:focus-within {
+  border-color: var(--atlas-primary);
+  box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.12);
+}
+
+.vitals-input-wrap.abnormal {
+  border-color: var(--atlas-danger);
+  background: rgba(220, 38, 38, 0.03);
+}
+
+.vitals-input-wrap.abnormal:focus-within {
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12);
+}
+
+/* Input */
+.vitals-input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--atlas-text);
+  padding: 0.5rem 0;
+  height: 44px;
+  font-family: inherit;
+}
+
+.vitals-input::placeholder {
+  color: var(--atlas-text-muted);
+  opacity: 0.5;
+  font-weight: 400;
+}
+
+/* Remove number spinners */
+.vitals-input::-webkit-outer-spin-button,
+.vitals-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.vitals-input[type='number'] {
+  -moz-appearance: textfield;
+}
+
+/* Unit */
+.vitals-unit {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--atlas-text-muted);
+  white-space: nowrap;
+  opacity: 0.7;
+}
+
+/* Delta */
+.vitals-delta {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+
+.vitals-delta:not(:empty) {
+  background: rgba(13, 148, 136, 0.12);
+  color: var(--atlas-primary);
+}
+
+/* BP Group */
+.vitals-bp-group {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.vitals-bp-sep {
+  font-size: 1.3rem;
+  font-weight: 300;
+  color: var(--atlas-text-muted);
+  opacity: 0.5;
+}
+
+/* Range Hint */
+.vitals-range-hint {
+  font-size: 0.7rem;
+  color: var(--atlas-text-muted);
+  opacity: 0.6;
+}
+
+/* Notes */
+.vitals-notes-field {
+  grid-column: 1 / -1;
+}
+
+.vitals-textarea {
+  width: 100%;
+  min-height: 80px;
+  padding: 0.75rem;
+  border: 1px solid var(--atlas-border);
+  border-radius: 8px;
+  background: var(--atlas-surface);
+  color: var(--atlas-text);
+  font-size: 0.9rem;
+  line-height: 1.5;
+  resize: vertical;
+  font-family: inherit;
+  transition: border-color 0.15s ease;
+}
+
+.vitals-textarea:focus {
+  outline: none;
+  border-color: var(--atlas-primary);
+  box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.12);
+}
+
+[data-theme="dark"] .vitals-textarea {
+  background: var(--atlas-bg-dark, #0f172a);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+/* Actions */
+.vitals-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  padding-top: 0.5rem;
+}
+
+/* Previous Vitals */
+.vitals-previous {
+  margin-top: 1.5rem;
+  padding: 1rem;
+  border-radius: var(--atlas-radius);
+  background: var(--atlas-surface);
+  border: 1px solid var(--atlas-border);
+  box-shadow: var(--atlas-shadow-sm);
+}
+
+.vitals-previous-title {
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--atlas-text);
+  margin: 0 0 0.75rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.vitals-previous-title i {
+  color: var(--atlas-primary);
+}
+
+.vitals-previous-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 0.5rem;
+}
+
+.vitals-previous-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0.4rem 0.5rem;
+  border-radius: 6px;
+  background: var(--atlas-bg, #f8fafc);
+  border: 1px solid var(--atlas-border);
+}
+
+[data-theme="dark"] .vitals-previous-item {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.vitals-previous-label {
+  font-size: 0.68rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--atlas-text-muted);
+}
+
+.vitals-previous-value {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--atlas-text);
+}

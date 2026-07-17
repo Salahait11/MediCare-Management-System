@@ -5,6 +5,7 @@ import { RoleGuard } from '../../security/guard/role.guard';
 import { ReportListComponent } from '../../Component/laboratorist/report/report-list/report-list.component';
 import { ReportViewComponent } from '../../Component/laboratorist/report/report-view/report-view.component';
 import { TestListComponent } from '../../Component/laboratorist/test/test-list/test-list.component';
+import { ResultEntryComponent } from '../../Component/laboratorist/result-entry/result-entry.component';
 
 const routes: Routes = [
   {
@@ -29,6 +30,12 @@ const routes: Routes = [
   },
   { path: 'tests/create', redirectTo: 'tests', pathMatch: 'full' },
   { path: 'tests/update/:id', redirectTo: 'tests', pathMatch: 'full' },
+  {
+    path: 'result-entry/:testId',
+    component: ResultEntryComponent,
+    canActivate: [AuthGuard, RoleGuard],
+    data: { roles: ['ADMIN', 'LAB'] },
+  },
 ];
 
 @NgModule({

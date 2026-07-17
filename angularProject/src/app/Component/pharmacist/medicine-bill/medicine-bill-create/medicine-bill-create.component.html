@@ -4,7 +4,7 @@
   </div>
 
   <div *ngIf="loading" class="p-3">
-    <app-skeleton [lines]="8"></app-skeleton>
+    <app-skeleton variant="form-field" *ngFor="let f of [1,2,3,4,5,6,7,8]"></app-skeleton>
   </div>
 
   <p-message severity="error" [text]="formError || ''" styleClass="w-100 mb-3" *ngIf="formError && !loading"></p-message>

@@ -1,0 +1,153 @@
+<div class="billing-page">
+
+  <!-- Header -->
+  <div class="billing-header">
+    <div>
+      <h1 class="billing-title">{{ 'BILLING.DASHBOARD_TITLE' | t }}</h1>
+      <p class="billing-subtitle">{{ 'BILLING.DASHBOARD_SUBTITLE' | t }}</p>
+    </div>
+    <div class="billing-header-actions">
+      <p-button icon="pi pi-plus" [label]="'BILLING.NEW_BILL' | t" (onClick)="goToNewBill()" styleClass="p-button-rounded" />
+      <p-button icon="pi pi-list" [label]="'BILLING.VIEW_ALL' | t" [text]="true" (onClick)="goToAllBills()" />
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="billing-stats">
+    <div class="billing-stat-card" *ngFor="let s of [1,2,3,4]">
+      <app-skeleton variant="stat"></app-skeleton>
+    </div>
+  </div>
+
+  <!-- Stats Strip -->
+  <div class="billing-stats" *ngIf="!loading">
+    <div class="billing-stat-card" *ngFor="let stat of stats">
+      <div class="billing-stat-icon" [style.color]="stat.color">
+        <i [class]="stat.icon"></i>
+      </div>
+      <div class="billing-stat-value">{{ stat.value }}</div>
+      <div class="billing-stat-label">{{ stat.label }}</div>
+    </div>
+  </div>
+
+  <!-- Today's Bills -->
+  <div class="billing-card">
+    <div class="billing-card-header">
+      <h3>{{ 'BILLING.TODAY_BILLS' | t }}</h3>
+      <span class="billing-badge" *ngIf="todayBills.length > 0">{{ todayBills.length }}</span>
+    </div>
+
+    <div class="billing-empty" *ngIf="!loading && todayBills.length === 0">
+      <i class="pi pi-inbox"></i>
+      <p>{{ 'BILLING.NO_TODAY' | t }}</p>
+    </div>
+
+    <div class="billing-table-wrap" *ngIf="!loading && todayBills.length > 0">
+      <table class="billing-table">
+        <thead>
+          <tr>
+            <th>{{ 'BILLING.INVOICE' | t }}</th>
+            <th>{{ 'BILLING.PATIENT' | t }}</th>
+            <th>{{ 'BILLING.TIME' | t }}</th>
+            <th class="text-right">{{ 'BILLING.AMOUNT' | t }}</th>
+            <th class="text-right">{{ 'BILLING.PAID' | t }}</th>
+            <th>{{ 'BILLING.STATUS' | t }}</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let bill of todayBills" class="billing-row">
+            <td>
+              <span class="billing-invoice-num">{{ bill.invoiceNumber || '—' }}</span>
+            </td>
+            <td>
+              <span class="billing-patient-name">{{ bill.name || '—' }}</span>
+            </td>
+            <td>
+              <span class="billing-time">{{ bill.createdAt ? (bill.createdAt | date:'HH:mm') : '—' }}</span>
+            </td>
+            <td class="text-right">
+              <span class="billing-amount">{{ formatPrice(bill.totalAmount) }}</span>
+            </td>
+            <td class="text-right">
+              <span class="billing-paid" [class.billing-unpaid]="bill.amountPaid < bill.totalAmount">
+                {{ formatPrice(bill.amountPaid || 0) }}
+              </span>
+            </td>
+            <td>
+              <p-tag [value]="statusLabel(bill.status)" [severity]="statusSeverity(bill.status)" [rounded]="true" />
+            </td>
+            <td>
+              <p-button icon="pi pi-eye" [text]="true" [rounded]="true" size="small" (onClick)="goToInvoice(bill)" [pTooltip]="'BILL.VIEW_INVOICE' | t" [attr.aria-label]="'BILL.VIEW_INVOICE' | t" />
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Recent Bills -->
+  <div class="billing-card">
+    <div class="billing-card-header">
+      <h3>{{ 'BILLING.RECENT_BILLS' | t }}</h3>
+    </div>
+
+    <div class="billing-empty" *ngIf="!loading && bills.length === 0">
+      <i class="pi pi-inbox"></i>
+      <p>{{ 'BILLING.NO_BILLS' | t }}</p>
+    </div>
+
+    <div class="billing-table-wrap" *ngIf="!loading && bills.length > 0">
+      <table class="billing-table">
+        <thead>
+          <tr>
+            <th>{{ 'BILLING.INVOICE' | t }}</th>
+            <th>{{ 'BILLING.PATIENT' | t }}</th>
+            <th>{{ 'BILLING.DATE' | t }}</th>
+            <th class="text-right">{{ 'BILLING.AMOUNT' | t }}</th>
+            <th>{{ 'BILLING.STATUS' | t }}</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let bill of bills | slice:0:8" class="billing-row">
+            <td>
+              <span class="billing-invoice-num">{{ bill.invoiceNumber || '—' }}</span>
+            </td>
+            <td>
+              <span class="billing-patient-name">{{ bill.name || '—' }}</span>
+            </td>
+            <td>
+              <span class="billing-date">{{ formatDate(bill.invoiceDate) }}</span>
+            </td>
+            <td class="text-right">
+              <span class="billing-amount">{{ formatPrice(bill.totalAmount) }}</span>
+            </td>
+            <td>
+              <p-tag [value]="statusLabel(bill.status)" [severity]="statusSeverity(bill.status)" [rounded]="true" />
+            </td>
+            <td>
+              <p-button icon="pi pi-eye" [text]="true" [rounded]="true" size="small" (onClick)="goToInvoice(bill)" [pTooltip]="'BILL.VIEW_INVOICE' | t" [attr.aria-label]="'BILL.VIEW_INVOICE' | t" />
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Quick Actions -->
+  <div class="billing-quick-actions">
+    <h3>{{ 'BILLING.QUICK_ACTIONS' | t }}</h3>
+    <div class="billing-actions-grid">
+      <button class="billing-action" (click)="goToNewBill()">
+        <i class="pi pi-plus-circle"></i>
+        <span>{{ 'BILLING.NEW_BILL' | t }}</span>
+      </button>
+      <button class="billing-action" (click)="goToAllBills()">
+        <i class="pi pi-list"></i>
+        <span>{{ 'BILLING.ALL_BILLS' | t }}</span>
+      </button>
+    </div>
+  </div>
+
+</div>

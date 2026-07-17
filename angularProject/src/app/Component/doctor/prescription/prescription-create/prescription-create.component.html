@@ -37,7 +37,7 @@
             <strong>{{ 'RX.STRENGTH' | t }}:</strong> {{ medicine.medicineStrength }} <br />
             <strong>{{ 'RX.INSTRUCTIONS' | t }}:</strong> {{ medicine.instructions }}
         </p>
-        <button type="button" class="btn btn-danger" (click)="removeMedicine(i)">{{ 'RX.REMOVE_MEDICINE' | t }}</button>
+        <p-button type="button" [label]="'RX.REMOVE_MEDICINE' | t" icon="pi pi-trash" severity="danger" (onClick)="removeMedicine(i)"></p-button>
     </div>
 
     <!-- Select Tests -->
@@ -62,7 +62,7 @@
     <!-- Display Selected Tests -->
     <div *ngFor="let test of selectedTests; let i = index" class="selected-test">
         <p><strong>{{ 'RX.TEST' | t }}:</strong> {{ test.testName }}</p>
-        <button type="button" class="btn btn-danger" (click)="removeTest(i)">{{ 'RX.REMOVE_TEST' | t }}</button>
+        <p-button type="button" [label]="'RX.REMOVE_TEST' | t" icon="pi pi-trash" severity="danger" (onClick)="removeTest(i)"></p-button>
     </div>
 
     <!-- Notes -->
@@ -72,6 +72,6 @@
     </div>
 
     <!-- Create Prescription Button -->
-    <button class="btn btn-primary" (click)="createPrescription(prescription)">{{ 'RX.CREATE' | t }}</button>
+    <p-button [label]="'RX.CREATE' | t" icon="pi pi-check" (onClick)="createPrescription(prescription)"></p-button>
 </div>
 

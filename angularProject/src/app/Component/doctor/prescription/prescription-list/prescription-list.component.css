@@ -13,7 +13,4 @@
 .desc-cell { color: var(--atlas-text-muted); font-size: 0.88rem; max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 :host ::ng-deep .entity-avatar { background: var(--atlas-primary) !important; color: #fff !important; font-weight: 700; }
 .actions-cell { text-align: right; white-space: nowrap; }
-.empty-state { text-align: center; padding: 2.5rem 1rem; }
-.empty-icon { font-size: 2.5rem; color: var(--atlas-primary); opacity: 0.7; margin-bottom: 0.75rem; }
-.empty-state h3 { font-size: 1.1rem; margin: 0 0 0.35rem; color: var(--atlas-text); }
 .w-100 { width: 100%; }

@@ -1,123 +1,248 @@
-/* General Styles for Report View */
-.report-view {
-  max-width: 800px;
-  margin: 20px auto;
-  padding: 20px;
-  border: 1px solid #ddd;
-  border-radius: 10px;
-  background-color: #f9f9f9;
-  box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
-  font-family: Arial, sans-serif;
+/* ═══ REPORT VIEW ═══ */
+
+.rv-page {
+  padding: 1.25rem;
 }
 
-.report-title {
-  text-align: center;
-  font-size: 2.2rem;
-  color: #333;
-  margin-bottom: 20px;
+/* Skeleton */
+.rv-skeleton-header {
+  margin-bottom: 1.25rem;
+}
+.rv-skeleton-header > div {
+  padding: 1rem;
+  background: var(--atlas-surface);
+  border: 1px solid var(--atlas-border);
+  border-radius: var(--atlas-radius);
+}
+.rv-skeleton-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
 }
 
-.report-details, .result-section, .signature-section {
-  margin: 20px 0;
-  font-size: 1rem;
+/* Header */
+.rv-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--atlas-border);
+  flex-wrap: wrap;
+}
+.rv-header-info h2 {
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--atlas-text);
+  margin: 0;
+}
+.rv-header-id {
+  font-size: 0.82rem;
+  color: var(--atlas-text-muted);
+  font-weight: 500;
+}
+.rv-header-actions {
+  margin-left: auto;
 }
 
-.report-details p, .result-section p, .signature-section p {
-  margin: 8px 0;
+/* Split Layout */
+.rv-split {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: 1.25rem;
+  align-items: start;
+}
+@media (max-width: 900px) {
+  .rv-split {
+    grid-template-columns: 1fr;
+  }
+}
+.rv-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+.rv-main {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
 }
 
-.result-section h2 {
-  font-size: 1.6rem;
-  margin-bottom: 15px;
-  color: #444;
+/* Cards */
+.rv-card {
+  background: var(--atlas-surface);
+  border: 1px solid var(--atlas-border);
+  border-radius: var(--atlas-radius);
+  padding: 1rem;
+  box-shadow: var(--atlas-shadow-sm);
+}
+.rv-card-title {
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--atlas-text);
+  margin: 0 0 0.75rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.rv-card-title i {
+  color: var(--atlas-primary);
+  font-size: 0.85rem;
 }
 
-/* Styles for the results table */
-table.table {
+/* Info Rows */
+.rv-info-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.4rem 0;
+  border-bottom: 1px solid var(--atlas-border);
+}
+.rv-info-row:last-child {
+  border-bottom: none;
+}
+.rv-info-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--atlas-text-muted);
+}
+.rv-info-value {
+  font-size: 0.85rem;
+  color: var(--atlas-text);
+  font-weight: 500;
+}
+
+/* Table */
+.rv-table {
   width: 100%;
   border-collapse: collapse;
-  margin-bottom: 20px;
 }
-
-table.table th, table.table td {
-  padding: 10px;
+.rv-table th {
+  padding: 0.6rem 0.75rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--atlas-text-muted);
   text-align: left;
-  border: 1px solid #ddd;
+  border-bottom: 2px solid var(--atlas-border);
+  background: var(--atlas-bg);
+}
+.rv-table td {
+  padding: 0.65rem 0.75rem;
+  font-size: 0.85rem;
+  color: var(--atlas-text);
+  border-bottom: 1px solid var(--atlas-border);
+}
+.rv-table tr:last-child td {
+  border-bottom: none;
+}
+.rv-td-name {
+  font-weight: 600;
+}
+.rv-td-result {
+  color: var(--atlas-primary);
+  font-weight: 600;
 }
 
-table.table th {
-  background-color: #f1f1f1;
-  font-weight: bold;
-  font-size: 1.1rem;
+/* Interpretation */
+.rv-interpretation {
+  font-size: 0.9rem;
+  color: var(--atlas-text);
+  line-height: 1.6;
+  margin: 0;
+  padding: 0.75rem;
+  background: var(--atlas-bg);
+  border-radius: var(--atlas-radius-sm, 6px);
+  border: 1px solid var(--atlas-border);
+  border-left: 3px solid var(--atlas-primary);
 }
 
-table.table td {
-  font-size: 1rem;
+/* Signature */
+.rv-signature-card {
+  border-left: 3px solid var(--atlas-text-muted);
+}
+.rv-signature {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.5rem;
+}
+.rv-signature-line {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.rv-signature-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--atlas-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.rv-signature-dash {
+  display: inline-block;
+  width: 180px;
+  border-bottom: 1px solid var(--atlas-text-muted);
+}
+.rv-signature-date {
+  font-size: 0.8rem;
+  color: var(--atlas-text-muted);
 }
 
-table.table tr:nth-child(even) {
-  background-color: #f9f9f9;
+/* Empty State */
+.rv-empty-state {
+  text-align: center;
+  padding: 3rem 1rem;
+  color: var(--atlas-text-muted);
 }
-
-/* Signature section */
-.signature-section {
-  text-align: right;
-}
-
-.signature-section p {
-  font-size: 1rem;
-  margin-top: 40px;
-}
-
-/* Print Button Styles */
-.print-button {
+.rv-empty-icon {
+  font-size: 3rem;
+  opacity: 0.3;
+  margin-bottom: 1rem;
   display: block;
-  margin: 30px auto;
-  padding: 12px 25px;
-  background-color: #007bff;
-  color: white;
+}
+.rv-empty-state p {
   font-size: 1rem;
-  border: none;
-  border-radius: 5px;
-  cursor: pointer;
-  transition: background-color 0.3s ease;
+  margin-bottom: 1rem;
 }
 
-.print-button:hover {
-  background-color: #0056b3;
-}
-
-/* Print Styles */
+/* ═══ PRINT ═══ */
 @media print {
-  /* Hide everything except the report view */
-  body * {
-    visibility: hidden;
+  .rv-page {
+    padding: 0;
   }
-
-  /* Show the report view and its contents */
-  .report-view, .report-view * {
-    visibility: visible;
+  .rv-header-actions,
+  .rv-header .p-button {
+    display: none !important;
   }
-
-  /* Make sure the report section is positioned correctly for printing */
-  .report-view {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
+  .rv-card {
+    box-shadow: none;
+    break-inside: avoid;
   }
-
-  /* Hide the print button during print */
-  .print-button {
-    display: none;
+  .rv-split {
+    grid-template-columns: 250px 1fr;
   }
+}
 
-  /* Adjust table styles for print */
-  table.table th, table.table td {
-    border: 1px solid black;
+/* ═══ RESPONSIVE ═══ */
+@media (max-width: 640px) {
+  .rv-header {
+    flex-direction: column;
+    align-items: flex-start;
   }
-
-  table.table th {
-    background-color: #f0f0f0;
+  .rv-header-actions {
+    margin-left: 0;
+  }
+  .rv-table {
+    font-size: 0.8rem;
+  }
+  .rv-table th,
+  .rv-table td {
+    padding: 0.5rem;
   }
 }

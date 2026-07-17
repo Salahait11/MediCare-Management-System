@@ -42,6 +42,7 @@
       styleClass="shell-icon-btn"
       (onClick)="toggleTheme()"
       [pTooltip]="theme.isDark ? ('UI.LIGHT' | t) : ('UI.DARK' | t)"
+      [attr.aria-label]="theme.isDark ? ('UI.LIGHT' | t) : ('UI.DARK' | t)"
       tooltipPosition="bottom"
     />
 

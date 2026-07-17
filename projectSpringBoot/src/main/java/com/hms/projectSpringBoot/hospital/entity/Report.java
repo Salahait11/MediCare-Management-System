@@ -30,6 +30,9 @@ public class Report extends TenantScopedEntity {
     private String reportResult;
     private String interpretation;
 
+    @Column(length = 30)
+    private String status;
+
     /** LAZY — ReportRepository entity graphs. */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "patient_id")

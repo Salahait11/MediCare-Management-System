@@ -10,6 +10,7 @@ import { LanguageService } from '../../../../core/language.service';
 import { AuthService } from '../../../../security/service/auth.service';
 import { Role } from '../../../../user/user.model';
 import { BillStatus } from '../medicine-bill-status';
+import { PdfService } from '../../../../core/pdf.service';
 
 export type BillStatusFilter = 'ALL' | BillStatus.PAID | BillStatus.PENDING;
 
@@ -49,6 +50,7 @@ export class MedicineBillListComponent implements OnInit {
     private confirmation: ConfirmationService,
     private authService: AuthService,
     private router: Router,
+    private pdf: PdfService,
   ) {}
 
   ngOnInit(): void {
@@ -166,41 +168,40 @@ export class MedicineBillListComponent implements OnInit {
   }
 
   printBill(bill: MedicineBill): void {
-    const title = this.t('BILL.INVOICE');
-    const printContent = `
-      <style>
-        body { font-family: system-ui, sans-serif; margin: 24px; color: #0f172a; }
-        h2 { color: #0d9488; margin-bottom: 0.5rem; }
-        .meta { color: #64748b; font-size: 0.9rem; margin-bottom: 1.25rem; }
-        .card { border: 1px solid #e2e8f0; border-radius: 10px; padding: 1rem 1.25rem; margin-bottom: 1rem; }
-        .row { display: flex; justify-content: space-between; margin: 0.35rem 0; }
-        .label { color: #64748b; }
-        .val { font-weight: 600; }
-        .total { font-size: 1.1rem; color: #0d9488; }
-      </style>
-      <h2>${title} #${bill.id}</h2>
-      <div class="meta">${bill.invoiceDate ? new Date(bill.invoiceDate as any).toLocaleDateString() : ''}</div>
-      <div class="card">
-        <div class="row"><span class="label">${this.t('BILL.PATIENT_NAME')}</span><span class="val">${bill.name || '—'}</span></div>
-        <div class="row"><span class="label">${this.t('BILL.PHONE')}</span><span class="val">${bill.phone || '—'}</span></div>
-        <div class="row"><span class="label">${this.t('BILL.EMAIL')}</span><span class="val">${bill.email || '—'}</span></div>
-      </div>
-      <div class="card">
-        <div class="row"><span class="label">${this.t('BILL.TOTAL')}</span><span class="val total">${bill.totalAmount ?? 0} MAD</span></div>
-        <div class="row"><span class="label">${this.t('BILL.PAID')}</span><span class="val">${bill.amountPaid ?? 0} MAD</span></div>
-        <div class="row"><span class="label">${this.t('BILL.BALANCE')}</span><span class="val">${bill.balance ?? 0} MAD</span></div>
-        <div class="row"><span class="label">${this.t('BILL.STATUS')}</span><span class="val">${bill.status || '—'}</span></div>
-      </div>
-    `;
-    const w = window.open('', '_blank', 'width=720,height=800');
-    if (w) {
-      w.document.write(
-        `<html><head><title>${title}</title></head><body>${printContent}</body></html>`,
-      );
-      w.document.close();
-      w.focus();
-      w.print();
-    }
+    const balance = (bill.totalAmount || 0) - (bill.amountPaid || 0);
+    this.pdf.generateInvoicePdf({
+      header: {
+        clinicName: 'MediCare',
+        invoiceLabel: this.t('BILL.INVOICE'),
+        invoiceNumber: bill.id || '—',
+        invoiceDate: bill.invoiceDate ? new Date(bill.invoiceDate as any).toLocaleDateString() : '—',
+        status: bill.status || undefined,
+      },
+      patient: {
+        name: bill.name || '—',
+        phone: bill.phone || undefined,
+        email: bill.email || undefined,
+        address: bill.address || undefined,
+      },
+      items: [],
+      itemHeaders: {
+        num: '#',
+        name: this.t('BILL.MEDICINE_NAME'),
+        detail1: this.t('BILL.PHONE'),
+        detail2: this.t('BILL.STATUS'),
+        price: this.t('BILL.PRICE'),
+      },
+      totals: [
+        { label: this.t('BILL.TOTAL'), value: `${bill.totalAmount ?? 0} MAD` },
+        { label: this.t('BILL.PAID'), value: `${bill.amountPaid ?? 0} MAD`, isPaid: true },
+        { label: this.t('BILL.BALANCE'), value: `${balance} MAD`, isDue: balance > 0 },
+      ],
+      footer: {
+        thanks: this.t('BILL.THANKS'),
+        note: bill.description || undefined,
+      },
+      filename: `invoice-${bill.id || 'draft'}`,
+    });
   }
 
   confirmDelete(bill: MedicineBill): void {

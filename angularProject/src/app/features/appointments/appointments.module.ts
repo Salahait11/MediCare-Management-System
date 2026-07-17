@@ -6,9 +6,10 @@ import { AppointmentCreateComponent } from '../../Component/receptionist/appoint
 
 import { DoctorAgendaComponent } from '../../Component/receptionist/appointment/doctor-agenda/doctor-agenda.component';
 import { FullCalendarModule } from '@fullcalendar/angular';
+import { EncounterComponent } from '../../Component/doctor/encounter/encounter.component';
 
 @NgModule({
-  declarations: [AppointmentListComponent, AppointmentCreateComponent, DoctorAgendaComponent],
+  declarations: [AppointmentListComponent, AppointmentCreateComponent, DoctorAgendaComponent, EncounterComponent],
   imports: [SharedModule, AppointmentsRoutingModule, FullCalendarModule],
 })
 export class AppointmentsModule {}

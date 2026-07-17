@@ -1,0 +1,114 @@
+<div class="result-entry-page">
+  <div class="re-skeleton" *ngIf="loading">
+    <div class="re-skeleton-header">
+      <div class="skeleton" style="width: 200px; height: 1.5rem;"></div>
+      <div class="sk-table-header">
+        <div class="skeleton sk-table-filter"></div>
+        <div class="skeleton sk-table-filter"></div>
+        <div class="skeleton sk-table-filter"></div>
+      </div>
+    </div>
+    <div class="atlas-card p-3">
+      <app-skeleton variant="table-row" *ngFor="let r of [1,2,3,4,5,6,7,8,9,10]" [rowCells]="['2', '1.2', '0.8', '1.5', '1', '0.5']"></app-skeleton>
+    </div>
+  </div>
+  <p-message severity="error" [text]="error || ''" styleClass="w-100 mb-3" *ngIf="!loading && error"></p-message>
+  <p-message [severity]="resultType || 'info'" [text]="resultMessage || ''" styleClass="w-100 mb-3" *ngIf="resultMessage" />
+
+  <ng-container *ngIf="!loading && !error">
+    <!-- Header -->
+    <div class="re-header">
+      <p-button icon="fa fa-arrow-left" [label]="'RESULT_ENTRY.BACK' | t" styleClass="p-button-text p-button-sm" (onClick)="goBack()" />
+      <div class="re-header-info">
+        <h2>{{ 'RESULT_ENTRY.TITLE' | t }}</h2>
+        <span class="re-header-sub" *ngIf="report">
+          {{ report.reportName || ('RESULT_ENTRY.TEST' | t) }} — {{ report.test?.testName || '—' }}
+        </span>
+      </div>
+      <div class="re-header-stats">
+        <span class="re-stat-badge re-stat-filled">{{ filledCount }}/{{ parameters.length }}</span>
+        <span class="re-stat-badge re-stat-abnormal" *ngIf="abnormalCount > 0">{{ abnormalCount }} {{ 'RESULT_ENTRY.ABNORMAL' | t }}</span>
+        <span class="re-stat-badge re-stat-borderline" *ngIf="borderlineCount > 0">{{ borderlineCount }} {{ 'RESULT_ENTRY.BORDERLINE' | t }}</span>
+      </div>
+    </div>
+
+    <!-- Result Table -->
+    <div class="re-table-wrap" *ngIf="!released">
+      <table class="re-table">
+        <thead>
+          <tr>
+            <th class="re-th-param">{{ 'RESULT_ENTRY.PARAMETER' | t }}</th>
+            <th class="re-th-result">{{ 'RESULT_ENTRY.RESULT' | t }}</th>
+            <th class="re-th-unit">{{ 'RESULT_ENTRY.UNIT' | t }}</th>
+            <th class="re-th-ref">{{ 'RESULT_ENTRY.REFERENCE' | t }}</th>
+            <th class="re-th-prev">{{ 'RESULT_ENTRY.PREVIOUS' | t }}</th>
+            <th class="re-th-trend">{{ 'RESULT_ENTRY.TREND' | t }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let param of parameters" [class.re-row-abnormal]="param.status === 'abnormal'" [class.re-row-borderline]="param.status === 'borderline'">
+            <td class="re-td-param">
+              <span class="re-param-name">{{ param.name }}</span>
+            </td>
+            <td class="re-td-result">
+              <div class="re-input-wrap" [class.re-input-abnormal]="param.status === 'abnormal'" [class.re-input-borderline]="param.status === 'borderline'">
+                <input
+                  type="number"
+                  class="re-input"
+                  [(ngModel)]="param.value"
+                  (ngModelChange)="onValueChange(param)"
+                  [placeholder]="'RESULT_ENTRY.ENTER_VALUE' | t"
+                  step="any"
+                />
+                <span class="re-status-dot" *ngIf="param.status">
+                  <i class="fa" [ngClass]="{
+                    'fa-check-circle re-dot-normal': param.status === 'normal',
+                    'fa-exclamation-triangle re-dot-borderline': param.status === 'borderline',
+                    'fa-times-circle re-dot-abnormal': param.status === 'abnormal'
+                  }"></i>
+                </span>
+              </div>
+            </td>
+            <td class="re-td-unit">{{ param.unit }}</td>
+            <td class="re-td-ref">{{ param.referenceMin }} – {{ param.referenceMax }}</td>
+            <td class="re-td-prev">{{ param.previousValue != null ? param.previousValue : '—' }}</td>
+            <td class="re-td-trend">
+              <span class="re-trend" *ngIf="param.trend">
+                <i class="fa" [ngClass]="{
+                  'fa-arrow-up re-trend-up': param.trend === 'up',
+                  'fa-arrow-down re-trend-down': param.trend === 'down',
+                  'fa-minus re-trend-stable': param.trend === 'stable'
+                }"></i>
+              </span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Notes -->
+    <div class="re-notes-card" *ngIf="!released">
+      <h4 class="re-card-title">
+        <i class="fa fa-sticky-note-o"></i> {{ 'RESULT_ENTRY.NOTES' | t }}
+      </h4>
+      <textarea
+        class="re-textarea"
+        [(ngModel)]="notes"
+        [placeholder]="'RESULT_ENTRY.NOTES_PH' | t"
+        rows="3"
+      ></textarea>
+    </div>
+
+    <!-- Actions -->
+    <div class="re-actions" *ngIf="!released">
+      <p-button [label]="'RESULT_ENTRY.SAVE_DRAFT' | t" icon="fa fa-save" styleClass="p-button-outlined" (onClick)="saveDraft()" [disabled]="saving" />
+      <p-button [label]="'RESULT_ENTRY.VERIFY_RELEASE' | t" icon="fa fa-check-circle" (onClick)="verifyAndRelease()" [loading]="saving" />
+    </div>
+
+    <!-- Released State -->
+    <div class="re-released" *ngIf="released">
+      <i class="fa fa-check-circle re-released-icon"></i>
+      <p>{{ 'RESULT_ENTRY.RELEASED_MSG' | t }}</p>
+    </div>
+  </ng-container>
+</div>

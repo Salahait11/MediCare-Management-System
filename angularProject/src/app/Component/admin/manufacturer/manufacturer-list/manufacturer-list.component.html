@@ -49,9 +49,12 @@
 
   <p-message severity="error" [text]="error || ''" styleClass="w-100 mb-3" *ngIf="!loading && error"></p-message>
 
-  <div class="atlas-card p-3" *ngIf="loading">
-    <app-skeleton [lines]="6"></app-skeleton>
-  </div>
+    <div class="atlas-card p-3" *ngIf="loading">
+      <div class="sk-table-header">
+        <div class="skeleton sk-table-search"></div>
+      </div>
+      <app-skeleton variant="table-row" *ngFor="let r of [1,2,3,4,5,6]" [rowCells]="['2.5', '2', '1', '1']"></app-skeleton>
+    </div>
 
   <div class="atlas-card table-card" *ngIf="!loading && !error">
     <p-table
@@ -91,7 +94,7 @@
       <ng-template pTemplate="body" let-m>
         <tr>
 
-          <td>
+          <td data-label="Name">
             <div class="entity-cell">
               <p-avatar
                 [label]="(m.manufacturerName || 'M').charAt(0).toUpperCase()"
@@ -101,11 +104,11 @@
               <span class="entity-name">{{ m.manufacturerName }}</span>
             </div>
           </td>
-          <td>
+          <td data-label="Address">
             <span class="desc-cell">{{ m.address || '—' }}</span>
           </td>
-          <td>{{ m.contactNumber || '—' }}</td>
-          <td>{{ m.email || '—' }}</td>
+          <td data-label="Contact">{{ m.contactNumber || '—' }}</td>
+          <td data-label="Email">{{ m.email || '—' }}</td>
           <td class="actions-cell">
             <ng-container *ngIf="canWrite; else readOnlyActions">
               <p-button
@@ -115,6 +118,7 @@
                 icon="pi pi-pencil"
                 (onClick)="openEdit(m)"
                 [pTooltip]="'MFG.EDIT' | t"
+                [attr.aria-label]="'MFG.EDIT' | t"
                 tooltipPosition="top"
               />
               <p-button
@@ -125,6 +129,7 @@
                 icon="pi pi-trash"
                 (onClick)="confirmDelete(m)"
                 [pTooltip]="'MFG.DELETE' | t"
+                [attr.aria-label]="'MFG.DELETE' | t"
                 tooltipPosition="top"
               />
             </ng-container>

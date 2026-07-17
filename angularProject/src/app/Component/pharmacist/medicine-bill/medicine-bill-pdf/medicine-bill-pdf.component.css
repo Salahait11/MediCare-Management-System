@@ -1,124 +1,354 @@
-.invoice-container {
-    max-width: 800px;
-    margin: 0 auto;
-    padding: 20px;
-    border: 1px solid #ddd;
-    border-radius: 10px;
-    background-color: #fff;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-    font-family: 'Arial', sans-serif;
-  }
-  
-  .text-center {
-    text-align: center;
-    margin-bottom: 20px;
-    color: #333;
-  }
-  
-  h2 {
-    font-size: 28px;
-    color: #007bff;
-  }
-  
-  h4 {
-    margin-top: 20px;
-    color: #555;
-  }
-  
-  p {
-    font-size: 16px;
-    color: #666;
-  }
-  
-  strong {
-    color: #333;
-  }
-  
-  .table {
-    width: 100%;
-    margin-top: 20px;
-    border-collapse: collapse;
-  }
-  
-  .table th,
-  .table td {
-    border: 1px solid #ddd;
-    padding: 10px;
-    text-align: left;
-  }
-  
-  .table th {
-    background-color: #007bff;
-    color: white;
-    font-weight: bold;
-  }
-  
-  .table tr:nth-child(even) {
-    background-color: #f9f9f9;
-  }
-  
-  .table td {
-    font-size: 14px;
-    color: #333;
-  }
-  
-  .btn {
-    display: inline-block;
-    padding: 10px 20px;
-    font-size: 16px;
-    color: white;
-    background-color: #28a745;
-    border: none;
-    border-radius: 5px;
-    cursor: pointer;
-    text-align: center;
-    text-decoration: none;
-  }
-  
-  .btn:hover {
-    background-color: #218838;
-  }
-  
-  .mt-3 {
-    margin-top: 1rem;
-  }
-  
-  .alert {
-    margin-top: 20px;
-    padding: 15px;
-    background-color: #f44336;
-    color: white;
-    border-radius: 5px;
-  }
-  
-  .alert-danger {
-    background-color: #f44336;
-  }
-  
-  /* @media print {
-    .btn, .alert {
-      display: none;
-    }
-  } */
+/* ═══ MEDICINE BILL / INVOICE PDF ═══ */
 
-  @media print {
-    .invoice-container {
-      padding: 30px;
-      border: none;
-      background-color: white;
-    }
-  
-    .table th {
-      background-color: #007bff;
-      color: white;
-    }
-  
-    h2, h4 {
-      color: #333;
-    }
-  
-    .btn {
-      display: none; /* Hide buttons in the PDF */
-    }
+.inv-page {
+  padding: 1.25rem;
+}
+
+/* Skeleton */
+.inv-skeleton-header {
+  margin-bottom: 1.25rem;
+}
+.inv-skeleton-header > div {
+  padding: 1rem;
+  background: var(--atlas-surface);
+  border: 1px solid var(--atlas-border);
+  border-radius: var(--atlas-radius);
+}
+.inv-skeleton-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+/* Header */
+.inv-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--atlas-border);
+  flex-wrap: wrap;
+}
+.inv-header-info h2 {
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--atlas-text);
+  margin: 0;
+}
+.inv-header-date {
+  font-size: 0.82rem;
+  color: var(--atlas-text-muted);
+  font-weight: 500;
+}
+.inv-header-actions {
+  margin-left: auto;
+  display: flex;
+  gap: 0.5rem;
+}
+
+/* Invoice Card */
+.inv-card {
+  background: var(--atlas-surface);
+  border: 1px solid var(--atlas-border);
+  border-radius: var(--atlas-radius);
+  box-shadow: var(--atlas-shadow-sm);
+  overflow: hidden;
+}
+.inv-invoice-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 1.5rem;
+  border-bottom: 2px solid var(--atlas-border);
+}
+.inv-clinic-name {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--atlas-primary);
+  margin: 0;
+}
+.inv-clinic-sub {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--atlas-text-muted);
+  margin: 0.25rem 0 0;
+}
+.inv-invoice-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  align-items: flex-end;
+}
+.inv-meta-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.inv-meta-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--atlas-text-muted);
+}
+.inv-meta-value {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--atlas-text);
+}
+
+/* Status Badge */
+.inv-status-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.65rem;
+  border-radius: 20px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.inv-status-paid {
+  background: var(--atlas-status-paid-bg);
+  color: var(--atlas-status-paid-text);
+}
+.inv-status-pending {
+  background: var(--atlas-status-pending-bg);
+  color: var(--atlas-status-pending-text);
+}
+.inv-status-draft {
+  background: var(--atlas-status-draft-bg);
+  color: var(--atlas-status-draft-text);
+}
+.inv-status-issued {
+  background: var(--atlas-status-active-bg);
+  color: var(--atlas-status-active-text);
+}
+
+/* Sections */
+.inv-section {
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid var(--atlas-border);
+}
+.inv-section-title {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--atlas-text);
+  margin: 0 0 0.75rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.inv-section-title i {
+  color: var(--atlas-primary);
+  font-size: 0.85rem;
+}
+
+/* Patient Grid */
+.inv-patient-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+@media (max-width: 640px) {
+  .inv-patient-grid {
+    grid-template-columns: 1fr;
   }
-  
+}
+.inv-patient-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.5rem;
+  background: var(--atlas-bg);
+  border-radius: var(--atlas-radius-sm, 6px);
+}
+.inv-patient-label {
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--atlas-text-muted);
+}
+.inv-patient-value {
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: var(--atlas-text);
+}
+
+/* Table */
+.inv-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.inv-table th {
+  padding: 0.6rem 0.75rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--atlas-text-muted);
+  text-align: left;
+  border-bottom: 2px solid var(--atlas-border);
+  background: var(--atlas-bg);
+}
+.inv-th-right {
+  text-align: right !important;
+}
+.inv-table td {
+  padding: 0.6rem 0.75rem;
+  font-size: 0.85rem;
+  color: var(--atlas-text);
+  border-bottom: 1px solid var(--atlas-border);
+}
+.inv-table tr:last-child td {
+  border-bottom: none;
+}
+.inv-td-num {
+  color: var(--atlas-text-muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  width: 2.5rem;
+}
+.inv-td-name {
+  font-weight: 600;
+}
+.inv-td-price {
+  text-align: right;
+  font-weight: 600;
+  color: var(--atlas-text);
+  white-space: nowrap;
+}
+.inv-empty {
+  text-align: center;
+  padding: 1.5rem;
+  color: var(--atlas-text-muted);
+  font-size: 0.85rem;
+  background: var(--atlas-bg);
+  border-radius: var(--atlas-radius-sm, 6px);
+  border: 1px dashed var(--atlas-border);
+}
+.inv-empty i {
+  margin-right: 0.5rem;
+}
+
+/* Totals */
+.inv-totals {
+  padding: 1rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  align-items: flex-end;
+}
+.inv-total-row {
+  display: flex;
+  justify-content: space-between;
+  width: 260px;
+  max-width: 100%;
+}
+.inv-total-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--atlas-text-muted);
+}
+.inv-total-value {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--atlas-text);
+}
+.inv-total-paid .inv-total-label,
+.inv-total-paid .inv-total-value {
+  color: var(--atlas-primary);
+}
+.inv-total-due .inv-total-label,
+.inv-total-due .inv-total-value {
+  color: #b91c1c;
+  font-weight: 700;
+}
+.inv-due-amount {
+  font-size: 1rem;
+}
+
+/* Footer */
+.inv-footer {
+  padding: 1.25rem 1.5rem;
+  text-align: center;
+  border-top: 2px solid var(--atlas-border);
+  background: var(--atlas-bg);
+}
+.inv-footer p {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--atlas-text-muted);
+  font-weight: 500;
+}
+.inv-footer-note {
+  margin-top: 0.5rem !important;
+  font-style: italic;
+}
+
+/* Empty State */
+.inv-empty-state {
+  text-align: center;
+  padding: 3rem 1rem;
+  color: var(--atlas-text-muted);
+}
+.inv-empty-icon {
+  font-size: 3rem;
+  opacity: 0.3;
+  margin-bottom: 1rem;
+  display: block;
+}
+.inv-empty-state p {
+  font-size: 1rem;
+  margin-bottom: 1rem;
+}
+
+/* ═══ PRINT ═══ */
+@media print {
+  .inv-page {
+    padding: 0;
+  }
+  .inv-header-actions,
+  .inv-header .p-button {
+    display: none !important;
+  }
+  .inv-card {
+    box-shadow: none;
+    border: none;
+  }
+}
+
+/* ═══ RESPONSIVE ═══ */
+@media (max-width: 640px) {
+  .inv-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .inv-header-actions {
+    margin-left: 0;
+    width: 100%;
+  }
+  .inv-invoice-header {
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .inv-invoice-meta {
+    align-items: flex-start;
+  }
+  .inv-total-row {
+    width: 100%;
+  }
+  .inv-table {
+    font-size: 0.8rem;
+  }
+  .inv-table th,
+  .inv-table td {
+    padding: 0.5rem;
+  }
+}

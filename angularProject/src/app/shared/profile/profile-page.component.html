@@ -15,9 +15,10 @@
 
   <p-message severity="error" [text]="error || ''" styleClass="w-100 mb-3" *ngIf="!loading && error && !user"></p-message>
 
-  <div class="atlas-card p-3" *ngIf="loading">
-    <app-skeleton [lines]="8"></app-skeleton>
-  </div>
+    <div class="atlas-card p-3" *ngIf="loading">
+      <app-skeleton variant="avatar-row"></app-skeleton>
+      <app-skeleton variant="form-field" *ngFor="let f of [1,2,3,4,5,6,7]"></app-skeleton>
+    </div>
 
   <div class="atlas-card profile-card" *ngIf="!loading && user">
     <div class="profile-hero">

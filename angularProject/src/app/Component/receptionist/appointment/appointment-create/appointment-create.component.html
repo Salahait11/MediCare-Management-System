@@ -5,19 +5,24 @@
     <!-- Header (Steps) -->
     <div class="wizard-header" *ngIf="!embedded">
       <!-- Step 1 -->
-      <div class="wizard-step" [class.active]="currentStep === 1" [class.completed]="currentStep > 1">
-        <div class="wizard-step-circle"><i class="pi pi-check" *ngIf="currentStep > 1"></i><span *ngIf="currentStep === 1">1</span></div>
+      <div class="wizard-step" [class.active]="currentStep === 1" [class.completed]="currentStep > 1" (click)="goToStep(1)">
+        <div class="wizard-step-circle"><i class="pi pi-check" *ngIf="currentStep > 1"></i><span *ngIf="currentStep <= 1">1</span></div>
         <div class="wizard-step-label">{{ 'APPT.STEP1_TITLE' | t }}</div>
       </div>
       <!-- Step 2 -->
-      <div class="wizard-step" [class.active]="currentStep === 2" [class.completed]="currentStep > 2">
+      <div class="wizard-step" [class.active]="currentStep === 2" [class.completed]="currentStep > 2" (click)="goToStep(2)">
         <div class="wizard-step-circle"><i class="pi pi-check" *ngIf="currentStep > 2"></i><span *ngIf="currentStep <= 2">2</span></div>
         <div class="wizard-step-label">{{ 'APPT.STEP2_TITLE' | t }}</div>
       </div>
       <!-- Step 3 -->
-      <div class="wizard-step" [class.active]="currentStep === 3" [class.completed]="submitted">
-        <div class="wizard-step-circle">3</div>
+      <div class="wizard-step" [class.active]="currentStep === 3" [class.completed]="currentStep > 3" (click)="goToStep(3)">
+        <div class="wizard-step-circle"><i class="pi pi-check" *ngIf="currentStep > 3"></i><span *ngIf="currentStep <= 3">3</span></div>
         <div class="wizard-step-label">{{ 'APPT.STEP3_TITLE' | t }}</div>
+      </div>
+      <!-- Step 4 -->
+      <div class="wizard-step" [class.active]="currentStep === 4" [class.completed]="submitted">
+        <div class="wizard-step-circle">4</div>
+        <div class="wizard-step-label">{{ 'APPT.STEP4_TITLE' | t }}</div>
       </div>
     </div>
 
@@ -32,7 +37,9 @@
       <div class="wizard-body">
         
         <!-- STEP 1 PANE -->
-        <div class="wizard-pane" [class.active]="currentStep === 1 || embedded">
+        <div class="wizard-pane" [class.active]="currentStep === 1 || embedded"
+             [class.slide-enter-forward]="currentStep === 1 && stepDirection === 'forward'"
+             [class.slide-enter-backward]="currentStep === 1 && stepDirection === 'backward'">
           <h2 class="pane-title" *ngIf="!embedded">{{ 'APPT.PANE1_TITLE' | t }}</h2>
           <p class="pane-subtitle" *ngIf="!embedded">{{ 'APPT.PANE1_SUBTITLE' | t }}</p>
           
@@ -117,7 +124,9 @@
         </div>
 
         <!-- STEP 2 PANE -->
-        <div class="wizard-pane" [class.active]="currentStep === 2 || embedded">
+        <div class="wizard-pane" [class.active]="currentStep === 2 || embedded"
+             [class.slide-enter-forward]="currentStep === 2 && stepDirection === 'forward'"
+             [class.slide-enter-backward]="currentStep === 2 && stepDirection === 'backward'">
           <h2 class="pane-title" *ngIf="!embedded">{{ 'APPT.PANE2_TITLE' | t }}</h2>
           <p class="pane-subtitle" *ngIf="!embedded">{{ 'APPT.PANE2_SUBTITLE' | t }}</p>
 
@@ -164,7 +173,9 @@
         </div>
 
         <!-- STEP 3 PANE -->
-        <div class="wizard-pane" [class.active]="currentStep === 3 || embedded">
+        <div class="wizard-pane" [class.active]="currentStep === 3 || embedded"
+             [class.slide-enter-forward]="currentStep === 3 && stepDirection === 'forward'"
+             [class.slide-enter-backward]="currentStep === 3 && stepDirection === 'backward'">
           <h2 class="pane-title" *ngIf="!embedded">{{ 'APPT.PANE3_TITLE' | t }}</h2>
           <p class="pane-subtitle" *ngIf="!embedded">{{ 'APPT.PANE3_SUBTITLE' | t }}</p>
 
@@ -247,6 +258,86 @@
             ></textarea>
           </div>
         </div>
+
+        <!-- STEP 4 PANE — Review & Confirm -->
+        <div class="wizard-pane" [class.active]="currentStep === 4"
+             [class.slide-enter-forward]="currentStep === 4 && stepDirection === 'forward'"
+             [class.slide-enter-backward]="currentStep === 4 && stepDirection === 'backward'">
+          <h2 class="pane-title">{{ 'APPT.PANE4_TITLE' | t }}</h2>
+          <p class="pane-subtitle">{{ 'APPT.PANE4_SUBTITLE' | t }}</p>
+
+          <div class="review-card">
+            <div class="review-section">
+              <div class="review-section-header">
+                <i class="pi pi-user"></i>
+                <span>{{ 'APPT.REVIEW_PATIENT' | t }}</span>
+                <button pButton type="button" class="p-button-text p-button-sm review-edit-btn" [label]="'APPT.REVIEW_CHANGE' | t" (click)="goToStep(3)"></button>
+              </div>
+              <div class="review-grid">
+                <div class="review-field">
+                  <span class="review-label">{{ 'APPT.PATIENT_NAME' | t }}</span>
+                  <span class="review-value">{{ appointmentModel.name || '—' }}</span>
+                </div>
+                <div class="review-field">
+                  <span class="review-label">{{ 'APPT.EMAIL' | t }}</span>
+                  <span class="review-value">{{ appointmentModel.email || '—' }}</span>
+                </div>
+                <div class="review-field">
+                  <span class="review-label">{{ 'APPT.PHONE' | t }}</span>
+                  <span class="review-value">{{ appointmentModel.phone || '—' }}</span>
+                </div>
+                <div class="review-field">
+                  <span class="review-label">{{ 'APPT.GENDER' | t }}</span>
+                  <span class="review-value">{{ genderDisplay }}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="review-section">
+              <div class="review-section-header">
+                <i class="pi pi-calendar"></i>
+                <span>{{ 'APPT.REVIEW_APPOINTMENT' | t }}</span>
+                <button pButton type="button" class="p-button-text p-button-sm review-edit-btn" [label]="'APPT.REVIEW_CHANGE' | t" (click)="goToStep(2)"></button>
+              </div>
+              <div class="review-grid">
+                <div class="review-field">
+                  <span class="review-label">{{ 'APPT.DATE' | t }}</span>
+                  <span class="review-value">{{ formattedDate }}</span>
+                </div>
+                <div class="review-field">
+                  <span class="review-label">{{ 'APPT.TIME' | t }}</span>
+                  <span class="review-value review-value-time">{{ selectedTime || '—' }}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="review-section">
+              <div class="review-section-header">
+                <i class="pi pi-user-edit"></i>
+                <span>{{ 'APPT.REVIEW_DOCTOR' | t }}</span>
+                <button pButton type="button" class="p-button-text p-button-sm review-edit-btn" [label]="'APPT.REVIEW_CHANGE' | t" (click)="goToStep(1)"></button>
+              </div>
+              <div class="review-grid">
+                <div class="review-field">
+                  <span class="review-label">{{ 'MENU.DEPARTMENTS' | t }}</span>
+                  <span class="review-value">{{ selectedDepartmentName }}</span>
+                </div>
+                <div class="review-field">
+                  <span class="review-label">{{ 'KPI.DOCTORS' | t }}</span>
+                  <span class="review-value">{{ selectedDoctorName }}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="review-section" *ngIf="appointmentModel.notes">
+              <div class="review-section-header">
+                <i class="pi pi-file-edit"></i>
+                <span>{{ 'APPT.NOTES' | t }}</span>
+              </div>
+              <p class="review-notes">{{ appointmentModel.notes }}</p>
+            </div>
+          </div>
+        </div>
       </div>
 
       <!-- Footer Actions -->
@@ -273,18 +364,18 @@
         <div style="flex:1"></div>
 
         <p-button
-          *ngIf="currentStep < 3 && !embedded"
+          *ngIf="currentStep < 4 && !embedded"
           type="button"
           icon="pi pi-arrow-right"
           iconPos="right"
           [label]="'COMMON.NEXT' | t"
           (onClick)="nextStep()"
-          [disabled]="(currentStep === 1 && !selectedDoctorId) || (currentStep === 2 && !selectedTime)"
+          [disabled]="(currentStep === 1 && !selectedDoctorId) || (currentStep === 2 && !selectedTime) || (currentStep === 3 && (!appointmentModel.name || !appointmentModel.email || !appointmentModel.phone))"
           styleClass="p-button-rounded p-button-lg btn-nav btn-next"
         />
         
         <p-button
-          *ngIf="currentStep === 3 || embedded"
+          *ngIf="currentStep === 4 || embedded"
           type="submit"
           icon="pi pi-check"
           [label]="(id ? 'COMMON.UPDATE' : 'APPT.SUBMIT') | t"
@@ -297,7 +388,7 @@
 
   <!-- Loading state -->
   <div *ngIf="loading" class="w-100 p-5" style="max-width: 900px; margin: 0 auto;">
-    <app-skeleton [lines]="8"></app-skeleton>
+    <app-skeleton variant="form-field" *ngFor="let f of [1,2,3,4,5,6,7,8]"></app-skeleton>
   </div>
 
   <!-- Success State -->

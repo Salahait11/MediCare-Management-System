@@ -24,7 +24,7 @@
   </div>
 
   <div *ngIf="loading" class="atlas-card p-3 mb-4 shadow-sm">
-    <app-skeleton [lines]="5"></app-skeleton>
+    <app-skeleton variant="form-field" *ngFor="let f of [1,2,3,4,5]"></app-skeleton>
   </div>
 
   <p-message severity="error" [text]="error || ''" styleClass="w-100 mb-4" *ngIf="error && !loading"></p-message>

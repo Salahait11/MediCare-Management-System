@@ -1,38 +1,149 @@
-<div class="invoice-container" id="invoice">
-  <h2 class="text-center">{{ 'BILL.INVOICE' | t }}</h2>
-  <div>
-    <h4>{{ 'BILL.PATIENT_INFO' | t }}</h4>
-    <p><strong>{{ 'COMMON.NAME' | t }}:</strong> {{ bill.name }}</p>
-    <p><strong>{{ 'BILL.PHONE' | t }}:</strong> {{ bill.phone }}</p>
-    <p><strong>{{ 'BILL.EMAIL' | t }}:</strong> {{ bill.email }}</p>
-    <p><strong>{{ 'BILL.INVOICE_DATE' | t }}:</strong> {{ bill.invoiceDate | date }}</p>
+<div class="inv-page">
+  <!-- Skeleton -->
+  <div class="inv-skeleton" *ngIf="loading">
+    <div class="inv-skeleton-header">
+      <app-skeleton variant="avatar-row"></app-skeleton>
+    </div>
+    <div class="inv-skeleton-body">
+      <app-skeleton variant="card"></app-skeleton>
+      <app-skeleton variant="table-row" *ngFor="let r of [1,2,3]" [rowCells]="['3', '1', '1', '1.2']"></app-skeleton>
+    </div>
   </div>
 
-  <h4>{{ 'BILL.MEDICINE_DETAILS' | t }}</h4>
-  <table class="table">
-    <thead>
-    <tr>
-      <th>{{ 'BILL.MEDICINE_NAME' | t }}</th>
-      <th>{{ 'BILL.DOSAGE' | t }}</th>
-      <th>{{ 'BILL.STRENGTH' | t }}</th>
-      <th>{{ 'BILL.PRICE' | t }}</th>
-    </tr>
-    </thead>
-    <tbody>
-    <tr *ngFor="let medicine of bill.medicineList">
-      <td>{{ medicine.medicineName }}</td>
-      <td>{{ medicine.dosageForm }}</td>
-      <td>{{ medicine.medicineStrength }}</td>
-      <td>{{ medicine.price | mad }}</td>
-    </tr>
-    </tbody>
-  </table>
+  <!-- Error -->
+  <p-message severity="error" [text]="apiError || ''" styleClass="w-100 mb-3" *ngIf="!loading && apiError"></p-message>
 
-  <h4>{{ 'BILL.TOTAL_LABEL' | t }}: {{ bill.totalAmount | mad }}</h4>
-  <h4>{{ 'BILL.STATUS_LABEL' | t }}: {{ bill.status }}</h4>
+  <!-- Invoice Content -->
+  <ng-container *ngIf="!loading && !apiError && bill.id">
+    <!-- Header -->
+    <div class="inv-header">
+      <p-button icon="fa fa-arrow-left" [label]="'BILL.BACK' | t" styleClass="p-button-text p-button-sm" (onClick)="goBack()" />
+      <div class="inv-header-info">
+        <h2>{{ 'BILL.INVOICE' | t }} #{{ bill.invoiceNumber || bill.id }}</h2>
+        <span class="inv-header-date">{{ formatDate(bill.invoiceDate) }}</span>
+      </div>
+      <div class="inv-header-actions">
+        <p-button icon="fa fa-file-pdf-o" [label]="'BILL.EXPORT_PDF' | t" styleClass="p-button-outlined" severity="success" (onClick)="generatePDF()" />
+      </div>
+    </div>
 
-  <button (click)="generatePDF()" class="btn btn-success mt-3">{{ 'BILL.EXPORT_PDF' | t }}</button>
+    <!-- Printable Invoice -->
+    <div class="inv-content" id="invoice">
+      <!-- Invoice Card -->
+      <div class="inv-card inv-invoice">
+        <!-- Invoice Header -->
+        <div class="inv-invoice-header">
+          <div class="inv-clinic-info">
+            <h3 class="inv-clinic-name">MediCare</h3>
+            <p class="inv-clinic-sub">{{ 'BILL.INVOICE' | t }}</p>
+          </div>
+          <div class="inv-invoice-meta">
+            <div class="inv-meta-row">
+              <span class="inv-meta-label">{{ 'BILL.INVOICE_NUM' | t }}</span>
+              <span class="inv-meta-value">{{ bill.invoiceNumber || '—' }}</span>
+            </div>
+            <div class="inv-meta-row">
+              <span class="inv-meta-label">{{ 'BILL.INVOICE_DATE' | t }}</span>
+              <span class="inv-meta-value">{{ formatDate(bill.invoiceDate) }}</span>
+            </div>
+            <div class="inv-meta-row">
+              <span class="inv-meta-label">{{ 'BILL.STATUS_LABEL' | t }}</span>
+              <span class="inv-status-badge" [ngClass]="{
+                'inv-status-paid': bill.status === 'PAID',
+                'inv-status-pending': bill.status === 'PENDING',
+                'inv-status-draft': bill.status === 'DRAFT',
+                'inv-status-issued': bill.status === 'ISSUED'
+              }">{{ bill.status }}</span>
+            </div>
+          </div>
+        </div>
 
-  <p-message severity="error" [text]="apiError || ''" styleClass="w-100 mb-3" *ngIf="apiError"></p-message>
+        <!-- Patient Info -->
+        <div class="inv-section">
+          <h4 class="inv-section-title">
+            <i class="fa fa-user"></i> {{ 'BILL.PATIENT_INFO' | t }}
+          </h4>
+          <div class="inv-patient-grid">
+            <div class="inv-patient-row">
+              <span class="inv-patient-label">{{ 'COMMON.NAME' | t }}</span>
+              <span class="inv-patient-value">{{ bill.name || '—' }}</span>
+            </div>
+            <div class="inv-patient-row">
+              <span class="inv-patient-label">{{ 'BILL.PHONE' | t }}</span>
+              <span class="inv-patient-value">{{ bill.phone || '—' }}</span>
+            </div>
+            <div class="inv-patient-row">
+              <span class="inv-patient-label">{{ 'BILL.EMAIL' | t }}</span>
+              <span class="inv-patient-value">{{ bill.email || '—' }}</span>
+            </div>
+            <div class="inv-patient-row" *ngIf="bill.address">
+              <span class="inv-patient-label">{{ 'PROFILE.ADDRESS' | t }}</span>
+              <span class="inv-patient-value">{{ bill.address }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Medicine Table -->
+        <div class="inv-section">
+          <h4 class="inv-section-title">
+            <i class="fa fa-pills"></i> {{ 'BILL.MEDICINE_DETAILS' | t }}
+          </h4>
+
+          <table class="inv-table" *ngIf="medicines.length > 0">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>{{ 'BILL.MEDICINE_NAME' | t }}</th>
+                <th>{{ 'BILL.DOSAGE' | t }}</th>
+                <th>{{ 'BILL.STRENGTH' | t }}</th>
+                <th class="inv-th-right">{{ 'BILL.PRICE' | t }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let med of medicines; let i = index">
+                <td class="inv-td-num">{{ i + 1 }}</td>
+                <td class="inv-td-name">{{ med.medicineName }}</td>
+                <td>{{ med.dosageForm || '—' }}</td>
+                <td>{{ med.medicineStrength || '—' }}</td>
+                <td class="inv-td-price">{{ formatPrice(med.price) }}</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="inv-empty" *ngIf="medicines.length === 0">
+            <i class="fa fa-info-circle"></i> {{ 'BILL.NO_MEDICINES' | t }}
+          </div>
+        </div>
+
+        <!-- Totals -->
+        <div class="inv-totals">
+          <div class="inv-total-row">
+            <span class="inv-total-label">{{ 'BILL.TOTAL_LABEL' | t }}</span>
+            <span class="inv-total-value">{{ formatPrice(bill.totalAmount) }}</span>
+          </div>
+          <div class="inv-total-row inv-total-paid">
+            <span class="inv-total-label">{{ 'BILL.AMOUNT_PAID' | t }}</span>
+            <span class="inv-total-value">{{ formatPrice(bill.amountPaid) }}</span>
+          </div>
+          <div class="inv-total-row inv-total-due" *ngIf="balance > 0">
+            <span class="inv-total-label">{{ 'BILL.DUE' | t }}</span>
+            <span class="inv-total-value inv-due-amount">{{ formatPrice(balance) }}</span>
+          </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="inv-footer">
+          <p>{{ 'BILL.THANKS' | t }}</p>
+          <p class="inv-footer-note" *ngIf="bill.description">{{ bill.description }}</p>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+
+  <!-- Empty State -->
+  <div class="inv-empty-state" *ngIf="!loading && !apiError && !bill.id">
+    <i class="fa fa-file-text-o inv-empty-icon"></i>
+    <p>{{ 'BILL.NOT_FOUND' | t }}</p>
+    <p-button [label]="'BILL.BACK' | t" icon="fa fa-arrow-left" styleClass="p-button-outlined" (onClick)="goBack()" />
+  </div>
 </div>
-

@@ -124,7 +124,10 @@
 
   <!-- ═══════════════ CHARGEMENT ═══════════════ -->
   <div class="agenda-card" *ngIf="loading">
-    <app-skeleton [lines]="12"></app-skeleton>
+    <app-skeleton variant="card"></app-skeleton>
+    <div style="display: flex; gap: 0.5rem; margin-top: 1rem;">
+      <app-skeleton variant="list-item" *ngFor="let l of [1,2,3,4]"></app-skeleton>
+    </div>
   </div>
 
   <!-- ═══════════════ BARRE DE FILTRES ═══════════════ -->

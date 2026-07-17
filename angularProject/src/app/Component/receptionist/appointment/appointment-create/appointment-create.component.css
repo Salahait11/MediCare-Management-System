@@ -314,3 +314,145 @@
   padding: 0.85rem 1rem;
   font-size: 1rem;
 }
+
+/* ═══ STEP 4 — Review Card ═══ */
+
+.review-card {
+  background: var(--atlas-surface-2, #f8fafc);
+  border: 1px solid var(--atlas-border);
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.review-section {
+  padding: 1.25rem 1.5rem;
+  border-bottom: 1px solid var(--atlas-border);
+}
+
+.review-section:last-child {
+  border-bottom: none;
+}
+
+.review-section-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--atlas-text);
+}
+
+.review-section-header i {
+  color: var(--atlas-primary);
+  font-size: 0.95rem;
+}
+
+.review-edit-btn {
+  margin-left: auto !important;
+  font-size: 0.78rem !important;
+  color: var(--atlas-primary) !important;
+}
+
+.review-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem 2rem;
+}
+
+@media (max-width: 640px) {
+  .review-grid { grid-template-columns: 1fr; }
+}
+
+.review-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.review-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--atlas-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.review-value {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--atlas-text);
+}
+
+.review-value-time {
+  font-family: 'SF Mono', 'Cascadia Code', 'Consolas', monospace;
+  font-size: 1.1rem;
+  color: var(--atlas-primary);
+}
+
+.review-notes {
+  font-size: 0.9rem;
+  color: var(--atlas-text-muted);
+  line-height: 1.6;
+  margin: 0;
+  padding: 0.75rem 1rem;
+  background: var(--atlas-surface);
+  border-radius: 8px;
+  border: 1px solid var(--atlas-border);
+}
+
+/* ═══ Step Header Clickable ═══ */
+
+.wizard-step.completed {
+  cursor: pointer;
+}
+
+.wizard-step.completed:hover .wizard-step-circle {
+  transform: scale(1.1);
+}
+
+/* ═══ Slide Animations ═══ */
+
+.wizard-pane.slide-enter-forward {
+  animation: slideFromRight 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+}
+
+.wizard-pane.slide-enter-backward {
+  animation: slideFromLeft 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+}
+
+@keyframes slideFromRight {
+  from {
+    opacity: 0;
+    transform: translateX(40px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes slideFromLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-40px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* ═══ Step connector animation ═══ */
+
+.wizard-step.active .wizard-step-circle {
+  animation: stepPulse 0.4s ease;
+}
+
+@keyframes stepPulse {
+  0% { transform: scale(0.9); }
+  50% { transform: scale(1.1); }
+  100% { transform: scale(1); }
+}

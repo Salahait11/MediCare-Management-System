@@ -6,6 +6,7 @@ import { ReportCreateComponent } from '../../Component/laboratorist/report/repor
 import { ReportViewComponent } from '../../Component/laboratorist/report/report-view/report-view.component';
 import { TestListComponent } from '../../Component/laboratorist/test/test-list/test-list.component';
 import { TestCreateComponent } from '../../Component/laboratorist/test/test-create/test-create.component';
+import { ResultEntryComponent } from '../../Component/laboratorist/result-entry/result-entry.component';
 
 @NgModule({
   declarations: [
@@ -14,6 +15,7 @@ import { TestCreateComponent } from '../../Component/laboratorist/test/test-crea
     ReportViewComponent,
     TestListComponent,
     TestCreateComponent,
+    ResultEntryComponent,
   ],
   imports: [SharedModule, LabRoutingModule],
 })

@@ -8,7 +8,6 @@
       </p>
     </div>
     <div class="d-flex align-items-center gap-2">
-      <!-- Phase B smoke: PrimeNG Aura button -->
       <p-button
         type="button"
         size="small"
@@ -21,81 +20,872 @@
     </div>
   </div>
 
-  <app-skeleton *ngIf="loading" [lines]="6"></app-skeleton>
+  <!-- Skeleton loading — role-specific patterns -->
+  <div *ngIf="loading" class="dashboard-skeleton">
+    <!-- Stat cards row -->
+    <div class="sk-stats-row">
+      <app-skeleton variant="stat" *ngFor="let s of [1,2,3,4]"></app-skeleton>
+    </div>
+    <!-- Table section -->
+    <div class="sk-section">
+      <div class="sk-section-header">
+        <div class="skeleton sk-section-title"></div>
+      </div>
+      <app-skeleton variant="table-row" *ngFor="let r of [1,2,3,4,5]" [rowCells]="['1.5', '2', '1', '0.8']"></app-skeleton>
+    </div>
+    <!-- List section -->
+    <div class="sk-section">
+      <div class="sk-section-header">
+        <div class="skeleton sk-section-title"></div>
+      </div>
+      <app-skeleton variant="avatar-row" *ngFor="let r of [1,2,3]"></app-skeleton>
+    </div>
+  </div>
 
   <p-message severity="error" [text]="error || ''" styleClass="w-100 mb-3" *ngIf="!loading && error"></p-message>
 
-  <div class="kpi-grid" *ngIf="!loading && !error && cards.length">
-    <button
-      type="button"
-      *ngFor="let card of cards; let i = index"
-      [class]="'kpi-card tone-' + card.tone + (i === 0 ? ' highlight' : '')"
-      (click)="go(card.link)"
-      [disabled]="!card.link"
-    >
-      <div class="kpi-icon"><i class="fa" [ngClass]="card.icon"></i></div>
-      <div class="kpi-body">
-        <div class="kpi-label">{{ card.labelKey | t }}</div>
-        <div class="kpi-value">{{ card.value }}</div>
-      </div>
-    </button>
-  </div>
+  <!-- ═══ ADMIN DASHBOARD ═══ -->
+  <ng-container *ngIf="currentLayout === 'admin' && !loading && !error">
+    <!-- Health Strip -->
+    <div class="admin-health-strip">
+      <button
+        type="button"
+        *ngFor="let card of adminHealthCards"
+        [class]="'health-card tone-' + card.tone"
+        (click)="go(card.link)"
+        [disabled]="!card.link"
+      >
+        <div class="health-icon"><i class="fa" [ngClass]="card.icon"></i></div>
+        <div class="health-body">
+          <div class="health-label">{{ card.labelKey | t }}</div>
+          <div class="health-value">{{ card.value }}</div>
+        </div>
+      </button>
+    </div>
 
-  <!-- ═══ AUJOURD'HUI — Agenda du jour ═══ -->
-  <div class="today-section" *ngIf="!loading && !error && todayAppointments.length > 0 && (role === 'RECEPTIONIST' || role === 'DOCTOR' || role === 'ADMIN')">
-    <div class="today-header">
-      <h3><i class="pi pi-calendar-clock"></i> {{ 'DASH.TODAY_TITLE' | t }}</h3>
-      <div class="today-stats">
-        <span class="stat-badge stat-total">{{ todayStats.total }}</span>
-        <span class="stat-badge stat-pending"  *ngIf="todayStats.pending > 0"    [routerLink]="'/appointment-list'">{{ todayStats.pending }} {{ 'DASH.TODAY_PENDING' | t }}</span>
-        <span class="stat-badge stat-arrived"  *ngIf="todayStats.arrived > 0"    [routerLink]="'/appointment-list'">{{ todayStats.arrived }} {{ 'DASH.TODAY_ARRIVED' | t }}</span>
-        <span class="stat-badge stat-late"     *ngIf="todayStats.late > 0"       [routerLink]="'/appointment-list'">{{ todayStats.late }} {{ 'DASH.TODAY_LATE' | t }}</span>
-        <span class="stat-badge stat-completed"*ngIf="todayStats.completed > 0"  [routerLink]="'/appointment-list'">{{ todayStats.completed }} {{ 'DASH.TODAY_COMPLETED' | t }}</span>
+    <!-- Pending Actions + Activity Feed -->
+    <div class="admin-split-grid">
+      <div class="admin-section-card">
+        <h5 class="section-title">
+          <i class="fa fa-clock-o"></i> {{ 'ADMIN.PENDING_QUEUE' | t }}
+        </h5>
+        <div class="pending-list" *ngIf="adminPendingActions.length > 0">
+          <div class="pending-item" *ngFor="let action of adminPendingActions" (click)="go(action.link)">
+            <div class="pending-icon" [class]="'pending-icon tone-' + action.tone">
+              <i class="fa" [ngClass]="action.icon"></i>
+            </div>
+            <div class="pending-text">{{ action.messageKey | t: action.messageParams }}</div>
+            <i class="fa fa-chevron-right pending-arrow"></i>
+          </div>
+        </div>
+        <div class="empty-state" *ngIf="adminPendingActions.length === 0">
+          <i class="fa fa-check-circle empty-icon"></i>
+          <p>{{ 'ADMIN.NO_PENDING' | t }}</p>
+        </div>
+      </div>
+
+      <div class="admin-section-card">
+        <h5 class="section-title">
+          <i class="fa fa-list-alt"></i> {{ 'ADMIN.ACTIVITY_FEED' | t }}
+        </h5>
+        <div class="activity-list" *ngIf="adminActivityFeed.length > 0">
+          <div class="activity-item" *ngFor="let item of adminActivityFeed">
+            <div class="activity-dot" [class]="'activity-dot tone-' + item.tone"></div>
+            <div class="activity-content">
+              <div class="activity-text">{{ item.messageKey | t: item.messageParams }}</div>
+            </div>
+          </div>
+        </div>
+        <div class="empty-state" *ngIf="adminActivityFeed.length === 0">
+          <i class="fa fa-bar-chart empty-icon"></i>
+          <p>{{ 'ADMIN.NO_ACTIVITY' | t }}</p>
+        </div>
       </div>
     </div>
 
-    <div class="today-timeline">
-      <div class="tl-item" *ngFor="let a of todayAppointments" [class]="'tl-item status-' + (a.status || '').toLowerCase()">
-        <div class="tl-time">{{ a.time }}</div>
-        <div class="tl-dot"></div>
-        <div class="tl-card" (click)="go('/appointment-list')">
-          <div class="tl-name">{{ a.name }}</div>
-          <div class="tl-meta">
+    <!-- Quick Actions -->
+    <div class="admin-quick-actions">
+      <h5 class="section-title">
+        <i class="fa fa-bolt"></i> {{ 'KPI.QUICK_LINKS' | t }}
+      </h5>
+      <div class="quick-actions-grid">
+        <p-button
+          *ngFor="let action of adminQuickActions"
+          [label]="action.labelKey | t"
+          [icon]="'fa ' + action.icon"
+          [routerLink]="action.path"
+          [styleClass]="'quick-action-btn tone-' + action.tone"
+          size="small"
+        />
+      </div>
+    </div>
+
+    <!-- Notifications -->
+    <div class="admin-section-card" *ngIf="adminNotifications.length > 0">
+      <h5 class="section-title">
+        <i class="fa fa-bell"></i> {{ 'NOTIF.TITLE' | t }}
+      </h5>
+      <div class="notification-list">
+        <div class="notification-item" *ngFor="let notif of adminNotifications" (click)="go(notif.link)">
+          <div class="notification-icon" [class]="'notification-icon type-' + notif.type">
+            <i class="fa" [ngClass]="{
+              'fa-clock-o': notif.type === 'pending' || notif.type === 'late',
+              'fa-calendar': notif.type === 'today' || notif.type === 'upcoming',
+              'fa-check-circle': notif.type === 'confirmed',
+              'fa-user': notif.type === 'arrived',
+              'fa-info-circle': notif.type === 'info'
+            }"></i>
+          </div>
+          <div class="notification-text">{{ notif.messageKey | t: notif.messageParams }}</div>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+
+  <!-- ═══ DOCTOR DASHBOARD ═══ -->
+  <ng-container *ngIf="currentLayout === 'doctor' && !loading && !error">
+    <!-- Greeting + Date -->
+    <div class="doctor-greeting">
+      <h2 class="doctor-greeting-text">
+        {{ 'DOCTOR.GREETING' | t: { name: userName || 'Doctor' } }}
+      </h2>
+      <p class="doctor-date">{{ todayDate }}</p>
+    </div>
+
+    <!-- Next Patient Hero -->
+    <div class="doctor-hero" *ngIf="doctorNextPatient" (click)="go('/appointment-list')">
+      <div class="hero-pulse"></div>
+      <div class="hero-content">
+        <div class="hero-label">{{ 'DOCTOR.NEXT_PATIENT' | t }}</div>
+        <div class="hero-patient-name">{{ doctorNextPatient.name }}</div>
+        <div class="hero-meta">
+          <span class="hero-time"><i class="fa fa-clock-o"></i> {{ doctorNextPatient.time }}</span>
+          <span class="hero-status" [class]="'hero-status status-' + (doctorNextPatient.status || '').toLowerCase()">
+            {{ ('APPT.STATUS_' + doctorNextPatient.status) | t }}
+          </span>
+          <span class="hero-priority" *ngIf="doctorNextPatient.priority === 'URGENT' || doctorNextPatient.priority === 'VERY_URGENT'">
+            <i class="fa fa-exclamation-circle"></i> {{ 'DOCTOR.PRIORITY_URGENT' | t }}
+          </span>
+        </div>
+        <div class="hero-notes" *ngIf="doctorNextPatient.notes">{{ doctorNextPatient.notes }}</div>
+      </div>
+      <div class="hero-action">
+        <p-button [label]="'DOCTOR.START_ENCOUNTER' | t" icon="fa fa-arrow-right" size="small" />
+      </div>
+    </div>
+
+    <div class="doctor-empty-hero" *ngIf="!doctorNextPatient && todayStats.total === 0">
+      <i class="fa fa-user-md empty-icon"></i>
+      <p>{{ 'DOCTOR.NO_PATIENTS_TODAY' | t }}</p>
+    </div>
+
+    <!-- Patient Queue + Pending Actions -->
+    <div class="doctor-split-grid">
+      <!-- Patient Queue -->
+      <div class="admin-section-card">
+        <h5 class="section-title">
+          <i class="fa fa-list"></i> {{ 'DOCTOR.PATIENT_QUEUE' | t }}
+          <span class="queue-count" *ngIf="doctorQueue.length > 0">{{ doctorQueue.length }}</span>
+        </h5>
+        <div class="queue-list" *ngIf="doctorQueue.length > 0">
+          <div class="queue-item" *ngFor="let a of doctorQueue" (click)="go('/appointment-list')">
+            <div class="queue-time">{{ a.time }}</div>
+            <div class="queue-info">
+              <div class="queue-name">{{ a.name }}</div>
+              <div class="queue-reason" *ngIf="a.notes">{{ a.notes }}</div>
+            </div>
+            <span class="queue-status" [class]="'queue-status status-' + (a.status || '').toLowerCase()">
+              {{ ('APPT.STATUS_' + a.status) | t }}
+            </span>
+          </div>
+        </div>
+        <div class="empty-state" *ngIf="doctorQueue.length === 0">
+          <i class="fa fa-calendar-check-o empty-icon"></i>
+          <p>{{ 'DOCTOR.NO_QUEUE' | t }}</p>
+        </div>
+      </div>
+
+      <!-- Pending Actions -->
+      <div class="admin-section-card">
+        <h5 class="section-title">
+          <i class="fa fa-exclamation-circle"></i> {{ 'DOCTOR.ACTIONS_REQUIRED' | t }}
+        </h5>
+        <div class="pending-list" *ngIf="doctorPendingActions.length > 0">
+          <div class="pending-item" *ngFor="let action of doctorPendingActions" (click)="go(action.link)">
+            <div class="pending-icon" [class]="'pending-icon tone-' + action.tone">
+              <i class="fa" [ngClass]="action.icon"></i>
+            </div>
+            <div class="pending-text">{{ action.messageKey | t: action.messageParams }}</div>
+            <i class="fa fa-chevron-right pending-arrow"></i>
+          </div>
+        </div>
+        <div class="empty-state" *ngIf="doctorPendingActions.length === 0">
+          <i class="fa fa-check-circle empty-icon"></i>
+          <p>{{ 'DOCTOR.NO_ACTIONS' | t }}</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="admin-quick-actions">
+      <h5 class="section-title">
+        <i class="fa fa-bolt"></i> {{ 'KPI.QUICK_LINKS' | t }}
+      </h5>
+      <div class="quick-actions-grid">
+        <p-button
+          *ngFor="let action of doctorQuickActions"
+          [label]="action.labelKey | t"
+          [icon]="'fa ' + action.icon"
+          [routerLink]="action.path"
+          [styleClass]="'quick-action-btn tone-' + action.tone"
+          size="small"
+        />
+      </div>
+    </div>
+
+    <!-- Charts -->
+    <div class="charts-grid" *ngIf="chartViews.length">
+      <div class="atlas-card chart-card" *ngFor="let chart of chartViews">
+        <h5 class="chart-title">{{ chart.titleKey | t }}</h5>
+        <p class="chart-hint text-muted" *ngIf="chartsRaw?.source === 'database'">
+          {{ 'CHART.SOURCE_DB' | t }}
+        </p>
+        <div class="chart-canvas-wrap">
+          <p-chart
+            [type]="chart.type"
+            [data]="chart.data"
+            [options]="chart.options"
+            [style]="{ width: '100%', height: '100%' }"
+          />
+        </div>
+      </div>
+    </div>
+  </ng-container>
+
+  <!-- ═══ NURSE DASHBOARD ═══ -->
+  <ng-container *ngIf="currentLayout === 'nurse' && !loading && !error">
+    <!-- Summary Header -->
+    <div class="nurse-summary-strip">
+      <div class="nurse-stat">
+        <div class="nurse-stat-value nurse-stat-arrived">{{ nurseSummary.arrived }}</div>
+        <div class="nurse-stat-label">{{ 'NURSE.ARRIVED' | t }}</div>
+      </div>
+      <div class="nurse-stat">
+        <div class="nurse-stat-value nurse-stat-waiting">{{ nurseSummary.waiting }}</div>
+        <div class="nurse-stat-label">{{ 'NURSE.WAITING' | t }}</div>
+      </div>
+      <div class="nurse-stat">
+        <div class="nurse-stat-value nurse-stat-consultation">{{ nurseSummary.inConsultation }}</div>
+        <div class="nurse-stat-label">{{ 'NURSE.IN_CONSULTATION' | t }}</div>
+      </div>
+      <div class="nurse-stat">
+        <div class="nurse-stat-value nurse-stat-completed">{{ nurseSummary.completed }}</div>
+        <div class="nurse-stat-label">{{ 'NURSE.COMPLETED' | t }}</div>
+      </div>
+    </div>
+
+    <!-- Med Schedule + Task Board -->
+    <div class="nurse-split-grid">
+      <!-- Assigned Patients -->
+      <div class="admin-section-card">
+        <h5 class="section-title">
+          <i class="fa fa-users"></i> {{ 'NURSE.ASSIGNED_PATIENTS' | t }}
+          <span class="queue-count" *ngIf="nurseAssignedPatients.length > 0">{{ nurseAssignedPatients.length }}</span>
+        </h5>
+        <div class="nurse-patient-list" *ngIf="nurseAssignedPatients.length > 0">
+          <div class="nurse-patient-item" *ngFor="let a of nurseAssignedPatients" (click)="go('/appointment-list')">
+            <div class="nurse-patient-time">{{ a.time }}</div>
+            <div class="nurse-patient-info">
+              <div class="nurse-patient-name">{{ a.name }}</div>
+              <div class="nurse-patient-reason" *ngIf="a.notes">{{ a.notes }}</div>
+            </div>
+            <span class="nurse-patient-status" [class]="'nurse-patient-status status-' + (a.status || '').toLowerCase()">
+              {{ ('APPT.STATUS_' + a.status) | t }}
+            </span>
+          </div>
+        </div>
+        <div class="empty-state" *ngIf="nurseAssignedPatients.length === 0">
+          <i class="fa fa-user-nurse empty-icon"></i>
+          <p>{{ 'NURSE.NO_PATIENTS' | t }}</p>
+        </div>
+      </div>
+
+      <!-- Task Board -->
+      <div class="admin-section-card">
+        <h5 class="section-title">
+          <i class="fa fa-tasks"></i> {{ 'NURSE.TASK_BOARD' | t }}
+        </h5>
+        <div class="nurse-task-list" *ngIf="nurseTasks.length > 0">
+          <div class="nurse-task-item" *ngFor="let task of nurseTasks" (click)="go(task.link)">
+            <div class="nurse-task-icon" [class]="'nurse-task-icon status-' + task.status">
+              <i class="fa" [ngClass]="task.icon"></i>
+            </div>
+            <div class="nurse-task-text">
+              {{ task.labelKey | t: task.labelParams }}
+            </div>
+            <span class="nurse-task-badge" [class]="'nurse-task-badge status-' + task.status">
+              {{ ('NURSE.STATUS_' + task.status.toUpperCase()) | t }}
+            </span>
+          </div>
+        </div>
+        <div class="empty-state" *ngIf="nurseTasks.length === 0">
+          <i class="fa fa-check-circle empty-icon"></i>
+          <p>{{ 'NURSE.NO_TASKS' | t }}</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="admin-quick-actions">
+      <h5 class="section-title">
+        <i class="fa fa-bolt"></i> {{ 'KPI.QUICK_LINKS' | t }}
+      </h5>
+      <div class="quick-actions-grid">
+        <p-button
+          *ngFor="let action of nurseQuickActions"
+          [label]="action.labelKey | t"
+          [icon]="'fa ' + action.icon"
+          [routerLink]="action.path"
+          [styleClass]="'quick-action-btn tone-' + action.tone"
+          size="small"
+        />
+      </div>
+    </div>
+
+    <!-- Notifications -->
+    <div class="admin-section-card" *ngIf="nurseNotifications.length > 0">
+      <h5 class="section-title">
+        <i class="fa fa-bell"></i> {{ 'NOTIF.TITLE' | t }}
+      </h5>
+      <div class="notification-list">
+        <div class="notification-item" *ngFor="let notif of nurseNotifications" (click)="go(notif.link)">
+          <div class="notification-icon" [class]="'notification-icon type-' + notif.type">
+            <i class="fa" [ngClass]="{
+              'fa-clock-o': notif.type === 'pending' || notif.type === 'late',
+              'fa-calendar': notif.type === 'today' || notif.type === 'upcoming',
+              'fa-check-circle': notif.type === 'confirmed',
+              'fa-user': notif.type === 'arrived',
+              'fa-info-circle': notif.type === 'info'
+            }"></i>
+          </div>
+          <div class="notification-text">{{ notif.messageKey | t: notif.messageParams }}</div>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+
+  <!-- ═══ RECEPTIONIST DASHBOARD ═══ -->
+  <ng-container *ngIf="currentLayout === 'receptionist' && !loading && !error">
+    <!-- Summary Stats -->
+    <div class="receptionist-stats-strip">
+      <div class="receptionist-stat">
+        <div class="receptionist-stat-icon stat-icon-primary"><i class="fa fa-calendar"></i></div>
+        <div class="receptionist-stat-body">
+          <div class="receptionist-stat-value">{{ receptionistStats.todayAppts }}</div>
+          <div class="receptionist-stat-label">{{ 'RECEPTIONIST.TODAY_APPOINTMENTS' | t }}</div>
+        </div>
+      </div>
+      <div class="receptionist-stat">
+        <div class="receptionist-stat-icon stat-icon-success"><i class="fa fa-check-circle"></i></div>
+        <div class="receptionist-stat-body">
+          <div class="receptionist-stat-value">{{ receptionistStats.checkedIn }}</div>
+          <div class="receptionist-stat-label">{{ 'RECEPTIONIST.CHECKED_IN' | t }}</div>
+        </div>
+      </div>
+      <div class="receptionist-stat">
+        <div class="receptionist-stat-icon stat-icon-info"><i class="fa fa-spinner"></i></div>
+        <div class="receptionist-stat-body">
+          <div class="receptionist-stat-value">{{ receptionistStats.inProgress }}</div>
+          <div class="receptionist-stat-label">{{ 'RECEPTIONIST.IN_PROGRESS' | t }}</div>
+        </div>
+      </div>
+      <div class="receptionist-stat">
+        <div class="receptionist-stat-icon stat-icon-warning"><i class="fa fa-clock-o"></i></div>
+        <div class="receptionist-stat-body">
+          <div class="receptionist-stat-value">{{ receptionistStats.pending }}</div>
+          <div class="receptionist-stat-label">{{ 'RECEPTIONIST.PENDING' | t }}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Check-In Queue + Today's Agenda -->
+    <div class="receptionist-split-grid">
+      <!-- Check-In Queue -->
+      <div class="admin-section-card">
+        <h5 class="section-title">
+          <i class="fa fa-user-check"></i> {{ 'RECEPTIONIST.CHECK_IN_QUEUE' | t }}
+          <span class="queue-count" *ngIf="receptionistCheckInQueue.length > 0">{{ receptionistCheckInQueue.length }}</span>
+        </h5>
+        <div class="receptionist-queue-list" *ngIf="receptionistCheckInQueue.length > 0">
+          <div class="receptionist-queue-item" *ngFor="let item of receptionistCheckInQueue">
+            <div class="receptionist-queue-time">{{ item.appointment.time }}</div>
+            <div class="receptionist-queue-info">
+              <div class="receptionist-queue-name">{{ item.appointment.name }}</div>
+              <div class="receptionist-queue-doctor" *ngIf="item.appointment.doctor?.name">
+                <i class="fa fa-user-md"></i> {{ item.appointment.doctor?.name }}
+              </div>
+            </div>
+            <span class="nurse-patient-status status-arrived">
+              {{ ('APPT.STATUS_' + item.appointment.status) | t }}
+            </span>
+          </div>
+        </div>
+        <div class="empty-state" *ngIf="receptionistCheckInQueue.length === 0">
+          <i class="fa fa-user-check empty-icon"></i>
+          <p>{{ 'RECEPTIONIST.NO_CHECK_INS' | t }}</p>
+        </div>
+      </div>
+
+      <!-- Today's Agenda Timeline -->
+      <div class="admin-section-card">
+        <h5 class="section-title">
+          <i class="fa fa-calendar-check-o"></i> {{ 'DASH.TODAY_TITLE' | t }}
+        </h5>
+        <div class="today-timeline" *ngIf="todayAppointments.length > 0">
+          <div class="tl-item" *ngFor="let a of todayAppointments.slice(0, 8)" [class]="'tl-item status-' + (a.status || '').toLowerCase()">
+            <div class="tl-time">{{ a.time }}</div>
+            <div class="tl-dot"></div>
+            <div class="tl-card" (click)="go('/appointment-list')">
+              <div class="tl-name">{{ a.name }}</div>
+              <div class="tl-meta">
+                <span class="tl-status" [class]="'tl-status status-' + (a.status || '').toLowerCase()">
+                  {{ ('APPT.STATUS_' + a.status) | t }}
+                </span>
+                <span class="tl-doctor" *ngIf="a.doctor?.name">{{ a.doctor?.name }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="empty-state" *ngIf="todayAppointments.length === 0">
+          <i class="fa fa-calendar-o empty-icon"></i>
+          <p>{{ 'DASH.TODAY_EMPTY' | t }}</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="admin-quick-actions">
+      <h5 class="section-title">
+        <i class="fa fa-bolt"></i> {{ 'KPI.QUICK_LINKS' | t }}
+      </h5>
+      <div class="quick-actions-grid">
+        <p-button
+          *ngFor="let action of receptionistQuickActions"
+          [label]="action.labelKey | t"
+          [icon]="'fa ' + action.icon"
+          [routerLink]="action.path"
+          [styleClass]="'quick-action-btn tone-' + action.tone"
+          size="small"
+        />
+      </div>
+    </div>
+
+    <!-- Notifications -->
+    <div class="admin-section-card" *ngIf="receptionistNotifications.length > 0">
+      <h5 class="section-title">
+        <i class="fa fa-bell"></i> {{ 'NOTIF.TITLE' | t }}
+      </h5>
+      <div class="notification-list">
+        <div class="notification-item" *ngFor="let notif of receptionistNotifications" (click)="go(notif.link)">
+          <div class="notification-icon" [class]="'notification-icon type-' + notif.type">
+            <i class="fa" [ngClass]="{
+              'fa-clock-o': notif.type === 'pending' || notif.type === 'late',
+              'fa-calendar': notif.type === 'today' || notif.type === 'upcoming',
+              'fa-check-circle': notif.type === 'confirmed',
+              'fa-user': notif.type === 'arrived',
+              'fa-info-circle': notif.type === 'info'
+            }"></i>
+          </div>
+          <div class="notification-text">{{ notif.messageKey | t: notif.messageParams }}</div>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+
+  <!-- ═══ PHARMACIST DASHBOARD ═══ -->
+  <ng-container *ngIf="currentLayout === 'pharmacist' && !loading && !error">
+    <!-- Stats Strip -->
+    <div class="pharmacist-stats-strip">
+      <div class="pharmacist-stat">
+        <div class="pharmacist-stat-icon stat-icon-primary"><i class="fa fa-file-text-o"></i></div>
+        <div class="pharmacist-stat-body">
+          <div class="pharmacist-stat-value">{{ pharmacistStats.pendingRx }}</div>
+          <div class="pharmacist-stat-label">{{ 'PHARMACY.PENDING_RX' | t }}</div>
+        </div>
+      </div>
+      <div class="pharmacist-stat">
+        <div class="pharmacist-stat-icon stat-icon-danger"><i class="fa fa-exclamation-triangle"></i></div>
+        <div class="pharmacist-stat-body">
+          <div class="pharmacist-stat-value">{{ pharmacistStats.lowStock }}</div>
+          <div class="pharmacist-stat-label">{{ 'PHARMACY.LOW_STOCK' | t }}</div>
+        </div>
+      </div>
+      <div class="pharmacist-stat">
+        <div class="pharmacist-stat-icon stat-icon-success"><i class="fa fa-check-circle"></i></div>
+        <div class="pharmacist-stat-body">
+          <div class="pharmacist-stat-value">{{ pharmacistStats.dispensed }}</div>
+          <div class="pharmacist-stat-label">{{ 'PHARMACY.DISPENSED' | t }}</div>
+        </div>
+      </div>
+      <div class="pharmacist-stat">
+        <div class="pharmacist-stat-icon stat-icon-warning"><i class="fa fa-money"></i></div>
+        <div class="pharmacist-stat-body">
+          <div class="pharmacist-stat-value">{{ pharmacistStats.bills }}</div>
+          <div class="pharmacist-stat-label">{{ 'PHARMACY.PENDING_BILLS' | t }}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stock Alerts + Charts -->
+    <div class="pharmacist-split-grid">
+      <!-- Stock Alerts -->
+      <div class="admin-section-card">
+        <h5 class="section-title">
+          <i class="fa fa-exclamation-triangle"></i> {{ 'PHARMACY.STOCK_ALERTS' | t }}
+          <span class="queue-count" *ngIf="pharmacistStockAlerts.length > 0">{{ pharmacistStockAlerts.length }}</span>
+        </h5>
+        <div class="pharmacist-alert-list" *ngIf="pharmacistStockAlerts.length > 0">
+          <div class="pharmacist-alert-item" *ngFor="let alert of pharmacistStockAlerts" (click)="go('/medicines')">
+            <div class="pharmacist-alert-icon"><i class="fa fa-exclamation-circle"></i></div>
+            <div class="pharmacist-alert-info">
+              <div class="pharmacist-alert-name">{{ alert.name }}</div>
+              <div class="pharmacist-alert-stock">
+                {{ 'PHARMACY.STOCK_COUNT' | t: { count: alert.currentStock, threshold: alert.threshold } }}
+              </div>
+            </div>
+            <i class="fa fa-chevron-right pending-arrow"></i>
+          </div>
+        </div>
+        <div class="empty-state" *ngIf="pharmacistStockAlerts.length === 0">
+          <i class="fa fa-check-circle empty-icon"></i>
+          <p>{{ 'PHARMACY.NO_ALERTS' | t }}</p>
+        </div>
+      </div>
+
+      <!-- Recent Bills Summary -->
+      <div class="admin-section-card">
+        <h5 class="section-title">
+          <i class="fa fa-file-text"></i> {{ 'PHARMACY.BILLS_SUMMARY' | t }}
+        </h5>
+        <div class="pharmacist-bills-summary">
+          <div class="pharmacist-bill-row">
+            <span class="pharmacist-bill-label">{{ 'PHARMACY.TOTAL_BILLS' | t }}</span>
+            <span class="pharmacist-bill-value">{{ pharmacistStats.dispensed }}</span>
+          </div>
+          <div class="pharmacist-bill-row">
+            <span class="pharmacist-bill-label">{{ 'PHARMACY.PENDING_BILLS' | t }}</span>
+            <span class="pharmacist-bill-value pharmacist-bill-warning">{{ pharmacistStats.bills }}</span>
+          </div>
+          <div class="pharmacist-bill-row">
+            <span class="pharmacist-bill-label">{{ 'PHARMACY.STOCK_ITEMS' | t }}</span>
+            <span class="pharmacist-bill-value">{{ kpis?.totalStockUnits || 0 }}</span>
+          </div>
+          <div class="pharmacist-bill-row">
+            <span class="pharmacist-bill-label">{{ 'PHARMACY.MEDICINE_CATALOG' | t }}</span>
+            <span class="pharmacist-bill-value">{{ kpis?.medicines || 0 }}</span>
+          </div>
+        </div>
+        <div class="pharmacist-bill-link">
+          <p-button [label]="'PHARMACY.VIEW_ALL_BILLS' | t" icon="fa fa-arrow-right" size="small" [outlined]="true" routerLink="/medicine-bill-list" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="admin-quick-actions">
+      <h5 class="section-title">
+        <i class="fa fa-bolt"></i> {{ 'KPI.QUICK_LINKS' | t }}
+      </h5>
+      <div class="quick-actions-grid">
+        <p-button
+          *ngFor="let action of pharmacistQuickActions"
+          [label]="action.labelKey | t"
+          [icon]="'fa ' + action.icon"
+          [routerLink]="action.path"
+          [styleClass]="'quick-action-btn tone-' + action.tone"
+          size="small"
+        />
+      </div>
+    </div>
+  </ng-container>
+
+  <!-- ═══ LABORATORIST DASHBOARD ═══ -->
+  <ng-container *ngIf="currentLayout === 'lab' && !loading && !error">
+    <!-- Summary Strip -->
+    <div class="lab-summary-strip">
+      <div class="lab-stat lab-stat-stat">
+        <div class="lab-stat-badge"><i class="fa fa-exclamation-circle"></i></div>
+        <div class="lab-stat-body">
+          <div class="lab-stat-value">{{ labStats.statOrders }}</div>
+          <div class="lab-stat-label">{{ 'LAB.STAT_ORDERS' | t }}</div>
+        </div>
+      </div>
+      <div class="lab-stat">
+        <div class="lab-stat-badge lab-badge-pending"><i class="fa fa-hourglass-half"></i></div>
+        <div class="lab-stat-body">
+          <div class="lab-stat-value">{{ labStats.pendingTests }}</div>
+          <div class="lab-stat-label">{{ 'LAB.PENDING_TESTS' | t }}</div>
+        </div>
+      </div>
+      <div class="lab-stat">
+        <div class="lab-stat-badge lab-badge-completed"><i class="fa fa-check-circle"></i></div>
+        <div class="lab-stat-body">
+          <div class="lab-stat-value">{{ labStats.completedToday }}</div>
+          <div class="lab-stat-label">{{ 'LAB.COMPLETED_TODAY' | t }}</div>
+        </div>
+      </div>
+      <div class="lab-stat">
+        <div class="lab-stat-badge lab-badge-reports"><i class="fa fa-file-text"></i></div>
+        <div class="lab-stat-body">
+          <div class="lab-stat-value">{{ labStats.totalReports }}</div>
+          <div class="lab-stat-label">{{ 'LAB.TOTAL_REPORTS' | t }}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Test Queue + Quality Control -->
+    <div class="admin-split-grid">
+      <!-- Test Queue -->
+      <div class="admin-section-card">
+        <h5 class="section-title">
+          <i class="fa fa-hourglass-half"></i> {{ 'LAB.TEST_QUEUE' | t }}
+          <span class="queue-count" *ngIf="labTestQueue.length > 0">{{ labTestQueue.length }}</span>
+        </h5>
+        <div class="lab-queue-list" *ngIf="labTestQueue.length > 0">
+          <div class="lab-queue-item" *ngFor="let item of labTestQueue" (click)="go('/reports')">
+            <div class="lab-queue-status" [ngClass]="'status-' + item.status">
+              <i class="fa" [ngClass]="{
+                'fa-hourglass-start': item.status === 'pending',
+                'fa-spinner fa-pulse': item.status === 'in_progress',
+                'fa-check-circle': item.status === 'completed',
+                'fa-search': item.status === 'review'
+              }"></i>
+            </div>
+            <div class="lab-queue-info">
+              <div class="lab-queue-name">
+                {{ item.testName }}
+                <span class="lab-stat-badge-inline" *ngIf="item.isStat">STAT</span>
+              </div>
+              <div class="lab-queue-patient">{{ item.patientName }}</div>
+            </div>
+            <span class="lab-status-label" [ngClass]="'status-' + item.status">
+              {{ ('LAB.STATUS_' + item.status.toUpperCase()) | t }}
+            </span>
+            <i class="fa fa-chevron-right pending-arrow"></i>
+          </div>
+        </div>
+        <div class="empty-state" *ngIf="labTestQueue.length === 0">
+          <i class="fa fa-check-circle empty-icon"></i>
+          <p>{{ 'LAB.NO_PENDING' | t }}</p>
+        </div>
+      </div>
+
+      <!-- Quality Control -->
+      <div class="admin-section-card">
+        <h5 class="section-title">
+          <i class="fa fa-shield"></i> {{ 'LAB.QUALITY_CONTROL' | t }}
+        </h5>
+        <div class="lab-qc-panel">
+          <div class="lab-qc-row">
+            <span class="lab-qc-label">{{ 'LAB.REPORTS_TODAY' | t }}</span>
+            <span class="lab-qc-value">{{ labStats.completedToday }}</span>
+          </div>
+          <div class="lab-qc-row">
+            <span class="lab-qc-label">{{ 'LAB.TOTAL_REPORTS' | t }}</span>
+            <span class="lab-qc-value">{{ labStats.totalReports }}</span>
+          </div>
+          <div class="lab-qc-row">
+            <span class="lab-qc-label">{{ 'LAB.TOTAL_TESTS' | t }}</span>
+            <span class="lab-qc-value">{{ labStats.pendingTests }}</span>
+          </div>
+          <div class="lab-qc-row">
+            <span class="lab-qc-label">{{ 'LAB.STAT_ORDERS' | t }}</span>
+            <span class="lab-qc-value lab-qc-stat">{{ labStats.statOrders }}</span>
+          </div>
+        </div>
+        <div class="lab-qc-link">
+          <p-button [label]="'LAB.VIEW_ALL_REPORTS' | t" icon="fa fa-arrow-right" size="small" [outlined]="true" routerLink="/reports" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="admin-quick-actions">
+      <h5 class="section-title">
+        <i class="fa fa-bolt"></i> {{ 'KPI.QUICK_LINKS' | t }}
+      </h5>
+      <div class="quick-actions-grid">
+        <p-button
+          *ngFor="let action of labQuickActions"
+          [label]="action.labelKey | t"
+          [icon]="'fa ' + action.icon"
+          [routerLink]="action.path"
+          [styleClass]="'quick-action-btn tone-' + action.tone"
+          size="small"
+        />
+      </div>
+    </div>
+  </ng-container>
+
+  <!-- ═══ PATIENT DASHBOARD ═══ -->
+  <ng-container *ngIf="currentLayout === 'patient' && !loading && !error">
+    <!-- Greeting -->
+    <div class="admin-greeting">
+      <h2>{{ 'DASH.GREETING_PATIENT' | t }}, {{ userName }}</h2>
+      <p class="admin-greeting-sub">{{ 'DASH.PATIENT_SUBTITLE' | t }}</p>
+    </div>
+
+    <!-- Next Appointment Hero -->
+    <div class="patient-hero" *ngIf="patientNextAppointment" (click)="go('/appointment-list')">
+      <div class="patient-hero-badge">
+        <i class="fa fa-calendar-check-o"></i>
+      </div>
+      <div class="patient-hero-body">
+        <div class="patient-hero-label">{{ 'PATIENT.NEXT_APPOINTMENT' | t }}</div>
+        <div class="patient-hero-time">
+          {{ patientNextAppointment.appointment.time }}
+          <span class="patient-hero-until" *ngIf="patientNextAppointment.timeUntil">
+            — {{ patientNextAppointment.timeUntil }}
+          </span>
+        </div>
+        <div class="patient-hero-doctor" *ngIf="patientNextAppointment.appointment.doctor?.name">
+          <i class="fa fa-user-md"></i> {{ patientNextAppointment.appointment.doctor?.name }}
+        </div>
+        <div class="patient-hero-status">
+          <span class="tl-status" [class]="'tl-status status-' + (patientNextAppointment.appointment.status || '').toLowerCase()">
+            {{ ('APPT.STATUS_' + patientNextAppointment.appointment.status) | t }}
+          </span>
+        </div>
+      </div>
+      <i class="fa fa-chevron-right pending-arrow"></i>
+    </div>
+    <div class="patient-hero patient-hero-empty" *ngIf="!patientNextAppointment">
+      <div class="patient-hero-body">
+        <div class="patient-hero-label">{{ 'PATIENT.NO_UPCOMING' | t }}</div>
+        <p-button [label]="'PATIENT.BOOK_APPOINTMENT' | t" icon="fa fa-calendar-plus-o" routerLink="/appointment-list" size="small" />
+      </div>
+    </div>
+
+    <!-- Appointments + Quick Actions -->
+    <div class="admin-split-grid">
+      <!-- Recent Appointments -->
+      <div class="admin-section-card">
+        <h5 class="section-title">
+          <i class="fa fa-calendar"></i> {{ 'PATIENT.MY_APPOINTMENTS' | t }}
+        </h5>
+        <div class="patient-appt-list" *ngIf="patientAppointments.length > 0">
+          <div class="patient-appt-item" *ngFor="let a of patientAppointments" (click)="go('/appointment-list')">
+            <div class="patient-appt-time">{{ a.time }}</div>
+            <div class="patient-appt-info">
+              <div class="patient-appt-name" *ngIf="a.name">{{ a.name }}</div>
+              <div class="patient-appt-doctor" *ngIf="a.doctor?.name">
+                <i class="fa fa-user-md"></i> {{ a.doctor?.name }}
+              </div>
+            </div>
             <span class="tl-status" [class]="'tl-status status-' + (a.status || '').toLowerCase()">
               {{ ('APPT.STATUS_' + a.status) | t }}
             </span>
-            <span class="tl-doctor" *ngIf="a.doctor?.name">{{ a.doctor?.name }}</span>
+          </div>
+        </div>
+        <div class="empty-state" *ngIf="patientAppointments.length === 0">
+          <i class="fa fa-calendar-o empty-icon"></i>
+          <p>{{ 'PATIENT.NO_APPOINTMENTS' | t }}</p>
+        </div>
+      </div>
+
+      <!-- Quick Actions -->
+      <div class="admin-section-card">
+        <h5 class="section-title">
+          <i class="fa fa-bolt"></i> {{ 'KPI.QUICK_LINKS' | t }}
+        </h5>
+        <div class="patient-quick-actions-grid">
+          <p-button
+            *ngFor="let action of patientQuickActions"
+            [label]="action.labelKey | t"
+            [icon]="'fa ' + action.icon"
+            [routerLink]="action.path"
+            [styleClass]="'quick-action-btn tone-' + action.tone"
+            size="small"
+          />
+        </div>
+      </div>
+    </div>
+  </ng-container>
+
+  <!-- ═══ STANDARD DASHBOARD ═══ -->
+  <ng-container *ngIf="currentLayout === 'default' && !loading && !error">
+    <div class="kpi-grid" *ngIf="cards.length">
+      <button
+        type="button"
+        *ngFor="let card of cards; let i = index"
+        [class]="'kpi-card tone-' + card.tone + (i === 0 ? ' highlight' : '')"
+        (click)="go(card.link)"
+        [disabled]="!card.link"
+      >
+        <div class="kpi-icon"><i class="fa" [ngClass]="card.icon"></i></div>
+        <div class="kpi-body">
+          <div class="kpi-label">{{ card.labelKey | t }}</div>
+          <div class="kpi-value">{{ card.value }}</div>
+        </div>
+      </button>
+    </div>
+
+    <!-- Today's Agenda -->
+    <div class="today-section" *ngIf="todayAppointments.length > 0 && (isReceptionist || isDoctor || isAdmin || isNurse)">
+      <div class="today-header">
+        <h3><i class="pi pi-calendar-clock"></i> {{ 'DASH.TODAY_TITLE' | t }}</h3>
+        <div class="today-stats">
+          <span class="stat-badge stat-total">{{ todayStats.total }}</span>
+          <span class="stat-badge stat-pending"  *ngIf="todayStats.pending > 0"    [routerLink]="'/appointment-list'">{{ todayStats.pending }} {{ 'DASH.TODAY_PENDING' | t }}</span>
+          <span class="stat-badge stat-arrived"  *ngIf="todayStats.arrived > 0"    [routerLink]="'/appointment-list'">{{ todayStats.arrived }} {{ 'DASH.TODAY_ARRIVED' | t }}</span>
+          <span class="stat-badge stat-late"     *ngIf="todayStats.late > 0"       [routerLink]="'/appointment-list'">{{ todayStats.late }} {{ 'DASH.TODAY_LATE' | t }}</span>
+          <span class="stat-badge stat-completed"*ngIf="todayStats.completed > 0"  [routerLink]="'/appointment-list'">{{ todayStats.completed }} {{ 'DASH.TODAY_COMPLETED' | t }}</span>
+        </div>
+      </div>
+
+      <div class="today-timeline">
+        <div class="tl-item" *ngFor="let a of todayAppointments" [class]="'tl-item status-' + (a.status || '').toLowerCase()">
+          <div class="tl-time">{{ a.time }}</div>
+          <div class="tl-dot"></div>
+          <div class="tl-card" (click)="go('/appointment-list')">
+            <div class="tl-name">{{ a.name }}</div>
+            <div class="tl-meta">
+              <span class="tl-status" [class]="'tl-status status-' + (a.status || '').toLowerCase()">
+                {{ ('APPT.STATUS_' + a.status) | t }}
+              </span>
+              <span class="tl-doctor" *ngIf="a.doctor?.name">{{ a.doctor?.name }}</span>
+            </div>
           </div>
         </div>
       </div>
     </div>
-  </div>
 
-  <!-- Phase C — Chart.js via PrimeNG (data from API only) -->
-  <div class="charts-grid" *ngIf="!loading && !error && chartViews.length">
-    <div class="atlas-card chart-card" *ngFor="let chart of chartViews">
-      <h5 class="chart-title">{{ chart.titleKey | t }}</h5>
-      <p class="chart-hint text-muted" *ngIf="chartsRaw?.source === 'database'">
-        {{ 'CHART.SOURCE_DB' | t }}
-      </p>
-      <div class="chart-canvas-wrap">
-        <p-chart
-          [type]="chart.type"
-          [data]="chart.data"
-          [options]="chart.options"
-          [style]="{ width: '100%', height: '100%' }"
-        />
+    <!-- Charts -->
+    <div class="charts-grid" *ngIf="chartViews.length">
+      <div class="atlas-card chart-card" *ngFor="let chart of chartViews">
+        <h5 class="chart-title">{{ chart.titleKey | t }}</h5>
+        <p class="chart-hint text-muted" *ngIf="chartsRaw?.source === 'database'">
+          {{ 'CHART.SOURCE_DB' | t }}
+        </p>
+        <div class="chart-canvas-wrap">
+          <p-chart
+            [type]="chart.type"
+            [data]="chart.data"
+            [options]="chart.options"
+            [style]="{ width: '100%', height: '100%' }"
+          />
+        </div>
       </div>
     </div>
-  </div>
 
-  <div class="atlas-card p-3 mt-4" *ngIf="!loading && quickLinks.length">
-    <h5 class="mb-3">{{ 'KPI.QUICK_LINKS' | t }}</h5>
-    <div class="d-flex flex-wrap gap-2">
-      <a class="btn btn-outline-primary btn-sm" *ngFor="let q of quickLinks" [routerLink]="q.path">
-        <i class="fa me-1" [ngClass]="q.icon"></i>{{ q.labelKey | t }}
-      </a>
+    <!-- Quick Links -->
+    <div class="atlas-card p-3 mt-4" *ngIf="quickLinks.length">
+      <h5 class="mb-3">{{ 'KPI.QUICK_LINKS' | t }}</h5>
+      <div class="d-flex flex-wrap gap-2">
+        <ng-container *ngFor="let q of quickLinks">
+          <p-button [outlined]="true" size="small" [label]="q.labelKey | t" [icon]="q.icon" [routerLink]="q.path" styleClass="mb-2"></p-button>
+        </ng-container>
+      </div>
     </div>
-  </div>
+  </ng-container>
 </div>
-

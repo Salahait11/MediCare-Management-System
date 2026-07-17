@@ -8,6 +8,7 @@ import { ToastService } from '../../../../core/toast.service';
 import { LanguageService } from '../../../../core/language.service';
 import { AuthService } from '../../../../security/service/auth.service';
 import { Role } from '../../../../user/user.model';
+import { PdfService } from '../../../../core/pdf.service';
 
 @Component({
   selector: 'app-prescription-list',
@@ -34,7 +35,8 @@ export class PrescriptionListComponent implements OnInit {
     private toast: ToastService,
     private language: LanguageService,
     private confirmation: ConfirmationService,
-    private authService: AuthService
+    private authService: AuthService,
+    private pdf: PdfService
   ) {}
 
   ngOnInit(): void {
@@ -107,24 +109,50 @@ export class PrescriptionListComponent implements OnInit {
   }
 
   printPrescription(prescription: any): void {
-    const title = this.t('RX.DETAILS');
-    const patient = this.patientName(prescription);
-    const meds = this.medicineNames(prescription);
-    const notes = prescription.notes || '—';
-    const w = window.open('', '_blank', 'width=720,height=800');
-    if (w) {
-      w.document.write(`
-        <html><head><title>${title}</title>
-        <style>body{font-family:system-ui,sans-serif;margin:24px}h2{color:#0d9488}</style>
-        </head><body>
-        <h2>${title} #${prescription.id}</h2>
-        <p><strong>${this.t('RX.PATIENT_NAME')}:</strong> ${patient}</p>
-        <p><strong>${this.t('RX.MEDICINES')}:</strong> ${meds}</p>
-        <p><strong>${this.t('RX.NOTES')}:</strong> ${notes}</p>
-        </body></html>`);
-      w.document.close();
-      w.focus();
-      w.print();
+    this.pdf.generateDocumentPdf({
+      title: `${this.t('RX.DETAILS')} #${prescription.id}`,
+      subtitle: this.formatDate(prescription.prescriptionDate || prescription.createdAt),
+      sections: [
+        {
+          heading: this.t('RX.PATIENT_INFO'),
+          rows: [
+            { label: this.t('RX.PATIENT_NAME'), value: this.patientName(prescription) },
+            { label: this.t('RX.DOCTOR'), value: this.doctorName(prescription) },
+          ]
+        },
+        {
+          heading: this.t('RX.MEDICINES'),
+          rows: this.extractMedicines(prescription).map(m => ({
+            label: m.name,
+            value: `${m.strength || ''} ${m.form || ''}`.trim() || '—'
+          }))
+        },
+        {
+          heading: this.t('RX.NOTES'),
+          rows: [{ label: this.t('RX.NOTES'), value: prescription.notes || '—' }]
+        }
+      ],
+      filename: `prescription-${prescription.id || 'draft'}`
+    });
+  }
+
+  private extractMedicines(prescription: any): { name: string; strength?: string; form?: string }[] {
+    const list = prescription?.medicines || prescription?.medicine || [];
+    if (!Array.isArray(list)) return [];
+    return list.map((m: any) => ({
+      name: m.medicineName || m.name || '—',
+      strength: m.medicineStrength,
+      form: m.dosageForm,
+    }));
+  }
+
+  private formatDate(d: Date | string | undefined): string {
+    if (!d) return '';
+    try {
+      const locale = this.language.currentLang === 'en' ? 'en-GB' : 'fr-MA';
+      return new Intl.DateTimeFormat(locale, { day: '2-digit', month: 'short', year: 'numeric' }).format(new Date(d));
+    } catch {
+      return String(d);
     }
   }
 

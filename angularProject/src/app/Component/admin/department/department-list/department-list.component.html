@@ -49,9 +49,12 @@
 
   <p-message severity="error" [text]="error || ''" styleClass="w-100 mb-3" *ngIf="!loading && error"></p-message>
 
-  <div class="atlas-card p-3" *ngIf="loading">
-    <app-skeleton [lines]="6"></app-skeleton>
-  </div>
+    <div class="atlas-card p-3" *ngIf="loading">
+      <div class="sk-table-header">
+        <div class="skeleton sk-table-search"></div>
+      </div>
+      <app-skeleton variant="table-row" *ngFor="let r of [1,2,3,4,5,6]" [rowCells]="['2.5', '2', '1', '1']"></app-skeleton>
+    </div>
 
   <div class="atlas-card table-card" *ngIf="!loading && !error">
     <p-table
@@ -86,7 +89,7 @@
       <ng-template pTemplate="body" let-dept>
         <tr>
 
-          <td>
+          <td data-label="Name">
             <div class="entity-cell">
               <p-avatar
                 [label]="(dept.departmentName || 'D').charAt(0).toUpperCase()"
@@ -96,10 +99,10 @@
               <span class="entity-name">{{ dept.departmentName }}</span>
             </div>
           </td>
-          <td>
+          <td data-label="Description">
             <span class="desc-cell">{{ dept.description || '—' }}</span>
           </td>
-          <td>
+          <td data-label="Staff">
             <p-tag
               [value]="staffCount(dept) + ''"
               [severity]="staffCount(dept) > 0 ? 'info' : 'secondary'"
@@ -115,6 +118,7 @@
                 icon="pi pi-pencil"
                 (onClick)="openEdit(dept)"
                 [pTooltip]="'DEPT.EDIT' | t"
+                [attr.aria-label]="'DEPT.EDIT' | t"
                 tooltipPosition="top"
               />
               <p-button
@@ -125,6 +129,7 @@
                 icon="pi pi-trash"
                 (onClick)="confirmDelete(dept)"
                 [pTooltip]="'DEPT.DELETE' | t"
+                [attr.aria-label]="'DEPT.DELETE' | t"
                 tooltipPosition="top"
               />
             </ng-container>

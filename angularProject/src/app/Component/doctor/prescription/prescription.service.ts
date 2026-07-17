@@ -56,4 +56,10 @@ export class PrescriptionService {
   getPrescriptionsByPatient(patientId: number): Observable<ApiResponse> {
     return this.http.get<ApiResponse>(`${this.apiUrl}/patient/${patientId}`);
   }
+
+  updatePrescriptionStatus(id: number, status: string, notes?: string): Observable<ApiResponse> {
+    const params: any = { status };
+    if (notes) params.notes = notes;
+    return this.http.put<ApiResponse>(`${this.apiUrl}/${id}/status`, null, { params });
+  }
 }

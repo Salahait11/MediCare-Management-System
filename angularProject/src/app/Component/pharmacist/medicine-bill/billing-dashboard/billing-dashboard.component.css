@@ -1,0 +1,280 @@
+/* ═══ BILLING DASHBOARD ═══ */
+
+.billing-page {
+  padding: 1.25rem;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+/* Header */
+.billing-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.billing-title {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--atlas-text);
+  margin: 0;
+}
+
+.billing-subtitle {
+  font-size: 0.9rem;
+  color: var(--atlas-text-muted);
+  margin: 0.25rem 0 0;
+}
+
+.billing-header-actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+/* Stats Strip */
+.billing-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+@media (max-width: 900px) {
+  .billing-stats { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 500px) {
+  .billing-stats { grid-template-columns: 1fr; }
+}
+
+.billing-stat-card {
+  background: var(--atlas-surface);
+  border: 1px solid var(--atlas-border);
+  border-radius: 14px;
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  text-align: center;
+  box-shadow: var(--atlas-shadow-sm);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.billing-stat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--atlas-shadow);
+}
+
+.billing-stat-icon {
+  font-size: 1.5rem;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in srgb, currentColor 8%, transparent);
+}
+
+.billing-stat-value {
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: var(--atlas-text);
+}
+
+.billing-stat-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--atlas-text-muted);
+}
+
+/* Card */
+.billing-card {
+  background: var(--atlas-surface);
+  border: 1px solid var(--atlas-border);
+  border-radius: 14px;
+  margin-bottom: 1.25rem;
+  overflow: hidden;
+  box-shadow: var(--atlas-shadow-sm);
+}
+
+.billing-card-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--atlas-border);
+}
+
+.billing-card-header h3 {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--atlas-text);
+  margin: 0;
+}
+
+.billing-badge {
+  font-size: 0.7rem;
+  font-weight: 700;
+  background: var(--atlas-primary);
+  color: white;
+  min-width: 20px;
+  height: 20px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 6px;
+}
+
+/* Table */
+.billing-table-wrap {
+  overflow-x: auto;
+}
+
+.billing-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+.billing-table th {
+  padding: 0.65rem 1rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--atlas-text-muted);
+  text-align: left;
+  border-bottom: 1px solid var(--atlas-border);
+  white-space: nowrap;
+}
+
+.billing-table td {
+  padding: 0.65rem 1rem;
+  border-bottom: 1px solid var(--atlas-border);
+  vertical-align: middle;
+}
+
+.billing-table tr:last-child td {
+  border-bottom: none;
+}
+
+.billing-row {
+  transition: background 0.15s ease;
+}
+
+.billing-row:hover {
+  background: rgba(13, 148, 136, 0.04);
+}
+
+.text-right {
+  text-align: right;
+}
+
+.billing-invoice-num {
+  font-family: 'SF Mono', 'Cascadia Code', 'Consolas', monospace;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--atlas-primary);
+}
+
+.billing-patient-name {
+  font-weight: 600;
+  color: var(--atlas-text);
+}
+
+.billing-amount {
+  font-weight: 700;
+  color: var(--atlas-text);
+  white-space: nowrap;
+}
+
+.billing-paid {
+  font-weight: 600;
+  color: var(--atlas-success);
+  white-space: nowrap;
+}
+
+.billing-unpaid {
+  color: var(--atlas-warning);
+}
+
+.billing-time,
+.billing-date {
+  font-size: 0.8rem;
+  color: var(--atlas-text-muted);
+}
+
+/* Empty */
+.billing-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 3rem 1rem;
+  color: var(--atlas-text-muted);
+}
+
+.billing-empty i {
+  font-size: 2.5rem;
+  opacity: 0.4;
+}
+
+.billing-empty p {
+  font-size: 0.9rem;
+  margin: 0;
+}
+
+/* Quick Actions */
+.billing-quick-actions {
+  margin-top: 0.5rem;
+}
+
+.billing-quick-actions h3 {
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--atlas-text-muted);
+  margin: 0 0 0.75rem;
+}
+
+.billing-actions-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 0.75rem;
+}
+
+.billing-action {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.85rem 1rem;
+  background: var(--atlas-surface);
+  border: 1px solid var(--atlas-border);
+  border-radius: 12px;
+  color: var(--atlas-text);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.billing-action:hover {
+  border-color: var(--atlas-primary);
+  color: var(--atlas-primary);
+  background: color-mix(in srgb, var(--atlas-primary) 5%, var(--atlas-surface));
+  transform: translateY(-1px);
+}
+
+.billing-action i {
+  font-size: 1.2rem;
+}

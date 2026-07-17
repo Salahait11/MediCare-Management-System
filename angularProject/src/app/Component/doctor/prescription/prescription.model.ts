@@ -6,10 +6,12 @@ export class Prescription {
     id!: number;
     prescriptionDate!: Date;
     notes!: string;
+    status!: string;
     createdAt!: Date;
     updatedAt!: Date;
 
     test!: Test;
+    doctor!: UserModel;
 
     medicine: Medicine [] = [];
 

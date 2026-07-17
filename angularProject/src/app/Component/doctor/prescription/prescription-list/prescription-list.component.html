@@ -25,7 +25,12 @@
   </div>
 
   <p-message severity="error" [text]="error || ''" styleClass="w-100 mb-3" *ngIf="!loading && error"></p-message>
-  <div class="atlas-card p-3" *ngIf="loading"><app-skeleton [lines]="6"></app-skeleton></div>
+  <div class="atlas-card p-3" *ngIf="loading">
+    <div class="sk-table-header">
+      <div class="skeleton sk-table-search"></div>
+    </div>
+    <app-skeleton variant="table-row" *ngFor="let r of [1,2,3,4,5,6]" [rowCells]="['2', '2', '1.5', '1', '0.8']"></app-skeleton>
+  </div>
 
   <div class="atlas-card table-card" *ngIf="!loading && !error">
     <p-table
@@ -56,22 +61,22 @@
       <ng-template pTemplate="body" let-p>
         <tr>
 
-          <td>
+          <td data-label="Patient Name">
             <div class="entity-cell">
               <p-avatar [label]="patientName(p).charAt(0).toUpperCase()" shape="circle" styleClass="entity-avatar" />
               <span class="entity-name">{{ patientName(p) }}</span>
             </div>
           </td>
-          <td>{{ doctorName(p) }}</td>
-          <td>
+          <td data-label="Doctor">{{ doctorName(p) }}</td>
+          <td data-label="Medicines">
             <p-tag [value]="medicineCount(p) + ''" severity="info" [rounded]="true" />
             <span class="text-muted small ms-1">{{ medicineNames(p) }}</span>
           </td>
-          <td class="desc-cell">{{ p.notes || '—' }}</td>
+          <td data-label="Notes" class="desc-cell">{{ p.notes || '—' }}</td>
           <td class="actions-cell">
-            <p-button type="button" [text]="true" [rounded]="true" icon="pi pi-eye" (onClick)="viewPrescription(p.id)" [pTooltip]="'RX.VIEW' | t" />
-            <p-button type="button" [text]="true" [rounded]="true" icon="pi pi-print" (onClick)="printPrescription(p)" [pTooltip]="'RX.PRINT' | t" />
-            <p-button *ngIf="canWrite" type="button" [text]="true" [rounded]="true" severity="danger" icon="pi pi-trash" (onClick)="confirmDelete(p)" [pTooltip]="'RX.DELETE' | t" />
+            <p-button type="button" [text]="true" [rounded]="true" icon="pi pi-eye" (onClick)="viewPrescription(p.id)" [pTooltip]="'RX.VIEW' | t" [attr.aria-label]="'RX.VIEW' | t" />
+            <p-button type="button" [text]="true" [rounded]="true" icon="pi pi-file-pdf" (onClick)="printPrescription(p)" [pTooltip]="'RX.EXPORT_PDF' | t" [attr.aria-label]="'RX.EXPORT_PDF' | t" />
+            <p-button *ngIf="canWrite" type="button" [text]="true" [rounded]="true" severity="danger" icon="pi pi-trash" (onClick)="confirmDelete(p)" [pTooltip]="'RX.DELETE' | t" [attr.aria-label]="'RX.DELETE' | t" />
           </td>
         </tr>
       </ng-template>

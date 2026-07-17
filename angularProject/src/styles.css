@@ -27,10 +27,50 @@
   --atlas-shadow: 0 4px 24px rgba(15, 23, 42, 0.08);
   --atlas-shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
 
+  /* Elevated surfaces */
+  --atlas-surface-elevated: #ffffff;
+  --atlas-surface-overlay: rgba(15, 23, 42, 0.5);
+
+  /* Colored shadows */
+  --atlas-shadow-colored-sm: 0 1px 4px rgba(13, 148, 136, 0.12);
+  --atlas-shadow-colored: 0 4px 16px rgba(13, 148, 136, 0.18);
+
+  /* Transitions */
+  --atlas-transition-fast: 120ms ease;
+  --atlas-transition-normal: 200ms ease;
+  --atlas-transition-slow: 350ms ease;
+
+  /* Focus ring */
+  --atlas-ring: 0 0 0 2px var(--atlas-surface), 0 0 0 4px var(--atlas-primary);
+
+  /* Severity */
+  --atlas-severity-low: #16a34a;
+  --atlas-severity-medium: #d97706;
+  --atlas-severity-high: #ea580c;
+  --atlas-severity-critical: #dc2626;
+
   /* Shape */
   --atlas-radius: 12px;
   --atlas-radius-sm: 8px;
   --atlas-radius-lg: 16px;
+
+  /* Status badge palette — used across dashboards */
+  --atlas-status-pending-bg: #fef3c7;
+  --atlas-status-pending-text: #92400e;
+  --atlas-status-confirmed-bg: #e0f2fe;
+  --atlas-status-confirmed-text: #0369a1;
+  --atlas-status-arrived-bg: #dcfce7;
+  --atlas-status-arrived-text: #166534;
+  --atlas-status-completed-bg: #f1f5f9;
+  --atlas-status-completed-text: #475569;
+  --atlas-status-cancelled-bg: #fee2e2;
+  --atlas-status-cancelled-text: #b91c1c;
+  --atlas-status-late-bg: #fee2e2;
+  --atlas-status-late-text: #b91c1c;
+  --atlas-status-waiting-bg: #e0f2fe;
+  --atlas-status-waiting-text: #0369a1;
+  --atlas-status-consultation-bg: #e0e7ff;
+  --atlas-status-consultation-text: #3730a3;
 
   /* Layout */
   --atlas-sidebar-w: 260px;
@@ -58,6 +98,10 @@
   --atlas-header: #111827;
   --atlas-shadow: 0 4px 24px rgba(0, 0, 0, 0.35);
   --atlas-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.25);
+  --atlas-surface-elevated: #1e293b;
+  --atlas-surface-overlay: rgba(0, 0, 0, 0.6);
+  --atlas-shadow-colored-sm: 0 1px 4px rgba(13, 148, 136, 0.2);
+  --atlas-shadow-colored: 0 4px 16px rgba(13, 148, 136, 0.25);
   --bs-body-bg: var(--atlas-bg);
   --bs-body-color: var(--atlas-text);
   --bs-border-color: var(--atlas-border);
@@ -348,30 +392,6 @@ textarea.form-control {
 .form-select:focus {
   border-color: var(--atlas-primary) !important;
   box-shadow: 0 0 0 0.2rem var(--atlas-primary-soft) !important;
-}
-
-/* Buttons */
-.btn-primary {
-  --bs-btn-bg: var(--atlas-primary);
-  --bs-btn-border-color: var(--atlas-primary);
-  --bs-btn-hover-bg: var(--atlas-primary-dark);
-  --bs-btn-hover-border-color: var(--atlas-primary-dark);
-  --bs-btn-active-bg: var(--atlas-primary-dark);
-  --bs-btn-active-border-color: var(--atlas-primary-dark);
-  border-radius: var(--atlas-radius-sm);
-  font-weight: 600;
-}
-
-.btn-outline-primary {
-  --bs-btn-color: var(--atlas-primary);
-  --bs-btn-border-color: var(--atlas-primary);
-  --bs-btn-hover-bg: var(--atlas-primary);
-  --bs-btn-hover-border-color: var(--atlas-primary);
-  border-radius: var(--atlas-radius-sm);
-}
-
-.btn {
-  border-radius: var(--atlas-radius-sm);
 }
 
 /* ---------- Skeleton loader ---------- */

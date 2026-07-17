@@ -1,0 +1,238 @@
+<div class="vitals-page">
+  <div class="vitals-skeleton" *ngIf="loading">
+    <div class="atlas-card p-3">
+      <app-skeleton variant="avatar-row"></app-skeleton>
+    </div>
+    <div class="vitals-grid-skeleton">
+      <div class="atlas-card p-3" *ngFor="let f of [1,2,3,4,5,6,7]">
+        <app-skeleton variant="form-field"></app-skeleton>
+      </div>
+    </div>
+  </div>
+
+  <p-message severity="error" [text]="error || ''" styleClass="w-100 mb-3" *ngIf="!loading && error"></p-message>
+
+  <ng-container *ngIf="!loading && !error">
+    <!-- Header -->
+    <div class="vitals-header">
+      <div class="vitals-header-info">
+        <h2>{{ 'VITALS.TITLE' | t }}</h2>
+        <p class="vitals-subtitle" *ngIf="patientName">{{ patientName }}</p>
+      </div>
+      <p-message severity="success" [text]="'VITALS.SAVED' | t" *ngIf="saved" styleClass="vitals-saved-msg" />
+    </div>
+
+    <!-- Vitals Form -->
+    <div class="vitals-form" *ngIf="!saved">
+      <!-- Grid of vitals inputs -->
+      <div class="vitals-grid">
+        <!-- Blood Pressure (Systolic + Diastolic) -->
+        <div class="vitals-field">
+          <label class="vitals-label">
+            <i class="fa fa-heartbeat"></i> {{ 'VITALS.BLOOD_PRESSURE' | t }}
+          </label>
+          <div class="vitals-bp-group">
+            <div class="vitals-input-wrap" [class.abnormal]="isAbnormal('systolic', vitals.systolic)">
+              <input
+                type="number"
+                class="vitals-input"
+                [(ngModel)]="vitals.systolic"
+                [placeholder]="'VITALS.SYSTOLIC_PH' | t"
+                min="40"
+                max="300"
+              />
+              <span class="vitals-unit">mmHg</span>
+              <span class="vitals-delta" *ngIf="getComparisonDelta('systolic')">
+                {{ getComparisonDelta('systolic') }}
+              </span>
+            </div>
+            <span class="vitals-bp-sep">/</span>
+            <div class="vitals-input-wrap" [class.abnormal]="isAbnormal('diastolic', vitals.diastolic)">
+              <input
+                type="number"
+                class="vitals-input"
+                [(ngModel)]="vitals.diastolic"
+                [placeholder]="'VITALS.DIASTOLIC_PH' | t"
+                min="20"
+                max="200"
+              />
+              <span class="vitals-unit">mmHg</span>
+              <span class="vitals-delta" *ngIf="getComparisonDelta('diastolic')">
+                {{ getComparisonDelta('diastolic') }}
+              </span>
+            </div>
+          </div>
+          <div class="vitals-range-hint">{{ 'VITALS.NORMAL_RANGE' | t }}: 90-140 / 60-90 mmHg</div>
+        </div>
+
+        <!-- Temperature -->
+        <div class="vitals-field">
+          <label class="vitals-label">
+            <i class="fa fa-thermometer-half"></i> {{ 'VITALS.TEMPERATURE' | t }}
+          </label>
+          <div class="vitals-input-wrap" [class.abnormal]="isAbnormal('temperature', vitals.temperature)">
+            <input
+              type="number"
+              class="vitals-input"
+              [(ngModel)]="vitals.temperature"
+              [placeholder]="'VITALS.TEMP_PH' | t"
+              step="0.1"
+              min="30"
+              max="45"
+            />
+            <span class="vitals-unit">°C</span>
+            <span class="vitals-delta" *ngIf="getComparisonDelta('temperature')">
+              {{ getComparisonDelta('temperature') }}
+            </span>
+          </div>
+          <div class="vitals-range-hint">{{ 'VITALS.NORMAL_RANGE' | t }}: 36.0 - 37.5 °C</div>
+        </div>
+
+        <!-- Weight -->
+        <div class="vitals-field">
+          <label class="vitals-label">
+            <i class="fa fa-balance-scale"></i> {{ 'VITALS.WEIGHT' | t }}
+          </label>
+          <div class="vitals-input-wrap" [class.abnormal]="isAbnormal('weight', vitals.weight)">
+            <input
+              type="number"
+              class="vitals-input"
+              [(ngModel)]="vitals.weight"
+              [placeholder]="'VITALS.WEIGHT_PH' | t"
+              step="0.1"
+              min="1"
+              max="400"
+            />
+            <span class="vitals-unit">kg</span>
+            <span class="vitals-delta" *ngIf="getComparisonDelta('weight')">
+              {{ getComparisonDelta('weight') }}
+            </span>
+          </div>
+          <div class="vitals-range-hint">{{ 'VITALS.NORMAL_RANGE' | t }}: 30 - 200 kg</div>
+        </div>
+
+        <!-- Heart Rate -->
+        <div class="vitals-field">
+          <label class="vitals-label">
+            <i class="fa fa-heart"></i> {{ 'VITALS.HEART_RATE' | t }}
+          </label>
+          <div class="vitals-input-wrap" [class.abnormal]="isAbnormal('heartRate', vitals.heartRate)">
+            <input
+              type="number"
+              class="vitals-input"
+              [(ngModel)]="vitals.heartRate"
+              [placeholder]="'VITALS.HR_PH' | t"
+              min="20"
+              max="300"
+            />
+            <span class="vitals-unit">bpm</span>
+            <span class="vitals-delta" *ngIf="getComparisonDelta('heartRate')">
+              {{ getComparisonDelta('heartRate') }}
+            </span>
+          </div>
+          <div class="vitals-range-hint">{{ 'VITALS.NORMAL_RANGE' | t }}: 60 - 100 bpm</div>
+        </div>
+
+        <!-- O2 Saturation -->
+        <div class="vitals-field">
+          <label class="vitals-label">
+            <i class="fa fa-lungs"></i> {{ 'VITALS.O2_SAT' | t }}
+          </label>
+          <div class="vitals-input-wrap" [class.abnormal]="isAbnormal('oxygenSaturation', vitals.oxygenSaturation)">
+            <input
+              type="number"
+              class="vitals-input"
+              [(ngModel)]="vitals.oxygenSaturation"
+              [placeholder]="'VITALS.O2_PH' | t"
+              min="0"
+              max="100"
+            />
+            <span class="vitals-unit">%</span>
+            <span class="vitals-delta" *ngIf="getComparisonDelta('oxygenSaturation')">
+              {{ getComparisonDelta('oxygenSaturation') }}
+            </span>
+          </div>
+          <div class="vitals-range-hint">{{ 'VITALS.NORMAL_RANGE' | t }}: 95 - 100%</div>
+        </div>
+
+        <!-- Respiratory Rate -->
+        <div class="vitals-field">
+          <label class="vitals-label">
+            <i class="fa fa-wind"></i> {{ 'VITALS.RESP_RATE' | t }}
+          </label>
+          <div class="vitals-input-wrap" [class.abnormal]="isAbnormal('respiratoryRate', vitals.respiratoryRate)">
+            <input
+              type="number"
+              class="vitals-input"
+              [(ngModel)]="vitals.respiratoryRate"
+              [placeholder]="'VITALS.RESP_PH' | t"
+              min="4"
+              max="60"
+            />
+            <span class="vitals-unit">/min</span>
+            <span class="vitals-delta" *ngIf="getComparisonDelta('respiratoryRate')">
+              {{ getComparisonDelta('respiratoryRate') }}
+            </span>
+          </div>
+          <div class="vitals-range-hint">{{ 'VITALS.NORMAL_RANGE' | t }}: 12 - 20 /min</div>
+        </div>
+      </div>
+
+      <!-- Notes -->
+      <div class="vitals-field vitals-notes-field">
+        <label class="vitals-label">
+          <i class="fa fa-sticky-note-o"></i> {{ 'VITALS.NOTES' | t }}
+        </label>
+        <textarea
+          class="vitals-textarea"
+          [(ngModel)]="vitals.notes"
+          [placeholder]="'VITALS.NOTES_PH' | t"
+          rows="3"
+        ></textarea>
+      </div>
+
+      <!-- Actions -->
+      <div class="vitals-actions">
+        <p-button [label]="'VITALS.CANCEL' | t" styleClass="p-button-outlined" (onClick)="cancel()" [disabled]="saving" />
+        <p-button [label]="'VITALS.SAVE' | t" icon="fa fa-check" (onClick)="save()" [loading]="saving" />
+      </div>
+    </div>
+
+    <!-- Previous Vitals Comparison -->
+    <div class="vitals-previous" *ngIf="previousVitals && !saved">
+      <h4 class="vitals-previous-title">
+        <i class="fa fa-history"></i> {{ 'VITALS.PREVIOUS' | t }}
+      </h4>
+      <div class="vitals-previous-grid">
+        <div class="vitals-previous-item">
+          <span class="vitals-previous-label">{{ 'VITALS.SYSTOLIC' | t }}</span>
+          <span class="vitals-previous-value">{{ previousVitals.systolic || '—' }} mmHg</span>
+        </div>
+        <div class="vitals-previous-item">
+          <span class="vitals-previous-label">{{ 'VITALS.DIASTOLIC' | t }}</span>
+          <span class="vitals-previous-value">{{ previousVitals.diastolic || '—' }} mmHg</span>
+        </div>
+        <div class="vitals-previous-item">
+          <span class="vitals-previous-label">{{ 'VITALS.TEMPERATURE' | t }}</span>
+          <span class="vitals-previous-value">{{ previousVitals.temperature || '—' }} °C</span>
+        </div>
+        <div class="vitals-previous-item">
+          <span class="vitals-previous-label">{{ 'VITALS.WEIGHT' | t }}</span>
+          <span class="vitals-previous-value">{{ previousVitals.weight || '—' }} kg</span>
+        </div>
+        <div class="vitals-previous-item">
+          <span class="vitals-previous-label">{{ 'VITALS.HEART_RATE' | t }}</span>
+          <span class="vitals-previous-value">{{ previousVitals.heartRate || '—' }} bpm</span>
+        </div>
+        <div class="vitals-previous-item">
+          <span class="vitals-previous-label">{{ 'VITALS.O2_SAT' | t }}</span>
+          <span class="vitals-previous-value">{{ previousVitals.oxygenSaturation || '—' }} %</span>
+        </div>
+        <div class="vitals-previous-item">
+          <span class="vitals-previous-label">{{ 'VITALS.RESP_RATE' | t }}</span>
+          <span class="vitals-previous-value">{{ previousVitals.respiratoryRate || '—' }} /min</span>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+</div>

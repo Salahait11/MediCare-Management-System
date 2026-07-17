@@ -53,9 +53,13 @@
   <p-message severity="error" [text]="error || ''" styleClass="w-100 mb-3" *ngIf="!loading && error"></p-message>
 
   <!-- Loading skeleton -->
-  <div class="atlas-card p-3" *ngIf="loading">
-    <app-skeleton [lines]="8"></app-skeleton>
-  </div>
+    <div class="atlas-card p-3" *ngIf="loading">
+      <div class="sk-table-header">
+        <div class="skeleton sk-table-search"></div>
+        <div class="skeleton sk-table-filter"></div>
+      </div>
+      <app-skeleton variant="avatar-row" *ngFor="let r of [1,2,3,4,5,6,7,8]"></app-skeleton>
+    </div>
 
   <!-- Table -->
   <div class="atlas-card table-card" *ngIf="!loading && !error">
@@ -101,7 +105,7 @@
       <ng-template pTemplate="body" let-user>
         <tr>
 
-          <td>
+          <td data-label="Name">
             <div class="user-cell">
               <p-avatar
                 [label]="(user.name || 'U').charAt(0).toUpperCase()"
@@ -112,21 +116,21 @@
               <span class="user-name">{{ user.name }}</span>
             </div>
           </td>
-          <td>{{ user.email }}</td>
-          <td>
+          <td data-label="Email">{{ user.email }}</td>
+          <td data-label="Role">
             <p-tag
               [value]="roleLabelKey(user.role) | t"
               [severity]="roleSeverity(user.role)"
             />
           </td>
-          <td>
+          <td data-label="Status">
             <p-tag
               [value]="statusLabelKey(user) | t"
               [severity]="statusSeverity(user)"
               [rounded]="true"
             />
           </td>
-          <td>{{ user.cell || '—' }}</td>
+          <td data-label="Phone">{{ user.cell || '—' }}</td>
           <td class="actions-cell">
             <p-button
               type="button"
@@ -135,6 +139,7 @@
               icon="pi pi-pencil"
               (onClick)="openEdit(user)"
               [pTooltip]="'USER.EDIT' | t"
+              [attr.aria-label]="'USER.EDIT' | t"
               tooltipPosition="top"
             />
             <p-button
@@ -145,6 +150,7 @@
               icon="pi pi-trash"
               (onClick)="confirmDelete(user)"
               [pTooltip]="'USER.DELETE' | t"
+              [attr.aria-label]="'USER.DELETE' | t"
               tooltipPosition="top"
             />
           </td>

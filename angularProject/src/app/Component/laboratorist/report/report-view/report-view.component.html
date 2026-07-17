@@ -1,49 +1,132 @@
-<div class="report-view" id="printable-report">
-    <h1 class="report-title">{{ 'LAB.VIEW_TITLE' | t }}</h1>
+<div class="rv-page">
+  <!-- Skeleton Loading -->
+  <div class="rv-skeleton" *ngIf="loading">
+    <div class="rv-skeleton-header">
+      <app-skeleton variant="avatar-row"></app-skeleton>
+    </div>
+    <div class="rv-skeleton-body">
+      <app-skeleton variant="card"></app-skeleton>
+      <app-skeleton variant="table-row" *ngFor="let r of [1,2]" [rowCells]="['2', '1.5', '1', '2']"></app-skeleton>
+      <app-skeleton variant="form-field"></app-skeleton>
+    </div>
+  </div>
 
-    <div class="report-details" *ngIf="reports">
-        <p><strong>{{ 'LAB.REPORT_ID' | t }}:</strong> {{ reports.id }}</p>
-        <p><strong>{{ 'LAB.PATIENT_NAME' | t }}:</strong> {{ user.name }}</p>
-        <p><strong>{{ 'LAB.SAMPLE_ID' | t }}:</strong> {{ reports.sampleId }}</p>
-        <p><strong>{{ 'LAB.TEST_DATE' | t }}:</strong> {{ reports.testDate | date:'longDate' }}</p>
-        <p><strong>{{ 'LAB.DOCTOR' | t }}:</strong> {{ user.role === Role.DOCTOR ? user.name : ('LAB.NA' | t) }}</p>
+  <!-- Error -->
+  <p-message severity="error" [text]="error || ''" styleClass="w-100 mb-3" *ngIf="!loading && error"></p-message>
+
+  <!-- Main Content -->
+  <ng-container *ngIf="!loading && !error && reports.id">
+    <!-- Header -->
+    <div class="rv-header">
+      <p-button icon="fa fa-arrow-left" [label]="'LAB.BACK' | t" styleClass="p-button-text p-button-sm" (onClick)="goBack()" />
+      <div class="rv-header-info">
+        <h2>{{ 'LAB.VIEW_TITLE' | t }}</h2>
+        <span class="rv-header-id">#{{ reports.id }}</span>
+      </div>
+      <div class="rv-header-actions">
+        <p-button icon="fa fa-file-pdf-o" [label]="'LAB.EXPORT_PDF' | t" styleClass="p-button-outlined" severity="success" (onClick)="printReport()" />
+      </div>
     </div>
 
-    <hr>
+    <!-- Report Content (printable) -->
+    <div class="rv-content" id="rv-printable">
+      <!-- Patient & Report Info -->
+      <div class="rv-split">
+        <aside class="rv-sidebar">
+          <!-- Patient Card -->
+          <div class="rv-card">
+            <h4 class="rv-card-title">
+              <i class="fa fa-user"></i> {{ 'LAB.PATIENT_NAME' | t }}
+            </h4>
+            <div class="rv-info-row">
+              <span class="rv-info-label">{{ 'COMMON.NAME' | t }}</span>
+              <span class="rv-info-value">{{ user.name || '—' }}</span>
+            </div>
+            <div class="rv-info-row" *ngIf="user.email">
+              <span class="rv-info-label">{{ 'PROFILE.EMAIL' | t }}</span>
+              <span class="rv-info-value">{{ user.email }}</span>
+            </div>
+            <div class="rv-info-row" *ngIf="user.cell">
+              <span class="rv-info-label">{{ 'PROFILE.PHONE' | t }}</span>
+              <span class="rv-info-value">{{ user.cell }}</span>
+            </div>
+          </div>
 
-    <div class="result-section">
-        <h2>{{ 'LAB.TEST_RESULTS' | t }}</h2>
-        
-        <table class="table">
-            <thead>
+          <!-- Report Meta -->
+          <div class="rv-card">
+            <h4 class="rv-card-title">
+              <i class="fa fa-file-text-o"></i> {{ 'LAB.REPORT_ID' | t }}
+            </h4>
+            <div class="rv-info-row">
+              <span class="rv-info-label">{{ 'LAB.SAMPLE_ID' | t }}</span>
+              <span class="rv-info-value">{{ reports.sampleId || '—' }}</span>
+            </div>
+            <div class="rv-info-row">
+              <span class="rv-info-label">{{ 'LAB.TEST_DATE' | t }}</span>
+              <span class="rv-info-value">{{ formatDate(reports.testDate) }}</span>
+            </div>
+            <div class="rv-info-row">
+              <span class="rv-info-label">{{ 'LAB.DOCTOR' | t }}</span>
+              <span class="rv-info-value">{{ user.role === Role.DOCTOR ? user.name : ('LAB.NA' | t) }}</span>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Main: Results -->
+        <main class="rv-main">
+          <!-- Results Table -->
+          <div class="rv-card">
+            <h4 class="rv-card-title">
+              <i class="fa fa-flask"></i> {{ 'LAB.TEST_RESULTS' | t }}
+            </h4>
+
+            <table class="rv-table">
+              <thead>
                 <tr>
-                    <th>{{ 'LAB.REPORT_NAME' | t }}</th>
-                    <th>{{ 'LAB.DESCRIPTION' | t }}</th>
-                    <th>{{ 'LAB.RESULT' | t }}</th>
-                    <th>{{ 'LAB.REPORT_INTERP' | t }}</th>
+                  <th>{{ 'LAB.REPORT_NAME' | t }}</th>
+                  <th>{{ 'LAB.DESCRIPTION' | t }}</th>
+                  <th>{{ 'LAB.RESULT' | t }}</th>
+                  <th>{{ 'LAB.REPORT_INTERP' | t }}</th>
                 </tr>
-            </thead>
-            <tbody>
+              </thead>
+              <tbody>
                 <tr>
-                    <td>{{ reports.reportName }}</td>
-                    <td>{{ reports.description }}</td>
-                    <td>{{ reports.reportResult }}</td>
-                    <td>{{ reports.interpretation }}</td>
+                  <td class="rv-td-name">{{ reports.reportName || '—' }}</td>
+                  <td>{{ reports.description || '—' }}</td>
+                  <td class="rv-td-result">{{ reports.reportResult || '—' }}</td>
+                  <td>{{ reports.interpretation || '—' }}</td>
                 </tr>
-            </tbody>
-        </table>
+              </tbody>
+            </table>
+          </div>
 
-        <p><strong>{{ 'LAB.OVERALL_INTERP' | t }}:</strong> {{ reports.interpretation }}</p>
+          <!-- Overall Interpretation -->
+          <div class="rv-card" *ngIf="reports.interpretation">
+            <h4 class="rv-card-title">
+              <i class="fa fa-comments-o"></i> {{ 'LAB.OVERALL_INTERP' | t }}
+            </h4>
+            <p class="rv-interpretation">{{ reports.interpretation }}</p>
+          </div>
+
+          <!-- Signature -->
+          <div class="rv-card rv-signature-card">
+            <div class="rv-signature">
+              <div class="rv-signature-line">
+                <span class="rv-signature-label">{{ 'LAB.SIGNATURE' | t }}</span>
+                <span class="rv-signature-dash"></span>
+              </div>
+              <span class="rv-signature-date">{{ formatDate(reports.testDate) }}</span>
+            </div>
+          </div>
+        </main>
+      </div>
     </div>
+  </ng-container>
 
-    <div class="signature-section">
-        <p><strong>{{ 'LAB.SIGNATURE' | t }}:</strong> ______________________</p>
-        <p><strong>{{ 'LAB.DATE' | t }}:</strong> {{ reports.testDate | date:'longDate' }}</p>
-    </div>
-
-    <button class="print-button" (click)="printReport()">{{ 'LAB.PRINT' | t }}</button>
-
-    <div *ngIf="!reports">
-        <p>{{ 'LAB.NO_REPORT' | t }}</p>
-    </div>
+  <!-- Empty State -->
+  <div class="rv-empty-state" *ngIf="!loading && !error && !reports.id">
+    <i class="fa fa-file-text-o rv-empty-icon"></i>
+    <p>{{ 'LAB.NO_REPORT' | t }}</p>
+    <p-button [label]="'LAB.BACK' | t" icon="fa fa-arrow-left" styleClass="p-button-outlined" (onClick)="goBack()" />
+  </div>
 </div>

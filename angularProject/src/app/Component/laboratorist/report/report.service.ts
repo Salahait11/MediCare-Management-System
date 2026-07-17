@@ -49,4 +49,10 @@ export class ReportService {
   deleteReport(id: number): Observable<void> {
     return this.http.delete<void>(`${this.baseUrl}/${id}`);
   }
+
+  updateReportStatus(id: number, status: string): Observable<ApiResponse> {
+    return this.http.put<ApiResponse>(`${this.baseUrl}/${id}/status`, null, {
+      params: { status }
+    });
+  }
 }

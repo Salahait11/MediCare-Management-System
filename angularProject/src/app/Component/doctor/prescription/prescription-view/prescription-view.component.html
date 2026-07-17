@@ -1,23 +1,160 @@
-<div *ngIf="prescription">
-  <h2>{{ 'RX.VIEW' | t }}</h2>
-  <div>
-    <h4>{{ 'RX.ID' | t }}: {{ prescription.id }}</h4>
-    <h4>{{ 'RX.MEDICINES' | t }}:</h4>
-    <ul>
-      <li *ngFor="let medicine of prescription.medicine">
-        {{ medicine.medicineName }} ({{ medicine.medicineStrength }})
-      </li>
-    </ul>
-    <h4>{{ 'RX.TESTS' | t }}:</h4>
-    <ul>
-      <li *ngFor="let test of prescription.test ? [prescription.test] : []">
-        {{ test.testName }}
-      </li>
-    </ul>
-    <h4>{{ 'RX.NOTES' | t }}:</h4>
-    <p>{{ prescription.notes }}</p>
+<div class="rxv-page">
+  <!-- Skeleton Loading -->
+  <div class="rxv-skeleton" *ngIf="loading">
+    <div class="rxv-skeleton-header">
+      <app-skeleton variant="avatar-row"></app-skeleton>
+    </div>
+    <div class="rxv-split">
+      <div class="rxv-sidebar-skeleton">
+        <app-skeleton variant="list-item" *ngFor="let l of [1,2,3]"></app-skeleton>
+      </div>
+      <div class="rxv-main-skeleton">
+        <app-skeleton variant="card"></app-skeleton>
+        <app-skeleton variant="table-row" *ngFor="let r of [1,2,3]" [rowCells]="['2.5', '1', '1', '0.8']"></app-skeleton>
+      </div>
+    </div>
   </div>
-</div>
-<div *ngIf="!prescription">
-  <p>{{ 'COMMON.LOADING' | t }}</p>
+
+  <!-- Error -->
+  <p-message severity="error" [text]="error || ''" styleClass="w-100 mb-3" *ngIf="!loading && error"></p-message>
+
+  <!-- Main Content -->
+  <ng-container *ngIf="!loading && !error && prescription">
+    <!-- Header -->
+    <div class="rxv-header">
+      <p-button icon="fa fa-arrow-left" [label]="'RX.BACK' | t" styleClass="p-button-text p-button-sm" (onClick)="goBack()" />
+      <div class="rxv-header-info">
+        <h2>{{ 'RX.DETAILS' | t }} #{{ prescription.id }}</h2>
+        <span class="rxv-header-date">{{ formatDate(prescription.prescriptionDate || prescription.createdAt) }}</span>
+      </div>
+      <div class="rxv-header-actions">
+        <p-button icon="fa fa-file-pdf-o" [label]="'RX.EXPORT_PDF' | t" styleClass="p-button-outlined" severity="success" (onClick)="printView()" />
+      </div>
+    </div>
+
+    <!-- Split Layout -->
+    <div class="rxv-split" id="rxv-printable">
+      <!-- Sidebar: Patient Info -->
+      <aside class="rxv-sidebar">
+        <div class="rxv-card">
+          <h4 class="rxv-card-title">
+            <i class="fa fa-user"></i> {{ 'RX.PATIENT_INFO' | t }}
+          </h4>
+          <div *ngIf="patient">
+            <div class="rxv-info-row">
+              <span class="rxv-info-label">{{ 'COMMON.NAME' | t }}</span>
+              <span class="rxv-info-value">{{ patient.name || prescription.user?.name || '—' }}</span>
+            </div>
+            <div class="rxv-info-row" *ngIf="patient.email">
+              <span class="rxv-info-label">{{ 'PROFILE.EMAIL' | t }}</span>
+              <span class="rxv-info-value">{{ patient.email }}</span>
+            </div>
+            <div class="rxv-info-row" *ngIf="patient.cell">
+              <span class="rxv-info-label">{{ 'PROFILE.PHONE' | t }}</span>
+              <span class="rxv-info-value">{{ patient.cell }}</span>
+            </div>
+            <div class="rxv-info-row" *ngIf="patient.gender">
+              <span class="rxv-info-label">{{ 'PROFILE.GENDER' | t }}</span>
+              <span class="rxv-info-value">
+                <i class="fa" [ngClass]="{'fa-mars': patient.gender === 'MALE', 'fa-venus': patient.gender === 'FEMALE'}"></i>
+                {{ patient.gender }}
+              </span>
+            </div>
+            <div class="rxv-info-row" *ngIf="patient.birthday">
+              <span class="rxv-info-label">{{ 'PROFILE.BIRTHDAY' | t }}</span>
+              <span class="rxv-info-value">{{ formatDate(patient.birthday) }}</span>
+            </div>
+          </div>
+          <div *ngIf="!patient" class="rxv-info-row">
+            <span class="rxv-info-value">{{ prescription.user?.name || '—' }}</span>
+          </div>
+        </div>
+
+        <!-- Prescriber -->
+        <div class="rxv-card" *ngIf="prescription.doctor">
+          <h4 class="rxv-card-title">
+            <i class="fa fa-user-md"></i> {{ 'RX.DOCTOR' | t }}
+          </h4>
+          <div class="rxv-info-row">
+            <span class="rxv-info-value">{{ prescription.doctor.name || '—' }}</span>
+          </div>
+        </div>
+
+        <!-- Tests -->
+        <div class="rxv-card" *ngIf="tests.length > 0">
+          <h4 class="rxv-card-title">
+            <i class="fa fa-flask"></i> {{ 'RX.TESTS' | t }}
+          </h4>
+          <div class="rxv-test-item" *ngFor="let test of tests">
+            <span class="rxv-test-name">{{ test.testName }}</span>
+            <span class="rxv-test-desc" *ngIf="test.description">{{ test.description }}</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main: Prescription Details -->
+      <main class="rxv-main">
+        <!-- Notes -->
+        <div class="rxv-card" *ngIf="prescription.notes">
+          <h4 class="rxv-card-title">
+            <i class="fa fa-sticky-note-o"></i> {{ 'RX.NOTES' | t }}
+          </h4>
+          <p class="rxv-notes-text">{{ prescription.notes }}</p>
+        </div>
+
+        <!-- Medicine Table -->
+        <div class="rxv-card">
+          <h4 class="rxv-card-title">
+            <i class="fa fa-pills"></i> {{ 'RX.MEDICINES' | t }}
+            <span class="rxv-count-badge" *ngIf="medicines.length > 0">{{ medicines.length }}</span>
+          </h4>
+
+          <div class="rxv-med-table" *ngIf="medicines.length > 0">
+            <div class="rxv-med-header">
+              <span class="rxv-col-name">{{ 'RX.MEDICINE' | t }}</span>
+              <span class="rxv-col-strength">{{ 'RX.STRENGTH' | t }}</span>
+              <span class="rxv-col-form">{{ 'BILL.DOSAGE' | t }}</span>
+              <span class="rxv-col-price">{{ 'BILL.PRICE' | t }}</span>
+            </div>
+            <div class="rxv-med-row" *ngFor="let m of medicines">
+              <span class="rxv-col-name rxv-drug-name">{{ m.medicineName }}</span>
+              <span class="rxv-col-strength">{{ m.medicineStrength || '—' }}</span>
+              <span class="rxv-col-form">{{ m.dosageForm || '—' }}</span>
+              <span class="rxv-col-price">{{ formatPrice(m.price) }}</span>
+            </div>
+          </div>
+
+          <div class="rxv-empty" *ngIf="medicines.length === 0">
+            <i class="fa fa-info-circle"></i> {{ 'RX.NO_MEDICINES' | t }}
+          </div>
+
+          <!-- Total -->
+          <div class="rxv-total" *ngIf="medicines.length > 0">
+            <span class="rxv-total-label">{{ 'RX.TOTAL' | t }}</span>
+            <span class="rxv-total-value">{{ formatPrice(totalPrice) }}</span>
+          </div>
+        </div>
+
+        <!-- Status Info -->
+        <div class="rxv-card rxv-status-card" *ngIf="prescription.status">
+          <h4 class="rxv-card-title">
+            <i class="fa fa-info-circle"></i> {{ 'RX.STATUS' | t }}
+          </h4>
+          <span class="rxv-status-badge" [ngClass]="{
+            'rxv-status-dispensed': prescription.status === 'DISPENSED',
+            'rxv-status-rejected': prescription.status === 'REJECTED',
+            'rxv-status-hold': prescription.status === 'ON_HOLD',
+            'rxv-status-pending': !prescription.status || prescription.status === 'PENDING'
+          }">{{ prescription.status }}</span>
+        </div>
+      </main>
+    </div>
+  </ng-container>
+
+  <!-- Empty State -->
+  <div class="rxv-empty-state" *ngIf="!loading && !error && !prescription">
+    <i class="fa fa-file-text-o rxv-empty-icon"></i>
+    <p>{{ 'RX.NOT_FOUND' | t }}</p>
+    <p-button [label]="'RX.BACK' | t" icon="fa fa-arrow-left" styleClass="p-button-outlined" (onClick)="goBack()" />
+  </div>
 </div>

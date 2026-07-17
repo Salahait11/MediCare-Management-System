@@ -46,7 +46,12 @@
   </div>
 
   <p-message severity="error" [text]="error || ''" styleClass="w-100 mb-3" *ngIf="!loading && error"></p-message>
-  <div class="atlas-card p-3" *ngIf="loading"><app-skeleton [lines]="6"></app-skeleton></div>
+  <div class="atlas-card p-3" *ngIf="loading">
+    <div class="sk-table-header">
+      <div class="skeleton sk-table-search"></div>
+    </div>
+    <app-skeleton variant="table-row" *ngFor="let r of [1,2,3,4,5,6]" [rowCells]="['2', '2', '1.5', '1', '1']"></app-skeleton>
+  </div>
 
   <div class="atlas-card table-card" *ngIf="!loading && !error">
     <p-table
@@ -78,21 +83,21 @@
       <ng-template pTemplate="body" let-r>
         <tr>
 
-          <td>
+          <td data-label="Report Name">
             <div class="entity-cell">
               <p-avatar [label]="(r.reportName || 'R').charAt(0).toUpperCase()" shape="circle" styleClass="entity-avatar" />
               <span class="entity-name">{{ r.reportName }}</span>
             </div>
           </td>
-          <td>{{ patientName(r) }}</td>
-          <td><p-tag [value]="r.sampleId || '—'" severity="secondary" [rounded]="true" /></td>
-          <td class="desc-cell">{{ r.reportResult || r.description || '—' }}</td>
-          <td>{{ r.testDate | date: 'shortDate' }}</td>
+          <td data-label="Patient">{{ patientName(r) }}</td>
+          <td data-label="Sample ID"><p-tag [value]="r.sampleId || '—'" severity="secondary" [rounded]="true" /></td>
+          <td data-label="Result" class="desc-cell">{{ r.reportResult || r.description || '—' }}</td>
+          <td data-label="Test Date">{{ r.testDate | date: 'shortDate' }}</td>
           <td class="actions-cell">
-            <p-button type="button" [text]="true" [rounded]="true" icon="pi pi-eye" (onClick)="viewReport(r)" [pTooltip]="'LAB.VIEW' | t" />
+            <p-button type="button" [text]="true" [rounded]="true" icon="pi pi-eye" (onClick)="viewReport(r)" [pTooltip]="'LAB.VIEW' | t" [attr.aria-label]="'LAB.VIEW' | t" />
             <ng-container *ngIf="canWrite">
-              <p-button type="button" [text]="true" [rounded]="true" icon="pi pi-pencil" (onClick)="openEdit(r)" [pTooltip]="'COMMON.EDIT' | t" />
-              <p-button type="button" [text]="true" [rounded]="true" severity="danger" icon="pi pi-trash" (onClick)="confirmDelete(r)" [pTooltip]="'LAB.DELETE' | t" />
+              <p-button type="button" [text]="true" [rounded]="true" icon="pi pi-pencil" (onClick)="openEdit(r)" [pTooltip]="'COMMON.EDIT' | t" [attr.aria-label]="'COMMON.EDIT' | t" />
+              <p-button type="button" [text]="true" [rounded]="true" severity="danger" icon="pi pi-trash" (onClick)="confirmDelete(r)" [pTooltip]="'LAB.DELETE' | t" [attr.aria-label]="'LAB.DELETE' | t" />
             </ng-container>
           </td>
         </tr>

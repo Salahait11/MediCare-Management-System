@@ -9,6 +9,7 @@ import { ActivitiesComponent } from '../../shared/activities/activities.componen
 import { ChngpassComponent } from '../../shared/Settings/chngpass/chngpass.component';
 import { LanguageSettingsComponent } from '../../shared/Settings/language-settings/language-settings.component';
 import { AppearanceSettingsComponent } from '../../shared/Settings/appearance-settings/appearance-settings.component';
+import { VitalsComponent } from '../../Component/nurse/vitals/vitals.component';
 
 /** Absolute paths (parent loadChildren path is ''). */
 const routes: Routes = [
@@ -17,6 +18,12 @@ const routes: Routes = [
     component: DashboardComponent,
     canActivate: [AuthGuard],
     data: { animation: 'dashboard' },
+  },
+  {
+    path: 'vitals',
+    component: VitalsComponent,
+    canActivate: [AuthGuard, RoleGuard],
+    data: { roles: R.NURSE },
   },
   {
     path: 'adminprofile',

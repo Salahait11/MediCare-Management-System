@@ -42,6 +42,13 @@ public class ReportController {
         return reportService.deleteReport(id);
     }
 
+    @PutMapping("/{id}/status")
+    public ApiResponse updateReportStatus(
+            @PathVariable Long id,
+            @RequestParam String status) {
+        return reportService.updateReportStatus(id, status);
+    }
+
     @GetMapping("/test/{testId}")
     public List<Report> getReportsByTestEntityId(@PathVariable Long testId) {
         return reportService.getReportsByTestEntityId(testId);

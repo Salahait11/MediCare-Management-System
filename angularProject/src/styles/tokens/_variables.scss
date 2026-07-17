@@ -72,6 +72,30 @@ $atlas-shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
 $atlas-shadow: 0 4px 24px rgba(15, 23, 42, 0.08);
 $atlas-shadow-dark: 0 4px 24px rgba(0, 0, 0, 0.35);
 
+// ---- Elevated surfaces (cards, modals, popovers) ----
+$atlas-surface-elevated: #ffffff;
+$atlas-surface-elevated-dark: #1e293b;
+$atlas-surface-overlay: rgba(15, 23, 42, 0.5);
+$atlas-surface-overlay-dark: rgba(0, 0, 0, 0.6);
+
+// ---- Colored shadows (teal glow) ----
+$atlas-shadow-colored-sm: 0 1px 4px rgba(13, 148, 136, 0.12);
+$atlas-shadow-colored: 0 4px 16px rgba(13, 148, 136, 0.18);
+
+// ---- Transitions ----
+$atlas-transition-fast: 120ms ease;
+$atlas-transition-normal: 200ms ease;
+$atlas-transition-slow: 350ms ease;
+
+// ---- Focus ring ----
+$atlas-ring: 0 0 0 2px var(--atlas-surface), 0 0 0 4px var(--atlas-primary);
+
+// ---- Severity colors ----
+$atlas-severity-low: #16a34a;
+$atlas-severity-medium: #d97706;
+$atlas-severity-high: #ea580c;
+$atlas-severity-critical: #dc2626;
+
 // ---- Layout ----
 $atlas-sidebar-w: 260px;
 $atlas-sidebar-w-collapsed: 72px;
@@ -110,8 +134,42 @@ $atlas-bp-xl: 1280px;
   --atlas-shadow: #{$atlas-shadow};
   --atlas-shadow-sm: #{$atlas-shadow-sm};
 
+  --atlas-surface-elevated: #{$atlas-surface-elevated};
+  --atlas-surface-overlay: #{$atlas-surface-overlay};
+  --atlas-shadow-colored-sm: #{$atlas-shadow-colored-sm};
+  --atlas-shadow-colored: #{$atlas-shadow-colored};
+
+  --atlas-transition-fast: #{$atlas-transition-fast};
+  --atlas-transition-normal: #{$atlas-transition-normal};
+  --atlas-transition-slow: #{$atlas-transition-slow};
+
+  --atlas-ring: #{$atlas-ring};
+
+  --atlas-severity-low: #{$atlas-severity-low};
+  --atlas-severity-medium: #{$atlas-severity-medium};
+  --atlas-severity-high: #{$atlas-severity-high};
+  --atlas-severity-critical: #{$atlas-severity-critical};
+
   --atlas-radius: #{$atlas-radius};
   --atlas-radius-sm: #{$atlas-radius-sm};
+
+  /* Status badge palette */
+  --atlas-status-pending-bg: #fef3c7;
+  --atlas-status-pending-text: #92400e;
+  --atlas-status-confirmed-bg: #e0f2fe;
+  --atlas-status-confirmed-text: #0369a1;
+  --atlas-status-arrived-bg: #dcfce7;
+  --atlas-status-arrived-text: #166534;
+  --atlas-status-completed-bg: #f1f5f9;
+  --atlas-status-completed-text: #475569;
+  --atlas-status-cancelled-bg: #fee2e2;
+  --atlas-status-cancelled-text: #b91c1c;
+  --atlas-status-late-bg: #fee2e2;
+  --atlas-status-late-text: #b91c1c;
+  --atlas-status-waiting-bg: #e0f2fe;
+  --atlas-status-waiting-text: #0369a1;
+  --atlas-status-consultation-bg: #e0e7ff;
+  --atlas-status-consultation-text: #3730a3;
   --atlas-radius-lg: #{$atlas-radius-lg};
 
   --atlas-sidebar-w: #{$atlas-sidebar-w};
@@ -141,6 +199,29 @@ $atlas-bp-xl: 1280px;
   --atlas-header: #{$atlas-header-dark};
   --atlas-shadow: #{$atlas-shadow-dark};
   --atlas-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.25);
+  --atlas-surface-elevated: #{$atlas-surface-elevated-dark};
+  --atlas-surface-overlay: #{$atlas-surface-overlay-dark};
+  --atlas-shadow-colored-sm: 0 1px 4px rgba(13, 148, 136, 0.2);
+  --atlas-shadow-colored: 0 4px 16px rgba(13, 148, 136, 0.25);
+
+  /* Status badge palette (dark — deeper backgrounds) */
+  --atlas-status-pending-bg: #451a03;
+  --atlas-status-pending-text: #fcd34d;
+  --atlas-status-confirmed-bg: #0c4a6e;
+  --atlas-status-confirmed-text: #7dd3fc;
+  --atlas-status-arrived-bg: #14532d;
+  --atlas-status-arrived-text: #86efac;
+  --atlas-status-completed-bg: #1e293b;
+  --atlas-status-completed-text: #94a3b8;
+  --atlas-status-cancelled-bg: #450a0a;
+  --atlas-status-cancelled-text: #fca5a5;
+  --atlas-status-late-bg: #450a0a;
+  --atlas-status-late-text: #fca5a5;
+  --atlas-status-waiting-bg: #0c4a6e;
+  --atlas-status-waiting-text: #7dd3fc;
+  --atlas-status-consultation-bg: #312e81;
+  --atlas-status-consultation-text: #a5b4fc;
+
   --bs-body-bg: #{$atlas-bg-dark};
   --bs-body-color: #{$atlas-text-dark};
   --bs-border-color: #{$atlas-border-dark};

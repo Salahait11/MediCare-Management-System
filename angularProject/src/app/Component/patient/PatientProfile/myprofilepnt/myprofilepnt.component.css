@@ -159,3 +159,249 @@
 :host ::ng-deep .crud-form-drawer .p-drawer-content {
   padding: 1rem 1.15rem 1.5rem;
 }
+
+/* ═══ PORTAL LAYOUT ═══ */
+
+.portal-page {
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+.portal-hero {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 2rem 2.5rem;
+  background: var(--atlas-surface);
+  border: 1px solid var(--atlas-border);
+  border-radius: 20px;
+  margin-bottom: 1.25rem;
+  box-shadow: var(--atlas-shadow-sm);
+}
+
+.portal-hero-text {
+  flex: 1;
+}
+
+.portal-name {
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: var(--atlas-text);
+  margin: 0 0 0.35rem;
+}
+
+.portal-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.portal-email {
+  font-size: 0.85rem;
+  color: var(--atlas-text-muted);
+}
+
+.portal-edit-btn {
+  flex-shrink: 0;
+}
+
+:host ::ng-deep .portal-avatar {
+  width: 4.5rem !important;
+  height: 4.5rem !important;
+}
+
+@media (max-width: 640px) {
+  .portal-hero {
+    flex-wrap: wrap;
+    padding: 1.25rem;
+  }
+}
+
+/* ═══ TABS ═══ */
+
+.portal-tabs {
+  margin-bottom: 1rem;
+}
+
+.portal-tabs :host ::ng-deep .p-tablist {
+  background: var(--atlas-surface);
+  border: 1px solid var(--atlas-border);
+  border-radius: 14px 14px 0 0;
+}
+
+.portal-tabs :host ::ng-deep .p-tab-panels {
+  background: transparent;
+  padding: 0;
+}
+
+.portal-tabs :host ::ng-deep .p-tabpanel {
+  padding: 1.25rem 0;
+  background: transparent;
+}
+
+/* ═══ CARDS ═══ */
+
+.portal-card {
+  background: var(--atlas-surface);
+  border: 1px solid var(--atlas-border);
+  border-radius: 14px;
+  margin-bottom: 1rem;
+  overflow: hidden;
+}
+
+.portal-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--atlas-border);
+}
+
+.portal-card-header h3 {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--atlas-text);
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.portal-badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  background: var(--atlas-primary);
+  color: white;
+  min-width: 22px;
+  height: 22px;
+  border-radius: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 6px;
+}
+
+/* ═══ GRID ═══ */
+
+.portal-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 1.25rem;
+  padding: 1.25rem;
+}
+
+.portal-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.portal-field-wide {
+  grid-column: 1 / -1;
+}
+
+.portal-field-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--atlas-text-muted);
+}
+
+.portal-field-value {
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--atlas-text);
+}
+
+/* ═══ LIST ═══ */
+
+.portal-list {
+  padding: 0;
+}
+
+.portal-list-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.85rem 1.25rem;
+  border-bottom: 1px solid var(--atlas-border);
+  transition: background 0.15s ease;
+}
+
+.portal-list-item:last-child {
+  border-bottom: none;
+}
+
+.portal-list-item:hover {
+  background: var(--atlas-surface-2, #f8fafc);
+}
+
+.portal-list-item-main {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.portal-list-item-title {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--atlas-text);
+}
+
+.portal-list-item-sub {
+  font-size: 0.8rem;
+  color: var(--atlas-text-muted);
+}
+
+.portal-list-item-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.25rem;
+  flex-shrink: 0;
+}
+
+.portal-list-item-date {
+  font-size: 0.75rem;
+  color: var(--atlas-text-muted);
+  white-space: nowrap;
+}
+
+/* ═══ EMPTY STATES ═══ */
+
+.portal-empty-inline {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 1.25rem;
+  color: var(--atlas-text-muted);
+  font-size: 0.85rem;
+}
+
+.portal-empty-state {
+  text-align: center;
+  padding: 4rem 1.5rem;
+}
+
+.portal-empty-state i {
+  font-size: 3.5rem;
+  color: var(--atlas-primary);
+  opacity: 0.3;
+  margin-bottom: 1rem;
+}
+
+.portal-empty-state h3 {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--atlas-text);
+  margin: 0 0 0.5rem;
+}
+
+.portal-empty-state p {
+  font-size: 0.9rem;
+  color: var(--atlas-text-muted);
+  margin: 0;
+}

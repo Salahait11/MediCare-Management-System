@@ -2,7 +2,9 @@
   <div class="form-page-head" *ngIf="!embedded">
     <h1 class="page-title">{{ (id ? 'LAB.UPDATE' : 'LAB.CREATE') | t }}</h1>
   </div>
-  <div *ngIf="loading" class="p-3"><app-skeleton [lines]="6"></app-skeleton></div>
+  <div *ngIf="loading" class="p-3">
+    <app-skeleton variant="form-field" *ngFor="let f of [1,2,3,4,5,6]"></app-skeleton>
+  </div>
   <p-message severity="error" [text]="formError || ''" styleClass="w-100 mb-3" *ngIf="formError && !loading"></p-message>
 
   <form *ngIf="!loading" #f="ngForm" (ngSubmit)="createOrUpdate(f)" novalidate>

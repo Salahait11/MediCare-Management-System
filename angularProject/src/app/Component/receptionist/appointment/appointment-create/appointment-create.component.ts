@@ -90,17 +90,49 @@ export class AppointmentCreateComponent implements OnInit, OnChanges {
   ];
 
   currentStep = 1;
+  maxSteps = 4;
+  stepDirection: 'forward' | 'backward' = 'forward';
 
   nextStep(): void {
-    if (this.currentStep < 3) {
+    if (this.currentStep < this.maxSteps) {
+      this.stepDirection = 'forward';
       this.currentStep++;
     }
   }
 
   prevStep(): void {
     if (this.currentStep > 1) {
+      this.stepDirection = 'backward';
       this.currentStep--;
     }
+  }
+
+  goToStep(step: number): void {
+    if (step >= 1 && step <= this.maxSteps && step < this.currentStep) {
+      this.stepDirection = 'backward';
+      this.currentStep = step;
+    }
+  }
+
+  get selectedDoctorName(): string {
+    return this.appointmentModel.doctor?.name || '—';
+  }
+
+  get selectedDepartmentName(): string {
+    const dept = this.departments.find(d => d.id === this.selectedDepartmentId);
+    return dept?.departmentName || '—';
+  }
+
+  get formattedDate(): string {
+    if (!this.selectedDate) return '—';
+    return this.selectedDate.toLocaleDateString(this.currentLang === 'fr' ? 'fr-FR' : 'en-US', {
+      weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+    });
+  }
+
+  get genderDisplay(): string {
+    const found = this.genderOptions.find(g => g.value === this.appointmentModel.gender);
+    return found ? this.t(found.labelKey) : this.appointmentModel.gender || '—';
   }
 
   constructor(
@@ -540,6 +572,7 @@ export class AppointmentCreateComponent implements OnInit, OnChanges {
 
   bookAnother(): void {
     this.successMessage = null;
+    this.currentStep = 1;
   }
 
   genderLabel(opt: { labelKey: string; value: string }): string {

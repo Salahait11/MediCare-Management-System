@@ -13,15 +13,15 @@
   border-radius: 50%;
   border: none;
   background: transparent;
-  color: var(--p-text-muted-color);
+  color: var(--atlas-text-muted);
   font-size: 1.15rem;
   cursor: pointer;
   transition: background 0.18s ease, color 0.18s ease;
 }
 
 .notif-bell:hover {
-  background: var(--p-surface-100);
-  color: var(--p-primary-600);
+  background: var(--atlas-bg);
+  color: var(--atlas-primary-600);
 }
 
 .notif-badge {
@@ -49,8 +49,8 @@
   right: 0;
   width: 380px;
   max-height: 480px;
-  background: var(--p-surface-0);
-  border: 1px solid var(--p-surface-200);
+  background: var(--atlas-surface);
+  border: 1px solid var(--atlas-border);
   border-radius: 12px;
   box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
   z-index: 1000;
@@ -64,14 +64,14 @@
   align-items: center;
   justify-content: space-between;
   padding: 0.875rem 1rem;
-  border-bottom: 1px solid var(--p-surface-100);
+  border-bottom: 1px solid var(--atlas-bg);
   flex-shrink: 0;
 }
 
 .notif-title {
   font-weight: 700;
   font-size: 0.95rem;
-  color: var(--p-text-color);
+  color: var(--atlas-text);
   display: flex;
   align-items: center;
   gap: 0.4rem;
@@ -88,10 +88,10 @@
   align-items: center;
   gap: 0.3rem;
   padding: 0.25rem 0.5rem;
-  border: 1px solid var(--p-surface-200);
+  border: 1px solid var(--atlas-border);
   border-radius: 6px;
-  background: var(--p-surface-50);
-  color: var(--p-text-muted-color);
+  background: var(--atlas-surface-2);
+  color: var(--atlas-text-muted);
   font-size: 0.72rem;
   font-weight: 500;
   cursor: pointer;
@@ -99,8 +99,8 @@
 }
 
 .notif-action-btn:hover:not(:disabled) {
-  background: var(--p-surface-100);
-  color: var(--p-text-color);
+  background: var(--atlas-bg);
+  color: var(--atlas-text);
 }
 
 .notif-action-btn:disabled {
@@ -125,19 +125,19 @@
   text-align: left;
   cursor: pointer;
   transition: background 0.12s ease;
-  border-bottom: 1px solid var(--p-surface-50);
+  border-bottom: 1px solid var(--atlas-surface-2);
 }
 
 .notif-item:hover {
-  background: var(--p-surface-50);
+  background: var(--atlas-surface-2);
 }
 
 .notif-item.unread {
-  background: var(--p-primary-50, #f0fdfa);
+  background: var(--atlas-primary-50, #f0fdfa);
 }
 
 .notif-item.unread:hover {
-  background: var(--p-primary-100, #ccfbf1);
+  background: var(--atlas-primary-100, #ccfbf1);
 }
 
 .notif-icon {
@@ -169,13 +169,13 @@
 .notif-msg {
   font-size: 0.82rem;
   font-weight: 500;
-  color: var(--p-text-color);
+  color: var(--atlas-text);
   line-height: 1.35;
 }
 
 .notif-time {
   font-size: 0.7rem;
-  color: var(--p-text-muted-color);
+  color: var(--atlas-text-muted);
 }
 
 .notif-dismiss {
@@ -186,7 +186,7 @@
   align-items: center;
   justify-content: center;
   border-radius: 4px;
-  color: var(--p-text-muted-color);
+  color: var(--atlas-text-muted);
   font-size: 0.7rem;
   opacity: 0;
   transition: opacity 0.15s ease;
@@ -197,8 +197,8 @@
 }
 
 .notif-dismiss:hover {
-  background: var(--p-surface-200);
-  color: var(--p-text-color);
+  background: var(--atlas-border);
+  color: var(--atlas-text);
 }
 
 .notif-empty {
@@ -208,7 +208,7 @@
   justify-content: center;
   padding: 2.5rem 1rem;
   gap: 0.5rem;
-  color: var(--p-text-muted-color);
+  color: var(--atlas-text-muted);
 }
 
 .notif-empty i {

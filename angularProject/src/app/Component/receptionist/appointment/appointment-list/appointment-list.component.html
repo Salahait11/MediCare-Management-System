@@ -65,9 +65,13 @@
 
   <p-message severity="error" [text]="error || ''" styleClass="w-100 mb-3" *ngIf="!loading && error"></p-message>
 
-  <div class="atlas-card p-3" *ngIf="loading">
-    <app-skeleton [lines]="8"></app-skeleton>
-  </div>
+    <div class="atlas-card p-3" *ngIf="loading">
+      <div class="sk-table-header">
+        <div class="skeleton sk-table-search"></div>
+        <div class="skeleton sk-table-filter"></div>
+      </div>
+      <app-skeleton variant="table-row" *ngFor="let r of [1,2,3,4,5,6,7,8]" [rowCells]="['2', '2.5', '1.2', '1', '1', '0.8', '1', '1.5']"></app-skeleton>
+    </div>
 
   <div class="atlas-card table-card" *ngIf="!loading && !error">
     <p-table
@@ -119,7 +123,7 @@
       <ng-template pTemplate="body" let-appt>
         <tr>
 
-          <td>
+          <td data-label="Patient Name">
             <div class="entity-cell">
               <p-avatar
                 [label]="(appt.name || 'P').charAt(0).toUpperCase()"
@@ -129,23 +133,23 @@
               <span class="entity-name">{{ appt.name }}</span>
             </div>
           </td>
-          <td>{{ appt.email }}</td>
-          <td>{{ appt.phone || '—' }}</td>
-          <td>{{ appt.date | date: 'shortDate' }}</td>
-          <td>{{ appt.time || '—' }}</td>
-          <td>
+          <td data-label="Email">{{ appt.email }}</td>
+          <td data-label="Phone">{{ appt.phone || '—' }}</td>
+          <td data-label="Date">{{ appt.date | date: 'shortDate' }}</td>
+          <td data-label="Time">{{ appt.time || '—' }}</td>
+          <td data-label="Notes">
             <div class="notes-cell" [pTooltip]="appt.notes || ''" tooltipPosition="top">
               {{ appt.notes || '—' }}
             </div>
           </td>
-          <td>
+          <td data-label="Status">
             <p-tag
               [value]="statusLabelKey(appt) | t"
               [severity]="statusSeverity(appt)"
               [rounded]="true"
             />
           </td>
-          <td>
+          <td data-label="Doctor">
             <p-tag
               *ngIf="isAssigned(appt); else noDoc"
               [value]="doctorName(appt)"
@@ -164,6 +168,7 @@
               icon="pi pi-pencil"
               (onClick)="openEdit(appt)"
               [pTooltip]="'COMMON.EDIT' | t"
+              [attr.aria-label]="'COMMON.EDIT' | t"
               tooltipPosition="top"
             />
             <p-button
@@ -175,6 +180,7 @@
               icon="pi pi-trash"
               (onClick)="confirmDelete(appt)"
               [pTooltip]="'COMMON.DELETE' | t"
+              [attr.aria-label]="'COMMON.DELETE' | t"
               tooltipPosition="top"
             />
           </td>

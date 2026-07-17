@@ -7,6 +7,9 @@ import { ToastService } from '../../../../core/toast.service';
 import { LanguageService } from '../../../../core/language.service';
 import { ApiResponse } from '../../../../util/api.response.model';
 import { environment } from '../../../../../environments/environment';
+import { AppointmentService, PageQuery } from '../../../receptionist/appointment/appointment.service';
+import { PrescriptionService } from '../../../doctor/prescription/prescription.service';
+import { forkJoin } from 'rxjs';
 
 @Component({
   selector: 'app-myprofilepnt',
@@ -24,6 +27,15 @@ export class MyprofilepntComponent implements OnInit {
   submitted = false;
   formError: string | null = null;
 
+  activeTab = 0;
+  loadingData = false;
+
+  recentAppointments: any[] = [];
+  upcomingAppointments: any[] = [];
+  prescriptions: any[] = [];
+  totalAppointments = 0;
+  totalPrescriptions = 0;
+
   readonly genderOptions = [
     { label: 'Male', value: 'male' },
     { label: 'Female', value: 'female' },
@@ -39,7 +51,9 @@ export class MyprofilepntComponent implements OnInit {
     private authService: AuthService,
     private userService: UserService,
     private toast: ToastService,
-    private language: LanguageService
+    private language: LanguageService,
+    private appointmentService: AppointmentService,
+    private prescriptionService: PrescriptionService
   ) {}
 
   ngOnInit(): void {
@@ -64,13 +78,13 @@ export class MyprofilepntComponent implements OnInit {
           this.user = { ...new UserModel(), ...raw };
           this.authService.updateSessionUser(this.user);
         } else {
-          // Fallback to session if API fails soft
           this.user = { ...stored };
           if (!res?.successful) {
             this.error = res?.message || null;
           }
         }
         this.loading = false;
+        this.loadPortalData(stored.id);
       },
       error: err => {
         this.user = stored ? { ...stored } : null;
@@ -78,6 +92,42 @@ export class MyprofilepntComponent implements OnInit {
         this.loading = false;
       }
     });
+  }
+
+  private loadPortalData(userId: number): void {
+    this.loadingData = true;
+    forkJoin({
+      appointments: this.appointmentService.getAppointmentsByUserId(userId),
+      prescriptions: this.prescriptionService.getPrescriptionsByPatient(userId)
+    }).subscribe({
+      next: ({ appointments, prescriptions }) => {
+        const allAppts = this.extractList(appointments, 'appointments');
+        const now = new Date();
+        this.upcomingAppointments = allAppts
+          .filter((a: any) => new Date(a.date) >= now && a.status !== 'CANCELLED' && a.status !== 'COMPLETED')
+          .slice(0, 5);
+        this.recentAppointments = allAppts
+          .filter((a: any) => a.status === 'COMPLETED' || new Date(a.date) < now)
+          .slice(0, 5);
+        this.totalAppointments = allAppts.length;
+
+        const rxList = this.extractList(prescriptions, 'prescriptions');
+        this.prescriptions = rxList.slice(0, 5);
+        this.totalPrescriptions = rxList.length;
+
+        this.loadingData = false;
+      },
+      error: () => {
+        this.loadingData = false;
+      }
+    });
+  }
+
+  private extractList(res: ApiResponse, key: string): any[] {
+    if (res?.successful && res.data?.[key]) {
+      return Array.isArray(res.data[key]) ? res.data[key] : [];
+    }
+    return [];
   }
 
   avatarUrl(user: UserModel | null): string {
@@ -153,5 +203,35 @@ export class MyprofilepntComponent implements OnInit {
 
   private t(key: string): string {
     return this.language.instant(key);
+  }
+
+  statusSeverity(status: string): string {
+    const map: Record<string, string> = {
+      PENDING: 'warn', CONFIRMED: 'info', ARRIVED: 'info', WAITING: 'warn',
+      IN_CONSULTATION: 'success', COMPLETED: 'success', CANCELLED: 'danger',
+      NO_SHOW: 'danger', LATE: 'warn'
+    };
+    return map[status] || 'secondary';
+  }
+
+  statusLabel(status: string): string {
+    const key = `APPT.STATUS_${status}`;
+    const label = this.t(key);
+    return label !== key ? label : status;
+  }
+
+  formatDate(d: any): string {
+    if (!d) return '—';
+    return new Date(d).toLocaleDateString(this.language.currentLang === 'fr' ? 'fr-FR' : 'en-US', {
+      year: 'numeric', month: 'short', day: 'numeric'
+    });
+  }
+
+  get allergies(): string[] {
+    return [];
+  }
+
+  get medicalHistory(): string[] {
+    return [];
   }
 }

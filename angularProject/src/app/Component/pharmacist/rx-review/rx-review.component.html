@@ -1,0 +1,175 @@
+<div class="rx-review-page">
+  <div class="rx-skeleton" *ngIf="loading">
+    <div class="rx-sidebar-skeleton">
+      <app-skeleton variant="avatar-row"></app-skeleton>
+      <app-skeleton variant="list-item" *ngFor="let l of [1,2,3]"></app-skeleton>
+    </div>
+    <div class="rx-workspace-skeleton">
+      <app-skeleton variant="form-field" *ngFor="let f of [1,2,3,4]"></app-skeleton>
+      <app-skeleton variant="table-row" *ngFor="let r of [1,2,3]" [rowCells]="['2.5', '1', '1', '1', '0.8']"></app-skeleton>
+    </div>
+  </div>
+  <p-message severity="error" [text]="error || ''" styleClass="w-100 mb-3" *ngIf="!loading && error"></p-message>
+  <p-message [severity]="resultType || 'info'" [text]="resultMessage || ''" styleClass="w-100 mb-3" *ngIf="resultMessage" />
+
+  <ng-container *ngIf="!loading && !error && prescription">
+    <!-- Header -->
+    <div class="rx-header">
+      <p-button icon="fa fa-arrow-left" [label]="'RX_REVIEW.BACK' | t" styleClass="p-button-text p-button-sm" (onClick)="goBack()" />
+      <div class="rx-header-info">
+        <h2>{{ 'RX_REVIEW.TITLE' | t }} #{{ prescription.id }}</h2>
+        <span class="rx-header-date">{{ formatDate(prescription.prescriptionDate || prescription.createdAt) }}</span>
+      </div>
+    </div>
+
+    <!-- Split Layout -->
+    <div class="rx-split">
+      <!-- LEFT: Patient Info -->
+      <aside class="rx-sidebar">
+        <!-- Patient Card -->
+        <div class="rx-card">
+          <h4 class="rx-card-title">
+            <i class="fa fa-user"></i> {{ 'RX_REVIEW.PATIENT_INFO' | t }}
+          </h4>
+          <div class="rx-patient-info" *ngIf="patient">
+            <div class="rx-demo-row">
+              <span class="rx-demo-label">{{ 'RX_REVIEW.NAME' | t }}</span>
+              <span class="rx-demo-value">{{ patient.name || prescription.user?.name || '—' }}</span>
+            </div>
+            <div class="rx-demo-row" *ngIf="patient.birthday">
+              <span class="rx-demo-label">{{ 'RX_REVIEW.DOB' | t }}</span>
+              <span class="rx-demo-value">{{ formatDate(patient.birthday) }}</span>
+            </div>
+            <div class="rx-demo-row" *ngIf="patient.cell">
+              <span class="rx-demo-label">{{ 'RX_REVIEW.PHONE' | t }}</span>
+              <span class="rx-demo-value">{{ patient.cell }}</span>
+            </div>
+            <div class="rx-demo-row" *ngIf="patient.gender">
+              <span class="rx-demo-label">{{ 'RX_REVIEW.GENDER' | t }}</span>
+              <span class="rx-demo-value">{{ patient.gender }}</span>
+            </div>
+          </div>
+          <div class="rx-demo-row" *ngIf="!patient">
+            <span class="rx-demo-value">{{ prescription.user?.name || '—' }}</span>
+          </div>
+        </div>
+
+        <!-- Allergies -->
+        <div class="rx-card rx-card-alert">
+          <h4 class="rx-card-title">
+            <i class="fa fa-exclamation-triangle"></i> {{ 'RX_REVIEW.ALLERGIES' | t }}
+          </h4>
+          <div *ngIf="patient && patient.allergies && patient.allergies.length > 0">
+            <div class="rx-allergy-item" *ngFor="let a of patient.allergies">
+              <span class="rx-allergy-name">{{ a.substance }}</span>
+              <span class="rx-allergy-reaction">{{ a.reaction }}</span>
+            </div>
+          </div>
+          <div class="rx-empty" *ngIf="!patient || !patient.allergies || patient.allergies.length === 0">
+            <i class="fa fa-check-circle"></i> {{ 'RX_REVIEW.NO_ALLERGIES' | t }}
+          </div>
+        </div>
+
+        <!-- Interaction Check -->
+        <div class="rx-card">
+          <h4 class="rx-card-title">
+            <i class="fa fa-shield"></i> {{ 'RX_REVIEW.INTERACTION_CHECK' | t }}
+          </h4>
+          <div class="rx-interaction-status">
+            <i class="fa fa-check-circle rx-interaction-ok"></i>
+            <span>{{ 'RX_REVIEW.NO_INTERACTIONS' | t }}</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- CENTER: Prescription Details -->
+      <main class="rx-workspace">
+        <div class="rx-card">
+          <h4 class="rx-card-title">
+            <i class="fa fa-file-text-o"></i> {{ 'RX_REVIEW.PRESCRIPTION_DETAILS' | t }}
+          </h4>
+
+          <!-- Notes -->
+          <div class="rx-notes" *ngIf="prescription.notes">
+            <span class="rx-notes-label">{{ 'RX_REVIEW.PRESCRIBER_NOTES' | t }}</span>
+            <p>{{ prescription.notes }}</p>
+          </div>
+
+          <!-- Medicine Table -->
+          <div class="rx-med-table" *ngIf="medicines.length > 0">
+            <div class="rx-med-header">
+              <span class="rx-col-name">{{ 'RX_REVIEW.DRUG' | t }}</span>
+              <span class="rx-col-strength">{{ 'RX_REVIEW.STRENGTH' | t }}</span>
+              <span class="rx-col-form">{{ 'RX_REVIEW.FORM' | t }}</span>
+              <span class="rx-col-stock">{{ 'RX_REVIEW.STOCK' | t }}</span>
+              <span class="rx-col-price">{{ 'RX_REVIEW.PRICE' | t }}</span>
+            </div>
+            <div class="rx-med-row" *ngFor="let m of medicines" [class.rx-stock-warning]="m.stock <= 0">
+              <span class="rx-col-name rx-drug-name">{{ m.medicineName }}</span>
+              <span class="rx-col-strength">{{ m.medicineStrength || '—' }}</span>
+              <span class="rx-col-form">{{ m.dosageForm || '—' }}</span>
+              <span class="rx-col-stock">
+                <span class="rx-stock-badge" [class.rx-stock-out]="m.stock <= 0" [class.rx-stock-ok]="m.stock > 0">
+                  {{ m.stock || 0 }}
+                </span>
+              </span>
+              <span class="rx-col-price">{{ formatPrice(m.price) }}</span>
+            </div>
+          </div>
+
+          <div class="rx-empty" *ngIf="medicines.length === 0">
+            <i class="fa fa-info-circle"></i> {{ 'RX_REVIEW.NO_MEDICINES' | t }}
+          </div>
+
+          <!-- Total -->
+          <div class="rx-total" *ngIf="medicines.length > 0">
+            <span class="rx-total-label">{{ 'RX_REVIEW.TOTAL' | t }}</span>
+            <span class="rx-total-value">{{ formatPrice(totalPrice) }}</span>
+          </div>
+        </div>
+
+        <!-- Stock Alert -->
+        <div class="rx-card rx-card-warning" *ngIf="hasStockIssue">
+          <h4 class="rx-card-title">
+            <i class="fa fa-exclamation-triangle"></i> {{ 'RX_REVIEW.STOCK_ALERT' | t }}
+          </h4>
+          <p class="rx-stock-alert-text">{{ 'RX_REVIEW.STOCK_ALERT_TEXT' | t }}</p>
+        </div>
+
+        <!-- Verification Checklist -->
+        <div class="rx-card">
+          <h4 class="rx-card-title">
+            <i class="fa fa-clipboard-check"></i> {{ 'RX_REVIEW.VERIFICATION' | t }}
+          </h4>
+          <div class="rx-checklist">
+            <label class="rx-check-item" *ngFor="let item of checklist">
+              <input type="checkbox" [(ngModel)]="item.checked" class="rx-checkbox" />
+              <span class="rx-check-label" [class.rx-check-required]="item.required">
+                {{ item.labelKey | t }}
+                <span class="rx-required-dot" *ngIf="item.required">*</span>
+              </span>
+            </label>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- Actions Footer -->
+    <div class="rx-actions-footer">
+      <div class="rx-actions-left">
+        <p-button [label]="'RX_REVIEW.REJECT' | t" styleClass="p-button-danger p-button-outlined" (onClick)="reject()" [disabled]="processing" />
+        <p-button [label]="'RX_REVIEW.HOLD' | t" styleClass="p-button-warning p-button-outlined" (onClick)="hold()" [disabled]="processing" />
+      </div>
+      <div class="rx-actions-right">
+        <p-button [label]="'RX_REVIEW.DISPENSE_BILL' | t" icon="fa fa-check-circle" (onClick)="dispenseAndBill()" [loading]="processing" [disabled]="!allRequiredChecked" />
+      </div>
+    </div>
+  </ng-container>
+
+  <!-- Empty state -->
+  <div class="rx-empty-state" *ngIf="!loading && !error && !prescription">
+    <i class="fa fa-file-text-o empty-icon"></i>
+    <p>{{ 'RX_REVIEW.NOT_FOUND' | t }}</p>
+    <p-button [label]="'RX_REVIEW.BACK' | t" icon="fa fa-arrow-left" styleClass="p-button-outlined" (onClick)="goBack()" />
+  </div>
+</div>

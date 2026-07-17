@@ -8,6 +8,7 @@ import { ActivitiesComponent } from '../../shared/activities/activities.componen
 import { ChngpassComponent } from '../../shared/Settings/chngpass/chngpass.component';
 import { LanguageSettingsComponent } from '../../shared/Settings/language-settings/language-settings.component';
 import { AppearanceSettingsComponent } from '../../shared/Settings/appearance-settings/appearance-settings.component';
+import { VitalsComponent } from '../../Component/nurse/vitals/vitals.component';
 
 /** Authenticated hub: dashboard (Chart.js), profile, settings — lazy loaded. */
 @NgModule({
@@ -18,6 +19,7 @@ import { AppearanceSettingsComponent } from '../../shared/Settings/appearance-se
     ChngpassComponent,
     LanguageSettingsComponent,
     AppearanceSettingsComponent,
+    VitalsComponent,
   ],
   imports: [SharedModule, ChartModule, HubRoutingModule],
 })

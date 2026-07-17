@@ -8,7 +8,7 @@
 }
 
 .atlas-card {
-  background-color: var(--surface-card);
+  background-color: var(--atlas-surface);
   border-radius: var(--border-radius, 12px);
   border: 1px solid var(--surface-border);
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.03);

@@ -64,9 +64,13 @@
 
   <p-message severity="error" [text]="error || ''" styleClass="w-100 mb-3" *ngIf="!loading && error"></p-message>
 
-  <div class="atlas-card p-3" *ngIf="loading">
-    <app-skeleton [lines]="8"></app-skeleton>
-  </div>
+    <div class="atlas-card p-3" *ngIf="loading">
+      <div class="sk-table-header">
+        <div class="skeleton sk-table-search"></div>
+        <div class="skeleton sk-table-filter"></div>
+      </div>
+      <app-skeleton variant="table-row" *ngFor="let r of [1,2,3,4,5,6,7,8]" [rowCells]="['1.5', '2', '1.2', '1', '1', '0.8', '1']"></app-skeleton>
+    </div>
 
   <div class="atlas-card table-card" *ngIf="!loading && !error">
     <p-table
@@ -115,7 +119,7 @@
       <ng-template pTemplate="body" let-bill>
         <tr>
 
-          <td>
+          <td data-label="Patient Name">
             <div class="entity-cell">
               <p-avatar
                 [label]="(bill.name || 'B').charAt(0).toUpperCase()"
@@ -128,14 +132,14 @@
               </div>
             </div>
           </td>
-          <td>{{ bill.phone || '—' }}</td>
-          <td>{{ bill.invoiceDate | date: 'shortDate' }}</td>
-          <td>{{ bill.totalAmount | mad }}</td>
-          <td>{{ bill.amountPaid | mad }}</td>
-          <td>
+          <td data-label="Phone">{{ bill.phone || '—' }}</td>
+          <td data-label="Invoice Date">{{ bill.invoiceDate | date: 'shortDate' }}</td>
+          <td data-label="Total">{{ bill.totalAmount | mad }}</td>
+          <td data-label="Paid">{{ bill.amountPaid | mad }}</td>
+          <td data-label="Balance">
             <strong [class.text-danger]="(bill.balance || 0) > 0">{{ bill.balance | mad }}</strong>
           </td>
-          <td>
+          <td data-label="Status">
             <p-tag
               [value]="statusLabelKey(bill) | t"
               [severity]="statusSeverity(bill)"
@@ -147,18 +151,20 @@
               type="button"
               [text]="true"
               [rounded]="true"
-              icon="pi pi-print"
+              icon="pi pi-file-pdf"
               (onClick)="printBill(bill)"
-              [pTooltip]="'BILL.PRINT' | t"
+              [pTooltip]="'BILL.EXPORT_PDF' | t"
+              [attr.aria-label]="'BILL.EXPORT_PDF' | t"
               tooltipPosition="top"
             />
             <p-button
               type="button"
               [text]="true"
               [rounded]="true"
-              icon="pi pi-file-pdf"
+              icon="pi pi-eye"
               (onClick)="viewInvoice(bill)"
-              [pTooltip]="'BILL.EXPORT_PDF' | t"
+              [pTooltip]="'BILL.VIEW_INVOICE' | t"
+              [attr.aria-label]="'BILL.VIEW_INVOICE' | t"
               tooltipPosition="top"
             />
             <ng-container *ngIf="canWrite">
@@ -169,6 +175,7 @@
                 icon="pi pi-pencil"
                 (onClick)="openEdit(bill)"
                 [pTooltip]="'COMMON.EDIT' | t"
+                [attr.aria-label]="'COMMON.EDIT' | t"
                 tooltipPosition="top"
               />
               <p-button
@@ -179,6 +186,7 @@
                 icon="pi pi-trash"
                 (onClick)="confirmDelete(bill)"
                 [pTooltip]="'COMMON.DELETE' | t"
+                [attr.aria-label]="'COMMON.DELETE' | t"
                 tooltipPosition="top"
               />
             </ng-container>

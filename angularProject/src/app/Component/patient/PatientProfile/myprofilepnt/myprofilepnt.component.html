@@ -1,80 +1,215 @@
-<div class="crud-page profile-page">
-  <div class="page-header d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
-    <div>
-      <h1 class="page-title mb-1">{{ 'PROFILE.TITLE' | t }}</h1>
-      <p class="text-muted mb-0 small">{{ 'PROFILE.PATIENT_HINT' | t }}</p>
+<div class="portal-page">
+
+  <!-- Hero Header -->
+  <div class="portal-hero" *ngIf="!loading && user">
+    <p-avatar
+      [image]="avatarUrl(user)"
+      shape="circle"
+      size="xlarge"
+      styleClass="portal-avatar"
+    />
+    <div class="portal-hero-text">
+      <h1 class="portal-name">{{ user.name || '—' }}</h1>
+      <div class="portal-meta">
+        <p-tag [value]="user.role || 'PATIENT'" severity="info" [rounded]="true" />
+        <span class="portal-email">{{ user.email }}</span>
+      </div>
     </div>
     <p-button
-      *ngIf="user && !loading"
       type="button"
       icon="pi pi-pencil"
       [label]="'PROFILE.EDIT' | t"
       (onClick)="openEdit()"
+      styleClass="p-button-outlined portal-edit-btn"
     />
+  </div>
+
+  <!-- Loading -->
+  <div class="atlas-card p-3" *ngIf="loading">
+    <app-skeleton variant="avatar-row"></app-skeleton>
+    <app-skeleton variant="form-field" *ngFor="let f of [1,2,3,4,5,6,7]"></app-skeleton>
   </div>
 
   <p-message severity="error" [text]="error || ''" styleClass="w-100 mb-3" *ngIf="!loading && error && !user"></p-message>
 
-  <div class="atlas-card p-3" *ngIf="loading">
-    <app-skeleton [lines]="8"></app-skeleton>
+  <!-- Portal Tabs -->
+  <div class="portal-tabs" *ngIf="!loading && user">
+    <p-tabs [value]="activeTab">
+      <p-tablist>
+        <p-tab [value]="0">
+          <i class="pi pi-user"></i>
+          <span>{{ 'PORTAL.TAB_PROFILE' | t }}</span>
+        </p-tab>
+        <p-tab [value]="1">
+          <i class="pi pi-heart"></i>
+          <span>{{ 'PORTAL.TAB_HEALTH' | t }}</span>
+        </p-tab>
+        <p-tab [value]="2">
+          <i class="pi pi-calendar"></i>
+          <span>{{ 'PORTAL.TAB_APPOINTMENTS' | t }}</span>
+        </p-tab>
+        <p-tab [value]="3">
+          <i class="pi pi-envelope"></i>
+          <span>{{ 'PORTAL.TAB_MESSAGES' | t }}</span>
+        </p-tab>
+      </p-tablist>
+      <p-tabpanels>
+
+        <!-- ═══ TAB 0 — Profile ═══ -->
+        <p-tabpanel [value]="0">
+          <div class="portal-card">
+            <div class="portal-card-header">
+              <h3>{{ 'PORTAL.PERSONAL_INFO' | t }}</h3>
+            </div>
+            <div class="portal-grid">
+              <div class="portal-field">
+                <span class="portal-field-label">{{ 'PROFILE.EMAIL' | t }}</span>
+                <span class="portal-field-value">{{ user.email || '—' }}</span>
+              </div>
+              <div class="portal-field">
+                <span class="portal-field-label">{{ 'PROFILE.PHONE' | t }}</span>
+                <span class="portal-field-value">{{ user.cell || '—' }}</span>
+              </div>
+              <div class="portal-field">
+                <span class="portal-field-label">{{ 'PROFILE.CIN' | t }}</span>
+                <span class="portal-field-value">{{ user.cin || '—' }}</span>
+              </div>
+              <div class="portal-field">
+                <span class="portal-field-label">{{ 'PROFILE.AMO' | t }}</span>
+                <span class="portal-field-value">{{ user.amoNumber || '—' }}</span>
+              </div>
+              <div class="portal-field">
+                <span class="portal-field-label">{{ 'PROFILE.AGE' | t }}</span>
+                <span class="portal-field-value">{{ user.age || '—' }}</span>
+              </div>
+              <div class="portal-field">
+                <span class="portal-field-label">{{ 'PROFILE.GENDER' | t }}</span>
+                <span class="portal-field-value">{{ user.gender || '—' }}</span>
+              </div>
+              <div class="portal-field portal-field-wide">
+                <span class="portal-field-label">{{ 'PROFILE.ADDRESS' | t }}</span>
+                <span class="portal-field-value">{{ user.address || '—' }}</span>
+              </div>
+              <div class="portal-field">
+                <span class="portal-field-label">{{ 'PROFILE.LANG' | t }}</span>
+                <span class="portal-field-value">{{ user.preferredLanguage || 'fr' }}</span>
+              </div>
+            </div>
+          </div>
+        </p-tabpanel>
+
+        <!-- ═══ TAB 1 — Health Summary ═══ -->
+        <p-tabpanel [value]="1">
+          <div class="portal-card">
+            <div class="portal-card-header">
+              <h3><i class="pi pi-exclamation-triangle" style="color: var(--atlas-danger)"></i> {{ 'PORTAL.ALLERGIES' | t }}</h3>
+            </div>
+            <div class="portal-empty-inline" *ngIf="allergies.length === 0">
+              <i class="pi pi-check-circle" style="color: var(--atlas-success)"></i>
+              <span>{{ 'PORTAL.NO_ALLERGIES' | t }}</span>
+            </div>
+          </div>
+
+          <div class="portal-card">
+            <div class="portal-card-header">
+              <h3><i class="pi pi-file" style="color: var(--atlas-info)"></i> {{ 'PORTAL.MEDICAL_HISTORY' | t }}</h3>
+            </div>
+            <div class="portal-empty-inline" *ngIf="medicalHistory.length === 0">
+              <span>{{ 'PORTAL.NO_HISTORY' | t }}</span>
+            </div>
+          </div>
+
+          <div class="portal-card">
+            <div class="portal-card-header">
+              <h3><i class="pi pi-pills" style="color: var(--atlas-primary)"></i> {{ 'PORTAL.CURRENT_MEDICATIONS' | t }}</h3>
+            </div>
+            <div class="portal-empty-inline" *ngIf="prescriptions.length === 0">
+              <span>{{ 'PORTAL.NO_MEDICATIONS' | t }}</span>
+            </div>
+            <div class="portal-list" *ngIf="prescriptions.length > 0">
+              <div class="portal-list-item" *ngFor="let rx of prescriptions">
+                <div class="portal-list-item-main">
+                  <span class="portal-list-item-title">{{ rx.test?.testName || '—' }}</span>
+                  <span class="portal-list-item-sub">{{ rx.notes || '—' }}</span>
+                </div>
+                <span class="portal-list-item-date">{{ formatDate(rx.prescriptionDate) }}</span>
+              </div>
+            </div>
+          </div>
+        </p-tabpanel>
+
+        <!-- ═══ TAB 2 — Appointments ═══ -->
+        <p-tabpanel [value]="2">
+          <!-- Upcoming -->
+          <div class="portal-card">
+            <div class="portal-card-header">
+              <h3>{{ 'PORTAL.UPCOMING_APPOINTMENTS' | t }}</h3>
+              <span class="portal-badge" *ngIf="upcomingAppointments.length > 0">{{ upcomingAppointments.length }}</span>
+            </div>
+            <div class="portal-empty-inline" *ngIf="upcomingAppointments.length === 0 && !loadingData">
+              <i class="pi pi-calendar" style="font-size: 1.5rem; opacity: 0.4"></i>
+              <span>{{ 'PORTAL.NO_UPCOMING' | t }}</span>
+            </div>
+            <div class="portal-list" *ngIf="upcomingAppointments.length > 0">
+              <div class="portal-list-item" *ngFor="let a of upcomingAppointments">
+                <div class="portal-list-item-main">
+                  <span class="portal-list-item-title">{{ a.name || '—' }}</span>
+                  <span class="portal-list-item-sub">{{ a.doctor?.name || '—' }} · {{ a.time || '—' }}</span>
+                </div>
+                <div class="portal-list-item-right">
+                  <p-tag [value]="statusLabel(a.status)" [severity]="statusSeverity(a.status)" [rounded]="true" />
+                  <span class="portal-list-item-date">{{ formatDate(a.date) }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Recent -->
+          <div class="portal-card">
+            <div class="portal-card-header">
+              <h3>{{ 'PORTAL.RECENT_APPOINTMENTS' | t }}</h3>
+            </div>
+            <div class="portal-empty-inline" *ngIf="recentAppointments.length === 0 && !loadingData">
+              <span>{{ 'PORTAL.NO_RECENT' | t }}</span>
+            </div>
+            <div class="portal-list" *ngIf="recentAppointments.length > 0">
+              <div class="portal-list-item" *ngFor="let a of recentAppointments">
+                <div class="portal-list-item-main">
+                  <span class="portal-list-item-title">{{ a.name || '—' }}</span>
+                  <span class="portal-list-item-sub">{{ a.doctor?.name || '—' }} · {{ a.time || '—' }}</span>
+                </div>
+                <div class="portal-list-item-right">
+                  <p-tag [value]="statusLabel(a.status)" [severity]="statusSeverity(a.status)" [rounded]="true" />
+                  <span class="portal-list-item-date">{{ formatDate(a.date) }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </p-tabpanel>
+
+        <!-- ═══ TAB 3 — Messages (Placeholder) ═══ -->
+        <p-tabpanel [value]="3">
+          <div class="portal-card">
+            <div class="portal-empty-state">
+              <i class="pi pi-envelope"></i>
+              <h3>{{ 'PORTAL.MESSAGES_TITLE' | t }}</h3>
+              <p>{{ 'PORTAL.MESSAGES_HINT' | t }}</p>
+            </div>
+          </div>
+        </p-tabpanel>
+
+      </p-tabpanels>
+    </p-tabs>
   </div>
 
-  <div class="atlas-card profile-card" *ngIf="!loading && user">
-    <div class="profile-hero">
-      <p-avatar
-        [image]="avatarUrl(user)"
-        shape="circle"
-        size="xlarge"
-        styleClass="profile-avatar"
-      />
-      <div class="profile-hero-text">
-        <h2 class="profile-name">{{ user.name || '—' }}</h2>
-        <p-tag [value]="user.role || 'PATIENT'" severity="info" [rounded]="true" />
-      </div>
-    </div>
-
-    <div class="profile-grid">
-      <div class="profile-field">
-        <span class="field-label">{{ 'PROFILE.EMAIL' | t }}</span>
-        <span class="field-value">{{ user.email || '—' }}</span>
-      </div>
-      <div class="profile-field">
-        <span class="field-label">{{ 'PROFILE.PHONE' | t }}</span>
-        <span class="field-value">{{ user.cell || '—' }}</span>
-      </div>
-      <div class="profile-field">
-        <span class="field-label">{{ 'PROFILE.CIN' | t }}</span>
-        <span class="field-value">{{ user.cin || '—' }}</span>
-      </div>
-      <div class="profile-field">
-        <span class="field-label">{{ 'PROFILE.AMO' | t }}</span>
-        <span class="field-value">{{ user.amoNumber || '—' }}</span>
-      </div>
-      <div class="profile-field">
-        <span class="field-label">{{ 'PROFILE.AGE' | t }}</span>
-        <span class="field-value">{{ user.age || '—' }}</span>
-      </div>
-      <div class="profile-field">
-        <span class="field-label">{{ 'PROFILE.GENDER' | t }}</span>
-        <span class="field-value">{{ user.gender || '—' }}</span>
-      </div>
-      <div class="profile-field profile-field-wide">
-        <span class="field-label">{{ 'PROFILE.ADDRESS' | t }}</span>
-        <span class="field-value">{{ user.address || '—' }}</span>
-      </div>
-      <div class="profile-field">
-        <span class="field-label">{{ 'PROFILE.LANG' | t }}</span>
-        <span class="field-value">{{ user.preferredLanguage || 'fr' }}</span>
-      </div>
-    </div>
-  </div>
-
+  <!-- Empty state -->
   <div class="atlas-card empty-state" *ngIf="!loading && !user">
     <i class="pi pi-user empty-icon"></i>
     <h3>{{ 'PROFILE.EMPTY_TITLE' | t }}</h3>
     <p class="text-muted">{{ 'PROFILE.EMPTY_HINT' | t }}</p>
   </div>
 
+  <!-- Edit Drawer -->
   <p-drawer
     [(visible)]="drawerOpen"
     position="right"
@@ -184,4 +319,3 @@
     </form>
   </p-drawer>
 </div>
-

@@ -42,6 +42,14 @@ public class PrescriptionController {
         return prescriptionService.deletePrescription(id);
     }
 
+    @PutMapping("/{id}/status")
+    public ApiResponse updatePrescriptionStatus(
+            @PathVariable Long id,
+            @RequestParam String status,
+            @RequestParam(required = false) String notes) {
+        return prescriptionService.updatePrescriptionStatus(id, status, notes);
+    }
+
     @GetMapping("/doctor/{doctorId}")
     public ApiResponse getPrescriptionsByDoctor(@PathVariable Long doctorId) {
         return prescriptionService.getPrescriptionsByDoctor(doctorId);

@@ -1,39 +1,117 @@
-import { Component, OnInit } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
-import { PrescriptionService } from '../prescription.service';
+import { Component, OnInit, OnDestroy } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import { Subscription } from 'rxjs';
+import { switchMap, catchError, map } from 'rxjs/operators';
+import { of } from 'rxjs';
 import { Prescription } from '../prescription.model';
-import { ApiResponse } from '../../../../util/api.response.model';
+import { PrescriptionService } from '../prescription.service';
+import { UserService } from '../../../../user/user.service';
+import { LanguageService } from '../../../../core/language.service';
+import { PdfService } from '../../../../core/pdf.service';
 
 @Component({
   selector: 'app-prescription-view',
   templateUrl: './prescription-view.component.html',
   styleUrls: ['./prescription-view.component.css']
 })
-export class PrescriptionViewComponent implements OnInit {
+export class PrescriptionViewComponent implements OnInit, OnDestroy {
   prescription: Prescription | null = null;
+  patient: any = null;
+  loading = true;
+  error: string | null = null;
+
+  private subs = new Subscription();
 
   constructor(
     private route: ActivatedRoute,
-    private prescriptionService: PrescriptionService
-  ) { }
+    private router: Router,
+    private prescriptionService: PrescriptionService,
+    private userService: UserService,
+    private lang: LanguageService,
+    private pdf: PdfService
+  ) {}
 
   ngOnInit(): void {
-    const id = this.route.snapshot.params['id'];
-    this.fetchPrescription(id);
+    this.subs.add(
+      this.route.paramMap.pipe(
+        switchMap(params => {
+          const id = Number(params.get('id'));
+          this.loading = true;
+          this.error = null;
+          return this.prescriptionService.getPrescriptionById(id).pipe(
+            map(res => {
+              if (res?.successful && res.data?.['prescription']) {
+                this.prescription = res.data['prescription'] as Prescription;
+                if (this.prescription?.user?.id) {
+                  this.userService.findById(this.prescription.user.id).pipe(
+                    catchError(() => of(null))
+                  ).subscribe(userRes => {
+                    this.patient = userRes?.data;
+                  });
+                }
+              } else if ((res as any)?.id) {
+                this.prescription = res as unknown as Prescription;
+              } else {
+                this.error = 'Prescription not found';
+              }
+              return of(true);
+            })
+          );
+        }),
+        catchError(err => {
+          this.error = err?.message || 'Failed to load prescription';
+          return of(null);
+        })
+      ).subscribe(() => {
+        this.loading = false;
+      })
+    );
   }
 
-  fetchPrescription(id: number): void {
-    this.prescriptionService.getPrescriptionById(id).subscribe({
-      next: (response: ApiResponse) => {
-        if (response?.successful && response.data?.['prescription']) {
-          this.prescription = response.data['prescription'] as Prescription;
-        } else if ((response as any)?.id) {
-          this.prescription = response as unknown as Prescription;
-        }
-      },
-      error: (error) => {
-        console.error('Error fetching prescription:', error);
-      }
-    });
+  ngOnDestroy(): void {
+    this.subs.unsubscribe();
+  }
+
+  get medicines(): any[] {
+    return this.prescription?.medicine || [];
+  }
+
+  get tests(): any[] {
+    const t = (this.prescription as any)?.test;
+    return t ? [t] : [];
+  }
+
+  get totalPrice(): number {
+    return this.medicines.reduce((sum, m) => sum + (m.price || 0), 0);
+  }
+
+  formatDate(d: Date | string | undefined): string {
+    if (!d) return '';
+    try {
+      const locale = this.lang.currentLang === 'en' ? 'en-GB' : 'fr-MA';
+      return new Intl.DateTimeFormat(locale, { day: '2-digit', month: 'short', year: 'numeric' }).format(new Date(d));
+    } catch {
+      return String(d);
+    }
+  }
+
+  formatPrice(n: number): string {
+    try {
+      return new Intl.NumberFormat('fr-MA', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n || 0) + ' MAD';
+    } catch {
+      return `${(n || 0).toFixed(2)} MAD`;
+    }
+  }
+
+  printView(): void {
+    this.pdf.generatePdfFromElement('rxv-printable', `prescription-${this.prescription?.id || 'draft'}`);
+  }
+
+  goBack(): void {
+    this.router.navigate(['/prescriptions']);
+  }
+
+  t(key: string): string {
+    return this.lang.instant(key);
   }
 }

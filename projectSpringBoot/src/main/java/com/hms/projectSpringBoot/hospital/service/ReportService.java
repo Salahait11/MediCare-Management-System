@@ -110,6 +110,37 @@ public class ReportService {
     }
 
     @Transactional
+    public ApiResponse updateReportStatus(Long id, String newStatus) {
+        ApiResponse apiResponse = new ApiResponse(false);
+        try {
+            User current = SecurityUtils.currentUser();
+            if (current == null) {
+                apiResponse.setMessage("Unauthorized.");
+                return apiResponse;
+            }
+            Optional<Report> report = reportRepository.findDetailedById(id);
+            if (report.isEmpty()) {
+                apiResponse.setMessage("Report not found.");
+                return apiResponse;
+            }
+            Report existing = report.get();
+            if (!SecurityUtils.canAccessReport(current, existing) || SecurityUtils.isPatient(current)) {
+                apiResponse.setMessage("Access denied for this report.");
+                return apiResponse;
+            }
+            existing.setStatus(newStatus);
+            existing.setUpdatedAt(LocalDateTime.now());
+            reportRepository.save(existing);
+            apiResponse.setSuccessful(true);
+            apiResponse.setMessage("Report status updated to " + newStatus + ".");
+            apiResponse.setData("report", hospitalMapper.toReportResponse(existing));
+        } catch (Exception e) {
+            apiResponse.setMessage(e.getMessage());
+        }
+        return apiResponse;
+    }
+
+    @Transactional
     public ApiResponse updateReport(Long id, Report updatedReport) {
         ApiResponse apiResponse = new ApiResponse(false);
         try {
