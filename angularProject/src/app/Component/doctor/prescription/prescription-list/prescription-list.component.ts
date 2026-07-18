@@ -77,7 +77,7 @@ export class PrescriptionListComponent implements OnInit {
   }
 
   patientName(p: any): string {
-    return p?.patient?.name || p?.user?.name || '—';
+    return p?.patient?.name || '—';
   }
 
   doctorName(p: any): string {

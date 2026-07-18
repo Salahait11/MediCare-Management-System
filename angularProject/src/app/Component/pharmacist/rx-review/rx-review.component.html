@@ -34,7 +34,7 @@
           <div class="rx-patient-info" *ngIf="patient">
             <div class="rx-demo-row">
               <span class="rx-demo-label">{{ 'RX_REVIEW.NAME' | t }}</span>
-              <span class="rx-demo-value">{{ patient.name || prescription.user?.name || '—' }}</span>
+              <span class="rx-demo-value">{{ patient.name || prescription.patient?.name || '—' }}</span>
             </div>
             <div class="rx-demo-row" *ngIf="patient.birthday">
               <span class="rx-demo-label">{{ 'RX_REVIEW.DOB' | t }}</span>
@@ -50,7 +50,7 @@
             </div>
           </div>
           <div class="rx-demo-row" *ngIf="!patient">
-            <span class="rx-demo-value">{{ prescription.user?.name || '—' }}</span>
+            <span class="rx-demo-value">{{ prescription.patient?.name || '—' }}</span>
           </div>
         </div>
 

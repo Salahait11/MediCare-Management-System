@@ -116,6 +116,13 @@ export class MedicineBillPdfComponent implements OnInit {
     return this.lang.instant(key);
   }
 
+  translateBillStatus(status: string | undefined): string {
+    if (!status) return '';
+    const key = 'BILL.STATUS_' + status;
+    const translated = this.lang.instant(key);
+    return translated === key ? status : translated;
+  }
+
   get medicines(): any[] {
     return this.bill?.medicineList || [];
   }

@@ -42,8 +42,8 @@ export class PrescriptionViewComponent implements OnInit, OnDestroy {
             map(res => {
               if (res?.successful && res.data?.['prescription']) {
                 this.prescription = res.data['prescription'] as Prescription;
-                if (this.prescription?.user?.id) {
-                  this.userService.findById(this.prescription.user.id).pipe(
+                if (this.prescription?.patient?.id) {
+                  this.userService.findById(this.prescription.patient.id).pipe(
                     catchError(() => of(null))
                   ).subscribe(userRes => {
                     this.patient = userRes?.data;
@@ -118,7 +118,7 @@ export class PrescriptionViewComponent implements OnInit, OnDestroy {
       doctorName: this.prescription?.doctor?.name || '—',
       doctorSpeciality: this.prescription?.doctor?.doctorSpeciality || undefined,
       doctorLicense: this.prescription?.doctor?.doctorLicense || undefined,
-      patientName: p.name || this.prescription?.user?.name || '—',
+      patientName: p.name || this.prescription?.patient?.name || '—',
       patientAge: p.age ? `${p.age} ans` : undefined,
       patientGender: p.gender || undefined,
       medicines: meds,
@@ -134,5 +134,12 @@ export class PrescriptionViewComponent implements OnInit, OnDestroy {
 
   t(key: string): string {
     return this.lang.instant(key);
+  }
+
+  translateRxStatus(status: string | undefined): string {
+    if (!status) return '';
+    const key = 'RX.STATUS_' + status;
+    const translated = this.lang.instant(key);
+    return translated === key ? status : translated;
   }
 }

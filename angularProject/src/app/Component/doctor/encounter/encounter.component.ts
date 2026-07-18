@@ -85,7 +85,7 @@ export class EncounterComponent implements OnInit, OnDestroy {
       reports: this.reportService.getReports(0, 100).pipe(
         map(res => {
           const all = res?.data?.['reports'] as Report[] || [];
-          return all.filter((r: Report) => r.user?.id === this.patientId);
+          return all.filter((r: Report) => r.patient?.id === this.patientId);
         }),
         catchError(() => of([]))
       ),

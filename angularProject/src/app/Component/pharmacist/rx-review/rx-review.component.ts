@@ -78,8 +78,8 @@ export class RxReviewComponent implements OnInit, OnDestroy {
       map(res => {
         if (res?.successful) {
           this.prescription = res.data as Prescription;
-          if (this.prescription?.user?.id) {
-            this.userService.findById(this.prescription.user.id).pipe(
+          if (this.prescription?.patient?.id) {
+            this.userService.findById(this.prescription.patient.id).pipe(
               catchError(() => of(null))
             ).subscribe(userRes => {
               this.patient = userRes?.data;

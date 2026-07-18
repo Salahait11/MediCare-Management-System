@@ -15,6 +15,7 @@ export class Report {
     createdAt!: Date;
     updatedAt!: Date;
 
-    user!: UserModel;
+    patient!: UserModel;
     test!: Test;
+    testEntity!: any;
 }

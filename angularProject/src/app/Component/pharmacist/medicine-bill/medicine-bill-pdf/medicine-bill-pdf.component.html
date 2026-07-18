@@ -53,7 +53,7 @@
                 'inv-status-pending': bill.status === 'PENDING',
                 'inv-status-draft': bill.status === 'DRAFT',
                 'inv-status-issued': bill.status === 'ISSUED'
-              }">{{ bill.status }}</span>
+              }">{{ translateBillStatus(bill.status) }}</span>
             </div>
           </div>
         </div>

@@ -67,7 +67,7 @@
             </div>
             <div class="rv-info-row">
               <span class="rv-info-label">{{ 'LAB.DOCTOR' | t }}</span>
-              <span class="rv-info-value">{{ user.role === Role.DOCTOR ? user.name : ('LAB.NA' | t) }}</span>
+              <span class="rv-info-value">{{ reports.testEntity?.doctor?.name || ('LAB.NA' | t) }}</span>
             </div>
           </div>
         </aside>

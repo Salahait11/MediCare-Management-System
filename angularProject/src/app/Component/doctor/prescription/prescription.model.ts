@@ -15,7 +15,7 @@ export class Prescription {
 
     medicine: Medicine [] = [];
 
-    user!: UserModel;
+    patient!: UserModel;
 
 }
 

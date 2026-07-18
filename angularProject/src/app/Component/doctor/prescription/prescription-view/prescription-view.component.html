@@ -43,7 +43,7 @@
           <div *ngIf="patient">
             <div class="rxv-info-row">
               <span class="rxv-info-label">{{ 'COMMON.NAME' | t }}</span>
-              <span class="rxv-info-value">{{ patient.name || prescription.user?.name || '—' }}</span>
+              <span class="rxv-info-value">{{ patient.name || prescription.patient?.name || '—' }}</span>
             </div>
             <div class="rxv-info-row" *ngIf="patient.email">
               <span class="rxv-info-label">{{ 'PROFILE.EMAIL' | t }}</span>
@@ -66,7 +66,7 @@
             </div>
           </div>
           <div *ngIf="!patient" class="rxv-info-row">
-            <span class="rxv-info-value">{{ prescription.user?.name || '—' }}</span>
+            <span class="rxv-info-value">{{ prescription.patient?.name || '—' }}</span>
           </div>
         </div>
 
@@ -145,7 +145,7 @@
             'rxv-status-rejected': prescription.status === 'REJECTED',
             'rxv-status-hold': prescription.status === 'ON_HOLD',
             'rxv-status-pending': !prescription.status || prescription.status === 'PENDING'
-          }">{{ prescription.status }}</span>
+          }">{{ translateRxStatus(prescription.status) }}</span>
         </div>
       </main>
     </div>

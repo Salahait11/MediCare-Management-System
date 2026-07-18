@@ -3,7 +3,7 @@
 
     <div class="form-group">
         <label for="userSelect">{{ 'LAB.SELECT_PATIENT' | t }}</label>
-        <select id="userSelect" [(ngModel)]="report.user.id">
+        <select id="userSelect" [(ngModel)]="report.patient.id">
             <option *ngFor="let user of users" [ngValue]="user.id">{{ user.name }}</option>
         </select>
     </div>

@@ -2,8 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ReportService } from '../report.service';
 import { Report } from '../report.model';
-import { Role, UserModel } from '../../../../user/user.model';
-import { UserService } from '../../../../user/user.service';
+import { UserModel } from '../../../../user/user.model';
 import { LanguageService } from '../../../../core/language.service';
 import { PdfService } from '../../../../core/pdf.service';
 
@@ -22,7 +21,6 @@ export class ReportViewComponent implements OnInit {
     private route: ActivatedRoute,
     private router: Router,
     private reportService: ReportService,
-    private userService: UserService,
     private lang: LanguageService,
     private pdf: PdfService
   ) {}
@@ -35,21 +33,13 @@ export class ReportViewComponent implements OnInit {
       next: (response: any) => {
         if (response?.successful || response?.data?.report) {
           this.reports = response.data?.report || response;
-          if (this.reports?.user?.id) {
-            this.userService.findById(this.reports.user.id).subscribe({
-              next: (uRes: any) => {
-                this.user = uRes?.data || this.user;
-                this.loading = false;
-              },
-              error: () => { this.loading = false; }
-            });
-          } else {
-            this.loading = false;
+          if (this.reports?.patient) {
+            this.user = this.reports.patient as any;
           }
         } else {
           this.error = 'Report not found';
-          this.loading = false;
         }
+        this.loading = false;
       },
       error: (err) => {
         this.error = err?.message || 'Failed to load report';
@@ -66,11 +56,11 @@ export class ReportViewComponent implements OnInit {
       reportName: this.reports.reportName || '—',
       date: this.formatDate(this.reports.testDate || this.reports.createdAt),
       sampleId: this.reports.sampleId || undefined,
-      patientName: u.name || this.reports?.user?.name || '—',
+      patientName: u.name || this.reports?.patient?.name || '—',
       patientAge: u.age ? `${u.age} ans` : undefined,
       patientGender: u.gender || undefined,
-      testName: this.reports?.test?.testName || '—',
-      testDescription: this.reports?.test?.description || undefined,
+      testName: this.reports?.testEntity?.testName || this.reports?.test?.testName || '—',
+      testDescription: this.reports?.testEntity?.description || this.reports?.test?.description || undefined,
       result: this.reports.reportResult || '—',
       interpretation: this.reports.interpretation || undefined,
       description: this.reports.description || undefined,
@@ -96,5 +86,4 @@ export class ReportViewComponent implements OnInit {
     return this.lang.instant(key);
   }
 
-  protected readonly Role = Role;
 }

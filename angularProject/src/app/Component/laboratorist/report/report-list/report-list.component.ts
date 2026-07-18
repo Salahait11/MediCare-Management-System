@@ -76,7 +76,7 @@ export class ReportListComponent implements OnInit {
       return this.reports;
     }
     return this.reports.filter(r => {
-      const patient = (r as any).patient || r.user;
+      const patient = (r as any).patient || (r as any).user;
       const hay = [
         r.reportName,
         r.description,
@@ -94,7 +94,7 @@ export class ReportListComponent implements OnInit {
   }
 
   patientName(r: Report): string {
-    const p = (r as any).patient || r.user;
+    const p = (r as any).patient || (r as any).user;
     return p?.name || '—';
   }
 

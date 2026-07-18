@@ -18,6 +18,7 @@ public class PrescriptionResponseDto {
     private long id;
     private Date prescriptionDate;
     private String notes;
+    private String status;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
     private UserSummaryDto doctor;
