@@ -109,30 +109,22 @@ export class PrescriptionListComponent implements OnInit {
   }
 
   printPrescription(prescription: any): void {
-    this.pdf.generateDocumentPdf({
-      title: `${this.t('RX.DETAILS')} #${prescription.id}`,
-      subtitle: this.formatDate(prescription.prescriptionDate || prescription.createdAt),
-      sections: [
-        {
-          heading: this.t('RX.PATIENT_INFO'),
-          rows: [
-            { label: this.t('RX.PATIENT_NAME'), value: this.patientName(prescription) },
-            { label: this.t('RX.DOCTOR'), value: this.doctorName(prescription) },
-          ]
-        },
-        {
-          heading: this.t('RX.MEDICINES'),
-          rows: this.extractMedicines(prescription).map(m => ({
-            label: m.name,
-            value: `${m.strength || ''} ${m.form || ''}`.trim() || '—'
-          }))
-        },
-        {
-          heading: this.t('RX.NOTES'),
-          rows: [{ label: this.t('RX.NOTES'), value: prescription.notes || '—' }]
-        }
-      ],
-      filename: `prescription-${prescription.id || 'draft'}`
+    const meds = this.extractMedicines(prescription);
+    this.pdf.generatePrescriptionPdf({
+      prescriptionId: prescription.id || '—',
+      date: this.formatDate(prescription.prescriptionDate || prescription.createdAt),
+      doctorName: this.doctorName(prescription),
+      doctorSpeciality: prescription?.doctor?.doctorSpeciality || undefined,
+      doctorLicense: prescription?.doctor?.doctorLicense || undefined,
+      patientName: this.patientName(prescription),
+      medicines: meds.map(m => ({
+        name: m.name,
+        strength: m.strength,
+        form: m.form,
+      })),
+      notes: prescription.notes || undefined,
+      tests: prescription?.test ? [{ name: prescription.test.testName || '—', description: prescription.test.description || undefined }] : undefined,
+      filename: `prescription-${prescription.id || 'draft'}`,
     });
   }
 

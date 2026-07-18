@@ -104,7 +104,28 @@ export class PrescriptionViewComponent implements OnInit, OnDestroy {
   }
 
   printView(): void {
-    this.pdf.generatePdfFromElement('rxv-printable', `prescription-${this.prescription?.id || 'draft'}`);
+    if (!this.prescription) return;
+    const meds = this.medicines.map((m: any) => ({
+      name: m.medicineName || m.name || '—',
+      strength: m.medicineStrength || undefined,
+      form: m.dosageForm || undefined,
+      instructions: m.instructions || undefined,
+    }));
+    const p = this.patient || {};
+    this.pdf.generatePrescriptionPdf({
+      prescriptionId: this.prescription.id || '—',
+      date: this.formatDate(this.prescription.prescriptionDate || this.prescription.createdAt),
+      doctorName: this.prescription?.doctor?.name || '—',
+      doctorSpeciality: this.prescription?.doctor?.doctorSpeciality || undefined,
+      doctorLicense: this.prescription?.doctor?.doctorLicense || undefined,
+      patientName: p.name || this.prescription?.user?.name || '—',
+      patientAge: p.age ? `${p.age} ans` : undefined,
+      patientGender: p.gender || undefined,
+      medicines: meds,
+      notes: this.prescription.notes || undefined,
+      tests: this.tests.length > 0 ? this.tests.map((t: any) => ({ name: t.testName || '—', description: t.description || undefined })) : undefined,
+      filename: `prescription-${this.prescription.id || 'draft'}`,
+    });
   }
 
   goBack(): void {

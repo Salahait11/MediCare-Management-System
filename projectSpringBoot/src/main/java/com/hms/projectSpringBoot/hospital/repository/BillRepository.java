@@ -16,8 +16,8 @@ import java.util.Optional;
 @Repository
 public interface BillRepository extends JpaRepository<Bill, Long> {
 
-    /** List plan: actors only (medicines batch-loaded if accessed). */
-    @EntityGraph(attributePaths = {"patient", "doctor", "pharmacist"})
+    /** List plan: actors + medicines loaded eagerly. */
+    @EntityGraph(attributePaths = {"patient", "doctor", "pharmacist", "medicineList", "medicineList.manufacturer"})
     @Override
     Page<Bill> findAll(Pageable pageable);
 

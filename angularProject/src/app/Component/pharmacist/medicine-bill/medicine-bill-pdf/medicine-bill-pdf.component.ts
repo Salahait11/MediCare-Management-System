@@ -28,7 +28,7 @@ export class MedicineBillPdfComponent implements OnInit {
     const billId = this.route.snapshot.params['id'];
     this.billService.getBillById(billId).subscribe({
       next: (response: ApiResponse) => {
-        this.bill = response.data || {};
+        this.bill = response.data?.['bill'] || response.data || {};
         this.loading = false;
       },
       error: (err) => {
@@ -39,7 +39,55 @@ export class MedicineBillPdfComponent implements OnInit {
   }
 
   generatePDF(): void {
-    this.pdf.generatePdfFromElement('invoice', `invoice-${this.bill.id || 'draft'}`);
+    const b = this.bill;
+    const balance = (b.totalAmount || 0) - (b.amountPaid || 0);
+    const items = (b.medicineList || []).map((m: any, i: number) => ({
+      index: i + 1,
+      name: m.medicineName || m.name || '—',
+      detail1: m.medicineStrength || m.dosageForm || '—',
+      detail2: m.instructions || '—',
+      price: `${m.price ?? 0} MAD`,
+    }));
+    this.pdf.generateInvoicePdf({
+      header: {
+        clinicName: 'MediCare',
+        invoiceLabel: this.t('BILL.INVOICE'),
+        invoiceNumber: b.invoiceNumber || b.id || '—',
+        invoiceDate: b.invoiceDate ? new Date(b.invoiceDate).toLocaleDateString('fr-MA') : '—',
+        status: b.status || undefined,
+        description: b.description || undefined,
+        amountHt: b.amountHt || undefined,
+        tvaRate: b.tvaRate || undefined,
+        amountTva: b.amountTva || undefined,
+        amountTtc: b.amountTtc || undefined,
+        clientIce: b.clientIce || undefined,
+        clientIf: b.clientIf || undefined,
+      },
+      patient: {
+        name: b.name || '—',
+        phone: b.phone || undefined,
+        email: b.email || undefined,
+        address: b.address || undefined,
+      },
+      items,
+      itemHeaders: {
+        num: '#',
+        name: this.t('BILL.MEDICINE_NAME'),
+        detail1: 'Dosage',
+        detail2: 'Instructions',
+        price: this.t('BILL.PRICE'),
+      },
+      totals: [
+        { label: this.t('BILL.TOTAL'), value: `${b.totalAmount ?? 0} MAD` },
+        { label: this.t('BILL.PAID'), value: `${b.amountPaid ?? 0} MAD`, isPaid: true },
+        { label: this.t('BILL.BALANCE'), value: `${balance} MAD`, isDue: balance > 0 },
+      ],
+      footer: {
+        thanks: this.t('BILL.THANKS'),
+        note: b.description || undefined,
+      },
+      filename: `invoice-${b.id || 'draft'}`,
+    });
   }
 
   formatDate(d: Date | string | undefined): string {

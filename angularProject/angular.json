@@ -51,7 +51,7 @@
               "core-js",
               "raf",
               "rgbcolor",
-              "jspdf",
+              "pdfmake",
               "chart.js",
               "quill"
             ]
@@ -71,8 +71,8 @@
                 },
                 {
                   "type": "anyScript",
-                  "maximumWarning": "1.5MB",
-                  "maximumError": "2.5MB"
+                  "maximumWarning": "2.5MB",
+                  "maximumError": "4.0MB"
                 }
               ],
               "outputHashing": "all",

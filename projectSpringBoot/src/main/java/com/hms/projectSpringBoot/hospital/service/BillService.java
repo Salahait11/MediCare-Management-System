@@ -63,14 +63,12 @@ public class BillService {
             } else if (SecurityUtils.isDoctor(current)
                     && !SecurityUtils.isAdmin(current)
                     && !SecurityUtils.isPharmacist(current)
-                    && !SecurityUtils.isRole(current, com.hms.projectSpringBoot.security.entity.Role.RECEPTIONIST)) {
+                    && !SecurityUtils.isRole(current, com.hms.projectSpringBoot.security.entity.Role.RECEPTIONIST)
+                    && !SecurityUtils.isRole(current, com.hms.projectSpringBoot.security.entity.Role.NURSE)
+                    && !SecurityUtils.isRole(current, com.hms.projectSpringBoot.security.entity.Role.LAB)) {
                 bills = billRepository.findByDoctorId(current.getId(), pageable);
-            } else if (SecurityUtils.isPharmacist(current)
-                    || SecurityUtils.isAdmin(current)
-                    || SecurityUtils.isRole(current, com.hms.projectSpringBoot.security.entity.Role.RECEPTIONIST)) {
-                bills = billRepository.findAll(pageable);
             } else {
-                bills = Page.empty(pageable);
+                bills = billRepository.findAll(pageable);
             }
             apiResponse.setSuccessful(true);
             apiResponse.setMessage("Bills fetched successfully.");
@@ -301,7 +299,7 @@ public class BillService {
             List<Bill> bills = billRepository.findByPatientId(patientId);
             apiResponse.setSuccessful(true);
             apiResponse.setMessage("Bills fetched successfully.");
-            apiResponse.setData("bills", hospitalMapper.toBillResponseList(bills));
+            apiResponse.setData("bills", bills.stream().map(hospitalMapper::toBillResponse).toList());
             return apiResponse;
         } catch (Exception e) {
             apiResponse.setMessage(e.getMessage());
@@ -321,7 +319,7 @@ public class BillService {
             List<Bill> bills = billRepository.findByDoctorId(doctorId);
             apiResponse.setSuccessful(true);
             apiResponse.setMessage("Bills fetched successfully.");
-            apiResponse.setData("bills", hospitalMapper.toBillResponseList(bills));
+            apiResponse.setData("bills", bills.stream().map(hospitalMapper::toBillResponse).toList());
             return apiResponse;
         } catch (Exception e) {
             apiResponse.setMessage(e.getMessage());
@@ -346,7 +344,7 @@ public class BillService {
             List<Bill> bills = billRepository.findByPharmacistId(pharmacistId);
             apiResponse.setSuccessful(true);
             apiResponse.setMessage("Bills fetched successfully.");
-            apiResponse.setData("bill", hospitalMapper.toBillResponseList(bills));
+            apiResponse.setData("bill", bills.stream().map(hospitalMapper::toBillResponse).toList());
             return apiResponse;
         } catch (Exception e) {
             apiResponse.setMessage(e.getMessage());

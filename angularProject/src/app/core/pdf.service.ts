@@ -1,14 +1,56 @@
 import { Injectable } from '@angular/core';
-import { LanguageService } from './language.service';
-import jspdf from 'jspdf';
-import html2canvas from 'html2canvas';
+import pdfMake from 'pdfmake/build/pdfmake';
+import pdfFonts from 'pdfmake/build/vfs_fonts';
 
+(pdfMake as any).vfs = (pdfFonts as any).pdfMake?.vfs || pdfFonts;
+
+type Content = any;
+type TDocumentDefinitions = any;
+
+const PAL = {
+  teal:       '#0D9488',
+  tealDark:   '#0F7770',
+  tealLight:  '#CCF0ED',
+  tealBg:     '#F0FDFA',
+  dark:       '#0F172A',
+  darkAlt:    '#1E293B',
+  muted:      '#64748B',
+  mutedLight: '#94A3B8',
+  lightGray:  '#E2E8F0',
+  gray50:     '#F8FAFC',
+  gray100:    '#F1F5F9',
+  gray200:    '#E2E8F0',
+  white:      '#FFFFFF',
+  red:        '#B91C1C',
+  redBg:      '#FEE2E2',
+  redLight:   '#FECACA',
+  green:      '#047857',
+  greenBg:    '#D1FAE5',
+  amber:      '#B45309',
+  amberBg:    '#FEF3C7',
+  blue:       '#1E40AF',
+  blueBg:     '#DBEAFE',
+  blueLight:  '#BFDBFE',
+  navy:       '#0F172A',
+  paper:      '#FAFAF9',
+  cream:      '#FFFBEB',
+  borderSoft: '#E5E7EB',
+};
+
+/* ── Interfaces ─────────────────────────────────────────────────── */
 export interface PdfInvoiceHeader {
   clinicName: string;
   invoiceLabel: string;
   invoiceNumber: string | number;
   invoiceDate: string;
   status?: string;
+  description?: string;
+  amountHt?: number;
+  tvaRate?: number;
+  amountTva?: number;
+  amountTtc?: number;
+  clientIce?: string;
+  clientIf?: string;
 }
 
 export interface PdfInvoicePatient {
@@ -38,64 +80,20 @@ export interface PdfInvoiceFooter {
   note?: string;
 }
 
+export interface PdfDocSection {
+  heading: string;
+  rows: { label: string; value: string }[];
+  table?: { columns: string[]; data: string[][] };
+}
+
 @Injectable({ providedIn: 'root' })
 export class PdfService {
 
-  constructor(private lang: LanguageService) {}
+  get colors() { return PAL; }
 
-  /**
-   * Generate a professional A4 PDF invoice from an element capture.
-   * Uses html2canvas + jsPDF with a clean teal-themed design.
-   */
-  generatePdfFromElement(
-    elementId: string,
-    filename: string,
-    options?: { scale?: number; quality?: number }
-  ): void {
-    const el = document.getElementById(elementId);
-    if (!el) return;
-
-    const scale = options?.scale || 2;
-
-    html2canvas(el, {
-      scale,
-      useCORS: true,
-      allowTaint: true,
-      backgroundColor: '#ffffff',
-      logging: false,
-    }).then(canvas => {
-      const imgData = canvas.toDataURL('image/png');
-      const pdf = new jspdf('p', 'pt', 'a4');
-      const pdfWidth = pdf.internal.pageSize.getWidth();
-      const pdfHeight = pdf.internal.pageSize.getHeight();
-      const margin = 20;
-      const usableWidth = pdfWidth - 2 * margin;
-      const imgHeight = (canvas.height * usableWidth) / canvas.width;
-
-      if (imgHeight <= pdfHeight - 2 * margin) {
-        pdf.addImage(imgData, 'PNG', margin, margin, usableWidth, imgHeight);
-      } else {
-        let yOffset = 0;
-        const pageContentHeight = pdfHeight - 2 * margin;
-        while (yOffset < imgHeight) {
-          if (yOffset > 0) pdf.addPage();
-          pdf.addImage(
-            imgData, 'PNG',
-            margin, margin - yOffset,
-            usableWidth, imgHeight
-          );
-          yOffset += pageContentHeight;
-        }
-      }
-
-      pdf.save(`${filename}.pdf`);
-    });
-  }
-
-  /**
-   * Generate a styled PDF invoice programmatically (no DOM capture needed).
-   * Used for quick-inline PDF generation from data.
-   */
+  /* ════════════════════════════════════════════════════════════════
+     1. INVOICE PDF  —  Professional billing document
+     ════════════════════════════════════════════════════════════════ */
   generateInvoicePdf(config: {
     header: PdfInvoiceHeader;
     patient: PdfInvoicePatient;
@@ -105,222 +103,1034 @@ export class PdfService {
     footer?: PdfInvoiceFooter;
     filename: string;
   }): void {
-    const pdf = new jspdf('p', 'pt', 'a4');
-    const pw = pdf.internal.pageSize.getWidth();
-    const margin = 40;
-    let y = margin;
+    const h = config.header;
+    const p = config.patient;
+    const content: Content[] = [];
 
-    const teal = [13, 148, 136] as const;
-    const dark = [15, 23, 42] as const;
-    const muted = [100, 116, 139] as const;
-    const lightGray = [226, 232, 240] as const;
-    const white = [255, 255, 255] as const;
-    const red = [185, 28, 28] as const;
+    /* ── Full-width teal header ────────────────────────────────── */
+    content.push({
+      table: {
+        widths: ['*'],
+        heights: [90],
+        body: [[{
+          stack: [{
+            columns: [
+              {
+                width: '*',
+                stack: [
+                  { text: 'CLINIQUE ATLAS SANTÉ', fontSize: 14, bold: true, color: PAL.white, margin: [0, 0, 0, 3] },
+                  { text: 'Cabinet Médical & Pharmacie', fontSize: 8, color: PAL.tealLight, margin: [0, 0, 0, 1] },
+                  { text: 'Boulevard Mohammed V, Casablanca — Tél: +212 522-000-001', fontSize: 7, color: PAL.tealLight },
+                  { text: 'ICE: 002345678000012 | IF: 12345678 | RC: 12345 | CNSS: 9876543', fontSize: 6, color: PAL.tealLight, margin: [0, 3, 0, 0] },
+                ],
+              },
+              {
+                width: 190,
+                stack: [
+                  { text: 'FACTURE', fontSize: 24, bold: true, color: PAL.white, alignment: 'right', margin: [0, 0, 0, 2] },
+                  { text: `N° ${h.invoiceNumber}`, fontSize: 12, bold: true, color: PAL.tealLight, alignment: 'right', margin: [0, 0, 0, 4] },
+                  { text: `Date : ${h.invoiceDate}`, fontSize: 8, color: PAL.tealLight, alignment: 'right', margin: [0, 0, 0, 0] },
+                ],
+              },
+            ],
+          }],
+        }]],
+      },
+      layout: {
+        hLineWidth: () => 0, vLineWidth: () => 0,
+        fillColor: () => PAL.teal,
+        paddingLeft: () => 20, paddingRight: () => 20,
+        paddingTop: () => 14, paddingBottom: () => 14,
+      },
+      margin: [0, 0, 0, 16],
+    } as any);
 
-    // Header bar
-    pdf.setFillColor(...teal);
-    pdf.rect(0, 0, pw, 60, 'F');
-    pdf.setTextColor(...white);
-    pdf.setFontSize(18);
-    pdf.setFont('helvetica', 'bold');
-    pdf.text(config.header.clinicName, margin, 38);
-    pdf.setFontSize(10);
-    pdf.setFont('helvetica', 'normal');
-    pdf.text(config.header.invoiceLabel, pw - margin - 100, 28);
-    pdf.text(config.header.invoiceNumber.toString(), pw - margin - 100, 42);
-    y = 80;
+    /* ── Status + Ref strip ─────────────────────────────────────── */
+    content.push({
+      columns: [
+        {
+          width: '*',
+          stack: [
+            { text: [
+              { text: 'Référence :  ', fontSize: 8, color: PAL.muted },
+              { text: String(h.invoiceNumber), fontSize: 9, bold: true, color: PAL.dark },
+            ]},
+            ...(h.description ? [{ text: [
+              { text: 'Objet :  ', fontSize: 8, color: PAL.muted },
+              { text: h.description, fontSize: 8, color: PAL.dark },
+            ], margin: [0, 2, 0, 0] }] : []),
+          ],
+        },
+        h.status ? {
+          width: 'auto',
+          table: {
+            widths: ['auto'], heights: [24],
+            body: [[{ text: h.status.toUpperCase(), fontSize: 8, bold: true, alignment: 'center', color: this.statusFg(h.status) }]],
+          },
+          layout: {
+            hLineWidth: () => 0, vLineWidth: () => 0,
+            fillColor: () => this.statusBg(h.status),
+            paddingLeft: () => 12, paddingRight: () => 12,
+            paddingTop: () => 5, paddingBottom: () => 5,
+          },
+        } as any : { width: '*', text: '' },
+      ],
+      margin: [0, 0, 0, 16],
+    } as any);
 
-    // Invoice meta (right side)
-    pdf.setTextColor(...dark);
-    pdf.setFontSize(9);
-    pdf.setFont('helvetica', 'normal');
-    pdf.text(`${config.header.invoiceLabel} #:`, margin, y);
-    pdf.setFont('helvetica', 'bold');
-    pdf.text(String(config.header.invoiceNumber), margin + 80, y);
-    y += 16;
-    pdf.setFont('helvetica', 'normal');
-    pdf.text(`Date: ${config.header.invoiceDate}`, margin, y);
-    if (config.header.status) {
-      y += 16;
-      pdf.text(`Status: ${config.header.status}`, margin, y);
+    /* ── Two-column: Patient info + Fiscal info ─────────────────── */
+    const patientCol: Content[] = [
+      { text: 'FACTURER À', fontSize: 7, bold: true, color: PAL.teal, margin: [0, 0, 0, 4] },
+      { text: p.name, fontSize: 10, bold: true, color: PAL.dark, margin: [0, 0, 0, 3] },
+    ];
+    if (p.phone) patientCol.push({ text: `Tél : ${p.phone}`, fontSize: 8, color: PAL.muted, margin: [0, 0, 0, 2] });
+    if (p.email) patientCol.push({ text: `Email : ${p.email}`, fontSize: 8, color: PAL.muted, margin: [0, 0, 0, 2] });
+    if (p.address) patientCol.push({ text: p.address, fontSize: 8, color: PAL.muted });
+
+    const fiscalCol: Content[] = [
+      { text: 'INFORMATIONS FISCALES', fontSize: 7, bold: true, color: PAL.teal, margin: [0, 0, 0, 4] },
+      { text: [
+        { text: 'Devise :  ', fontSize: 8, color: PAL.muted },
+        { text: 'MAD (Dirham Marocain)', fontSize: 8, bold: true, color: PAL.dark },
+      ], margin: [0, 0, 0, 3] },
+    ];
+    if (h.clientIce) fiscalCol.push({ text: [
+      { text: 'ICE Client :  ', fontSize: 8, color: PAL.muted },
+      { text: h.clientIce, fontSize: 8, bold: true, color: PAL.dark },
+    ], margin: [0, 0, 0, 2] });
+    if (h.clientIf) fiscalCol.push({ text: [
+      { text: 'IF Client :  ', fontSize: 8, color: PAL.muted },
+      { text: h.clientIf, fontSize: 8, bold: true, color: PAL.dark },
+    ], margin: [0, 0, 0, 2] });
+    if (h.tvaRate != null) fiscalCol.push({ text: [
+      { text: 'TVA :  ', fontSize: 8, color: PAL.muted },
+      { text: `${h.tvaRate}%`, fontSize: 8, bold: true, color: PAL.dark },
+    ], margin: [0, 0, 0, 2] });
+
+    content.push({
+      columns: [
+        {
+          width: '*',
+          stack: patientCol,
+          margin: [14, 10, 14, 10],
+          style: 'infoCard',
+        },
+        {
+          width: '*',
+          stack: fiscalCol,
+          margin: [14, 10, 14, 10],
+          style: 'infoCard',
+        },
+      ],
+      margin: [0, 0, 0, 16],
+    } as any);
+
+    /* ── Items table ───────────────────────────────────────────── */
+    if (config.items.length > 0) {
+      const hh = config.itemHeaders;
+      const tableHeader: Content[] = [
+        { text: hh.num, fontSize: 7, bold: true, color: PAL.white },
+        { text: hh.name, fontSize: 7, bold: true, color: PAL.white },
+        { text: hh.detail1, fontSize: 7, bold: true, color: PAL.white },
+        { text: hh.detail2, fontSize: 7, bold: true, color: PAL.white },
+        { text: hh.price, fontSize: 7, bold: true, color: PAL.white, alignment: 'right' },
+      ];
+
+      const tableBody: Content[][] = [tableHeader];
+      config.items.forEach((item, i) => {
+        const bg = i % 2 === 1 ? PAL.gray50 : PAL.white;
+        tableBody.push([
+          { text: String(item.index), fontSize: 8, color: PAL.muted, fillColor: bg },
+          { text: item.name, fontSize: 8, bold: true, color: PAL.dark, fillColor: bg },
+          { text: item.detail1 || '—', fontSize: 8, color: PAL.muted, fillColor: bg },
+          { text: item.detail2 || '—', fontSize: 8, color: PAL.muted, fillColor: bg },
+          { text: item.price, fontSize: 8, bold: true, color: PAL.teal, alignment: 'right', fillColor: bg },
+        ]);
+      });
+
+      content.push({
+        table: {
+          widths: [30, '*', 110, 110, 80],
+          headerRows: 1,
+          body: tableBody,
+        },
+        layout: {
+          hLineWidth: (i: number) => i === 0 || i === 1 ? 1.2 : 0.3,
+          vLineWidth: () => 0,
+          hLineColor: () => PAL.gray200,
+          fillColor: (ri: number) => ri === 0 ? PAL.navy : undefined,
+          paddingLeft: () => 10, paddingRight: () => 10,
+          paddingTop: () => 6, paddingBottom: () => 6,
+        },
+        margin: [0, 0, 0, 16],
+      } as any);
+    } else {
+      content.push({
+        text: 'Aucun article détaillé',
+        fontSize: 9, color: PAL.mutedLight, italics: true,
+        alignment: 'center',
+        margin: [0, 10, 0, 16],
+      });
     }
-    y += 24;
 
-    // Patient section
-    pdf.setFillColor(...[248, 250, 252]);
-    pdf.roundedRect(margin, y, pw - 2 * margin, 70, 4, 4, 'F');
-    pdf.setDrawColor(...lightGray);
-    pdf.roundedRect(margin, y, pw - 2 * margin, 70, 4, 4, 'S');
-    y += 16;
-    pdf.setTextColor(...teal);
-    pdf.setFontSize(10);
-    pdf.setFont('helvetica', 'bold');
-    pdf.text('PATIENT INFORMATION', margin + 12, y);
-    y += 16;
-    pdf.setTextColor(...dark);
-    pdf.setFontSize(9);
-    pdf.setFont('helvetica', 'normal');
-    pdf.text(`Name: ${config.patient.name}`, margin + 12, y);
-    if (config.patient.phone) {
-      pdf.text(`Phone: ${config.patient.phone}`, margin + 260, y);
-    }
-    y += 14;
-    if (config.patient.email) {
-      pdf.text(`Email: ${config.patient.email}`, margin + 12, y);
-    }
-    if (config.patient.address) {
-      y += 14;
-      pdf.text(`Address: ${config.patient.address}`, margin + 12, y);
-    }
-    y += 24;
+    /* ── Fiscal breakdown + Totals side by side ────────────────── */
+    const leftStack: Content[] = [];
+    const rightStack: Content[] = [];
 
-    // Items table header
-    const colX = [margin, margin + 40, margin + 220, margin + 360, pw - margin - 60];
-    pdf.setFillColor(...teal);
-    pdf.rect(margin, y, pw - 2 * margin, 22, 'F');
-    pdf.setTextColor(...white);
-    pdf.setFontSize(8);
-    pdf.setFont('helvetica', 'bold');
-    const h = config.itemHeaders;
-    pdf.text('#', colX[0] + 4, y + 15);
-    pdf.text(h.name, colX[1], y + 15);
-    pdf.text(h.detail1, colX[2], y + 15);
-    pdf.text(h.detail2, colX[3], y + 15);
-    pdf.text(h.price, colX[4] + 40, y + 15, { align: 'right' });
-    y += 22;
+    if (h.amountHt != null || h.amountTva != null || h.amountTtc != null) {
+      leftStack.push(
+        { text: 'DÉCOMPOSITION FISCALE', fontSize: 7, bold: true, color: PAL.teal, margin: [0, 0, 0, 6] },
+      );
+      const fiscalRows: Content[][] = [];
+      if (h.amountHt != null) {
+        fiscalRows.push([
+          { text: 'Montant HT', fontSize: 8, color: PAL.muted, border: [false, false, false, false] },
+          { text: `${this.fmtNum(h.amountHt)} MAD`, fontSize: 8, bold: true, color: PAL.dark, alignment: 'right', border: [false, false, false, false] },
+        ]);
+      }
+      if (h.tvaRate != null && h.amountTva != null) {
+        fiscalRows.push([
+          { text: `TVA (${h.tvaRate}%)`, fontSize: 8, color: PAL.muted, border: [false, false, false, false] },
+          { text: `${this.fmtNum(h.amountTva)} MAD`, fontSize: 8, bold: true, color: PAL.dark, alignment: 'right', border: [false, false, false, false] },
+        ]);
+      }
+      if (h.amountTtc != null) {
+        fiscalRows.push([
+          { text: 'Montant TTC', fontSize: 9, bold: true, color: PAL.navy, border: [false, false, false, false] },
+          { text: `${this.fmtNum(h.amountTtc)} MAD`, fontSize: 9, bold: true, color: PAL.navy, alignment: 'right', border: [false, false, false, false] },
+        ]);
+      }
+      leftStack.push({
+        table: { widths: [120, 100], body: fiscalRows },
+        layout: {
+          hLineWidth: (i: number) => i === 0 ? 0.5 : 0.3, vLineWidth: () => 0,
+          hLineColor: () => PAL.gray200,
+          paddingLeft: () => 8, paddingRight: () => 8,
+          paddingTop: () => 3, paddingBottom: () => 3,
+        },
+      } as any);
+    }
 
-    // Items rows
-    pdf.setFont('helvetica', 'normal');
-    pdf.setFontSize(9);
-    config.items.forEach((item, i) => {
-      const bgColor: [number, number, number] = i % 2 === 0 ? [255, 255, 255] : [248, 250, 252];
-      pdf.setFillColor(...bgColor);
-      pdf.rect(margin, y, pw - 2 * margin, 20, 'F');
-      pdf.setDrawColor(...lightGray);
-      pdf.line(margin, y + 20, pw - margin, y + 20);
-      pdf.setTextColor(...dark);
-      pdf.text(String(item.index), colX[0] + 4, y + 14);
-      pdf.setFont('helvetica', 'bold');
-      pdf.text(item.name, colX[1], y + 14);
-      pdf.setFont('helvetica', 'normal');
-      pdf.text(item.detail1 || '—', colX[2], y + 14);
-      pdf.text(item.detail2 || '—', colX[3], y + 14);
-      pdf.setTextColor(...teal);
-      pdf.setFont('helvetica', 'bold');
-      pdf.text(item.price, colX[4] + 40, y + 14, { align: 'right' });
-      y += 20;
+    const totalsBody: Content[][] = [];
+    config.totals.forEach((t, i) => {
+      const isLast = t.isDue;
+      const isFirst = i === 0;
+      totalsBody.push([
+        { text: t.label, fontSize: isLast ? 11 : 9, bold: isLast || t.isPaid || isFirst, color: isLast ? PAL.red : (t.isPaid ? PAL.tealDark : PAL.dark), border: [false, false, false, false] },
+        { text: t.value, fontSize: isLast ? 12 : 9, bold: true, color: isLast ? PAL.red : (t.isPaid ? PAL.tealDark : PAL.dark), alignment: 'right', border: [false, false, false, false] },
+      ]);
     });
-    y += 8;
 
-    // Totals
-    const totalsX = pw - margin - 180;
-    config.totals.forEach(t => {
-      pdf.setFontSize(10);
-      pdf.setFont('helvetica', 'normal');
-      if (t.isDue) {
-        pdf.setTextColor(...red);
-        pdf.setFont('helvetica', 'bold');
-        pdf.setFontSize(12);
-      } else if (t.isPaid) {
-        pdf.setTextColor(...teal);
-      } else {
-        pdf.setTextColor(...dark);
-      }
-      pdf.text(t.label, totalsX, y);
-      pdf.text(t.value, pw - margin, y, { align: 'right' });
-      y += 18;
-    });
-    y += 12;
+    rightStack.push({
+      table: { widths: ['*', 130], body: totalsBody },
+      layout: {
+        hLineWidth: (i: number) => i === 0 ? 0.5 : 0.3, vLineWidth: () => 0,
+        hLineColor: () => PAL.gray200,
+        fillColor: (ri: number) => {
+          const t = config.totals[ri];
+          if (t?.isDue) return PAL.redBg;
+          if (ri % 2 === 1) return PAL.gray50;
+          return undefined;
+        },
+        paddingLeft: () => 8, paddingRight: () => 8,
+        paddingTop: () => 4, paddingBottom: () => 4,
+      },
+    } as any);
 
-    // Footer
-    if (config.footer) {
-      pdf.setDrawColor(...lightGray);
-      pdf.line(margin, y, pw - margin, y);
-      y += 16;
-      pdf.setTextColor(...muted);
-      pdf.setFontSize(9);
-      pdf.setFont('helvetica', 'normal');
-      if (config.footer.thanks) {
-        pdf.text(config.footer.thanks, pw / 2, y, { align: 'center' });
-        y += 14;
-      }
-      if (config.footer.note) {
-        pdf.setFont('helvetica', 'italic');
-        pdf.text(config.footer.note, pw / 2, y, { align: 'center' });
-      }
+    content.push({
+      columns: [
+        { width: 240, stack: leftStack.length > 0 ? leftStack : [] },
+        { width: '*', stack: rightStack },
+      ],
+      margin: [0, 0, 0, 16],
+    } as any);
+
+    /* ── Payment conditions ────────────────────────────────────── */
+    const balance = config.totals.find(t => t.isDue);
+    if (balance) {
+      content.push({
+        table: {
+          widths: ['*'],
+          body: [[{
+            stack: [
+              { text: 'CONDITIONS DE PAIEMENT', fontSize: 7, bold: true, color: PAL.red, margin: [0, 0, 0, 4] },
+              { text: [
+                { text: 'Montant dû :  ', fontSize: 9, color: PAL.dark },
+                { text: balance.value, fontSize: 11, bold: true, color: PAL.red },
+              ], margin: [0, 0, 0, 2] },
+              { text: 'Paiement attendu par virement bancaire ou espèces à la réception.', fontSize: 7, color: PAL.muted },
+            ],
+          }]],
+        },
+        layout: {
+          hLineWidth: () => 0, vLineWidth: () => 0,
+          fillColor: () => PAL.redBg,
+          paddingLeft: () => 14, paddingRight: () => 14,
+          paddingTop: () => 8, paddingBottom: () => 8,
+        },
+        margin: [0, 0, 0, 16],
+      } as any);
     }
 
-    // Bottom bar
-    pdf.setFillColor(...teal);
-    pdf.rect(0, pdf.internal.pageSize.getHeight() - 20, pw, 20, 'F');
+    /* ── Footer ────────────────────────────────────────────────── */
+    content.push({
+      canvas: [{ type: 'line', x1: 0, y1: 0, x2: 515, y2: 0, lineWidth: 0.3, lineColor: PAL.gray200 }],
+      margin: [0, 4, 0, 8],
+    });
+    if (config.footer?.thanks) {
+      content.push({
+        text: config.footer.thanks,
+        fontSize: 10, bold: true, color: PAL.teal,
+        alignment: 'center', margin: [0, 0, 0, 3],
+      });
+    }
+    content.push({
+      text: 'Clinique Atlas Santé — Paiement par virement : Banque Populaire, RIB: 011 780 0001 234567890123 45',
+      fontSize: 6, color: PAL.mutedLight, alignment: 'center', margin: [0, 0, 0, 0],
+    });
 
-    pdf.save(`${config.filename}.pdf`);
+    /* ── Build document ────────────────────────────────────────── */
+    const docDef: TDocumentDefinitions = {
+      content,
+      defaultStyle: { font: 'Roboto', fontSize: 9, color: PAL.dark },
+      header: () => ({
+        canvas: [{ type: 'rect', x: 0, y: 0, w: 595.28, h: 3, lineWidth: 0, color: PAL.teal, fillOpacity: 1 }],
+      }),
+      footer: (cp: number, pg: number) => ({
+        columns: [
+          { text: 'Clinique Atlas Santé — Facture générée automatiquement', margin: [40, 0, 0, 0], fontSize: 6, color: PAL.mutedLight },
+          { text: `Page ${cp} / ${pg}`, alignment: 'right', margin: [0, 0, 40, 0], fontSize: 6, color: PAL.mutedLight },
+        ],
+      }),
+      pageMargins: [40, 30, 40, 50],
+    };
+
+    (pdfMake as any).createPdf(docDef).download(`${config.filename}.pdf`);
   }
 
-  /**
-   * Generate a simple styled PDF document (prescriptions, reports, etc.)
-   * from structured data without DOM capture.
-   */
+  /* ════════════════════════════════════════════════════════════════
+     2. PRESCRIPTION PDF  —  Ordonnance médicale
+     ════════════════════════════════════════════════════════════════ */
+  generatePrescriptionPdf(config: {
+    prescriptionId: string | number;
+    date: string;
+    doctorName: string;
+    doctorSpeciality?: string;
+    doctorLicense?: string;
+    patientName: string;
+    patientAge?: string;
+    patientGender?: string;
+    medicines: { name: string; strength?: string; form?: string; instructions?: string }[];
+    notes?: string;
+    tests?: { name: string; description?: string }[];
+    filename: string;
+  }): void {
+    const content: Content[] = [];
+
+    /* ── Letterhead ────────────────────────────────────────────── */
+    content.push({
+      columns: [
+        {
+          width: '*',
+          stack: [
+            { text: 'ORDONNANCE MÉDICALE', fontSize: 16, bold: true, color: PAL.navy, margin: [0, 0, 0, 2] },
+            { text: 'Clinique Atlas Santé', fontSize: 10, color: PAL.tealDark, margin: [0, 0, 0, 1] },
+            { text: 'Cabinet Médical', fontSize: 8, color: PAL.muted, italics: true },
+          ],
+        },
+        {
+          width: 160,
+          alignment: 'right',
+          stack: [
+            { text: `Ordonnance N° ${config.prescriptionId}`, fontSize: 9, bold: true, color: PAL.navy, alignment: 'right' },
+            { text: config.date, fontSize: 8, color: PAL.muted, alignment: 'right', margin: [0, 2, 0, 0] },
+          ],
+        },
+      ],
+      margin: [0, 0, 0, 16],
+    });
+
+    /* ── Divider ───────────────────────────────────────────────── */
+    content.push({
+      canvas: [{ type: 'line', x1: 0, y1: 0, x2: 515, y2: 0, lineWidth: 1.5, lineColor: PAL.teal }],
+      margin: [0, 0, 0, 16],
+    });
+
+    /* ── Doctor + Patient info side by side ────────────────────── */
+    const doctorBlock: Content[] = [
+      { text: 'MÉDECIN PRESCRIPTEUR', fontSize: 7, bold: true, color: PAL.teal, margin: [0, 0, 0, 4] },
+      { text: config.doctorName, fontSize: 10, bold: true, color: PAL.dark, margin: [0, 0, 0, 2] },
+    ];
+    if (config.doctorSpeciality) {
+      doctorBlock.push({ text: config.doctorSpeciality, fontSize: 8, color: PAL.muted, margin: [0, 0, 0, 1] });
+    }
+    if (config.doctorLicense) {
+      doctorBlock.push({ text: `N° RPPS : ${config.doctorLicense}`, fontSize: 7, color: PAL.mutedLight, margin: [0, 0, 0, 0] });
+    }
+
+    const patientBlock: Content[] = [
+      { text: 'PATIENT', fontSize: 7, bold: true, color: PAL.teal, margin: [0, 0, 0, 4] },
+      { text: config.patientName, fontSize: 10, bold: true, color: PAL.dark, margin: [0, 0, 0, 2] },
+    ];
+    if (config.patientAge || config.patientGender) {
+      const parts = [config.patientAge, config.patientGender].filter(Boolean).join(' · ');
+      patientBlock.push({ text: parts, fontSize: 8, color: PAL.muted });
+    }
+
+    content.push({
+      columns: [
+        { width: '*', stack: doctorBlock },
+        { width: '*', stack: patientBlock },
+      ],
+      margin: [0, 0, 0, 20],
+    });
+
+    /* ── Divider ───────────────────────────────────────────────── */
+    content.push({
+      canvas: [{ type: 'line', x1: 0, y1: 0, x2: 515, y2: 0, lineWidth: 0.3, lineColor: PAL.gray200, lineDash: [3, 2] }],
+      margin: [0, 0, 0, 16],
+    });
+
+    /* ── Medicines heading ─────────────────────────────────────── */
+    content.push({
+      table: {
+        widths: [4, '*'],
+        body: [[
+          { text: '', fillColor: PAL.teal },
+          { text: '  MÉDICAMENTS', fontSize: 10, bold: true, color: PAL.dark, margin: [6, 3, 0, 3] },
+        ]],
+      },
+      layout: {
+        hLineWidth: () => 0,
+        vLineWidth: () => 0,
+        paddingLeft: () => 0,
+        paddingRight: () => 0,
+        paddingTop: () => 0,
+        paddingBottom: () => 0,
+      },
+      margin: [0, 0, 0, 10],
+    } as any);
+
+    /* ── Medicines table ───────────────────────────────────────── */
+    const medHeader: Content[] = [
+      { text: '#', fontSize: 7, bold: true, color: PAL.white },
+      { text: 'DÉSIGNATION', fontSize: 7, bold: true, color: PAL.white },
+      { text: 'DOSAGE / FORME', fontSize: 7, bold: true, color: PAL.white },
+      { text: 'INSTRUCTIONS', fontSize: 7, bold: true, color: PAL.white },
+    ];
+
+    const medBody: Content[][] = [medHeader];
+    config.medicines.forEach((m, i) => {
+      const bg = i % 2 === 0 ? PAL.white : PAL.gray50;
+      medBody.push([
+        { text: String(i + 1), fontSize: 8, color: PAL.muted, alignment: 'center', fillColor: bg },
+        { text: m.name, fontSize: 9, bold: true, color: PAL.dark, fillColor: bg },
+        { text: [m.strength, m.form].filter(Boolean).join(' · ') || '—', fontSize: 8, color: PAL.muted, fillColor: bg },
+        { text: m.instructions || '—', fontSize: 8, color: PAL.muted, fillColor: bg },
+      ]);
+    });
+
+    content.push({
+      table: {
+        widths: [24, '*', 120, 160],
+        headerRows: 1,
+        body: medBody,
+      },
+      layout: {
+        hLineWidth: (i: number) => i === 0 || i === 1 ? 1 : 0.3,
+        vLineWidth: () => 0,
+        hLineColor: () => PAL.gray200,
+        fillColor: (ri: number) => ri === 0 ? PAL.navy : undefined,
+        paddingLeft: () => 8,
+        paddingRight: () => 8,
+        paddingTop: () => 5,
+        paddingBottom: () => 5,
+      },
+      margin: [0, 0, 0, 16],
+    } as any);
+
+    /* ── Tests (if any) ────────────────────────────────────────── */
+    if (config.tests && config.tests.length > 0) {
+      content.push({
+        table: {
+          widths: [4, '*'],
+          body: [[
+            { text: '', fillColor: PAL.blue },
+            { text: '  EXAMENS RECOMMANDÉS', fontSize: 10, bold: true, color: PAL.dark, margin: [6, 3, 0, 3] },
+          ]],
+        },
+        layout: {
+          hLineWidth: () => 0,
+          vLineWidth: () => 0,
+          paddingLeft: () => 0,
+          paddingRight: () => 0,
+          paddingTop: () => 0,
+          paddingBottom: () => 0,
+        },
+        margin: [0, 0, 0, 10],
+      } as any);
+
+      const testHeader: Content[] = [
+        { text: '#', fontSize: 7, bold: true, color: PAL.white },
+        { text: 'EXAMEN', fontSize: 7, bold: true, color: PAL.white },
+        { text: 'DESCRIPTION', fontSize: 7, bold: true, color: PAL.white },
+      ];
+      const testBody: Content[][] = [testHeader];
+      config.tests.forEach((t, i) => {
+        const bg = i % 2 === 0 ? PAL.white : PAL.gray50;
+        testBody.push([
+          { text: String(i + 1), fontSize: 8, color: PAL.muted, alignment: 'center', fillColor: bg },
+          { text: t.name, fontSize: 9, bold: true, color: PAL.dark, fillColor: bg },
+          { text: t.description || '—', fontSize: 8, color: PAL.muted, fillColor: bg },
+        ]);
+      });
+
+      content.push({
+        table: {
+          widths: [24, '*', 280],
+          headerRows: 1,
+          body: testBody,
+        },
+        layout: {
+          hLineWidth: (i: number) => i === 0 || i === 1 ? 1 : 0.3,
+          vLineWidth: () => 0,
+          hLineColor: () => PAL.gray200,
+          fillColor: (ri: number) => ri === 0 ? PAL.blue : undefined,
+          paddingLeft: () => 8,
+          paddingRight: () => 8,
+          paddingTop: () => 5,
+          paddingBottom: () => 5,
+        },
+        margin: [0, 0, 0, 16],
+      } as any);
+    }
+
+    /* ── Notes ─────────────────────────────────────────────────── */
+    if (config.notes) {
+      content.push({
+        table: {
+          widths: [4, '*'],
+          body: [[
+            { text: '', fillColor: PAL.amber },
+            { text: '  OBSERVATIONS', fontSize: 10, bold: true, color: PAL.dark, margin: [6, 3, 0, 3] },
+          ]],
+        },
+        layout: {
+          hLineWidth: () => 0,
+          vLineWidth: () => 0,
+          paddingLeft: () => 0,
+          paddingRight: () => 0,
+          paddingTop: () => 0,
+          paddingBottom: () => 0,
+        },
+        margin: [0, 0, 0, 8],
+      } as any);
+
+      content.push({
+        text: config.notes,
+        fontSize: 9,
+        color: PAL.dark,
+        italics: true,
+        margin: [14, 0, 0, 16],
+      });
+    }
+
+    /* ── Signature ─────────────────────────────────────────────── */
+    content.push({ text: '', margin: [0, 30, 0, 0] });
+    content.push({
+      columns: [
+        { width: '*', text: '' },
+        {
+          width: 200,
+          stack: [
+            { canvas: [{ type: 'line', x1: 0, y1: 0, x2: 180, y2: 0, lineWidth: 0.8, lineColor: PAL.navy }], margin: [0, 0, 0, 4] },
+            { text: config.doctorName, fontSize: 9, bold: true, color: PAL.navy, alignment: 'center', margin: [0, 0, 0, 1] },
+            ...(config.doctorSpeciality ? [{ text: config.doctorSpeciality, fontSize: 7, color: PAL.muted, alignment: 'center', margin: [0, 0, 0, 0] }] : []),
+            { text: config.date, fontSize: 7, color: PAL.mutedLight, alignment: 'center', margin: [0, 4, 0, 0] },
+          ],
+        },
+      ],
+    });
+
+    /* ── Build document ────────────────────────────────────────── */
+    const docDef: TDocumentDefinitions = {
+      content,
+      defaultStyle: { font: 'Roboto', fontSize: 9, color: PAL.dark },
+      header: () => ({
+        canvas: [
+          { type: 'rect', x: 0, y: 0, w: 595.28, h: 3, lineWidth: 0, color: PAL.navy, fillOpacity: 1 },
+        ],
+      }),
+      footer: (cp: number, pg: number) => ({
+        columns: [
+          { text: 'MediCare — Clinique Atlas Santé', margin: [40, 0, 0, 0], fontSize: 7, color: PAL.mutedLight },
+          { text: `${cp} / ${pg}`, alignment: 'right', margin: [0, 0, 40, 0], fontSize: 7, color: PAL.mutedLight },
+        ],
+      }),
+      pageMargins: [40, 30, 40, 50],
+    };
+
+    (pdfMake as any).createPdf(docDef).download(`${config.filename}.pdf`);
+  }
+
+  /* ════════════════════════════════════════════════════════════════
+     3. REPORT PDF  —  Rapport d'analyse
+     ════════════════════════════════════════════════════════════════ */
+  generateReportPdf(config: {
+    reportId: string | number;
+    reportName: string;
+    date: string;
+    sampleId?: string;
+    patientName: string;
+    patientAge?: string;
+    patientGender?: string;
+    testName: string;
+    testDescription?: string;
+    result: string;
+    interpretation?: string;
+    description?: string;
+    filename: string;
+  }): void {
+    const content: Content[] = [];
+
+    /* ── Letterhead ────────────────────────────────────────────── */
+    content.push({
+      columns: [
+        {
+          width: '*',
+          stack: [
+            { text: 'RAPPORT D\'ANALYSE', fontSize: 16, bold: true, color: PAL.navy, margin: [0, 0, 0, 2] },
+            { text: 'Clinique Atlas Santé — Laboratoire', fontSize: 10, color: PAL.tealDark, margin: [0, 0, 0, 1] },
+            { text: 'Service de Biologie Médicale', fontSize: 8, color: PAL.muted, italics: true },
+          ],
+        },
+        {
+          width: 160,
+          alignment: 'right',
+          stack: [
+            { text: `Rapport N° ${config.reportId}`, fontSize: 9, bold: true, color: PAL.navy, alignment: 'right' },
+            { text: config.date, fontSize: 8, color: PAL.muted, alignment: 'right', margin: [0, 2, 0, 0] },
+            ...(config.sampleId ? [{ text: `Échantillon : ${config.sampleId}`, fontSize: 7, color: PAL.mutedLight, alignment: 'right', margin: [0, 2, 0, 0] }] : []),
+          ],
+        },
+      ],
+      margin: [0, 0, 0, 16],
+    });
+
+    /* ── Divider ───────────────────────────────────────────────── */
+    content.push({
+      canvas: [{ type: 'line', x1: 0, y1: 0, x2: 515, y2: 0, lineWidth: 1.5, lineColor: PAL.teal }],
+      margin: [0, 0, 0, 16],
+    });
+
+    /* ── Patient info + Test info side by side ─────────────────── */
+    const patientBlock: Content[] = [
+      { text: 'PATIENT', fontSize: 7, bold: true, color: PAL.teal, margin: [0, 0, 0, 4] },
+      { text: config.patientName, fontSize: 10, bold: true, color: PAL.dark, margin: [0, 0, 0, 2] },
+    ];
+    if (config.patientAge || config.patientGender) {
+      const parts = [config.patientAge, config.patientGender].filter(Boolean).join(' · ');
+      patientBlock.push({ text: parts, fontSize: 8, color: PAL.muted });
+    }
+
+    const testBlock: Content[] = [
+      { text: 'EXAMEN', fontSize: 7, bold: true, color: PAL.teal, margin: [0, 0, 0, 4] },
+      { text: config.testName, fontSize: 10, bold: true, color: PAL.dark, margin: [0, 0, 0, 2] },
+    ];
+    if (config.testDescription) {
+      testBlock.push({ text: config.testDescription, fontSize: 8, color: PAL.muted });
+    }
+
+    content.push({
+      columns: [
+        { width: '*', stack: patientBlock },
+        { width: '*', stack: testBlock },
+      ],
+      margin: [0, 0, 0, 20],
+    });
+
+    /* ── Divider ───────────────────────────────────────────────── */
+    content.push({
+      canvas: [{ type: 'line', x1: 0, y1: 0, x2: 515, y2: 0, lineWidth: 0.3, lineColor: PAL.gray200, lineDash: [3, 2] }],
+      margin: [0, 0, 0, 16],
+    });
+
+    /* ── Results heading ───────────────────────────────────────── */
+    content.push({
+      table: {
+        widths: [4, '*'],
+        body: [[
+          { text: '', fillColor: PAL.green },
+          { text: '  RÉSULTATS', fontSize: 10, bold: true, color: PAL.dark, margin: [6, 3, 0, 3] },
+        ]],
+      },
+      layout: {
+        hLineWidth: () => 0,
+        vLineWidth: () => 0,
+        paddingLeft: () => 0,
+        paddingRight: () => 0,
+        paddingTop: () => 0,
+        paddingBottom: () => 0,
+      },
+      margin: [0, 0, 0, 10],
+    } as any);
+
+    /* ── Result block ──────────────────────────────────────────── */
+    content.push({
+      table: {
+        widths: ['*'],
+        body: [[{
+          text: config.result || '—',
+          fontSize: 11,
+          bold: true,
+          color: PAL.dark,
+        }]],
+      },
+      layout: {
+        hLineWidth: () => 0,
+        vLineWidth: () => 0,
+        fillColor: () => PAL.greenBg,
+        paddingLeft: () => 14,
+        paddingRight: () => 14,
+        paddingTop: () => 10,
+        paddingBottom: () => 10,
+      },
+      margin: [0, 0, 0, 16],
+    } as any);
+
+    /* ── Interpretation (if any) ───────────────────────────────── */
+    if (config.interpretation) {
+      content.push({
+        table: {
+          widths: [4, '*'],
+          body: [[
+            { text: '', fillColor: PAL.blue },
+            { text: '  INTERPRÉTATION', fontSize: 10, bold: true, color: PAL.dark, margin: [6, 3, 0, 3] },
+          ]],
+        },
+        layout: {
+          hLineWidth: () => 0,
+          vLineWidth: () => 0,
+          paddingLeft: () => 0,
+          paddingRight: () => 0,
+          paddingTop: () => 0,
+          paddingBottom: () => 0,
+        },
+        margin: [0, 0, 0, 8],
+      } as any);
+
+      content.push({
+        text: config.interpretation,
+        fontSize: 9,
+        color: PAL.dark,
+        margin: [14, 0, 0, 16],
+      });
+    }
+
+    /* ── Description (if any) ──────────────────────────────────── */
+    if (config.description) {
+      content.push({
+        table: {
+          widths: [4, '*'],
+          body: [[
+            { text: '', fillColor: PAL.amber },
+            { text: '  DÉTAILS', fontSize: 10, bold: true, color: PAL.dark, margin: [6, 3, 0, 3] },
+          ]],
+        },
+        layout: {
+          hLineWidth: () => 0,
+          vLineWidth: () => 0,
+          paddingLeft: () => 0,
+          paddingRight: () => 0,
+          paddingTop: () => 0,
+          paddingBottom: () => 0,
+        },
+        margin: [0, 0, 0, 8],
+      } as any);
+
+      content.push({
+        text: config.description,
+        fontSize: 9,
+        color: PAL.muted,
+        italics: true,
+        margin: [14, 0, 0, 16],
+      });
+    }
+
+    /* ── Signature ─────────────────────────────────────────────── */
+    content.push({ text: '', margin: [0, 30, 0, 0] });
+    content.push({
+      columns: [
+        { width: '*', text: '' },
+        {
+          width: 200,
+          stack: [
+            { canvas: [{ type: 'line', x1: 0, y1: 0, x2: 180, y2: 0, lineWidth: 0.8, lineColor: PAL.navy }], margin: [0, 0, 0, 4] },
+            { text: 'Technicien de Laboratoire', fontSize: 9, bold: true, color: PAL.navy, alignment: 'center', margin: [0, 0, 0, 1] },
+            { text: 'Clinique Atlas Santé', fontSize: 7, color: PAL.muted, alignment: 'center', margin: [0, 0, 0, 0] },
+            { text: config.date, fontSize: 7, color: PAL.mutedLight, alignment: 'center', margin: [0, 4, 0, 0] },
+          ],
+        },
+      ],
+    });
+
+    /* ── Build document ────────────────────────────────────────── */
+    const docDef: TDocumentDefinitions = {
+      content,
+      defaultStyle: { font: 'Roboto', fontSize: 9, color: PAL.dark },
+      header: () => ({
+        canvas: [
+          { type: 'rect', x: 0, y: 0, w: 595.28, h: 3, lineWidth: 0, color: PAL.green, fillOpacity: 1 },
+        ],
+      }),
+      footer: (cp: number, pg: number) => ({
+        columns: [
+          { text: 'MediCare — Clinique Atlas Santé — Laboratoire', margin: [40, 0, 0, 0], fontSize: 7, color: PAL.mutedLight },
+          { text: `${cp} / ${pg}`, alignment: 'right', margin: [0, 0, 40, 0], fontSize: 7, color: PAL.mutedLight },
+        ],
+      }),
+      pageMargins: [40, 30, 40, 50],
+    };
+
+    (pdfMake as any).createPdf(docDef).download(`${config.filename}.pdf`);
+  }
+
+  /* ════════════════════════════════════════════════════════════════
+     4. DOCUMENT PDF  —  Generic (kept for backwards compat)
+     ════════════════════════════════════════════════════════════════ */
   generateDocumentPdf(config: {
     title: string;
     subtitle?: string;
-    sections: { heading: string; rows: { label: string; value: string }[] }[];
+    sections: PdfDocSection[];
     filename: string;
   }): void {
-    const pdf = new jspdf('p', 'pt', 'a4');
-    const pw = pdf.internal.pageSize.getWidth();
-    const margin = 40;
-    let y = margin;
+    const content: Content[] = [];
 
-    const teal = [13, 148, 136] as const;
-    const dark = [15, 23, 42] as const;
-    const muted = [100, 116, 139] as const;
-    const lightGray = [226, 232, 240] as const;
-    const white = [255, 255, 255] as const;
-
-    // Header bar
-    pdf.setFillColor(...teal);
-    pdf.rect(0, 0, pw, 50, 'F');
-    pdf.setTextColor(...white);
-    pdf.setFontSize(16);
-    pdf.setFont('helvetica', 'bold');
-    pdf.text(config.title, margin, 32);
-    if (config.subtitle) {
-      pdf.setFontSize(9);
-      pdf.setFont('helvetica', 'normal');
-      pdf.text(config.subtitle, pw - margin, 32, { align: 'right' });
-    }
-    y = 70;
-
-    // Sections
-    config.sections.forEach(section => {
-      pdf.setTextColor(...teal);
-      pdf.setFontSize(11);
-      pdf.setFont('helvetica', 'bold');
-      pdf.text(section.heading, margin, y);
-      y += 4;
-      pdf.setDrawColor(...teal);
-      pdf.setLineWidth(0.5);
-      pdf.line(margin, y, pw - margin, y);
-      y += 14;
-
-      section.rows.forEach(row => {
-        pdf.setTextColor(...muted);
-        pdf.setFontSize(9);
-        pdf.setFont('helvetica', 'normal');
-        pdf.text(row.label, margin + 8, y);
-        pdf.setTextColor(...dark);
-        pdf.setFont('helvetica', 'bold');
-        pdf.text(row.value || '—', margin + 180, y);
-        y += 16;
-      });
-      y += 12;
+    content.push({
+      columns: [
+        {
+          width: '*',
+          stack: [
+            { text: config.title, style: 'docTitle' },
+            ...(config.subtitle ? [{ text: config.subtitle, style: 'docSubtitle' }] : []),
+          ],
+        },
+        {
+          width: 140,
+          alignment: 'right',
+          stack: [
+            { text: 'MediCare', style: 'brandSmall' },
+            { text: 'Clinique Atlas Santé', style: 'brandSubSmall' },
+          ],
+        },
+      ],
+      margin: [0, 0, 0, 16],
     });
 
-    // Footer bar
-    pdf.setFillColor(...teal);
-    pdf.rect(0, pdf.internal.pageSize.getHeight() - 20, pw, 20, 'F');
+    config.sections.forEach(section => {
+      content.push({
+        table: {
+          widths: [4, '*'],
+          body: [[
+            { text: '', fillColor: PAL.teal },
+            { text: section.heading.toUpperCase(), style: 'sectionHeading', margin: [8, 2, 0, 2] },
+          ]],
+        },
+        layout: {
+          hLineWidth: () => 0,
+          vLineWidth: () => 0,
+          paddingLeft: () => 0,
+          paddingRight: () => 0,
+          paddingTop: () => 0,
+          paddingBottom: () => 0,
+        },
+        margin: [0, 0, 0, 6],
+      } as any);
 
-    pdf.save(`${config.filename}.pdf`);
+      if (section.table) {
+        const tableHeader = section.table.columns.map(col => ({
+          text: col,
+          style: 'miniTableHeader' as const,
+        }));
+        const tableBody: Content[][] = [tableHeader];
+        section.table.data.forEach((row, ri) => {
+          const bg = ri % 2 === 1 ? PAL.gray50 : undefined;
+          tableBody.push(row.map(cell => ({
+            text: cell || '—',
+            style: 'miniTableCell' as const,
+            fillColor: bg,
+          })));
+        });
+        content.push({
+          table: {
+            widths: section.table.columns.map(() => '*'),
+            body: tableBody,
+          },
+          layout: {
+            hLineWidth: (i: number) => i === 0 || i === 1 ? 1 : 0.3,
+            vLineWidth: () => 0,
+            hLineColor: () => PAL.gray200,
+            fillColor: (ri: number) => ri === 0 ? PAL.tealDark : (ri % 2 === 0 ? undefined : PAL.gray50),
+            paddingLeft: () => 8,
+            paddingRight: () => 8,
+            paddingTop: () => 5,
+            paddingBottom: () => 5,
+          },
+          margin: [0, 0, 0, 12],
+        } as any);
+      } else {
+        const rows: Content[][] = [];
+        section.rows.forEach(row => {
+          rows.push([
+            { text: row.label, fontSize: 8, color: PAL.muted, border: [false, false, false, true] },
+            { text: row.value || '—', fontSize: 9, bold: true, color: PAL.dark, border: [false, false, false, true] },
+          ]);
+        });
+        content.push({
+          table: {
+            widths: [140, '*'],
+            body: rows,
+          },
+          layout: {
+            hLineWidth: (i: number) => i === 0 ? 0.5 : 0.3,
+            vLineWidth: () => 0,
+            hLineColor: () => PAL.gray200,
+            fillColor: () => PAL.gray50,
+            paddingLeft: () => 10,
+            paddingRight: () => 10,
+            paddingTop: () => 5,
+            paddingBottom: () => 5,
+          },
+          margin: [8, 0, 0, 12],
+        } as any);
+      }
+    });
+
+    content.push({ text: '', margin: [0, 20, 0, 0] });
+    content.push({
+      columns: [
+        { width: '*', text: '' },
+        {
+          width: 200,
+          stack: [
+            { canvas: [{ type: 'line', x1: 0, y1: 0, x2: 180, y2: 0, lineWidth: 0.8, lineColor: PAL.muted }], margin: [0, 0, 0, 4] },
+            { text: 'Authorized Signature', alignment: 'center', fontSize: 8, color: PAL.muted },
+            { text: this.todayStr(), alignment: 'center', fontSize: 8, color: PAL.mutedLight },
+          ],
+        },
+      ],
+      margin: [0, 0, 0, 8],
+    });
+
+    const docDef: TDocumentDefinitions = {
+      content,
+      defaultStyle: { font: 'Roboto', fontSize: 9, color: PAL.dark },
+      header: () => ({
+        canvas: [{ type: 'rect', x: 0, y: 0, w: 595.28, h: 4, lineWidth: 0, color: PAL.teal, fillOpacity: 1 }],
+      }),
+      footer: (cp: number, pg: number) => ({
+        columns: [
+          { text: 'MediCare — Clinique Atlas Santé', margin: [40, 0, 0, 0], fontSize: 7, color: PAL.mutedLight },
+          { text: `${cp} / ${pg}`, alignment: 'right', margin: [0, 0, 40, 0], fontSize: 7, color: PAL.mutedLight },
+        ],
+      }),
+      pageMargins: [40, 40, 40, 50],
+    };
+
+    (pdfMake as any).createPdf(docDef).download(`${config.filename}.pdf`);
+  }
+
+  /* ════════════════════════════════════════════════════════════════
+     5. ELEMENT CAPTURE PDF  —  DOM snapshot fallback
+     ════════════════════════════════════════════════════════════════ */
+  generatePdfFromElement(elementId: string, filename: string, options?: { scale?: number }): void {
+    import('html2canvas').then(({ default: html2canvas }) => {
+      const el = document.getElementById(elementId);
+      if (!el) return;
+
+      html2canvas(el, {
+        scale: options?.scale || 3,
+        useCORS: true,
+        allowTaint: true,
+        backgroundColor: '#ffffff',
+        logging: false,
+      }).then(canvas => {
+        const imgData = canvas.toDataURL('image/png', 0.95);
+
+        const docDef: TDocumentDefinitions = {
+          content: [{
+            image: imgData,
+            width: 515,
+            fit: [515, 800],
+          }],
+          pageMargins: [16, 16, 16, 16],
+          header: () => ({
+            canvas: [{ type: 'rect', x: 0, y: 0, w: 595.28, h: 3, lineWidth: 0, color: PAL.teal, fillOpacity: 1 }],
+          }),
+          footer: (cp: number, pg: number) => ({
+            columns: [
+              { text: 'MediCare', margin: [40, 0, 0, 0], fontSize: 7, color: PAL.mutedLight },
+              { text: `${cp} / ${pg}`, alignment: 'right', margin: [0, 0, 40, 0], fontSize: 7, color: PAL.mutedLight },
+            ],
+          }),
+        };
+
+        (pdfMake as any).createPdf(docDef).download(`${filename}.pdf`);
+      });
+    });
+  }
+
+  /* ═════════════════════════════════════════════════════════════════
+     PRIVATE — Styles & Helpers
+     ═════════════════════════════════════════════════════════════════ */
+
+  private invoiceStyles(): Record<string, any> {
+    return {
+      docTitle:         { fontSize: 18, bold: true, color: PAL.dark },
+      docSubtitle:      { fontSize: 9, color: PAL.muted, margin: [0, 4, 0, 0] },
+      brandSmall:       { fontSize: 10, bold: true, color: PAL.teal, alignment: 'right' },
+      brandSubSmall:    { fontSize: 7, color: PAL.muted, alignment: 'right', margin: [0, 2, 0, 0] },
+      sectionHeading:   { fontSize: 10, bold: true, color: PAL.dark },
+      miniTableHeader:  { fontSize: 7, bold: true, color: PAL.white },
+      miniTableCell:    { fontSize: 8, color: PAL.dark },
+      infoCard: {
+        fillColor: PAL.gray50,
+        hLineWidth: () => 0, vLineWidth: () => 0,
+        hLineColor: () => PAL.gray200,
+        paddingLeft: () => 14, paddingRight: () => 14,
+        paddingTop: () => 10, paddingBottom: () => 10,
+      },
+      patientCard: {
+        fillColor: PAL.gray50,
+        hLineWidth: () => 0, vLineWidth: () => 0,
+        hLineColor: () => PAL.gray200,
+        paddingLeft: () => 14, paddingRight: () => 14,
+        paddingTop: () => 12, paddingBottom: () => 12,
+      },
+    };
+  }
+
+  private fmtNum(n: number): string {
+    return new Intl.NumberFormat('fr-MA', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n);
+  }
+
+  private statusFg(status?: string): string {
+    const s = (status || '').toUpperCase();
+    if (s === 'PAID' || s === 'DISPENSED' || s === 'RELEASED' || s === 'ISSUED') return PAL.green;
+    if (s === 'PENDING' || s === 'ON_HOLD') return PAL.amber;
+    if (s === 'REJECTED' || s === 'CANCELLED') return PAL.red;
+    return PAL.muted;
+  }
+
+  private statusBg(status?: string): string {
+    const s = (status || '').toUpperCase();
+    if (s === 'PAID' || s === 'DISPENSED' || s === 'RELEASED' || s === 'ISSUED') return PAL.greenBg;
+    if (s === 'PENDING' || s === 'ON_HOLD') return PAL.amberBg;
+    if (s === 'REJECTED' || s === 'CANCELLED') return PAL.redBg;
+    return PAL.gray100;
+  }
+
+  private todayStr(): string {
+    return new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }).format(new Date());
   }
 }

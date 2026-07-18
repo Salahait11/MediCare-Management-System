@@ -173,9 +173,16 @@ export class MedicineBillListComponent implements OnInit {
       header: {
         clinicName: 'MediCare',
         invoiceLabel: this.t('BILL.INVOICE'),
-        invoiceNumber: bill.id || '—',
-        invoiceDate: bill.invoiceDate ? new Date(bill.invoiceDate as any).toLocaleDateString() : '—',
+        invoiceNumber: (bill as any).invoiceNumber || bill.id || '—',
+        invoiceDate: bill.invoiceDate ? new Date(bill.invoiceDate as any).toLocaleDateString('fr-MA') : '—',
         status: bill.status || undefined,
+        description: bill.description || undefined,
+        amountHt: (bill as any).amountHt || undefined,
+        tvaRate: (bill as any).tvaRate || undefined,
+        amountTva: (bill as any).amountTva || undefined,
+        amountTtc: (bill as any).amountTtc || undefined,
+        clientIce: (bill as any).clientIce || undefined,
+        clientIf: (bill as any).clientIf || undefined,
       },
       patient: {
         name: bill.name || '—',
@@ -183,7 +190,13 @@ export class MedicineBillListComponent implements OnInit {
         email: bill.email || undefined,
         address: bill.address || undefined,
       },
-      items: [],
+      items: ((bill as any).medicineList || []).map((m: any, i: number) => ({
+        index: i + 1,
+        name: m.medicineName || m.name || '—',
+        detail1: [m.medicineStrength, m.dosageForm].filter(Boolean).join(' · ') || '—',
+        detail2: m.instructions || '—',
+        price: `${m.price ?? 0} MAD`,
+      })),
       itemHeaders: {
         num: '#',
         name: this.t('BILL.MEDICINE_NAME'),

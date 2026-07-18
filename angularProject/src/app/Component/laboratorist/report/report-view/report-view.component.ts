@@ -59,7 +59,23 @@ export class ReportViewComponent implements OnInit {
   }
 
   printReport(): void {
-    this.pdf.generatePdfFromElement('rv-printable', `report-${this.reports?.id || 'draft'}`);
+    if (!this.reports) return;
+    const u = this.user || {};
+    this.pdf.generateReportPdf({
+      reportId: this.reports.id || '—',
+      reportName: this.reports.reportName || '—',
+      date: this.formatDate(this.reports.testDate || this.reports.createdAt),
+      sampleId: this.reports.sampleId || undefined,
+      patientName: u.name || this.reports?.user?.name || '—',
+      patientAge: u.age ? `${u.age} ans` : undefined,
+      patientGender: u.gender || undefined,
+      testName: this.reports?.test?.testName || '—',
+      testDescription: this.reports?.test?.description || undefined,
+      result: this.reports.reportResult || '—',
+      interpretation: this.reports.interpretation || undefined,
+      description: this.reports.description || undefined,
+      filename: `report-${this.reports.id || 'draft'}`,
+    });
   }
 
   formatDate(d: Date | string | undefined): string {
