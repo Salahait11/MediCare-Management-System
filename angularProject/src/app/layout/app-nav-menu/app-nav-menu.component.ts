@@ -41,6 +41,7 @@ const ROLE_NAV: Record<Role, NavGroup[]> = {
     {
       titleKey: 'NAV.CLINICAL',
       items: [
+        { labelKey: 'MENU.ENCOUNTERS', icon: 'pi pi-comments', route: '/encounters' },
         { labelKey: 'MENU.APPOINTMENT', icon: 'pi pi-calendar', route: '/appointment-list' },
         { labelKey: 'APPT.AGENDA_TITLE', icon: 'pi pi-calendar-plus', route: '/doctor-agenda' },
         { labelKey: 'MENU.PRESCRIPTION', icon: 'pi pi-file-edit', route: '/prescriptions' },
@@ -81,6 +82,7 @@ const ROLE_NAV: Record<Role, NavGroup[]> = {
     {
       titleKey: 'NAV.CLINICAL_WORK',
       items: [
+        { labelKey: 'MENU.ENCOUNTERS', icon: 'pi pi-comments', route: '/encounters' },
         { labelKey: 'MENU.PRESCRIPTION', icon: 'pi pi-file-edit', route: '/prescriptions' },
         { labelKey: 'MENU.MEDICINES_LIST', icon: 'pi pi-box', route: '/medicines' },
         { labelKey: 'MENU.MEDICINE_BILLS', icon: 'pi pi-wallet', route: '/medicine-bill-list' },
@@ -134,6 +136,7 @@ const ROLE_NAV: Record<Role, NavGroup[]> = {
     {
       titleKey: 'NAV.SCHEDULE',
       items: [
+        { labelKey: 'MENU.ENCOUNTERS', icon: 'pi pi-comments', route: '/encounters' },
         { labelKey: 'MENU.APPOINTMENT', icon: 'pi pi-calendar', route: '/appointment-list' },
         { labelKey: 'APPT.AGENDA_TITLE', icon: 'pi pi-calendar-plus', route: '/doctor-agenda' },
         { labelKey: 'MENU.DEPARTMENTS', icon: 'pi pi-building', route: '/departments' },

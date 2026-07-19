@@ -1,0 +1,124 @@
+{
+  "project": "MediCare — PFE Defense Presentation",
+  "version": "v3",
+  "totalSlides": 17,
+  "slide": {
+    "width": "13.333 inches",
+    "height": "7.5 inches",
+    "aspectRatio": "16:9",
+    "layout": "blank (layout index 6)"
+  },
+  "fonts": {
+    "heading": "Calibri",
+    "headingLight": "Calibri Light",
+    "body": "Calibri",
+    "icon": "Segoe UI Emoji",
+    "size": {
+      "slideTitle": 32,
+      "sectionNumber": 72,
+      "sectionTitle": 40,
+      "sectionSub": 18,
+      "cardTitle": 16,
+      "cardBody": 13,
+      "cardSmall": 11,
+      "footer": 9,
+      "bigNumber": 28,
+      "conclusion": 36
+    }
+  },
+  "colors": {
+    "TEAL":      { "hex": "#0D5C63", "rgb": [13, 92, 99],    "usage": "Primary brand, headings, title bars, footers" },
+    "TEAL_MED":  { "hex": "#148F99", "rgb": [20, 143, 153],  "usage": "Accents, underlines, gradient" },
+    "TEAL_LT":   { "hex": "#E0F7FA", "rgb": [224, 247, 250], "usage": "Light backgrounds, alternating rows" },
+    "BLUE":      { "hex": "#1E40AF", "rgb": [30, 64, 175],   "usage": "Technical objectives, secondary accent" },
+    "GREEN":     { "hex": "#065F46", "rgb": [6, 95, 70],      "usage": "Security, success, functional objectives" },
+    "PURPLE":    { "hex": "#7C3AED", "rgb": [124, 58, 237],  "usage": "Specialty features, perspectives" },
+    "ORANGE":    { "hex": "#F59E0B", "rgb": [245, 158, 11],  "usage": "Warnings, data, urgency" },
+    "RED":       { "hex": "#DC2626", "rgb": [220, 38, 38],    "usage": "Alerts, 'before' states, critical" },
+    "WHITE":     { "hex": "#FFFFFF", "rgb": [255, 255, 255],  "usage": "Text on colored backgrounds, card fill" },
+    "NEAR_W":    { "hex": "#F8FAFC", "rgb": [248, 250, 252], "usage": "Slide background" },
+    "LGRAY":     { "hex": "#E2E8F0", "rgb": [226, 232, 240], "usage": "Card borders, separators" },
+    "MGRAY":     { "hex": "#94A3B8", "rgb": [148, 163, 184], "usage": "Secondary text, muted labels" },
+    "DGRAY":     { "hex": "#333D47", "rgb": [51, 61, 71],    "usage": "Body text on white cards" },
+    "BLACK":     { "hex": "#1E293B", "rgb": [30, 41, 59],     "usage": "Primary text, dark elements" }
+  },
+  "slideTypes": {
+    "sectionDivider": {
+      "background": "TEAL full-bleed",
+      "leftBar": "TEAL_MED thin strip (0.15 inch)",
+      "bottomLine": "WHITE thin line at y=6.8",
+      "number": "72pt Calibri Light, TEAL_MED",
+      "title": "40pt Calibri Bold, WHITE",
+      "subtitle": "18pt, light teal #B0DFE8"
+    },
+    "contentSlide": {
+      "background": "NEAR_W (#F8FAFC)",
+      "title": "32pt Calibri Bold, TEAL, top-left at (0.8, 0.4)",
+      "underline": "TEAL_MED bar, 1.5 inches wide at y=1.1",
+      "footer": "TEAL bar at y=7.15, 0.35 height"
+    },
+    "closingSlide": {
+      "background": "TEAL full-bleed",
+      "leftBar": "TEAL_MED thin strip",
+      "bottomLine": "WHITE thin line at y=6.8",
+      "title": "36pt Calibri Bold, WHITE",
+      "subtitle": "28pt, TEAL_MED"
+    }
+  },
+  "components": {
+    "card": {
+      "shape": "ROUNDED_RECTANGLE",
+      "cornerRadius": "0.05 adjustment",
+      "defaultFill": "WHITE",
+      "defaultBorder": "LGRAY, 1.5pt"
+    },
+    "iconCircle": {
+      "shape": "OVAL",
+      "textColor": "WHITE",
+      "textBold": true,
+      "font": "Segoe UI Emoji",
+      "alignment": "CENTER"
+    },
+    "footer": {
+      "bar": { "y": 7.15, "height": 0.35, "color": "TEAL" },
+      "leftText": "MediCare — Soutenance PFE, 9pt WHITE",
+      "rightText": "slide N / 17, 9pt WHITE, right-aligned at x=10.5"
+    },
+    "progressBar": {
+      "background": "LGRAY rounded rectangle",
+      "fill": "colored rounded rectangle proportional to value",
+      "label": "right-aligned, 18pt bold, same color as fill"
+    },
+    "table": {
+      "headerBg": "TEAL",
+      "headerText": "WHITE, bold, 13pt",
+      "altRowBg": "TEAL_LT",
+      "evenRowBg": "WHITE",
+      "cellText": "13pt Calibri, centered",
+      "borderColor": "LGRAY"
+    },
+    "arrow": {
+      "shape": "DOWN_ARROW or RIGHT_ARROW",
+      "color": "MGRAY or matching accent"
+    }
+  },
+  "slidePlan": [
+    { "id": 1,  "type": "sectionDivider", "title": "UNIVERSITÉ HASSAN II DE CASABLANCA", "note": "Title page — university, project name, students, supervisor" },
+    { "id": 2,  "type": "sectionDivider", "title": "Plan de la présentation", "note": "12 colored cards in 4x3 grid" },
+    { "id": 3,  "type": "contentSlide",   "title": "Contexte et motivations", "note": "4 cards: Maroc, Clinique, Problèmes, Besoin" },
+    { "id": 4,  "type": "contentSlide",   "title": "Problématique", "note": "Teal banner + 4 sub-cards" },
+    { "id": 5,  "type": "contentSlide",   "title": "Objectifs du projet", "note": "7 functional icons + 4 tech cards" },
+    { "id": 6,  "type": "contentSlide",   "title": "Analyse de l'existant", "note": "Comparative table 6x5" },
+    { "id": 7,  "type": "contentSlide",   "title": "Architecture générale", "note": "Vertical 6-layer flow + 3 left cards + 3 right cards" },
+    { "id": 8,  "type": "contentSlide",   "title": "Architecture technique", "note": "5 layers with descriptions" },
+    { "id": 9,  "type": "contentSlide",   "title": "Modèle de données — 24 tables", "note": "10 entity cards + note at bottom" },
+    { "id": 10, "type": "contentSlide",   "title": "Fonctionnalités principales", "note": "7 feature cards with icons" },
+    { "id": 11, "type": "contentSlide",   "title": "Sécurité", "note": "5 tall cards: JWT, MFA, RBAC, Rate Limit, Cookies" },
+    { "id": 12, "type": "contentSlide",   "title": "Démonstration — Parcours patient complet", "note": "Patient journey flow + 6 screenshots in 2x3 grid" },
+    { "id": 13, "type": "contentSlide",   "title": "Tests et validation", "note": "4 horizontal progress bars + summary band" },
+    { "id": 14, "type": "contentSlide",   "title": "Résultats et indicateurs clés", "note": "Gauges image + KPI card list + 2 donuts" },
+    { "id": 15, "type": "contentSlide",   "title": "Difficultés et enseignements", "note": "5 rows: problem → arrow → lesson" },
+    { "id": 16, "type": "contentSlide",   "title": "Comparaison avant / après", "note": "Native PPTX table 8x3, red/green" },
+    { "id": 17, "type": "closingSlide",   "title": "Conclusion et perspectives", "note": "Results + perspectives + impact phrase + Merci" }
+  ]
+}

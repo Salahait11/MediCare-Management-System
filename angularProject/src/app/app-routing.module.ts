@@ -59,6 +59,13 @@ const routes: Routes = [
       import('./features/lab/lab.module').then((m) => m.LabModule),
   },
   {
+    path: 'encounters',
+    loadChildren: () =>
+      import('./features/encounters/encounters.module').then(
+        (m) => m.EncountersModule
+      ),
+  },
+  {
     path: '',
     loadChildren: () =>
       import('./features/prescriptions/prescriptions.module').then(

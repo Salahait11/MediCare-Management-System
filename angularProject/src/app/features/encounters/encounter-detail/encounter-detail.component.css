@@ -1,0 +1,129 @@
+.page-title {
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--atlas-text);
+  margin: 0;
+}
+
+.detail-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.detail-header-card {
+  padding: 1.5rem;
+}
+
+.detail-header {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.detail-avatar {
+  flex-shrink: 0;
+}
+
+:host ::ng-deep .detail-avatar-pi {
+  background: var(--atlas-primary) !important;
+  color: #fff !important;
+  font-weight: 700;
+  font-size: 1.5rem;
+  width: 56px;
+  height: 56px;
+}
+
+.detail-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.detail-patient-name {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--atlas-text);
+  margin: 0;
+}
+
+.detail-doctor-name {
+  font-size: 0.9rem;
+  color: var(--atlas-text-muted);
+  margin: 0;
+}
+
+.detail-tags {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+}
+
+.detail-cards-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+}
+
+.detail-card {
+  padding: 1.15rem;
+}
+
+.detail-card-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--atlas-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  margin-bottom: 0.5rem;
+}
+
+.detail-card-icon {
+  color: var(--atlas-primary);
+  font-size: 0.9rem;
+}
+
+.detail-card-value {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--atlas-text);
+  margin: 0;
+}
+
+.detail-section-card {
+  padding: 1.25rem;
+}
+
+.detail-section-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--atlas-text);
+  margin: 0 0 0.75rem;
+  display: flex;
+  align-items: center;
+}
+
+.detail-section-value {
+  font-size: 0.9rem;
+  color: var(--atlas-text);
+  line-height: 1.6;
+  margin: 0;
+}
+
+.detail-section-empty {
+  font-size: 0.85rem;
+  color: var(--atlas-text-muted);
+  font-style: italic;
+  margin: 0;
+}
+
+.notes-block {
+  white-space: pre-wrap;
+  background: var(--atlas-surface-2);
+  padding: 0.85rem;
+  border-radius: var(--atlas-radius-sm);
+  border: 1px solid var(--atlas-border);
+}

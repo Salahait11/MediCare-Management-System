@@ -1,0 +1,198 @@
+<div class="crud-page encounter-page">
+  <div class="page-header d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+    <div>
+      <h1 class="page-title mb-1">{{ 'ENCOUNTER.LIST' | t }}</h1>
+      <p class="text-muted mb-0 small">{{ 'ENCOUNTER.LIST_HINT' | t }}</p>
+    </div>
+    <p-button
+      type="button"
+      icon="pi pi-plus"
+      [label]="'ENCOUNTER.ADD' | t"
+      (onClick)="openNew()"
+    />
+  </div>
+
+  <!-- Toolbar -->
+  <div class="atlas-card crud-toolbar mb-3">
+    <div class="toolbar-row">
+      <span class="p-input-icon-left search-wrap">
+        <i class="pi pi-search"></i>
+        <input
+          pInputText
+          type="search"
+          class="w-100"
+          [(ngModel)]="globalFilter"
+          [placeholder]="'ENCOUNTER.SEARCH_PLACEHOLDER' | t"
+          autocomplete="off"
+        />
+      </span>
+
+      <p-select
+        [options]="statusOptions"
+        [(ngModel)]="statusFilter"
+        optionValue="value"
+        [placeholder]="'ENCOUNTER.FILTER_STATUS' | t"
+        styleClass="status-filter"
+        [style]="{ minWidth: '11rem' }"
+      >
+        <ng-template pTemplate="selectedItem" let-opt>
+          <span *ngIf="opt">{{ opt.labelKey | t }}</span>
+        </ng-template>
+        <ng-template pTemplate="item" let-opt>
+          <span>{{ opt.labelKey | t }}</span>
+        </ng-template>
+      </p-select>
+
+      <p-button
+        type="button"
+        [text]="true"
+        icon="pi pi-filter-slash"
+        [label]="'ENCOUNTER.CLEAR_FILTERS' | t"
+        (onClick)="clearFilters()"
+        [disabled]="!globalFilter && statusFilter === 'ALL'"
+      />
+
+      <p-button
+        type="button"
+        [outlined]="true"
+        icon="pi pi-refresh"
+        [label]="'ENCOUNTER.REFRESH' | t"
+        (onClick)="loadEncounters()"
+        [loading]="loading"
+      />
+    </div>
+  </div>
+
+  <p-message severity="error" [text]="error || ''" styleClass="w-100 mb-3" *ngIf="!loading && error"></p-message>
+
+  <!-- Loading skeleton -->
+  <div class="atlas-card p-3" *ngIf="loading">
+    <div class="sk-table-header">
+      <div class="skeleton sk-table-search"></div>
+      <div class="skeleton sk-table-filter"></div>
+    </div>
+    <app-skeleton variant="table-row" *ngFor="let r of [1,2,3,4,5,6,7,8]" [rowCells]="['2', '2.5', '2.5', '1.2', '1', '1', '1.5']"></app-skeleton>
+  </div>
+
+  <!-- Data table -->
+  <div class="atlas-card table-card" *ngIf="!loading && !error">
+    <p-table
+      #dt
+      [value]="filteredEncounters"
+      [paginator]="true"
+      [rows]="10"
+      [rowsPerPageOptions]="rowsPerPageOptions"
+      [showCurrentPageReport]="true"
+      [currentPageReportTemplate]="'ENCOUNTER.PAGE_REPORT' | t"
+      [sortField]="'encounterDate'"
+      [sortOrder]="-1"
+      dataKey="id"
+      styleClass="p-datatable-sm p-datatable-striped crud-table"
+      [tableStyle]="{ 'min-width': '55rem' }"
+      [rowHover]="true"
+    >
+      <ng-template pTemplate="header">
+        <tr>
+          <th pSortableColumn="encounterDate" style="width: 9rem">
+            {{ 'ENCOUNTER.DATE' | t }} <p-sortIcon field="encounterDate" />
+          </th>
+          <th pSortableColumn="patientName">
+            {{ 'ENCOUNTER.PATIENT' | t }} <p-sortIcon field="patientName" />
+          </th>
+          <th pSortableColumn="doctorName">
+            {{ 'ENCOUNTER.DOCTOR' | t }} <p-sortIcon field="doctorName" />
+          </th>
+          <th style="width: 9rem">{{ 'ENCOUNTER.TYPE' | t }}</th>
+          <th style="width: 10rem">{{ 'ENCOUNTER.STATUS' | t }}</th>
+          <th pSortableColumn="diagnosis">
+            {{ 'ENCOUNTER.DIAGNOSIS' | t }} <p-sortIcon field="diagnosis" />
+          </th>
+          <th style="width: 9rem; text-align: right">{{ 'ENCOUNTER.ACTIONS' | t }}</th>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="body" let-enc>
+        <tr>
+          <td data-label="Date">{{ enc.encounterDate | date: 'short' }}</td>
+          <td data-label="Patient">
+            <div class="entity-cell">
+              <p-avatar
+                [label]="(enc.patientName || 'P').charAt(0).toUpperCase()"
+                shape="circle"
+                styleClass="entity-avatar"
+              />
+              <span class="entity-name">{{ enc.patientName || '—' }}</span>
+            </div>
+          </td>
+          <td data-label="Doctor">
+            <div class="entity-cell">
+              <p-avatar
+                [label]="(enc.doctorName || 'D').charAt(0).toUpperCase()"
+                shape="circle"
+                size="normal"
+                styleClass="entity-avatar doctor-avatar"
+              />
+              <span class="entity-name">{{ enc.doctorName || '—' }}</span>
+            </div>
+          </td>
+          <td data-label="Type">
+            <p-tag
+              [value]="typeLabelKey(enc.type) | t"
+              severity="info"
+              [rounded]="true"
+            />
+          </td>
+          <td data-label="Status">
+            <p-tag
+              [value]="statusLabelKey(enc.status) | t"
+              [severity]="statusSeverity(enc.status)"
+              [rounded]="true"
+            />
+          </td>
+          <td data-label="Diagnosis">
+            <div class="notes-cell" [pTooltip]="enc.diagnosis || ''" tooltipPosition="top">
+              {{ enc.diagnosis || '—' }}
+            </div>
+          </td>
+          <td class="actions-cell">
+            <p-button
+              type="button"
+              [text]="true"
+              [rounded]="true"
+              icon="pi pi-eye"
+              (onClick)="viewDetail(enc)"
+              [pTooltip]="'ENCOUNTER.VIEW' | t"
+              [attr.aria-label]="'ENCOUNTER.VIEW' | t"
+              tooltipPosition="top"
+            />
+            <p-button
+              type="button"
+              [text]="true"
+              [rounded]="true"
+              icon="pi pi-pencil"
+              (onClick)="openEdit(enc)"
+              [pTooltip]="'ENCOUNTER.EDIT' | t"
+              [attr.aria-label]="'ENCOUNTER.EDIT' | t"
+              tooltipPosition="top"
+            />
+          </td>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="emptymessage">
+        <tr>
+          <td colspan="7">
+            <app-empty-state
+              icon="pi-inbox"
+              title="ENCOUNTER.EMPTY_TITLE"
+              description="ENCOUNTER.EMPTY_HINT"
+              actionLabel="ENCOUNTER.ADD"
+              actionIcon="pi pi-plus"
+              (action)="openNew()"
+            />
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+</div>

@@ -1,0 +1,134 @@
+.crud-page {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.page-title {
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--atlas-text);
+  margin: 0;
+}
+
+.crud-toolbar {
+  padding: 0.85rem 1rem;
+}
+
+.toolbar-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.search-wrap {
+  flex: 1 1 220px;
+  min-width: 180px;
+  max-width: 360px;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.search-wrap .pi-search {
+  position: absolute;
+  left: 0.75rem;
+  color: var(--atlas-text-muted);
+  z-index: 1;
+  pointer-events: none;
+}
+
+.search-wrap input {
+  width: 100%;
+  padding-left: 2.25rem;
+}
+
+.table-card {
+  padding: 0;
+  overflow: hidden;
+}
+
+:host ::ng-deep .crud-table .p-datatable-thead > tr > th {
+  background: var(--atlas-surface-2);
+  color: var(--atlas-text);
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+:host ::ng-deep .crud-table .p-datatable-tbody > tr > td {
+  vertical-align: middle;
+}
+
+.entity-cell {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.entity-name {
+  font-weight: 600;
+}
+
+:host ::ng-deep .entity-avatar {
+  background: var(--atlas-primary) !important;
+  color: #fff !important;
+  font-weight: 700;
+}
+
+:host ::ng-deep .doctor-avatar {
+  background: var(--atlas-accent) !important;
+}
+
+.actions-cell {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.notes-cell {
+  max-width: 180px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 2.5rem 1rem;
+}
+
+.empty-icon {
+  font-size: 2.5rem;
+  color: var(--atlas-primary);
+  opacity: 0.7;
+  margin-bottom: 0.75rem;
+}
+
+.empty-state h3 {
+  font-size: 1.1rem;
+  margin: 0 0 0.35rem;
+  color: var(--atlas-text);
+}
+
+.w-100 {
+  width: 100%;
+}
+
+.sk-table-header {
+  display: flex;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.sk-table-search {
+  width: 250px;
+  height: 2.25rem;
+  border-radius: var(--atlas-radius-sm);
+}
+
+.sk-table-filter {
+  width: 140px;
+  height: 2.25rem;
+  border-radius: var(--atlas-radius-sm);
+}

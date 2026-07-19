@@ -1,0 +1,110 @@
+<div class="encounter-detail-page">
+  <div class="page-header d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+    <div>
+      <p-button
+        type="button"
+        [text]="true"
+        icon="pi pi-arrow-left"
+        [label]="'ENCOUNTER.BACK' | t"
+        (onClick)="goBack()"
+      />
+      <h1 class="page-title mt-1">{{ 'ENCOUNTER.DETAIL_TITLE' | t }}</h1>
+    </div>
+    <p-button
+      type="button"
+      icon="pi pi-pencil"
+      [label]="'ENCOUNTER.EDIT' | t"
+      [outlined]="true"
+      (onClick)="editEncounter()"
+      *ngIf="encounter"
+    />
+  </div>
+
+  <p-message severity="error" [text]="error || ''" styleClass="w-100 mb-3" *ngIf="!loading && error"></p-message>
+
+  <!-- Loading skeleton -->
+  <div class="atlas-card p-4" *ngIf="loading">
+    <app-skeleton variant="avatar-row" [lines]="1"></app-skeleton>
+    <app-skeleton variant="avatar-row" [lines]="1"></app-skeleton>
+    <app-skeleton variant="lines" [lines]="3"></app-skeleton>
+  </div>
+
+  <!-- Detail content -->
+  <div class="detail-grid" *ngIf="!loading && encounter">
+
+    <!-- Header card -->
+    <div class="atlas-card detail-header-card">
+      <div class="detail-header">
+        <div class="detail-avatar">
+          <p-avatar
+            [label]="(encounter.patientName || 'P').charAt(0).toUpperCase()"
+            shape="circle"
+            size="xlarge"
+            styleClass="detail-avatar-pi"
+          />
+        </div>
+        <div class="detail-info">
+          <h2 class="detail-patient-name">{{ encounter.patientName || '—' }}</h2>
+          <p class="detail-doctor-name">{{ 'ENCOUNTER.DOCTOR' | t }}: {{ encounter.doctorName || '—' }}</p>
+          <div class="detail-tags">
+            <p-tag
+              [value]="statusLabelKey(encounter.status) | t"
+              [severity]="statusSeverity(encounter.status)"
+              [rounded]="true"
+            />
+            <p-tag
+              [value]="typeLabelKey(encounter.type) | t"
+              severity="info"
+              [rounded]="true"
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Info cards row -->
+    <div class="detail-cards-row">
+      <!-- Date -->
+      <div class="atlas-card detail-card">
+        <div class="detail-card-header">
+          <i class="pi pi-calendar detail-card-icon"></i>
+          <span>{{ 'ENCOUNTER.DATE' | t }}</span>
+        </div>
+        <p class="detail-card-value">{{ encounter.encounterDate | date: 'medium' }}</p>
+      </div>
+
+      <!-- Appointment -->
+      <div class="atlas-card detail-card" *ngIf="encounter.appointmentId">
+        <div class="detail-card-header">
+          <i class="pi pi-clock detail-card-icon"></i>
+          <span>{{ 'ENCOUNTER.APPOINTMENT' | t }}</span>
+        </div>
+        <p class="detail-card-value">#{{ encounter.appointmentId }}</p>
+      </div>
+    </div>
+
+    <!-- Diagnosis & Notes -->
+    <div class="atlas-card detail-section-card">
+      <div class="detail-section">
+        <h3 class="detail-section-title">
+          <i class="pi pi-file-edit" style="margin-right: 0.5rem;"></i>
+          {{ 'ENCOUNTER.DIAGNOSIS' | t }}
+        </h3>
+        <p class="detail-section-value" *ngIf="encounter.diagnosis">{{ encounter.diagnosis }}</p>
+        <p class="detail-section-empty" *ngIf="!encounter.diagnosis">{{ 'ENCOUNTER.NO_DIAGNOSIS' | t }}</p>
+      </div>
+    </div>
+
+    <div class="atlas-card detail-section-card">
+      <div class="detail-section">
+        <h3 class="detail-section-title">
+          <i class="pi pi-book" style="margin-right: 0.5rem;"></i>
+          {{ 'ENCOUNTER.CLINICAL_NOTES' | t }}
+        </h3>
+        <p class="detail-section-value notes-block" *ngIf="encounter.notes">{{ encounter.notes }}</p>
+        <p class="detail-section-empty" *ngIf="!encounter.notes">{{ 'ENCOUNTER.NO_NOTES' | t }}</p>
+      </div>
+    </div>
+
+  </div>
+</div>

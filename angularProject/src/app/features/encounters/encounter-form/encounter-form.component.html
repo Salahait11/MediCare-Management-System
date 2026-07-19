@@ -1,0 +1,166 @@
+<div class="encounter-form-page">
+  <div class="page-header mb-3">
+    <h1 class="page-title">
+      <i class="pi" [ngClass]="isEdit ? 'pi-pencil' : 'pi-plus'" style="margin-right: 0.5rem;"></i>
+      {{ (isEdit ? 'ENCOUNTER.EDIT' : 'ENCOUNTER.ADD') | t }}
+    </h1>
+  </div>
+
+  <p-message severity="error" [text]="formError || ''" styleClass="w-100 mb-3" *ngIf="formError"></p-message>
+
+  <!-- Loading skeleton -->
+  <div class="atlas-card p-4" *ngIf="loading">
+    <app-skeleton variant="form-field" [lines]="1"></app-skeleton>
+    <app-skeleton variant="form-field" [lines]="1"></app-skeleton>
+    <app-skeleton variant="form-field" [lines]="1"></app-skeleton>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="onSubmit()" *ngIf="!loading">
+    <div class="atlas-card form-card">
+      <div class="form-grid">
+
+        <!-- Patient select -->
+        <div class="form-field">
+          <label class="form-label" for="patientId">{{ 'ENCOUNTER.PATIENT' | t }} *</label>
+          <p-select
+            id="patientId"
+            formControlName="patientId"
+            [options]="patients"
+            optionLabel="name"
+            optionValue="id"
+            [placeholder]="'ENCOUNTER.SELECT_PATIENT' | t"
+            styleClass="w-100"
+            [filter]="true"
+            filterBy="name"
+            [showClear]="true"
+          />
+          <small class="field-error" *ngIf="f['patientId'].touched && f['patientId'].invalid">
+            {{ 'ENCOUNTER.PATIENT_REQUIRED' | t }}
+          </small>
+        </div>
+
+        <!-- Doctor select -->
+        <div class="form-field">
+          <label class="form-label" for="doctorId">{{ 'ENCOUNTER.DOCTOR' | t }} *</label>
+          <p-select
+            id="doctorId"
+            formControlName="doctorId"
+            [options]="doctors"
+            optionLabel="name"
+            optionValue="id"
+            [placeholder]="'ENCOUNTER.SELECT_DOCTOR' | t"
+            styleClass="w-100"
+            [filter]="true"
+            filterBy="name"
+            [showClear]="true"
+          />
+          <small class="field-error" *ngIf="f['doctorId'].touched && f['doctorId'].invalid">
+            {{ 'ENCOUNTER.DOCTOR_REQUIRED' | t }}
+          </small>
+        </div>
+
+        <!-- Encounter date -->
+        <div class="form-field">
+          <label class="form-label" for="encounterDate">{{ 'ENCOUNTER.DATE' | t }} *</label>
+          <input
+            id="encounterDate"
+            type="datetime-local"
+            pInputText
+            formControlName="encounterDate"
+            class="w-100"
+          />
+          <small class="field-error" *ngIf="f['encounterDate'].touched && f['encounterDate'].invalid">
+            {{ 'ENCOUNTER.DATE_REQUIRED' | t }}
+          </small>
+        </div>
+
+        <!-- Type -->
+        <div class="form-field">
+          <label class="form-label" for="type">{{ 'ENCOUNTER.TYPE' | t }} *</label>
+          <p-select
+            id="type"
+            formControlName="type"
+            [options]="typeOptions"
+            optionLabel="labelKey"
+            optionValue="value"
+            [placeholder]="'ENCOUNTER.SELECT_TYPE' | t"
+            styleClass="w-100"
+          >
+            <ng-template pTemplate="selectedItem" let-opt>
+              <span *ngIf="opt">{{ opt.labelKey | t }}</span>
+            </ng-template>
+            <ng-template pTemplate="item" let-opt>
+              <span>{{ opt.labelKey | t }}</span>
+            </ng-template>
+          </p-select>
+        </div>
+
+        <!-- Status -->
+        <div class="form-field">
+          <label class="form-label" for="status">{{ 'ENCOUNTER.STATUS' | t }} *</label>
+          <p-select
+            id="status"
+            formControlName="status"
+            [options]="statusOptions"
+            optionLabel="labelKey"
+            optionValue="value"
+            [placeholder]="'ENCOUNTER.SELECT_STATUS' | t"
+            styleClass="w-100"
+          >
+            <ng-template pTemplate="selectedItem" let-opt>
+              <span *ngIf="opt">{{ opt.labelKey | t }}</span>
+            </ng-template>
+            <ng-template pTemplate="item" let-opt>
+              <span>{{ opt.labelKey | t }}</span>
+            </ng-template>
+          </p-select>
+        </div>
+
+        <!-- Diagnosis -->
+        <div class="form-field full-width">
+          <label class="form-label" for="diagnosis">{{ 'ENCOUNTER.DIAGNOSIS' | t }}</label>
+          <input
+            id="diagnosis"
+            type="text"
+            pInputText
+            formControlName="diagnosis"
+            [placeholder]="'ENCOUNTER.DIAGNOSIS_PLACEHOLDER' | t"
+            class="w-100"
+          />
+        </div>
+
+        <!-- Notes -->
+        <div class="form-field full-width">
+          <label class="form-label" for="notes">{{ 'ENCOUNTER.CLINICAL_NOTES' | t }}</label>
+          <textarea
+            id="notes"
+            pTextarea
+            formControlName="notes"
+            [placeholder]="'ENCOUNTER.NOTES_PLACEHOLDER' | t"
+            rows="4"
+            class="w-100"
+          ></textarea>
+        </div>
+
+      </div>
+
+      <!-- Actions -->
+      <div class="form-actions">
+        <p-button
+          type="button"
+          [label]="'ENCOUNTER.CANCEL' | t"
+          [outlined]="true"
+          [text]="true"
+          (onClick)="cancel()"
+        />
+        <p-button
+          type="submit"
+          [label]="(isEdit ? 'ENCOUNTER.UPDATE' : 'ENCOUNTER.CREATE') | t"
+          [loading]="saving"
+          [disabled]="saving"
+          icon="pi pi-check"
+        />
+      </div>
+    </div>
+  </form>
+</div>

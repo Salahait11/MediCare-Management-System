@@ -9,6 +9,7 @@ import com.hms.projectSpringBoot.hospital.entity.Medicine;
 import com.hms.projectSpringBoot.hospital.entity.Prescription;
 import com.hms.projectSpringBoot.hospital.entity.Report;
 import com.hms.projectSpringBoot.hospital.entity.TestEntity;
+import com.hms.projectSpringBoot.hospital.entity.Encounter;
 import com.hms.projectSpringBoot.security.dto.UserMapper;
 import com.hms.projectSpringBoot.security.entity.User;
 import org.mapstruct.Mapper;
@@ -73,6 +74,21 @@ public interface HospitalMapper {
     TestSummaryDto toTestSummary(TestEntity test);
 
     List<TestSummaryDto> toTestSummaryList(List<TestEntity> tests);
+
+    // ---- Encounter ----
+    @Mapping(target = "patientId", source = "patient.id")
+    @Mapping(target = "patientName", source = "patient.name")
+    @Mapping(target = "doctorId", source = "doctor.id")
+    @Mapping(target = "doctorName", source = "doctor.name")
+    @Mapping(target = "appointmentId", source = "appointment.id")
+    EncounterResponseDto toEncounterResponse(Encounter encounter);
+
+    List<EncounterResponseDto> toEncounterResponseList(List<Encounter> encounters);
+
+    @Mapping(target = "patient", ignore = true)
+    @Mapping(target = "doctor", ignore = true)
+    @Mapping(target = "appointment", ignore = true)
+    Encounter toEncounterEntity(EncounterRequestDto dto);
 
 
     default User mapUserIdOnly(Long id) {
