@@ -90,6 +90,7 @@ public class EncounterService {
             apiResponse.setData("encounter", encounterDto);
             return apiResponse;
         } catch (Exception e) {
+            e.printStackTrace();
             apiResponse.setMessage(e.getMessage());
             return apiResponse;
         }
@@ -162,7 +163,7 @@ public class EncounterService {
                 apiResponse.setMessage("Unauthorized.");
                 return apiResponse;
             }
-            Encounter existing = encounterRepository.findById(id).orElse(null);
+            Encounter existing = encounterRepository.findByIdWithRelations(id);
             if (existing == null) {
                 apiResponse.setMessage("Encounter not found.");
                 return apiResponse;
@@ -186,6 +187,7 @@ public class EncounterService {
             apiResponse.setData("encounter", encounterDto);
             return apiResponse;
         } catch (Exception e) {
+            e.printStackTrace();
             apiResponse.setMessage(e.getMessage());
             return apiResponse;
         }
@@ -230,10 +232,21 @@ public class EncounterService {
 
         try {
             fiscalInvoiceService.finalizeBill(bill, 20, false);
+        } catch (Exception fiscalEx) {
+            // Fiscal finalization failed (e.g. missing profile or duplicate number):
+            // keep the bill without an invoice number — it will appear in admin list as PENDING.
+            bill.setInvoiceNumber(null);
+            bill.setFiscalFinalized(false);
+            bill.setStatus(com.hms.projectSpringBoot.hospital.entity.BillStatus.PENDING);
+        }
+        try {
             billRepository.save(bill);
-        } catch (Exception e) {
-            // Fallback: save without fiscal finalization (missing profile etc.)
-            billRepository.save(bill);
+        } catch (Exception saveEx) {
+            // Log and swallow — don't fail the encounter update because of billing issues
+            org.slf4j.LoggerFactory.getLogger(getClass())
+                .error("Failed to save auto-generated consultation bill for encounter {}: {}",
+                       encounter.getId(), saveEx.getMessage());
+            return null;
         }
         return bill;
     }
