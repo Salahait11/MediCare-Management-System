@@ -8,6 +8,7 @@ import { UserModel } from '../../../user/user.model';
 import { ApiResponse } from '../../../util/api.response.model';
 import { ToastService } from '../../../core/toast.service';
 import { LanguageService } from '../../../core/language.service';
+import { AuthService } from '../../../security/service/auth.service';
 
 @Component({
   selector: 'app-encounter-form',
@@ -42,6 +43,7 @@ export class EncounterFormComponent implements OnInit {
     private fb: FormBuilder,
     private encounterService: EncounterService,
     private userService: UserService,
+    private authService: AuthService,
     private toast: ToastService,
     private language: LanguageService,
     private route: ActivatedRoute,
@@ -52,6 +54,15 @@ export class EncounterFormComponent implements OnInit {
     this.initForm();
     this.loadPatients();
     this.loadDoctors();
+
+    const queryPatientId = this.route.snapshot.queryParamMap.get('patientId');
+    if (queryPatientId) {
+      this.form.patchValue({ patientId: Number(queryPatientId) });
+    }
+    const queryDoctorId = this.route.snapshot.queryParamMap.get('doctorId');
+    if (queryDoctorId) {
+      this.form.patchValue({ doctorId: Number(queryDoctorId) });
+    }
 
     const idParam = this.route.snapshot.paramMap.get('id');
     if (idParam && this.route.snapshot.url.some(s => s.path === 'edit')) {
@@ -67,9 +78,12 @@ export class EncounterFormComponent implements OnInit {
 
   private initForm(): void {
     const today = new Date().toISOString().slice(0, 16);
+    const currentUser = this.authService.getStoredUser();
+    const defaultDoctorId = (currentUser && this.authService.hasAnyRole(['DOCTOR'])) ? currentUser.id : null;
+
     this.form = this.fb.group({
       patientId: [null, Validators.required],
-      doctorId: [null, Validators.required],
+      doctorId: [defaultDoctorId, Validators.required],
       encounterDate: [today, Validators.required],
       type: ['INITIAL', Validators.required],
       status: ['PLANNED', Validators.required],
@@ -94,6 +108,15 @@ export class EncounterFormComponent implements OnInit {
       next: (res: ApiResponse) => {
         if (res?.successful) {
           this.doctors = (res.data?.['users'] as UserModel[]) || [];
+          if (!this.isEdit && !this.form.get('doctorId')?.value) {
+            const currentUser = this.authService.getStoredUser();
+            if (currentUser && this.authService.hasAnyRole(['DOCTOR'])) {
+              const matched = this.doctors.find(d => d.id === currentUser.id);
+              if (matched) {
+                this.form.patchValue({ doctorId: matched.id });
+              }
+            }
+          }
         }
       },
       error: () => {}
@@ -159,6 +182,13 @@ export class EncounterFormComponent implements OnInit {
         this.saving = false;
         if (res?.successful) {
           this.toast.success(res.message || this.t('ENCOUNTER.SAVE_OK'));
+          // Notify admin that the invoice was auto-generated
+          const enc = res.data?.['encounter'];
+          if (val.status === 'COMPLETED' && enc?.invoiceNumber) {
+            this.toast.info(
+              `✅ Facture générée automatiquement : ${enc.invoiceNumber} | TTC: ${enc.invoiceAmountTtc ?? 360} MAD (TVA 20%)`
+            );
+          }
           this.router.navigate(['/encounters']);
         } else {
           this.formError = res?.message || this.t('ENCOUNTER.SAVE_ERROR');
@@ -175,6 +205,51 @@ export class EncounterFormComponent implements OnInit {
 
   cancel(): void {
     this.router.navigate(['/encounters']);
+  }
+
+  onSubmitAndCreatePrescription(): void {
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      this.toast.warning(this.t('ENCOUNTER.VALIDATION_REQUIRED'));
+      return;
+    }
+
+    this.saving = true;
+    this.formError = null;
+    const val = this.form.value;
+
+    const payload: Partial<Encounter> = {
+      patientId: Number(val.patientId),
+      doctorId: Number(val.doctorId),
+      encounterDate: val.encounterDate,
+      type: val.type,
+      status: 'COMPLETED',
+      notes: val.notes || '',
+      diagnosis: val.diagnosis || ''
+    };
+
+    const req = this.isEdit && this.encounterId
+      ? this.encounterService.updateEncounter(this.encounterId, payload)
+      : this.encounterService.createEncounter(payload);
+
+    req.subscribe({
+      next: (res: ApiResponse) => {
+        this.saving = false;
+        if (res?.successful) {
+          this.toast.success('Consultation terminée. Redirection vers l\'ordonnance...');
+          const pId = payload.patientId;
+          this.router.navigate(['/prescriptions/create'], { queryParams: { patientId: pId } });
+        } else {
+          this.formError = res?.message || this.t('ENCOUNTER.SAVE_ERROR');
+          this.toast.error(this.formError);
+        }
+      },
+      error: err => {
+        this.saving = false;
+        this.formError = err?.error?.message || this.t('ENCOUNTER.SAVE_ERROR');
+        this.toast.error(this.formError || 'Unknown error');
+      }
+    });
   }
 
   get f() {

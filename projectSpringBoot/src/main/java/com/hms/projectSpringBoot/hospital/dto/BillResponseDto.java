@@ -19,6 +19,8 @@ public class BillResponseDto {
     private String invoiceNumber;
     private String invoiceType;
     private Long relatedInvoiceId;
+    /** ID of the linked encounter (non-null for auto-generated consultation invoices). */
+    private Long encounterId;
     private String name;
     private String phone;
     private String email;

@@ -1,4 +1,5 @@
 import { Component, OnInit } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
 import { Prescription } from '../prescription.model';
 import { PrescriptionService } from '../prescription.service';
 import { Role, UserModel } from '../../../../user/user.model';
@@ -9,7 +10,7 @@ import { MedicineService } from '../../../pharmacist/medicine/medicine.service';
 import { TestService } from '../../../laboratorist/test/test.service';
 import { ApiResponse } from '../../../../util/api.response.model';
 import { ToastService } from '../../../../core/toast.service';
-import { Router } from '@angular/router';
+import { AuthService } from '../../../../security/service/auth.service';
 
 @Component({
   selector: 'app-prescription-create',
@@ -20,26 +21,29 @@ export class PrescriptionCreateComponent implements OnInit {
 
   prescription: Prescription = new Prescription();
   medicines: Medicine[] = [];
-  selectedMedicine!: Medicine;
+  selectedMedicine: Medicine | null = null;
   selectedMedicines: Medicine[] = [];
 
-  selectedTests: Test[] = [];
-  selectedTest!: Test;
   tests: Test[] = [];
+  selectedTest: Test | null = null;
+  selectedTests: Test[] = [];
 
   patients: UserModel[] = [];
-  selectedUser!: UserModel;
+  selectedUser: UserModel | null = null;
 
-  userName!: string;
-  userNames: string[] = [];
-
+  loadingPatients = false;
+  loadingMedicines = false;
+  loadingTests = false;
+  saving = false;
 
   constructor(
     private prescriptionService: PrescriptionService,
     private userService: UserService,
     private medicineService: MedicineService,
     private testService: TestService,
+    private authService: AuthService,
     private toast: ToastService,
+    private route: ActivatedRoute,
     private router: Router
   ) { }
 
@@ -49,208 +53,147 @@ export class PrescriptionCreateComponent implements OnInit {
     this.loadTests();
   }
 
-  // loadPatients() {
-  //   this.userService.findUsersByRole('PATIENT').subscribe({
-  //     next: (response: ApiResponse) => {
-  //       if (response.successful && Array.isArray(response.data)) {
-  //         this.patients = response.data as UserModel[];
-  //       } else {
-  //         console.error('Failed to fetch patients:', response.message);
-  //       }
-  //     }
-  //   })
-  // }
-
-  // loadMedicines() {
-  //   this.medicineService.getAllMedicines().subscribe({
-  //     next: (response: ApiResponse) => {
-  //       if (response.successful && Array.isArray(response.data)) {
-  //         this.medicines = response.data as Medicine[];
-  //       } else {
-  //         console.error('Failed to fetch medicines:', response.message);
-  //       }
-  //     }
-  //   })
-  // }
-
-  // loadTests() {
-  //   this.testService.getAllTests().subscribe({
-  //     next: (response: ApiResponse) => {
-  //       if (response.successful && Array.isArray(response.data)) {
-  //         this.tests = response.data as Test[];
-  //       } else {
-  //         console.error('Failed to fetch tests:', response.message);
-  //       }
-  //     }
-  //   })
-  // }
-
-  // loadPatients() {
-  //   this.userService.findUsersByRole('PATIENT').subscribe({
-  //     next: (response: ApiResponse) => {
-  //       console.log('Patients API response:', response);  // Log the entire response for debugging
-  //       if (response.successful && Array.isArray(response.data)) {
-  //         this.patients = response.data as UserModel[];
-  //         console.log('Patients fetched successfully:', this.patients);
-  //       } else {
-  //         console.error('Failed to fetch patients:', response.message || 'Unexpected API response structure');
-  //         if (typeof response.data === 'object') {
-  //           console.log('Data is not an array, received object:', response.data);  // Debugging line
-  //         }
-  //       }
-  //     },
-  //     error: (err) => {
-  //       console.error('Error fetching patients:', err);
-  //     }
-  //   });
-  // }
-
-  // loadMedicines() {
-  //   this.medicineService.getAllMedicines().subscribe({
-  //     next: (response: ApiResponse) => {
-  //       console.log('Medicines API response:', response);  // Log the entire response for debugging
-  //       if (response.successful && Array.isArray(response.data)) {
-  //         this.medicines = response.data as Medicine[];
-  //         console.log('Medicines fetched successfully:', this.medicines);
-  //       } else {
-  //         console.error('Failed to fetch medicines:', response.message || 'Unexpected API response structure');
-  //         if (typeof response.data === 'object') {
-  //           console.log('Data is not an array, received object:', response.data);  // Debugging line
-  //         }
-  //       }
-  //     },
-  //     error: (err) => {
-  //       console.error('Error fetching medicines:', err);
-  //     }
-  //   });
-  // }
-
-  // loadTests() {
-  //   this.testService.getAllTests().subscribe({
-  //     next: (response: ApiResponse) => {
-  //       console.log('Tests API response:', response);  // Log the entire response for debugging
-  //       if (response.successful && Array.isArray(response.data)) {
-  //         this.tests = response.data as Test[];
-  //         console.log('Tests fetched successfully:', this.tests);
-  //       } else {
-  //         console.error('Failed to fetch tests:', response.message || 'Unexpected API response structure');
-  //         if (typeof response.data === 'object') {
-  //           console.log('Data is not an array, received object:', response.data);  // Debugging line
-  //         }
-  //       }
-  //     },
-  //     error: (err) => {
-  //       console.error('Error fetching tests:', err);
-  //     }
-  //   });
-  // }
-
-  loadPatients() {
-    this.userService.findUsersByRole('PATIENT').subscribe({
+  loadPatients(): void {
+    this.loadingPatients = true;
+    this.userService.findUsersByRole('PATIENT', { page: 0, size: 500 }).subscribe({
       next: (response: ApiResponse) => {
         if (response.successful && response.data) {
-          if (Array.isArray(response.data['PATIENT'])) {
-            this.patients = response.data['PATIENT'];
+          const list = response.data['PATIENT'] || response.data['users'];
+          if (Array.isArray(list)) {
+            this.patients = list;
           }
-          console.log('Patients fetched successfully:', this.patients);
-        } else {
-          console.error('Failed to fetch patients:', response.message || 'Unexpected API response structure');
+          this.preselectPatientFromQuery();
         }
+        this.loadingPatients = false;
       },
-      error: (err) => {
-        console.error('Error fetching patients:', err);
+      error: () => {
+        this.loadingPatients = false;
       }
     });
   }
 
-  loadMedicines() {
+  private preselectPatientFromQuery(): void {
+    const qPatientId = this.route.snapshot.queryParamMap.get('patientId');
+    if (qPatientId && this.patients.length) {
+      const pId = Number(qPatientId);
+      const found = this.patients.find(p => p.id === pId);
+      if (found) {
+        this.selectedUser = found;
+        this.prescription.patient = found;
+      }
+    }
+  }
+
+  loadMedicines(): void {
+    this.loadingMedicines = true;
     this.medicineService.getAllMedicines().subscribe({
       next: (response: ApiResponse) => {
         if (response.successful && response.data) {
-          if (Array.isArray(response.data['medicines'])) {
-            this.medicines = response.data['medicines'];
+          const list = response.data['medicines'] || response.data;
+          if (Array.isArray(list)) {
+            this.medicines = list;
           }
-          console.log('Medicines fetched successfully:', this.medicines);
-        } else {
-          console.error('Failed to fetch medicines:', response.message || 'Unexpected API response structure');
         }
+        this.loadingMedicines = false;
       },
-      error: (err) => {
-        console.error('Error fetching medicines:', err);
+      error: () => {
+        this.loadingMedicines = false;
       }
     });
   }
 
-  loadTests() {
+  loadTests(): void {
+    this.loadingTests = true;
     this.testService.getAllTests().subscribe({
       next: (response: ApiResponse) => {
         if (response.successful && response.data) {
-          if (Array.isArray(response.data['tests'])) {
-            this.tests = response.data['tests'];
+          const list = response.data['tests'] || response.data;
+          if (Array.isArray(list)) {
+            this.tests = list;
           }
-          console.log('Tests fetched successfully:', this.tests);
-        } else {
-          console.error('Failed to fetch tests:', response.message || 'Unexpected API response structure');
         }
+        this.loadingTests = false;
       },
-      error: (err) => {
-        console.error('Error fetching tests:', err);
+      error: () => {
+        this.loadingTests = false;
       }
     });
   }
 
-
-  // onUserSelect(): void {
-  //   this.selectedUser = this.patients.find(patient => patient.id === this.selectedPatientId) || new UserModel();
-  // }
-
   onUserSelect(): void {
-    // console.log('Selected user:', this.selectedUser);
     if (this.selectedUser) {
-      this.userName = this.selectedUser.role === Role.PATIENT ? this.selectedUser.name : '';
+      this.prescription.patient = this.selectedUser;
     }
   }
 
   onMedicineSelect(): void {
-    if (this.selectedMedicine && !this.selectedMedicines.includes(this.selectedMedicine)) {
-      this.selectedMedicines.push(this.selectedMedicine);
+    if (this.selectedMedicine) {
+      if (!this.selectedMedicines.some(m => m.id === this.selectedMedicine?.id)) {
+        this.selectedMedicines.push(this.selectedMedicine);
+      }
+      this.selectedMedicine = null;
     }
   }
 
   onTestSelect(): void {
-    if (this.selectedTest && !this.selectedTests.includes(this.selectedTest)) {
-      this.selectedTests.push(this.selectedTest);
+    if (this.selectedTest) {
+      if (!this.selectedTests.some(t => t.id === this.selectedTest?.id)) {
+        this.selectedTests.push(this.selectedTest);
+      }
+      this.selectedTest = null;
     }
   }
 
-  removeMedicine(index: number) {
+  removeMedicine(index: number): void {
     this.selectedMedicines.splice(index, 1);
   }
 
-  removeTest(index: number) {
+  removeTest(index: number): void {
     this.selectedTests.splice(index, 1);
   }
 
-  createPrescription(prescription: Prescription) {
-    this.prescriptionService.createPrescription(prescription).subscribe({
-      next: () => {
-        this.toast.success('Prescription created successfully');
-        this.resetForm();
-        this.router.navigate(['/prescriptions']);
+  createPrescription(): void {
+    if (!this.selectedUser || !this.selectedUser.id) {
+      this.toast.warning('Veuillez sélectionner un patient');
+      return;
+    }
+    if (!this.selectedMedicines.length && !this.selectedTests.length) {
+      this.toast.warning('Veuillez ajouter au moins un médicament ou un examen médical');
+      return;
+    }
+
+    this.saving = true;
+    this.prescription.patient = this.selectedUser;
+    this.prescription.medicines = this.selectedMedicines;
+    this.prescription.medicine = this.selectedMedicines;
+    this.prescription.TestEntityList = this.selectedTests;
+    if (this.selectedTests.length > 0) {
+      this.prescription.test = this.selectedTests[0];
+    }
+
+    const currentUser = this.authService.getStoredUser();
+    if (currentUser) {
+      this.prescription.doctor = currentUser;
+    }
+
+    this.prescriptionService.createPrescription(this.prescription).subscribe({
+      next: (res: ApiResponse) => {
+        this.saving = false;
+        if (res?.successful) {
+          this.toast.success('Ordonnance médicale créée avec succès !');
+          this.router.navigate(['/prescriptions']);
+        } else {
+          this.toast.error(res?.message || 'Erreur lors de la création de l\'ordonnance');
+        }
       },
-      error: () => {
-        this.toast.error('Failed to create prescription');
+      error: (err) => {
+        this.saving = false;
+        this.toast.error(err?.error?.message || 'Erreur lors de la création de l\'ordonnance');
       }
     });
   }
 
-  private resetForm() {
-    this.prescription = new Prescription();
-    this.selectedMedicines = [];
-    this.selectedTests = [];
-    this.selectedUser = new UserModel();
-    this.loadTests();
-    this.loadPatients();
-    this.loadMedicines();
+  cancel(): void {
+    this.router.navigate(['/prescriptions']);
   }
 }

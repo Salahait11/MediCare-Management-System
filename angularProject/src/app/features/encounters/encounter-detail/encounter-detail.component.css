@@ -127,3 +127,132 @@
   border-radius: var(--atlas-radius-sm);
   border: 1px solid var(--atlas-border);
 }
+
+/* ── Auto-generated Invoice Card ─────────────────────────── */
+.invoice-auto-card {
+  border-left: 4px solid #059669;
+  background: linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 100%);
+}
+
+.invoice-card-header {
+  margin-bottom: 1rem;
+}
+
+.invoice-card-title-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.invoice-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  background: #d1fae5;
+  color: #065f46;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.invoice-badge i {
+  font-size: 0.8rem;
+}
+
+.invoice-meta-row {
+  display: flex;
+  gap: 2rem;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 1.25rem;
+}
+
+.invoice-meta-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.invoice-meta-label {
+  font-size: 0.73rem;
+  font-weight: 600;
+  color: #6b7280;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.invoice-number-chip {
+  font-size: 0.95rem;
+  font-weight: 700;
+  font-family: 'Courier New', monospace;
+  color: #065f46;
+  background: #fff;
+  border: 1.5px solid #6ee7b7;
+  border-radius: 6px;
+  padding: 0.2rem 0.6rem;
+  letter-spacing: 0.04em;
+}
+
+.invoice-breakdown {
+  background: #fff;
+  border: 1px solid #a7f3d0;
+  border-radius: 8px;
+  overflow: hidden;
+  margin-bottom: 1.25rem;
+}
+
+.breakdown-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.6rem 1rem;
+  border-bottom: 1px solid #d1fae5;
+  font-size: 0.88rem;
+}
+
+.breakdown-row:last-child {
+  border-bottom: none;
+}
+
+.breakdown-label {
+  color: #4b5563;
+  font-weight: 500;
+}
+
+.breakdown-value {
+  font-weight: 600;
+  color: #111827;
+}
+
+.breakdown-tva .breakdown-label {
+  color: #6b7280;
+}
+
+.breakdown-tva .breakdown-value {
+  color: #6b7280;
+}
+
+.breakdown-ttc {
+  background: #ecfdf5;
+}
+
+.breakdown-ttc .breakdown-label {
+  font-weight: 700;
+  color: #065f46;
+  font-size: 0.92rem;
+}
+
+.ttc-amount {
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: #059669;
+}
+
+.invoice-actions {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}

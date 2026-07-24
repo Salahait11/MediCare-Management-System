@@ -46,6 +46,14 @@ public interface BillRepository extends JpaRepository<Bill, Long> {
     long countByPatientId(Long patientId);
     long countByDoctorId(Long doctorId);
     long countByPharmacistId(Long pharmacistId);
+    boolean existsByDescription(String description);
+
+    /** Find the auto-generated consultation invoice for a given encounter. */
+    @EntityGraph(attributePaths = {"patient", "doctor"})
+    java.util.Optional<Bill> findByEncounterId(Long encounterId);
+
+    boolean existsByEncounterId(Long encounterId);
+
 
     @Query("SELECT COALESCE(SUM(b.totalAmount), 0) FROM Bill b")
     long sumTotalAmount();

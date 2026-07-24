@@ -29,7 +29,9 @@
             optionLabel="name"
             optionValue="id"
             [placeholder]="'ENCOUNTER.SELECT_PATIENT' | t"
-            styleClass="w-100"
+            styleClass="w-100 doctor-select-field"
+            panelStyleClass="doctor-select-panel"
+            appendTo="body"
             [filter]="true"
             filterBy="name"
             [showClear]="true"
@@ -49,7 +51,9 @@
             optionLabel="name"
             optionValue="id"
             [placeholder]="'ENCOUNTER.SELECT_DOCTOR' | t"
-            styleClass="w-100"
+            styleClass="w-100 doctor-select-field"
+            panelStyleClass="doctor-select-panel"
+            appendTo="body"
             [filter]="true"
             filterBy="name"
             [showClear]="true"
@@ -84,7 +88,9 @@
             optionLabel="labelKey"
             optionValue="value"
             [placeholder]="'ENCOUNTER.SELECT_TYPE' | t"
-            styleClass="w-100"
+            styleClass="w-100 doctor-select-field"
+            panelStyleClass="doctor-select-panel"
+            appendTo="body"
           >
             <ng-template pTemplate="selectedItem" let-opt>
               <span *ngIf="opt">{{ opt.labelKey | t }}</span>
@@ -105,7 +111,9 @@
             optionLabel="labelKey"
             optionValue="value"
             [placeholder]="'ENCOUNTER.SELECT_STATUS' | t"
-            styleClass="w-100"
+            styleClass="w-100 doctor-select-field"
+            panelStyleClass="doctor-select-panel"
+            appendTo="body"
           >
             <ng-template pTemplate="selectedItem" let-opt>
               <span *ngIf="opt">{{ opt.labelKey | t }}</span>
@@ -152,6 +160,14 @@
           [outlined]="true"
           [text]="true"
           (onClick)="cancel()"
+        />
+        <p-button
+          type="button"
+          [label]="'Terminer & Rédiger ordonnance'"
+          icon="pi pi-file-edit"
+          severity="success"
+          [loading]="saving"
+          (onClick)="onSubmitAndCreatePrescription()"
         />
         <p-button
           type="submit"

@@ -1,77 +1,362 @@
-<div class="container">
-    <h2>{{ 'RX.CREATE' | t }}</h2>
+<div class="prescription-create-page py-4 px-3 px-md-5">
+  
+  <!-- Header Bar -->
+  <div class="rx-header d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between mb-4 gap-3">
+    <div class="d-flex align-items-center gap-3">
+      <div class="rx-header-icon">
+        <i class="pi pi-file-edit"></i>
+      </div>
+      <div>
+        <h1 class="rx-title font-bold text-2xl mb-1">{{ 'RX.CREATE' | t }}</h1>
+        <p class="rx-subtitle text-muted text-sm mb-0">Création et émission d'une ordonnance médicale ou d'un bilan biologique</p>
+      </div>
+    </div>
+    <div class="rx-header-actions d-flex align-items-center gap-2">
+      <p-button
+        type="button"
+        label="Annuler"
+        icon="pi pi-times"
+        [outlined]="true"
+        severity="secondary"
+        (onClick)="cancel()"
+      ></p-button>
+      <p-button
+        type="button"
+        label="Enregistrer l'ordonnance"
+        icon="pi pi-check"
+        severity="success"
+        [loading]="saving"
+        (onClick)="createPrescription()"
+      ></p-button>
+    </div>
+  </div>
 
-    <!-- Select Patient -->
-    <div class="form-group">
-        <label for="patient">{{ 'RX.SELECT_PATIENT' | t }}:</label>
-        <select pInputText class="w-100" [(ngModel)]="selectedUser" (change)="onUserSelect()">
-            <option *ngFor="let patient of patients" [value]="patient">
-                {{ patient.name }}
-            </option>
-        </select>
+  <div class="row g-4">
+    <!-- Main Form (Left 8 Columns) -->
+    <div class="col-12 col-lg-8">
+      
+      <!-- Patient Card -->
+      <div class="atlas-card rx-card mb-4 p-4">
+        <div class="rx-card-header d-flex align-items-center gap-2 mb-3">
+          <i class="pi pi-user rx-theme-primary font-semibold"></i>
+          <h3 class="font-bold text-base mb-0">Patient Destinataire *</h3>
+        </div>
+
+        <div class="form-group mb-3">
+          <label class="form-label text-muted small font-medium mb-1">Sélectionner un patient</label>
+          <p-select
+            id="rxPatient"
+            [options]="patients"
+            optionLabel="name"
+            [(ngModel)]="selectedUser"
+            (onChange)="onUserSelect()"
+            [placeholder]="'Rechercher un patient...'"
+            styleClass="w-100 doctor-select-field"
+            panelStyleClass="doctor-select-panel"
+            appendTo="body"
+            [filter]="true"
+            filterBy="name,email,cell,cin"
+            [showClear]="true"
+          >
+            <ng-template pTemplate="selectedItem" let-patient>
+              <div class="d-flex align-items-center gap-2" *ngIf="patient">
+                <p-avatar
+                  [label]="(patient.name || 'P').charAt(0).toUpperCase()"
+                  shape="circle"
+                  styleClass="patient-avatar-sm"
+                ></p-avatar>
+                <div class="d-flex align-items-center gap-2">
+                  <span class="font-semibold text-dark">{{ patient.name }}</span>
+                  <span class="badge cin-chip" *ngIf="patient.cin">CIN: {{ patient.cin }}</span>
+                </div>
+              </div>
+            </ng-template>
+
+            <ng-template pTemplate="item" let-patient>
+              <div class="d-flex align-items-center justify-content-between p-2">
+                <div class="d-flex align-items-center gap-3">
+                  <p-avatar
+                    [label]="(patient.name || 'P').charAt(0).toUpperCase()"
+                    shape="circle"
+                    styleClass="patient-avatar-md"
+                  ></p-avatar>
+                  <div class="d-flex flex-column">
+                    <span class="font-semibold text-dark">{{ patient.name }}</span>
+                    <span class="text-muted small">
+                      <i class="pi pi-envelope me-1"></i>{{ patient.email }}
+                      <span *ngIf="patient.cell" class="ms-2"><i class="pi pi-phone me-1"></i>{{ patient.cell }}</span>
+                    </span>
+                  </div>
+                </div>
+                <span class="cin-chip" *ngIf="patient.cin">{{ patient.cin }}</span>
+              </div>
+            </ng-template>
+          </p-select>
+        </div>
+
+        <!-- Selected Patient Information Card -->
+        <div *ngIf="selectedUser && selectedUser.id" class="patient-summary-box p-3 rounded-xl d-flex align-items-center justify-content-between">
+          <div class="d-flex align-items-center gap-3">
+            <p-avatar
+              [label]="(selectedUser.name || 'P').charAt(0).toUpperCase()"
+              shape="circle"
+              styleClass="doc-avatar-md"
+            ></p-avatar>
+            <div>
+              <h4 class="font-bold text-dark text-sm mb-1">{{ selectedUser.name }}</h4>
+              <div class="d-flex align-items-center gap-3 text-xs text-muted">
+                <span><i class="pi pi-envelope me-1"></i>{{ selectedUser.email }}</span>
+                <span *ngIf="selectedUser.cell"><i class="pi pi-phone me-1"></i>{{ selectedUser.cell }}</span>
+                <span *ngIf="selectedUser.age != null"><i class="pi pi-calendar me-1"></i>{{ selectedUser.age }} ans</span>
+                <span *ngIf="selectedUser.gender"><i class="pi pi-user me-1"></i>{{ selectedUser.gender }}</span>
+              </div>
+            </div>
+          </div>
+          <span class="badge rx-theme-badge font-semibold px-3 py-1.5 rounded-full text-xs">
+            Patient Validé
+          </span>
+        </div>
+      </div>
+
+      <!-- Medicines Section -->
+      <div class="atlas-card rx-card mb-4 p-4">
+        <div class="rx-card-header d-flex align-items-center justify-content-between mb-3">
+          <div class="d-flex align-items-center gap-2">
+            <i class="pi pi-plus-circle rx-theme-primary font-semibold"></i>
+            <h3 class="font-bold text-base mb-0">Médicaments Prescrits</h3>
+          </div>
+          <span class="badge rx-count-badge font-medium px-2.5 py-1 rounded-md text-xs">
+            {{ selectedMedicines.length }} sélectionné(s)
+          </span>
+        </div>
+
+        <div class="form-group mb-3">
+          <label class="form-label text-muted small font-medium mb-1">Ajouter un médicament</label>
+          <p-select
+            id="rxMedicine"
+            [options]="medicines"
+            optionLabel="medicineName"
+            [(ngModel)]="selectedMedicine"
+            (onChange)="onMedicineSelect()"
+            [placeholder]="'Sélectionner ou rechercher un médicament dans le répertoire...'"
+            styleClass="w-100 doctor-select-field"
+            panelStyleClass="doctor-select-panel"
+            appendTo="body"
+            [filter]="true"
+            filterBy="medicineName,medicineStrength"
+            [showClear]="true"
+          >
+            <ng-template pTemplate="item" let-med>
+              <div class="d-flex align-items-center justify-content-between p-2">
+                <div class="d-flex align-items-center gap-2">
+                  <i class="pi pi-bolt rx-theme-primary me-1"></i>
+                  <span class="font-semibold text-dark">{{ med.medicineName }}</span>
+                  <span class="text-muted small">({{ med.medicineStrength || 'Dosage N/C' }})</span>
+                </div>
+                <span class="text-muted text-xs rx-chip-muted px-2 py-0.5 rounded" *ngIf="med.instructions">
+                  {{ med.instructions }}
+                </span>
+              </div>
+            </ng-template>
+          </p-select>
+        </div>
+
+        <!-- Selected Medicines List -->
+        <div class="selected-items-list d-flex flex-column gap-2" *ngIf="selectedMedicines.length; else noMeds">
+          <div
+            *ngFor="let med of selectedMedicines; let i = index"
+            class="rx-item-card d-flex align-items-center justify-content-between p-3 rounded-xl border bg-white shadow-xs"
+          >
+            <div class="d-flex align-items-center gap-3">
+              <div class="rx-pill-icon">
+                <i class="pi pi-shield rx-theme-primary"></i>
+              </div>
+              <div>
+                <h4 class="font-bold text-dark text-sm mb-1">{{ med.medicineName }}</h4>
+                <div class="d-flex align-items-center gap-2 text-xs text-muted">
+                  <span class="badge rx-theme-badge font-semibold px-2 py-0.5 rounded" *ngIf="med.medicineStrength">
+                    Dosage: {{ med.medicineStrength }}
+                  </span>
+                  <span *ngIf="med.instructions"><i class="pi pi-info-circle me-1"></i>{{ med.instructions }}</span>
+                </div>
+              </div>
+            </div>
+            <p-button
+              type="button"
+              icon="pi pi-trash"
+              [rounded]="true"
+              [text]="true"
+              severity="danger"
+              (onClick)="removeMedicine(i)"
+              [pTooltip]="'Retirer le médicament'"
+              tooltipPosition="top"
+            ></p-button>
+          </div>
+        </div>
+
+        <ng-template #noMeds>
+          <div class="empty-drop-zone p-4 text-center border-2 border-dashed rounded-xl">
+            <i class="pi pi-plus-circle text-muted text-xl mb-1"></i>
+            <p class="text-muted text-xs mb-0">Aucun médicament sélectionné. Utilisez la liste déroulante ci-dessus.</p>
+          </div>
+        </ng-template>
+      </div>
+
+      <!-- Tests Section -->
+      <div class="atlas-card rx-card mb-4 p-4">
+        <div class="rx-card-header d-flex align-items-center justify-content-between mb-3">
+          <div class="d-flex align-items-center gap-2">
+            <i class="pi pi-file rx-theme-accent font-semibold"></i>
+            <h3 class="font-bold text-base mb-0">Analyses / Examens Biologiques</h3>
+          </div>
+          <span class="badge rx-count-badge font-medium px-2.5 py-1 rounded-md text-xs">
+            {{ selectedTests.length }} examen(s)
+          </span>
+        </div>
+
+        <div class="form-group mb-3">
+          <label class="form-label text-muted small font-medium mb-1">Ajouter un bilan / examen</label>
+          <p-select
+            id="rxTest"
+            [options]="tests"
+            optionLabel="testName"
+            [(ngModel)]="selectedTest"
+            (onChange)="onTestSelect()"
+            [placeholder]="'Sélectionner ou rechercher un examen de laboratoire...'"
+            styleClass="w-100 doctor-select-field"
+            panelStyleClass="doctor-select-panel"
+            appendTo="body"
+            [filter]="true"
+            filterBy="testName,description"
+            [showClear]="true"
+          >
+            <ng-template pTemplate="item" let-t>
+              <div class="d-flex align-items-center justify-content-between p-2">
+                <span class="font-semibold text-dark">{{ t.testName }}</span>
+                <span class="text-muted text-xs truncate max-w-xs" *ngIf="t.description">{{ t.description }}</span>
+              </div>
+            </ng-template>
+          </p-select>
+        </div>
+
+        <!-- Selected Tests List -->
+        <div class="selected-items-list d-flex flex-column gap-2" *ngIf="selectedTests.length; else noTests">
+          <div
+            *ngFor="let t of selectedTests; let i = index"
+            class="rx-item-card d-flex align-items-center justify-content-between p-3 rounded-xl border bg-white shadow-xs"
+          >
+            <div class="d-flex align-items-center gap-3">
+              <div class="rx-pill-icon rx-icon-accent">
+                <i class="pi pi-filter rx-theme-accent"></i>
+              </div>
+              <div>
+                <h4 class="font-bold text-dark text-sm mb-1">{{ t.testName }}</h4>
+                <p class="text-muted text-xs mb-0" *ngIf="t.description || t.instructions">
+                  {{ t.description || t.instructions }}
+                </p>
+              </div>
+            </div>
+            <p-button
+              type="button"
+              icon="pi pi-trash"
+              [rounded]="true"
+              [text]="true"
+              severity="danger"
+              (onClick)="removeTest(i)"
+              [pTooltip]="'Retirer l\'examen'"
+              tooltipPosition="top"
+            ></p-button>
+          </div>
+        </div>
+
+        <ng-template #noTests>
+          <div class="empty-drop-zone p-4 text-center border-2 border-dashed rounded-xl">
+            <i class="pi pi-file text-muted text-xl mb-1"></i>
+            <p class="text-muted text-xs mb-0">Aucun examen de laboratoire requis pour le moment.</p>
+          </div>
+        </ng-template>
+      </div>
+
+      <!-- Notes / Clinical Recommendations -->
+      <div class="atlas-card rx-card mb-4 p-4">
+        <div class="rx-card-header d-flex align-items-center gap-2 mb-3">
+          <i class="pi pi-align-left rx-theme-primary font-semibold"></i>
+          <h3 class="font-bold text-base mb-0">Instructions & Notes Médicales</h3>
+        </div>
+
+        <div class="form-group mb-0">
+          <textarea
+            pInputTextarea
+            class="w-100 modern-input"
+            rows="4"
+            [(ngModel)]="prescription.notes"
+            placeholder="Conseils de prise, posologie spécifique, recommandations hygiéno-diététiques..."
+          ></textarea>
+        </div>
+      </div>
+
     </div>
 
-    <!-- Display Selected Patient Details -->
-    <div *ngIf="selectedUser && selectedUser.id">
-        <p>
-            <strong>{{ 'RX.SELECTED_PATIENT' | t }}:</strong> {{ selectedUser.name }} <br />
-            <strong>{{ 'RX.AGE' | t }}:</strong> {{ selectedUser.age }} <br />
-            <strong>{{ 'RX.GENDER' | t }}:</strong> {{ selectedUser.gender }}
-        </p>
+    <!-- Summary / Rx Preview Column (Right 4 Columns) -->
+    <div class="col-12 col-lg-4">
+      <div class="atlas-card rx-summary-card p-4 sticky-top" style="top: 2rem;">
+        <h3 class="rx-summary-title font-bold text-lg mb-3 pb-2 border-bottom d-flex align-items-center justify-content-between">
+          <span>Aperçu Ordonnance</span>
+          <i class="pi pi-paperclip text-muted"></i>
+        </h3>
+
+        <!-- Patient Status -->
+        <div class="summary-section mb-3">
+          <span class="text-muted text-xs uppercase font-semibold">Patient</span>
+          <div class="font-bold text-dark text-base mt-1" *ngIf="selectedUser; else noSelectedPatient">
+            {{ selectedUser.name }}
+          </div>
+          <ng-template #noSelectedPatient>
+            <div class="text-warning text-sm font-medium mt-1 d-flex align-items-center gap-1">
+              <i class="pi pi-exclamation-triangle"></i> Non sélectionné
+            </div>
+          </ng-template>
+        </div>
+
+        <!-- Contents Summary -->
+        <div class="summary-section mb-4">
+          <span class="text-muted text-xs uppercase font-semibold">Éléments de la prescription</span>
+          <div class="mt-2 d-flex flex-column gap-2">
+            <div class="d-flex align-items-center justify-content-between p-2 rounded-lg rx-summary-item text-xs">
+              <span class="text-muted"><i class="pi pi-shield me-1 rx-theme-primary"></i>Médicaments</span>
+              <span class="font-bold rx-theme-primary">{{ selectedMedicines.length }}</span>
+            </div>
+            <div class="d-flex align-items-center justify-content-between p-2 rounded-lg rx-summary-item text-xs">
+              <span class="text-muted"><i class="pi pi-filter me-1 rx-theme-accent"></i>Examens / Bilans</span>
+              <span class="font-bold rx-theme-accent">{{ selectedTests.length }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Submit CTA Button -->
+        <div class="d-grid gap-2">
+          <p-button
+            type="button"
+            label="Valider l'ordonnance"
+            icon="pi pi-check"
+            styleClass="w-100 p-button-lg shadow-md"
+            severity="success"
+            [loading]="saving"
+            (onClick)="createPrescription()"
+          ></p-button>
+          <p-button
+            type="button"
+            label="Annuler"
+            icon="pi pi-times"
+            [outlined]="true"
+            severity="secondary"
+            styleClass="w-100"
+            (onClick)="cancel()"
+          ></p-button>
+        </div>
+      </div>
     </div>
 
-    <!-- Select Medicines -->
-    <div class="form-group">
-        <label for="medicines">{{ 'RX.SELECT_MEDICINES' | t }}:</label>
-        <select pInputText class="w-100" [(ngModel)]="selectedMedicine" (change)="onMedicineSelect()">
-            <option *ngFor="let medicine of medicines" [ngValue]="medicine">
-                {{ medicine.medicineName }}
-            </option>
-        </select>
-    </div>
+  </div>
 
-    <!-- Display Selected Medicines -->
-    <div *ngFor="let medicine of selectedMedicines; let i = index" class="selected-medicine">
-        <p>
-            <strong>{{ 'RX.MEDICINE' | t }}:</strong> {{ medicine.medicineName }} <br />
-            <strong>{{ 'RX.STRENGTH' | t }}:</strong> {{ medicine.medicineStrength }} <br />
-            <strong>{{ 'RX.INSTRUCTIONS' | t }}:</strong> {{ medicine.instructions }}
-        </p>
-        <p-button type="button" [label]="'RX.REMOVE_MEDICINE' | t" icon="pi pi-trash" severity="danger" (onClick)="removeMedicine(i)"></p-button>
-    </div>
-
-    <!-- Select Tests -->
-    <div class="form-group">
-        <label for="tests">{{ 'RX.SELECT_TESTS' | t }}:</label>
-        <select pInputText class="w-100" [(ngModel)]="selectedTest" (change)="onTestSelect()">
-            <option *ngFor="let test of tests" [ngValue]="test">
-                {{ test.testName }}
-            </option>
-        </select>
-    </div>
-
-    <!-- Display Selected Test Details -->
-    <div *ngIf="selectedTest">
-        <p>
-            <strong>{{ 'RX.TEST_NAME' | t }}:</strong> {{ selectedTest.testName }}<br />
-            <strong>{{ 'RX.DESCRIPTION' | t }}:</strong> {{ selectedTest.description }}<br />
-            <strong>{{ 'RX.INSTRUCTIONS' | t }}:</strong> {{ selectedTest.instructions }}<br />
-        </p>
-    </div>
-
-    <!-- Display Selected Tests -->
-    <div *ngFor="let test of selectedTests; let i = index" class="selected-test">
-        <p><strong>{{ 'RX.TEST' | t }}:</strong> {{ test.testName }}</p>
-        <p-button type="button" [label]="'RX.REMOVE_TEST' | t" icon="pi pi-trash" severity="danger" (onClick)="removeTest(i)"></p-button>
-    </div>
-
-    <!-- Notes -->
-    <div class="form-group">
-        <label for="notes">{{ 'RX.NOTES' | t }}:</label>
-        <textarea pInputText class="w-100" [(ngModel)]="prescription.notes"></textarea>
-    </div>
-
-    <!-- Create Prescription Button -->
-    <p-button [label]="'RX.CREATE' | t" icon="pi pi-check" (onClick)="createPrescription(prescription)"></p-button>
 </div>
-

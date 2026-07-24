@@ -100,7 +100,9 @@ export class RxReviewComponent implements OnInit, OnDestroy {
   }
 
   get medicines(): Medicine[] {
-    return this.prescription?.medicine || [];
+    if (!this.prescription) return [];
+    const p = this.prescription as any;
+    return p.medicines || p.medicine || [];
   }
 
   get totalPrice(): number {

@@ -145,11 +145,21 @@ public class AppointmentService {
                 appointment.setRequestedBy(current);
             } else if (appointment.getRequestedBy() != null && appointment.getRequestedBy().getId() != null) {
                 User user = userRepository.findById(appointment.getRequestedBy().getId()).orElse(null);
-                if (user == null || user.getRole() == null) {
-                    apiResponse.setMessage("User must have a valid role and must exist.");
-                    return apiResponse;
+                if (user != null && com.hms.projectSpringBoot.security.entity.Role.PATIENT.equals(user.getRole())) {
+                    appointment.setRequestedBy(user);
+                } else if (appointment.getEmail() != null && !appointment.getEmail().isBlank()) {
+                    userRepository.findByEmail(appointment.getEmail()).ifPresent(p -> {
+                        if (com.hms.projectSpringBoot.security.entity.Role.PATIENT.equals(p.getRole())) {
+                            appointment.setRequestedBy(p);
+                        }
+                    });
                 }
-                appointment.setRequestedBy(user);
+            } else if (appointment.getEmail() != null && !appointment.getEmail().isBlank()) {
+                userRepository.findByEmail(appointment.getEmail()).ifPresent(p -> {
+                    if (com.hms.projectSpringBoot.security.entity.Role.PATIENT.equals(p.getRole())) {
+                        appointment.setRequestedBy(p);
+                    }
+                });
             }
             if (appointment.getDoctor() != null && appointment.getDoctor().getId() == null) {
                 appointment.setDoctor(null);

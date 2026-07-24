@@ -19,4 +19,15 @@ public class EncounterResponseDto {
     private EncounterType type;
     private String notes;
     private String diagnosis;
+
+    /** ID of the auto-generated consultation invoice (set when status = COMPLETED). */
+    private Long invoiceId;
+    /** Sequential fiscal number of the auto-generated invoice (e.g. FAC-2026-000001). */
+    private String invoiceNumber;
+    /** TVA breakdown fields of the linked invoice. */
+    private Integer invoiceAmountHt;
+    private Integer invoiceTvaRate;
+    private Integer invoiceAmountTva;
+    private Integer invoiceAmountTtc;
+    private String invoiceStatus;
 }

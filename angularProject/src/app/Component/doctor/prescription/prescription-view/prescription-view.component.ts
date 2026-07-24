@@ -73,12 +73,21 @@ export class PrescriptionViewComponent implements OnInit, OnDestroy {
   }
 
   get medicines(): any[] {
-    return this.prescription?.medicine || [];
+    if (!this.prescription) return [];
+    const p = this.prescription as any;
+    return p.medicines || p.medicine || [];
   }
 
   get tests(): any[] {
-    const t = (this.prescription as any)?.test;
-    return t ? [t] : [];
+    if (!this.prescription) return [];
+    const p = this.prescription as any;
+    if (Array.isArray(p.testEntityList) && p.testEntityList.length) {
+      return p.testEntityList;
+    }
+    if (Array.isArray(p.tests) && p.tests.length) {
+      return p.tests;
+    }
+    return p.test ? [p.test] : [];
   }
 
   get totalPrice(): number {

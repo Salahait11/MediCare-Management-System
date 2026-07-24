@@ -1,0 +1,138 @@
+.prescription-create-page {
+  max-width: 1320px;
+  margin: 0 auto;
+}
+
+.rx-header-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: var(--atlas-radius, 12px);
+  background: linear-gradient(135deg, var(--atlas-primary, #0d9488) 0%, var(--atlas-primary-dark, #0f766e) 100%);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+  box-shadow: 0 4px 12px rgba(13, 148, 136, 0.25);
+}
+
+.rx-title {
+  color: var(--atlas-text, #0f172a);
+  letter-spacing: -0.02em;
+}
+
+.rx-card {
+  border-radius: var(--atlas-radius-lg, 16px) !important;
+  border: 1px solid var(--atlas-border, #e2e8f0) !important;
+  background: var(--atlas-surface, #ffffff) !important;
+  box-shadow: var(--atlas-shadow-sm, 0 1px 3px rgba(15, 23, 42, 0.06)) !important;
+}
+
+.rx-summary-card {
+  border-radius: var(--atlas-radius-lg, 16px) !important;
+  border: 1px solid var(--atlas-border, #e2e8f0) !important;
+  background: linear-gradient(180deg, var(--atlas-surface, #ffffff) 0%, var(--atlas-surface-2, #f8fafc) 100%) !important;
+  box-shadow: var(--atlas-shadow, 0 4px 24px rgba(15, 23, 42, 0.08)) !important;
+}
+
+.rx-theme-primary {
+  color: var(--atlas-primary, #0d9488) !important;
+}
+
+.rx-theme-accent {
+  color: var(--atlas-accent, #0369a1) !important;
+}
+
+.patient-summary-box {
+  background: var(--atlas-primary-soft, rgba(13, 148, 136, 0.12));
+  border: 1px solid color-mix(in srgb, var(--atlas-primary, #0d9488) 25%, transparent);
+}
+
+.rx-theme-badge {
+  background: var(--atlas-primary-soft, rgba(13, 148, 136, 0.12));
+  color: var(--atlas-primary, #0d9488);
+  border: 1px solid color-mix(in srgb, var(--atlas-primary, #0d9488) 25%, transparent);
+}
+
+.rx-count-badge {
+  background: var(--atlas-surface-2, #f8fafc);
+  color: var(--atlas-text-muted, #64748b);
+  border: 1px solid var(--atlas-border, #e2e8f0);
+}
+
+.rx-chip-muted {
+  background: var(--atlas-surface-2, #f8fafc);
+  color: var(--atlas-text-muted, #64748b);
+  border: 1px solid var(--atlas-border, #e2e8f0);
+}
+
+.rx-pill-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--atlas-radius-sm, 8px);
+  background: var(--atlas-primary-soft, rgba(13, 148, 136, 0.12));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+}
+
+.rx-icon-accent {
+  background: color-mix(in srgb, var(--atlas-accent, #0369a1) 12%, transparent) !important;
+}
+
+.empty-drop-zone {
+  border-color: var(--atlas-border, #cbd5e1) !important;
+  background: var(--atlas-surface-2, #f8fafc) !important;
+}
+
+.rx-summary-item {
+  background: var(--atlas-surface-2, #f8fafc);
+  border: 1px solid var(--atlas-border, #e2e8f0);
+}
+
+.rx-item-card {
+  transition: all var(--atlas-transition-normal, 200ms ease);
+}
+
+.rx-item-card:hover {
+  border-color: var(--atlas-primary, #0d9488) !important;
+  box-shadow: var(--atlas-shadow-sm, 0 1px 3px rgba(15, 23, 42, 0.06)) !important;
+}
+
+.patient-avatar-sm {
+  width: 28px !important;
+  height: 28px !important;
+  font-size: 0.8rem !important;
+  background: linear-gradient(135deg, var(--atlas-accent, #0369a1) 0%, var(--atlas-primary, #0d9488) 100%) !important;
+  color: #ffffff !important;
+  font-weight: 700 !important;
+}
+
+.patient-avatar-md {
+  width: 36px !important;
+  height: 36px !important;
+  font-size: 0.95rem !important;
+  background: linear-gradient(135deg, var(--atlas-accent, #0369a1) 0%, var(--atlas-primary, #0d9488) 100%) !important;
+  color: #ffffff !important;
+  font-weight: 700 !important;
+}
+
+.doc-avatar-md {
+  width: 38px !important;
+  height: 38px !important;
+  font-size: 0.95rem !important;
+  background: linear-gradient(135deg, var(--atlas-primary, #0d9488) 0%, var(--atlas-primary-dark, #0f766e) 100%) !important;
+  color: #ffffff !important;
+  font-weight: 700 !important;
+}
+
+.cin-chip {
+  background: var(--atlas-surface-2, #f1f5f9);
+  color: var(--atlas-text-muted, #475569);
+  border: 1px solid var(--atlas-border, #cbd5e1);
+  border-radius: 6px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0.15rem 0.5rem;
+}

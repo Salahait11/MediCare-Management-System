@@ -106,5 +106,79 @@
       </div>
     </div>
 
+    <!-- Auto-generated Invoice Card (only when COMPLETED + invoice exists) -->
+    <div
+      class="atlas-card detail-section-card invoice-auto-card"
+      *ngIf="encounter.status === 'COMPLETED' && encounter.invoiceId"
+    >
+      <div class="detail-section">
+        <div class="invoice-card-header">
+          <div class="invoice-card-title-row">
+            <span class="invoice-badge">
+              <i class="pi pi-check-circle"></i>
+              Facture générée automatiquement
+            </span>
+          </div>
+          <h3 class="detail-section-title" style="margin-top: 0.75rem;">
+            <i class="pi pi-file-invoice" style="margin-right: 0.5rem;"></i>
+            Facture de Consultation
+          </h3>
+        </div>
+
+        <!-- Invoice number + status row -->
+        <div class="invoice-meta-row">
+          <div class="invoice-meta-item">
+            <span class="invoice-meta-label">N° de Facture</span>
+            <span class="invoice-number-chip">{{ encounter.invoiceNumber || '#' + encounter.invoiceId }}</span>
+          </div>
+          <div class="invoice-meta-item">
+            <span class="invoice-meta-label">Statut</span>
+            <p-tag
+              [value]="encounter.invoiceStatus || 'ISSUED'"
+              [severity]="encounter.invoiceStatus === 'PAID' ? 'success' : 'warn'"
+              [rounded]="true"
+            />
+          </div>
+        </div>
+
+        <!-- TVA Breakdown -->
+        <div class="invoice-breakdown">
+          <div class="breakdown-row">
+            <span class="breakdown-label">Montant HT</span>
+            <span class="breakdown-value">{{ encounter.invoiceAmountHt ?? 300 }} MAD</span>
+          </div>
+          <div class="breakdown-row breakdown-tva">
+            <span class="breakdown-label">TVA ({{ encounter.invoiceTvaRate ?? 20 }}%)</span>
+            <span class="breakdown-value">{{ encounter.invoiceAmountTva ?? 60 }} MAD</span>
+          </div>
+          <div class="breakdown-row breakdown-ttc">
+            <span class="breakdown-label">Total TTC</span>
+            <span class="breakdown-value ttc-amount">{{ encounter.invoiceAmountTtc ?? 360 }} MAD</span>
+          </div>
+        </div>
+
+        <!-- Export button -->
+        <div class="invoice-actions">
+          <p-button
+            type="button"
+            icon="pi pi-file-pdf"
+            label="Exporter PDF"
+            severity="success"
+            (onClick)="printInvoice()"
+            id="btn-export-invoice-pdf"
+            [attr.aria-label]="'Exporter la facture de consultation en PDF'"
+          />
+          <p-button
+            type="button"
+            [outlined]="true"
+            icon="pi pi-eye"
+            label="Voir la facture"
+            [routerLink]="['/medicine-bill/invoice', encounter.invoiceId]"
+            id="btn-view-invoice"
+          />
+        </div>
+      </div>
+    </div>
+
   </div>
 </div>

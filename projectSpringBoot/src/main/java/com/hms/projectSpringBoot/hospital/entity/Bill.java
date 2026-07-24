@@ -101,6 +101,13 @@ public class Bill extends TenantScopedEntity {
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 
+    /**
+     * ID of the Encounter that auto-generated this consultation invoice.
+     * Null for pharmacy bills and manually created bills.
+     */
+    @Column(name = "encounter_id")
+    private Long encounterId;
+
     /** LAZY — fetch plans on BillRepository for API mapping / IDOR checks. */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "patient_id")

@@ -50,13 +50,12 @@ public class Prescription extends TenantScopedEntity {
     @JoinColumn(name = "patient_id")
     private User patient;
 
-    @JsonIgnore
-    @OneToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+    @OneToMany(fetch = FetchType.LAZY)
     @JoinColumn(name = "prescription_id")
     @org.hibernate.annotations.BatchSize(size = 25)
     private List<Medicine> medicines;
 
-    @OneToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+    @OneToMany(fetch = FetchType.LAZY)
     @JoinColumn(name = "test_id")
     @org.hibernate.annotations.BatchSize(size = 25)
     private List<TestEntity> TestEntityList;

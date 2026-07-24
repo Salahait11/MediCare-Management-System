@@ -10,6 +10,15 @@ export interface Encounter {
   type: 'INITIAL' | 'FOLLOW_UP' | 'EMERGENCY';
   notes?: string;
   diagnosis?: string;
+
+  /** Auto-generated invoice (populated when status = COMPLETED) */
+  invoiceId?: number;
+  invoiceNumber?: string;
+  invoiceAmountHt?: number;
+  invoiceTvaRate?: number;
+  invoiceAmountTva?: number;
+  invoiceAmountTtc?: number;
+  invoiceStatus?: string;
 }
 
 export type EncounterStatusFilter = 'ALL' | 'PLANNED' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED';

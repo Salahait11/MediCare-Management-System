@@ -172,6 +172,17 @@
               type="button"
               [text]="true"
               [rounded]="true"
+              severity="info"
+              icon="pi pi-stethoscope"
+              (onClick)="startConsultation(appt)"
+              [pTooltip]="'Démarrer / Accéder à la consultation'"
+              tooltipPosition="top"
+            />
+            <p-button
+              *ngIf="!isPatient"
+              type="button"
+              [text]="true"
+              [rounded]="true"
               icon="pi pi-pencil"
               (onClick)="openEdit(appt)"
               [pTooltip]="'COMMON.EDIT' | t"

@@ -18,6 +18,7 @@ import { ApiResponse } from '../../../../util/api.response.model';
 import { DepartmentModel } from '../../../admin/department/department.model';
 import { DepartmentService } from '../../../admin/department/department.service';
 import { UserService } from '../../../../user/user.service';
+import { EncounterService } from '../../../../features/encounters/services/encounter.service';
 
 @Component({
   selector: 'app-appointment-create',
@@ -142,6 +143,7 @@ export class AppointmentCreateComponent implements OnInit, OnChanges {
 
   constructor(
     private appointmentService: AppointmentService,
+    private encounterService: EncounterService,
     private authService: AuthService,
     private toast: ToastService,
     private language: LanguageService,
@@ -212,7 +214,7 @@ export class AppointmentCreateComponent implements OnInit, OnChanges {
       return;
     }
     const u = this.authService.getStoredUser();
-    if (!u) {
+    if (!u || u.role !== 'PATIENT') {
       return;
     }
     if (u.name) {
@@ -571,10 +573,25 @@ export class AppointmentCreateComponent implements OnInit, OnChanges {
 
     if (!this.id && this.authService.isLoggedIn()) {
       const storedUser = this.authService.getStoredUser();
-      if (storedUser) {
+      if (storedUser && storedUser.role === 'PATIENT') {
         const userModel = new UserModel();
         userModel.id = storedUser.id;
         this.appointmentModel.requestedBy = userModel;
+      }
+    }
+
+    if (!this.appointmentModel.requestedBy?.id || this.appointmentModel.requestedBy.role !== 'PATIENT') {
+      if (this.selectedPatientId) {
+        const userModel = new UserModel();
+        userModel.id = this.selectedPatientId;
+        this.appointmentModel.requestedBy = userModel;
+      } else if (this.appointmentModel.email) {
+        const match = this.patients.find(p => p.email?.toLowerCase() === this.appointmentModel.email?.toLowerCase());
+        if (match) {
+          const userModel = new UserModel();
+          userModel.id = match.id;
+          this.appointmentModel.requestedBy = userModel;
+        }
       }
     }
 
@@ -595,6 +612,23 @@ export class AppointmentCreateComponent implements OnInit, OnChanges {
         if (response?.successful) {
           const okMsg = response.message || this.t('APPT.SAVE_OK');
           this.toast.success(okMsg);
+
+          if (payload.status === AppointmentStatus.IN_CONSULTATION) {
+            const pId = payload.requestedBy?.id;
+            const dId = payload.doctor?.id;
+            if (pId && dId) {
+              this.encounterService.createEncounter({
+                patientId: pId,
+                doctorId: dId,
+                appointmentId: payload.id,
+                encounterDate: new Date().toISOString(),
+                status: 'IN_PROGRESS',
+                type: 'INITIAL',
+                notes: payload.notes || ''
+              }).subscribe();
+            }
+          }
+
           if (this.embedded) {
             this.saved.emit();
           } else {

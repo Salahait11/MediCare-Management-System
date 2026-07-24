@@ -13,7 +13,9 @@ export class Prescription {
     test!: Test;
     doctor!: UserModel;
 
-    medicine: Medicine [] = [];
+    medicine: Medicine[] = [];
+    medicines: Medicine[] = [];
+    TestEntityList: Test[] = [];
 
     patient!: UserModel;
 

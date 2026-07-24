@@ -5,6 +5,7 @@ import { Encounter } from '../models/encounter.model';
 import { ApiResponse } from '../../../util/api.response.model';
 import { ToastService } from '../../../core/toast.service';
 import { LanguageService } from '../../../core/language.service';
+import { PdfService } from '../../../core/pdf.service';
 
 @Component({
   selector: 'app-encounter-detail',
@@ -21,7 +22,8 @@ export class EncounterDetailComponent implements OnInit {
     private toast: ToastService,
     private language: LanguageService,
     private route: ActivatedRoute,
-    private router: Router
+    private router: Router,
+    private pdf: PdfService
   ) {}
 
   ngOnInit(): void {
@@ -91,6 +93,58 @@ export class EncounterDetailComponent implements OnInit {
       case 'EMERGENCY': return 'ENCOUNTER.TYPE_EMERGENCY';
       default: return type;
     }
+  }
+
+  printInvoice(): void {
+    if (!this.encounter || !this.encounter.invoiceId) {
+      return;
+    }
+    const enc = this.encounter;
+    const invoiceDate = enc.encounterDate
+      ? new Date(enc.encounterDate).toLocaleDateString('fr-MA')
+      : new Date().toLocaleDateString('fr-MA');
+
+    this.pdf.generateInvoicePdf({
+      header: {
+        clinicName: 'MediCare',
+        invoiceLabel: 'FACTURE DE CONSULTATION',
+        invoiceNumber: enc.invoiceNumber || enc.invoiceId || '—',
+        invoiceDate,
+        status: enc.invoiceStatus || undefined,
+        description: `Consultation Médicale — ${enc.patientName || 'Patient'} — Médecin: ${enc.doctorName || '—'}`,
+        amountHt: enc.invoiceAmountHt,
+        tvaRate: enc.invoiceTvaRate,
+        amountTva: enc.invoiceAmountTva,
+        amountTtc: enc.invoiceAmountTtc,
+      },
+      patient: {
+        name: enc.patientName || '—',
+      },
+      items: [{
+        index: 1,
+        name: 'Consultation Médicale',
+        detail1: enc.type || '—',
+        detail2: enc.diagnosis || '—',
+        price: `${enc.invoiceAmountHt ?? 300} MAD HT`,
+      }],
+      itemHeaders: {
+        num: '#',
+        name: 'Prestation',
+        detail1: 'Type',
+        detail2: 'Diagnostic',
+        price: 'Montant HT',
+      },
+      totals: [
+        { label: 'Montant HT',     value: `${enc.invoiceAmountHt  ?? 300} MAD` },
+        { label: 'TVA (20%)',       value: `${enc.invoiceAmountTva ?? 60}  MAD` },
+        { label: 'Total TTC',       value: `${enc.invoiceAmountTtc ?? 360} MAD`, isDue: true },
+      ],
+      footer: {
+        thanks: 'Merci pour votre confiance.',
+        note: 'Facture générée automatiquement lors de la clôture de la consultation.',
+      },
+      filename: `facture-consultation-${enc.id || 'draft'}`,
+    });
   }
 
   private t(key: string, params?: Record<string, string | number>): string {

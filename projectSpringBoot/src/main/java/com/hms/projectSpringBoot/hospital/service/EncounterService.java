@@ -1,7 +1,9 @@
 package com.hms.projectSpringBoot.hospital.service;
 
 import com.hms.projectSpringBoot.hospital.dto.EncounterRequestDto;
+import com.hms.projectSpringBoot.hospital.dto.EncounterResponseDto;
 import com.hms.projectSpringBoot.hospital.dto.HospitalMapper;
+import com.hms.projectSpringBoot.hospital.entity.Bill;
 import com.hms.projectSpringBoot.hospital.entity.Encounter;
 import com.hms.projectSpringBoot.hospital.entity.EncounterStatus;
 import com.hms.projectSpringBoot.hospital.repository.AppointmentRepository;
@@ -33,6 +35,12 @@ public class EncounterService {
 
     @Autowired
     private HospitalMapper hospitalMapper;
+
+    @Autowired
+    private com.hms.projectSpringBoot.hospital.repository.BillRepository billRepository;
+
+    @Autowired
+    private com.hms.projectSpringBoot.hospital.fiscal.FiscalInvoiceService fiscalInvoiceService;
 
     public ApiResponse getAllEncounters() {
         ApiResponse apiResponse = new ApiResponse(false);
@@ -77,7 +85,9 @@ public class EncounterService {
             }
             apiResponse.setSuccessful(true);
             apiResponse.setMessage("Encounter fetched successfully.");
-            apiResponse.setData("encounter", hospitalMapper.toEncounterResponse(encounter));
+            EncounterResponseDto encounterDto = hospitalMapper.toEncounterResponse(encounter);
+            enrichWithInvoice(encounterDto, findLinkedBill(encounter));
+            apiResponse.setData("encounter", encounterDto);
             return apiResponse;
         } catch (Exception e) {
             apiResponse.setMessage(e.getMessage());
@@ -104,7 +114,20 @@ public class EncounterService {
                 userRepository.findById(dto.getDoctorId()).ifPresent(encounter::setDoctor);
             }
             if (dto.getAppointmentId() != null) {
-                appointmentRepository.findById(dto.getAppointmentId()).ifPresent(encounter::setAppointment);
+                appointmentRepository.findById(dto.getAppointmentId()).ifPresent(app -> {
+                    encounter.setAppointment(app);
+                    if (encounter.getPatient() == null || encounter.getPatient().getRole() != com.hms.projectSpringBoot.security.entity.Role.PATIENT) {
+                        if (app.getRequestedBy() != null && com.hms.projectSpringBoot.security.entity.Role.PATIENT.equals(app.getRequestedBy().getRole())) {
+                            encounter.setPatient(app.getRequestedBy());
+                        } else if (app.getEmail() != null && !app.getEmail().isBlank()) {
+                            userRepository.findByEmail(app.getEmail()).ifPresent(p -> {
+                                if (com.hms.projectSpringBoot.security.entity.Role.PATIENT.equals(p.getRole())) {
+                                    encounter.setPatient(p);
+                                }
+                            });
+                        }
+                    }
+                });
             }
 
             if (encounter.getStatus() == null) {
@@ -115,9 +138,15 @@ public class EncounterService {
             }
 
             encounterRepository.save(encounter);
+            Bill generatedBill = null;
+            if (encounter.getStatus() == EncounterStatus.COMPLETED) {
+                generatedBill = generateConsultationInvoice(encounter);
+            }
             apiResponse.setSuccessful(true);
             apiResponse.setMessage("Encounter created successfully.");
-            apiResponse.setData("encounter", hospitalMapper.toEncounterResponse(encounter));
+            EncounterResponseDto encounterDto = hospitalMapper.toEncounterResponse(encounter);
+            enrichWithInvoice(encounterDto, generatedBill != null ? generatedBill : findLinkedBill(encounter));
+            apiResponse.setData("encounter", encounterDto);
             return apiResponse;
         } catch (Exception e) {
             apiResponse.setMessage(e.getMessage());
@@ -146,14 +175,89 @@ public class EncounterService {
             if (dto.getDiagnosis() != null) existing.setDiagnosis(dto.getDiagnosis());
 
             encounterRepository.save(existing);
+            Bill generatedBill = null;
+            if (existing.getStatus() == EncounterStatus.COMPLETED) {
+                generatedBill = generateConsultationInvoice(existing);
+            }
             apiResponse.setSuccessful(true);
             apiResponse.setMessage("Encounter updated successfully.");
-            apiResponse.setData("encounter", hospitalMapper.toEncounterResponse(existing));
+            EncounterResponseDto encounterDto = hospitalMapper.toEncounterResponse(existing);
+            enrichWithInvoice(encounterDto, generatedBill != null ? generatedBill : findLinkedBill(existing));
+            apiResponse.setData("encounter", encounterDto);
             return apiResponse;
         } catch (Exception e) {
             apiResponse.setMessage(e.getMessage());
             return apiResponse;
         }
+    }
+
+    /**
+     * Auto-generates a consultation invoice when an encounter reaches COMPLETED status.
+     * Idempotent: skips generation if a bill already exists for this encounter.
+     *
+     * @return the newly created Bill, or null if already existed / skipped
+     */
+    private Bill generateConsultationInvoice(Encounter encounter) {
+        if (encounter == null || encounter.getPatient() == null) {
+            return null;
+        }
+        // Robust dedup: use encounterId FK (not description string)
+        if (billRepository.existsByEncounterId(encounter.getId())) {
+            return null;
+        }
+
+        Bill bill = new Bill();
+        bill.setTenantId(resolveTenantId(SecurityUtils.currentUser(), encounter.getTenantId()));
+        bill.setPatient(encounter.getPatient());
+        bill.setDoctor(encounter.getDoctor());
+        bill.setEncounterId(encounter.getId());
+        bill.setName(encounter.getPatient().getName() != null ? encounter.getPatient().getName() : "Patient");
+        bill.setEmail(encounter.getPatient().getEmail());
+        bill.setPhone(encounter.getPatient().getCell());
+        bill.setInvoiceDate(new java.sql.Date(System.currentTimeMillis()));
+        bill.setStatus(com.hms.projectSpringBoot.hospital.entity.BillStatus.PENDING);
+        bill.setDescription("Facture Consultation Médicale (#" + encounter.getId() + ")");
+        bill.setCurrency("MAD");
+        bill.setCreatedAt(LocalDateTime.now());
+
+        // HT = 300 MAD, TVA 20%, TTC = 360 MAD
+        bill.setAmountHt(300);
+        bill.setTvaRate(20);
+        bill.setAmountTva(60);
+        bill.setAmountTtc(360);
+        bill.setTotalAmount(360);
+        bill.setBalance(360);
+
+        try {
+            fiscalInvoiceService.finalizeBill(bill, 20, false);
+            billRepository.save(bill);
+        } catch (Exception e) {
+            // Fallback: save without fiscal finalization (missing profile etc.)
+            billRepository.save(bill);
+        }
+        return bill;
+    }
+
+    /** Fetch the linked bill for an already-completed encounter (for GET responses). */
+    private Bill findLinkedBill(Encounter encounter) {
+        if (encounter == null || encounter.getStatus() != EncounterStatus.COMPLETED) {
+            return null;
+        }
+        return billRepository.findByEncounterId(encounter.getId()).orElse(null);
+    }
+
+    /** Enrich an EncounterResponseDto with invoice data from its linked Bill. */
+    private void enrichWithInvoice(EncounterResponseDto dto, Bill bill) {
+        if (dto == null || bill == null) {
+            return;
+        }
+        dto.setInvoiceId(bill.getId());
+        dto.setInvoiceNumber(bill.getInvoiceNumber());
+        dto.setInvoiceAmountHt(bill.getAmountHt());
+        dto.setInvoiceTvaRate(bill.getTvaRate());
+        dto.setInvoiceAmountTva(bill.getAmountTva());
+        dto.setInvoiceAmountTtc(bill.getAmountTtc());
+        dto.setInvoiceStatus(bill.getStatus() != null ? bill.getStatus().name() : null);
     }
 
     private String resolveTenantId(User current, String explicitTenantId) {

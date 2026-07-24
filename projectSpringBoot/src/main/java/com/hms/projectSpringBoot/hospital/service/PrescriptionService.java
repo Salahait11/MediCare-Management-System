@@ -28,6 +28,12 @@ public class PrescriptionService {
     private PrescriptionRepository prescriptionRepository;
 
     @Autowired
+    private com.hms.projectSpringBoot.hospital.repository.MedicineRepository medicineRepository;
+
+    @Autowired
+    private com.hms.projectSpringBoot.hospital.repository.TestRepository testRepository;
+
+    @Autowired
     private HospitalMapper hospitalMapper;
 
     public ApiResponse getAllPrescriptions() {
@@ -102,6 +108,34 @@ public class PrescriptionService {
             }
             prescription.setTenantId(resolveTenantId(current, prescription.getTenantId()));
             prescription.setCreatedAt(LocalDateTime.now());
+            if (prescription.getPrescriptionDate() == null) {
+                prescription.setPrescriptionDate(new Date());
+            }
+
+            // Link existing medicines
+            if (prescription.getMedicines() != null && !prescription.getMedicines().isEmpty()) {
+                List<Long> medIds = prescription.getMedicines().stream()
+                        .map(com.hms.projectSpringBoot.hospital.entity.Medicine::getId)
+                        .filter(id -> id != 0)
+                        .collect(Collectors.toList());
+                if (!medIds.isEmpty()) {
+                    List<com.hms.projectSpringBoot.hospital.entity.Medicine> managedMeds = medicineRepository.findAllById(medIds);
+                    prescription.setMedicines(managedMeds);
+                }
+            }
+
+            // Link existing tests
+            if (prescription.getTestEntityList() != null && !prescription.getTestEntityList().isEmpty()) {
+                List<Long> testIds = prescription.getTestEntityList().stream()
+                        .map(com.hms.projectSpringBoot.hospital.entity.TestEntity::getId)
+                        .filter(id -> id != 0)
+                        .collect(Collectors.toList());
+                if (!testIds.isEmpty()) {
+                    List<com.hms.projectSpringBoot.hospital.entity.TestEntity> managedTests = testRepository.findAllById(testIds);
+                    prescription.setTestEntityList(managedTests);
+                }
+            }
+
             Prescription createdPrescription = prescriptionRepository.save(prescription);
             apiResponse.setSuccessful(true);
             apiResponse.setMessage("Prescription created successfully.");

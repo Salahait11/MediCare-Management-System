@@ -9,6 +9,7 @@ import { ApiResponse } from '../../../../util/api.response.model';
 import { ToastService } from '../../../../core/toast.service';
 import { LanguageService } from '../../../../core/language.service';
 import { AuthService } from '../../../../security/service/auth.service';
+import { EncounterService } from '../../../../features/encounters/services/encounter.service';
 import { Router } from '@angular/router';
 
 export type ApptStatusFilter = 'ALL' | 'ASSIGNED' | 'UNASSIGNED' | 'PENDING' | 'CONFIRMED' | 'ARRIVED' | 'WAITING' | 'IN_CONSULTATION' | 'COMPLETED' | 'CANCELLED' | 'NO_SHOW' | 'LATE';
@@ -57,6 +58,7 @@ export class AppointmentListComponent implements OnInit {
   constructor(
     private appointmentService: AppointmentService,
     private userService: UserService,
+    private encounterService: EncounterService,
     private toast: ToastService,
     private language: LanguageService,
     private confirmation: ConfirmationService,
@@ -68,9 +70,40 @@ export class AppointmentListComponent implements OnInit {
     return this.authService.getStoredUser()?.role === 'PATIENT';
   }
 
+  patients: UserModel[] = [];
+
   ngOnInit(): void {
     this.loadAppointments();
     this.loadDoctors();
+    this.loadPatients();
+  }
+
+  loadPatients(): void {
+    this.userService.findUsersByRole('PATIENT', { page: 0, size: 500 }).subscribe({
+      next: (res: ApiResponse) => {
+        if (res?.successful) {
+          const list = res.data?.['users'] || res.data?.['PATIENT'];
+          if (Array.isArray(list)) {
+            this.patients = list;
+          }
+        }
+      }
+    });
+  }
+
+  resolvePatientId(appt: AppointmentModel): number | null {
+    if (appt.requestedBy?.id && appt.requestedBy.role === 'PATIENT') {
+      return appt.requestedBy.id;
+    }
+    if (appt.email) {
+      const match = this.patients.find(p => p.email?.toLowerCase() === appt.email.toLowerCase());
+      if (match) return match.id;
+    }
+    if (appt.name) {
+      const match = this.patients.find(p => p.name?.toLowerCase() === appt.name.toLowerCase());
+      if (match) return match.id;
+    }
+    return (appt.requestedBy?.role === 'PATIENT' ? appt.requestedBy?.id : null) || (this.patients.length ? this.patients[0].id : null);
   }
 
   loadAppointments(page = this.pageIndex, size = this.pageSize): void {
@@ -253,6 +286,68 @@ export class AppointmentListComponent implements OnInit {
 
   doctorName(a: AppointmentModel): string {
     return a?.doctor?.name || this.t('APPT.NOT_ASSIGNED');
+  }
+
+  startConsultation(appt: AppointmentModel): void {
+    const patientId = this.resolvePatientId(appt);
+    const doctorId = appt.doctor?.id || this.authService.getStoredUser()?.id;
+
+    if (appt.status !== AppointmentStatus.IN_CONSULTATION) {
+      appt.status = AppointmentStatus.IN_CONSULTATION;
+      this.appointmentService.updateAppointment(appt).subscribe({
+        next: () => {
+          this.toast.info('Rendez-vous marqué comme En Consultation');
+        }
+      });
+    }
+
+    if (patientId && doctorId) {
+      this.encounterService.createEncounter({
+        patientId: patientId,
+        doctorId: doctorId,
+        appointmentId: appt.id,
+        encounterDate: new Date().toISOString(),
+        status: 'IN_PROGRESS',
+        type: 'INITIAL',
+        notes: appt.notes || ''
+      }).subscribe({
+        next: (res: ApiResponse) => {
+          if (res?.successful) {
+            this.toast.success('Consultation démarrée avec succès !');
+            const createdEncounter = res.data?.['encounter'];
+            if (createdEncounter?.id) {
+              this.router.navigate(['/encounters/edit', createdEncounter.id]);
+            } else {
+              this.router.navigate(['/encounters/new'], {
+                queryParams: { patientId, doctorId, appointmentId: appt.id }
+              });
+            }
+          } else {
+            this.router.navigate(['/encounters/new'], {
+              queryParams: { patientId, doctorId, appointmentId: appt.id }
+            });
+          }
+        },
+        error: () => {
+          this.router.navigate(['/encounters/new'], {
+            queryParams: { patientId, doctorId, appointmentId: appt.id }
+          });
+        }
+      });
+    } else {
+      this.router.navigate(['/encounters/new'], {
+        queryParams: { patientId: patientId || null, doctorId: doctorId || null, appointmentId: appt.id }
+      });
+    }
+  }
+
+  goToPrescription(appt: AppointmentModel): void {
+    const patientId = appt.requestedBy?.id;
+    if (patientId) {
+      this.router.navigate(['/prescriptions/create'], { queryParams: { patientId } });
+    } else {
+      this.router.navigate(['/prescriptions/create']);
+    }
   }
 
   private t(key: string, params?: Record<string, string | number>): string {

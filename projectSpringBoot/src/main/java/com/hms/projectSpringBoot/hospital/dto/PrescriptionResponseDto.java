@@ -23,5 +23,6 @@ public class PrescriptionResponseDto {
     private LocalDateTime updatedAt;
     private UserSummaryDto doctor;
     private UserSummaryDto patient;
+    private List<MedicineResponseDto> medicines;
     private List<TestSummaryDto> testEntityList;
 }
