@@ -32,7 +32,9 @@
         [(ngModel)]="statusFilter"
         optionValue="value"
         [placeholder]="'APPT.FILTER_STATUS' | t"
-        styleClass="status-filter"
+        styleClass="status-filter doctor-select-field"
+        panelStyleClass="doctor-select-panel"
+        appendTo="body"
         [style]="{ minWidth: '11rem' }"
       >
         <ng-template pTemplate="selectedItem" let-opt>
@@ -150,13 +152,18 @@
             />
           </td>
           <td data-label="Doctor">
-            <p-tag
-              *ngIf="isAssigned(appt); else noDoc"
-              [value]="doctorName(appt)"
-              severity="info"
-            />
+            <div *ngIf="isAssigned(appt); else noDoc" class="d-inline-flex align-items-center gap-2 py-1 px-2.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200">
+              <p-avatar
+                [label]="(doctorName(appt) || 'D').charAt(0).toUpperCase()"
+                shape="circle"
+                styleClass="doc-avatar-sm"
+              ></p-avatar>
+              <span class="font-semibold text-xs">{{ doctorName(appt) }}</span>
+            </div>
             <ng-template #noDoc>
-              <span class="text-muted small">{{ 'APPT.NOT_ASSIGNED' | t }}</span>
+              <span class="badge rounded-pill bg-amber-50 text-amber-700 border border-amber-200 px-2.5 py-1 text-xs">
+                <i class="pi pi-exclamation-triangle me-1"></i>{{ 'APPT.NOT_ASSIGNED' | t }}
+              </span>
             </ng-template>
           </td>
           <td class="actions-cell">

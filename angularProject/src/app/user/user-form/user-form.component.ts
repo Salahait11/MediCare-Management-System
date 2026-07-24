@@ -9,6 +9,7 @@ import { DepartmentService } from '../../Component/admin/department/department.s
 import { DepartmentModel } from '../../Component/admin/department/department.model';
 import { ToastService } from '../../core/toast.service';
 import { LanguageService } from '../../core/language.service';
+import { AuthService } from '../../security/service/auth.service';
 
 @Component({
   selector: 'app-user-form',
@@ -41,10 +42,12 @@ export class UserFormComponent implements OnInit, OnChanges {
     private route: ActivatedRoute,
     private departmentService: DepartmentService,
     private toast: ToastService,
-    private language: LanguageService
+    private language: LanguageService,
+    public authService: AuthService
   ) {}
 
   ngOnInit(): void {
+    this.checkReceptionistRole();
     this.fetchDepartments();
     if (!this.embedded) {
       const routeId = this.route.snapshot.params['id'];
@@ -56,6 +59,14 @@ export class UserFormComponent implements OnInit, OnChanges {
       }
     } else {
       this.applyEmbeddedId();
+    }
+  }
+
+  private checkReceptionistRole(): void {
+    if (this.authService.hasAnyRole(['RECEPTIONIST']) && !this.authService.hasAnyRole(['ADMIN'])) {
+      this.userRoleOptions = UserRoleMap.filter(opt => opt.value === Role.PATIENT);
+    } else {
+      this.userRoleOptions = UserRoleMap;
     }
   }
 
@@ -83,6 +94,7 @@ export class UserFormComponent implements OnInit, OnChanges {
     this.imageFile = undefined;
     this.submitted = false;
     this.formError = null;
+    this.checkReceptionistRole();
   }
 
   private loadUser(id: number): void {

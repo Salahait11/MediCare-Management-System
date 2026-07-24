@@ -93,8 +93,8 @@ public class SecurityConfig {
                         // ---- Users ----
                         .requestMatchers(HttpMethod.GET, "/api/user/findAllUsers")
                             .hasAnyRole(ADMIN, RECEPTIONIST, DOCTOR, PHARMACIST, LAB)
-                        // Staff/any-role creation: ADMIN only (not public)
-                        .requestMatchers(HttpMethod.POST, "/api/user/createByAdmin").hasRole(ADMIN)
+                        // Staff/patient creation: ADMIN or RECEPTIONIST (RECEPTIONIST restricted to PATIENT in UserService)
+                        .requestMatchers(HttpMethod.POST, "/api/user/createByAdmin").hasAnyRole(ADMIN, RECEPTIONIST)
                         .requestMatchers(HttpMethod.DELETE, "/api/user/**").hasRole(ADMIN)
                         .requestMatchers("/api/user/**").authenticated()
 

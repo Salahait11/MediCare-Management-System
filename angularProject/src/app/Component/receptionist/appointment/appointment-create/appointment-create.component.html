@@ -44,8 +44,11 @@
           <p class="pane-subtitle" *ngIf="!embedded">{{ 'APPT.PANE1_SUBTITLE' | t }}</p>
           
           <!-- Embedded Staff dropdown -->
-          <div class="field" *ngIf="embedded && doctors.length">
-            <label>{{ 'APPT.ASSIGN_DOCTOR' | t }}</label>
+          <div class="field doctor-assign-field" *ngIf="embedded && doctors.length">
+            <label class="field-label d-flex align-items-center gap-2">
+              <i class="pi pi-user-plus text-primary"></i>
+              <span>{{ 'APPT.ASSIGN_DOCTOR' | t }}</span>
+            </label>
             <p-select
               id="doctor"
               name="doctor"
@@ -55,9 +58,51 @@
               [ngModel]="selectedDoctorId"
               (ngModelChange)="selectedDoctorId = $event"
               [placeholder]="'APPT.NOT_ASSIGNED' | t"
-              styleClass="w-100 p-select-lg modern-input"
+              styleClass="w-100 doctor-select-field"
+              panelStyleClass="doctor-select-panel"
+              appendTo="body"
               [showClear]="true"
-            ></p-select>
+              [filter]="true"
+              filterBy="name,doctorSpeciality,doctorDegree"
+              [filterPlaceholder]="'NAV.SEARCH' | t"
+            >
+              <ng-template pTemplate="selectedItem" let-doc>
+                <div class="doctor-selected-badge d-flex align-items-center gap-2" *ngIf="doc">
+                  <p-avatar
+                    [label]="(doc.name || 'D').charAt(0).toUpperCase()"
+                    shape="circle"
+                    styleClass="doc-avatar-sm"
+                  ></p-avatar>
+                  <div class="doc-meta d-flex align-items-center gap-2">
+                    <span class="doc-name font-semibold">{{ doc.name }}</span>
+                    <span class="doc-badge" *ngIf="doc.doctorSpeciality">
+                      {{ doc.doctorSpeciality }}
+                    </span>
+                  </div>
+                </div>
+              </ng-template>
+
+              <ng-template pTemplate="item" let-doc>
+                <div class="doctor-dropdown-row d-flex align-items-center justify-content-between p-2">
+                  <div class="d-flex align-items-center gap-3">
+                    <p-avatar
+                      [label]="(doc.name || 'D').charAt(0).toUpperCase()"
+                      shape="circle"
+                      styleClass="doc-avatar-md"
+                    ></p-avatar>
+                    <div class="doc-details d-flex flex-column">
+                      <span class="doc-name font-semibold">{{ doc.name }}</span>
+                      <span class="doc-spec text-muted small" *ngIf="doc.doctorSpeciality || doc.doctorDegree">
+                        <i class="pi pi-shield me-1"></i>{{ doc.doctorSpeciality || doc.doctorDegree }}
+                      </span>
+                    </div>
+                  </div>
+                  <span class="dept-chip" *ngIf="doc.department?.departmentName">
+                    {{ doc.department.departmentName }}
+                  </span>
+                </div>
+              </ng-template>
+            </p-select>
           </div>
 
           <!-- Public selection -->
@@ -73,12 +118,18 @@
                 [(ngModel)]="selectedDepartmentId"
                 (ngModelChange)="onDepartmentChange()"
                 [placeholder]="'COMMON.SELECT' | t"
-                styleClass="w-100 p-select-lg modern-input"
+                styleClass="w-100 doctor-select-field"
+                panelStyleClass="doctor-select-panel"
+                appendTo="body"
                 [required]="true"
               ></p-select>
             </div>
             <div class="field" [style.opacity]="!selectedDepartmentId ? '0.5' : '1'" [style.pointer-events]="!selectedDepartmentId ? 'none' : 'auto'">
-              <label for="publicDoctor">{{ 'KPI.DOCTORS' | t }} <span class="req">*</span></label>
+              <label for="publicDoctor" class="field-label d-flex align-items-center gap-2">
+                <i class="pi pi-user text-primary"></i>
+                <span>{{ 'KPI.DOCTORS' | t }}</span>
+                <span class="req">*</span>
+              </label>
               <p-select
                 id="publicDoctor"
                 name="publicDoctor"
@@ -88,9 +139,51 @@
                 [ngModel]="selectedDoctorId"
                 (ngModelChange)="selectedDoctorId = $event"
                 [placeholder]="'APPT.SELECT_DOCTOR' | t"
-                styleClass="w-100 p-select-lg modern-input"
+                styleClass="w-100 doctor-select-field"
+                panelStyleClass="doctor-select-panel"
+                appendTo="body"
                 [required]="true"
-              ></p-select>
+                [filter]="true"
+                filterBy="name,doctorSpeciality,doctorDegree"
+                [filterPlaceholder]="'NAV.SEARCH' | t"
+              >
+                <ng-template pTemplate="selectedItem" let-doc>
+                  <div class="doctor-selected-badge d-flex align-items-center gap-2" *ngIf="doc">
+                    <p-avatar
+                      [label]="(doc.name || 'D').charAt(0).toUpperCase()"
+                      shape="circle"
+                      styleClass="doc-avatar-sm"
+                    ></p-avatar>
+                    <div class="doc-meta d-flex align-items-center gap-2">
+                      <span class="doc-name font-semibold">{{ doc.name }}</span>
+                      <span class="doc-badge" *ngIf="doc.doctorSpeciality">
+                        {{ doc.doctorSpeciality }}
+                      </span>
+                    </div>
+                  </div>
+                </ng-template>
+
+                <ng-template pTemplate="item" let-doc>
+                  <div class="doctor-dropdown-row d-flex align-items-center justify-content-between p-2">
+                    <div class="d-flex align-items-center gap-3">
+                      <p-avatar
+                        [label]="(doc.name || 'D').charAt(0).toUpperCase()"
+                        shape="circle"
+                        styleClass="doc-avatar-md"
+                      ></p-avatar>
+                      <div class="doc-details d-flex flex-column">
+                        <span class="doc-name font-semibold">{{ doc.name }}</span>
+                        <span class="doc-spec text-muted small" *ngIf="doc.doctorSpeciality || doc.doctorDegree">
+                          <i class="pi pi-shield me-1"></i>{{ doc.doctorSpeciality || doc.doctorDegree }}
+                        </span>
+                      </div>
+                    </div>
+                    <span class="dept-chip" *ngIf="doc.department?.departmentName">
+                      {{ doc.department.departmentName }}
+                    </span>
+                  </div>
+                </ng-template>
+              </p-select>
             </div>
           </div>
 
@@ -179,7 +272,83 @@
           <h2 class="pane-title" *ngIf="!embedded">{{ 'APPT.PANE3_TITLE' | t }}</h2>
           <p class="pane-subtitle" *ngIf="!embedded">{{ 'APPT.PANE3_SUBTITLE' | t }}</p>
 
-          <div class="field" [class.mt-4]="embedded">
+          <!-- Existing Patient Selection (Embedded/Staff Mode) -->
+          <div class="field existing-patient-field mb-4" *ngIf="embedded">
+            <div class="d-flex align-items-center justify-content-between mb-2">
+              <label class="field-label mb-0 d-flex align-items-center gap-2">
+                <i class="pi pi-search text-primary"></i>
+                <span class="font-semibold">{{ 'APPT.SELECT_EXISTING_PATIENT' | t }}</span>
+              </label>
+              <button 
+                type="button" 
+                class="btn btn-sm btn-link text-decoration-none p-0 text-primary"
+                *ngIf="selectedPatientId"
+                (click)="clearSelectedPatient()"
+              >
+                <i class="pi pi-user-plus me-1"></i>{{ 'APPT.NEW_PATIENT' | t }}
+              </button>
+            </div>
+
+            <p-select
+              id="existingPatient"
+              name="existingPatient"
+              [options]="patients"
+              optionLabel="name"
+              optionValue="id"
+              [ngModel]="selectedPatientId"
+              (ngModelChange)="onPatientSelect($event)"
+              [placeholder]="'APPT.SEARCH_PATIENT_PLACEHOLDER' | t"
+              styleClass="w-100 doctor-select-field"
+              panelStyleClass="doctor-select-panel"
+              appendTo="body"
+              [showClear]="true"
+              [filter]="true"
+              filterBy="name,email,cell,cin"
+              [filterPlaceholder]="'NAV.SEARCH' | t"
+            >
+              <ng-template pTemplate="selectedItem" let-patient>
+                <div class="patient-selected-badge d-flex align-items-center gap-2" *ngIf="patient">
+                  <p-avatar
+                    [label]="(patient.name || 'P').charAt(0).toUpperCase()"
+                    shape="circle"
+                    styleClass="patient-avatar-sm"
+                  ></p-avatar>
+                  <div class="patient-meta d-flex align-items-center gap-2">
+                    <span class="patient-name font-semibold">{{ patient.name }}</span>
+                    <span class="badge patient-badge" *ngIf="patient.cin">
+                      CIN: {{ patient.cin }}
+                    </span>
+                  </div>
+                </div>
+              </ng-template>
+
+              <ng-template pTemplate="item" let-patient>
+                <div class="patient-dropdown-row d-flex align-items-center justify-content-between p-2">
+                  <div class="d-flex align-items-center gap-3">
+                    <p-avatar
+                      [label]="(patient.name || 'P').charAt(0).toUpperCase()"
+                      shape="circle"
+                      styleClass="patient-avatar-md"
+                    ></p-avatar>
+                    <div class="patient-details d-flex flex-column">
+                      <span class="patient-name font-semibold text-dark">{{ patient.name }}</span>
+                      <span class="patient-sub text-muted small">
+                        <i class="pi pi-envelope me-1"></i>{{ patient.email }}
+                        <span *ngIf="patient.cell" class="ms-2">
+                          <i class="pi pi-phone me-1"></i>{{ patient.cell }}
+                        </span>
+                      </span>
+                    </div>
+                  </div>
+                  <span class="cin-chip" *ngIf="patient.cin">
+                    {{ patient.cin }}
+                  </span>
+                </div>
+              </ng-template>
+            </p-select>
+          </div>
+
+          <div class="field" [class.mt-4]="embedded && !patients.length">
             <label for="name">{{ 'APPT.PATIENT_NAME' | t }} <span class="req">*</span></label>
             <input pInputText id="name" name="name" class="w-100 p-inputtext-lg modern-input" [(ngModel)]="appointmentModel.name" required minlength="2" />
           </div>
@@ -205,7 +374,9 @@
                 optionValue="value"
                 [(ngModel)]="appointmentModel.gender"
                 [placeholder]="'COMMON.SELECT' | t"
-                styleClass="w-100 p-select-lg modern-input"
+                styleClass="w-100 doctor-select-field"
+                panelStyleClass="doctor-select-panel"
+                appendTo="body"
                 [required]="true"
               >
                 <ng-template pTemplate="selectedItem" let-opt><span *ngIf="opt">{{ opt.labelKey | t }}</span></ng-template>
@@ -221,7 +392,9 @@
                 optionValue="value"
                 [(ngModel)]="appointmentModel.status"
                 [placeholder]="'APPT.STATUS_PLACEHOLDER' | t"
-                styleClass="w-100 p-select-lg modern-input"
+                styleClass="w-100 doctor-select-field"
+                panelStyleClass="doctor-select-panel"
+                appendTo="body"
                 [required]="true"
               >
                 <ng-template pTemplate="selectedItem" let-opt><span *ngIf="opt">{{ opt.labelKey | t }}</span></ng-template>
@@ -237,7 +410,9 @@
                 optionValue="value"
                 [(ngModel)]="appointmentModel.priority"
                 [placeholder]="'COMMON.SELECT' | t"
-                styleClass="w-100 p-select-lg modern-input"
+                styleClass="w-100 doctor-select-field"
+                panelStyleClass="doctor-select-panel"
+                appendTo="body"
                 [required]="true"
               >
                 <ng-template pTemplate="selectedItem" let-opt><span *ngIf="opt">{{ opt.labelKey | t }}</span></ng-template>

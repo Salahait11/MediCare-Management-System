@@ -456,3 +456,228 @@
   50% { transform: scale(1.1); }
   100% { transform: scale(1); }
 }
+
+/* ═══ Custom Doctor Select Styling ═══ */
+.doctor-assign-field {
+  margin-bottom: 1.25rem;
+}
+
+.field-label {
+  font-weight: 600;
+  font-size: 0.92rem;
+  color: var(--atlas-text);
+  margin-bottom: 0.5rem;
+}
+
+.doctor-select-custom {
+  border-radius: 12px !important;
+  background: var(--atlas-surface) !important;
+  border: 1.5px solid var(--atlas-border) !important;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  min-height: 48px;
+}
+
+.doctor-select-custom:hover {
+  border-color: var(--atlas-primary) !important;
+  box-shadow: 0 2px 8px rgba(13, 148, 136, 0.08) !important;
+}
+
+.doctor-select-custom.p-inputwrapper-focus,
+.doctor-select-custom:focus-within {
+  border-color: var(--atlas-primary) !important;
+  box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.15) !important;
+}
+
+.doctor-selected-badge {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.doc-avatar-sm {
+  width: 28px !important;
+  height: 28px !important;
+  font-size: 0.8rem !important;
+  background: linear-gradient(135deg, #0d9488 0%, #0f766e 100%) !important;
+  color: #ffffff !important;
+  font-weight: 700 !important;
+}
+
+.doc-avatar-md {
+  width: 36px !important;
+  height: 36px !important;
+  font-size: 0.95rem !important;
+  background: linear-gradient(135deg, #0d9488 0%, #0284c7 100%) !important;
+  color: #ffffff !important;
+  font-weight: 700 !important;
+  box-shadow: 0 2px 6px rgba(13, 148, 136, 0.2) !important;
+}
+
+.doc-name {
+  font-weight: 600;
+  color: var(--atlas-text);
+  font-size: 0.93rem;
+}
+
+.doc-badge {
+  background: color-mix(in srgb, var(--atlas-primary) 12%, transparent);
+  color: var(--atlas-primary);
+  border: 1px solid color-mix(in srgb, var(--atlas-primary) 25%, transparent);
+  border-radius: 20px;
+  font-weight: 600;
+  font-size: 0.75rem;
+  padding: 0.15rem 0.55rem;
+}
+
+.doctor-dropdown-row {
+  width: 100%;
+  border-radius: 8px;
+  transition: background 0.15s ease;
+}
+
+.doc-spec {
+  color: var(--atlas-text-muted);
+  font-size: 0.8rem;
+}
+
+.dept-chip {
+  background: var(--atlas-surface-2);
+  color: var(--atlas-text-muted);
+  border: 1px solid var(--atlas-border);
+  border-radius: 6px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0.15rem 0.5rem;
+  white-space: nowrap;
+}
+
+/* Doctor & Form Select Fields */
+.doctor-select-field {
+  width: 100%;
+  border-radius: 12px !important;
+  background: var(--atlas-surface) !important;
+  border: 1.5px solid var(--atlas-border) !important;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+}
+
+.doctor-select-field:hover {
+  border-color: var(--atlas-primary) !important;
+  box-shadow: 0 2px 8px rgba(13, 148, 136, 0.08) !important;
+}
+
+.doctor-select-field.p-inputwrapper-focus,
+.doctor-select-field:focus-within {
+  border-color: var(--atlas-primary) !important;
+  box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.15) !important;
+}
+
+/* Fix Overlay Panel positioning & style */
+::ng-deep .doctor-select-panel {
+  border-radius: 14px !important;
+  box-shadow: 0 16px 36px rgba(15, 23, 42, 0.18), 0 4px 12px rgba(0, 0, 0, 0.05) !important;
+  border: 1px solid var(--atlas-border, #e2e8f0) !important;
+  background: #ffffff !important;
+  z-index: 12000 !important;
+  overflow: hidden !important;
+  margin-top: 4px !important;
+}
+
+::ng-deep .doctor-select-panel .p-select-header,
+::ng-deep .doctor-select-panel .p-dropdown-header {
+  padding: 0.65rem 0.85rem !important;
+  background: #f8fafc !important;
+  border-bottom: 1px solid #e2e8f0 !important;
+}
+
+::ng-deep .doctor-select-panel .p-select-filter,
+::ng-deep .doctor-select-panel .p-dropdown-filter {
+  width: 100 % !important;
+  border-radius: 8px !important;
+  border: 1.5px solid #cbd5e1 !important;
+  padding: 0.5rem 0.85rem !important;
+  font-size: 0.9rem !important;
+  background: #ffffff !important;
+  color: #0f172a !important;
+}
+
+::ng-deep .doctor-select-panel .p-select-filter:focus,
+::ng-deep .doctor-select-panel .p-dropdown-filter:focus {
+  border-color: #0d9488 !important;
+  box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.15) !important;
+  outline: none !important;
+}
+
+::ng-deep .doctor-select-panel .p-select-list,
+::ng-deep .doctor-select-panel .p-dropdown-items {
+  padding: 0.4rem !important;
+  max-height: 240px !important;
+}
+
+::ng-deep .doctor-select-panel .p-select-option,
+::ng-deep .doctor-select-panel .p-dropdown-item {
+  padding: 0.5rem 0.75rem !important;
+  border-radius: 8px !important;
+  margin-bottom: 2px !important;
+  transition: all 0.15s ease !important;
+  color: #1e293b !important;
+}
+
+::ng-deep .doctor-select-panel .p-select-option:hover,
+::ng-deep .doctor-select-panel .p-dropdown-item:hover {
+  background: #f1f5f9 !important;
+  color: #0f172a !important;
+}
+
+::ng-deep .doctor-select-panel .p-select-option.p-highlight,
+::ng-deep .doctor-select-panel .p-dropdown-item.p-highlight {
+  background: rgba(13, 148, 136, 0.1) !important;
+  color: #0d9488 !important;
+  font-weight: 600 !important;
+}
+
+/* Custom Patient Select Styling */
+.patient-avatar-sm {
+  width: 28px !important;
+  height: 28px !important;
+  font-size: 0.8rem !important;
+  background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%) !important;
+  color: #ffffff !important;
+  font-weight: 700 !important;
+}
+
+.patient-avatar-md {
+  width: 36px !important;
+  height: 36px !important;
+  font-size: 0.95rem !important;
+  background: linear-gradient(135deg, #0284c7 0%, #2563eb 100%) !important;
+  color: #ffffff !important;
+  font-weight: 700 !important;
+  box-shadow: 0 2px 6px rgba(2, 132, 199, 0.2) !important;
+}
+
+.patient-badge {
+  background: rgba(2, 132, 199, 0.1);
+  color: #0284c7;
+  border: 1px solid rgba(2, 132, 199, 0.25);
+  border-radius: 20px;
+  font-weight: 600;
+  font-size: 0.75rem;
+  padding: 0.15rem 0.55rem;
+}
+
+.cin-chip {
+  background: #f1f5f9;
+  color: #475569;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0.15rem 0.5rem;
+  white-space: nowrap;
+}
+
+
+

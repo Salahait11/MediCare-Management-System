@@ -13,7 +13,7 @@ const routes: Routes = [
     path: 'user-list',
     component: UserListComponent,
     canActivate: [AuthGuard, RoleGuard],
-    data: { roles: R.ADMIN },
+    data: { roles: ['ADMIN', 'RECEPTIONIST'] },
   },
   { path: 'user-add', redirectTo: 'user-list', pathMatch: 'full' },
   { path: 'user-update/:id', redirectTo: 'user-list', pathMatch: 'full' },

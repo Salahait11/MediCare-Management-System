@@ -6,6 +6,7 @@ import { UserService } from '../user.service';
 import { ApiResponse } from '../../util/api.response.model';
 import { ToastService } from '../../core/toast.service';
 import { LanguageService } from '../../core/language.service';
+import { AuthService } from '../../security/service/auth.service';
 
 @Component({
   selector: 'app-user-list',
@@ -52,8 +53,13 @@ export class UserListComponent implements OnInit {
     private userService: UserService,
     private toast: ToastService,
     private language: LanguageService,
-    private confirmation: ConfirmationService
+    private confirmation: ConfirmationService,
+    public authService: AuthService
   ) {}
+
+  get isAdmin(): boolean {
+    return this.authService.hasAnyRole(['ADMIN']);
+  }
 
   ngOnInit(): void {
     this.loadUsers();

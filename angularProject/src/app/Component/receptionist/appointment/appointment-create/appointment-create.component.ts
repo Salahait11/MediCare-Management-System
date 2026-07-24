@@ -58,6 +58,11 @@ export class AppointmentCreateComponent implements OnInit, OnChanges {
   selectedDepartmentId: number | null = null;
   publicDoctors: UserModel[] = []; // for non-embedded mode
 
+  /** Patients list for existing patient selection */
+  patients: UserModel[] = [];
+  selectedPatientId: number | null = null;
+  loadingPatients = false;
+
   loading = false;
   saving = false;
   submitted = false;
@@ -146,6 +151,7 @@ export class AppointmentCreateComponent implements OnInit, OnChanges {
 
   ngOnInit(): void {
     this.generateAvailableDates();
+    this.loadPatients();
     if (this.embedded) {
       this.applyEmbeddedId();
     } else {
@@ -154,6 +160,50 @@ export class AppointmentCreateComponent implements OnInit, OnChanges {
       this.loadDepartments();
       this.loadPublicDoctors();
     }
+  }
+
+  loadPatients(): void {
+    this.loadingPatients = true;
+    this.userService.findUsersByRole('PATIENT', { page: 0, size: 500 }).subscribe({
+      next: (res: ApiResponse) => {
+        if (res?.successful) {
+          this.patients = (res.data?.['users'] as UserModel[]) || [];
+        }
+        this.loadingPatients = false;
+      },
+      error: () => {
+        this.loadingPatients = false;
+      }
+    });
+  }
+
+  onPatientSelect(patientId: number | null): void {
+    this.selectedPatientId = patientId;
+    if (!patientId) {
+      return;
+    }
+    const patient = this.patients.find(p => p.id === patientId);
+    if (patient) {
+      this.appointmentModel.name = patient.name || '';
+      this.appointmentModel.email = patient.email || '';
+      this.appointmentModel.phone = patient.cell || '';
+      if (patient.gender) {
+        const g = String(patient.gender);
+        this.appointmentModel.gender = /female|f|femme/i.test(g) ? 'Female' : /male|m|homme/i.test(g) ? 'Male' : 'Other';
+      }
+      if (patient.age != null) {
+        this.appointmentModel.age = patient.age;
+      }
+      this.appointmentModel.requestedBy = patient;
+    }
+  }
+
+  clearSelectedPatient(): void {
+    this.selectedPatientId = null;
+    this.appointmentModel.name = '';
+    this.appointmentModel.email = '';
+    this.appointmentModel.phone = '';
+    this.appointmentModel.gender = 'Male';
   }
 
   /** Prefill patient fields when logged-in user books via /doappointment. */

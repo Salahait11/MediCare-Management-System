@@ -131,6 +131,7 @@ const ROLE_NAV: Record<Role, NavGroup[]> = {
       titleKey: 'NAV.FRONT_DESK',
       items: [
         { labelKey: 'MENU.DASHBOARD', icon: 'pi pi-chart-bar', route: '/dashboard' },
+        { labelKey: 'MENU.USERS', icon: 'pi pi-users', route: '/user-list' },
       ],
     },
     {

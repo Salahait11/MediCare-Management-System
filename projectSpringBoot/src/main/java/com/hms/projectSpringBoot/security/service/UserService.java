@@ -122,6 +122,12 @@ public class UserService implements UserDetailsService {
         if (dto.getRole() == null) {
             return new ApiResponse().error("Role is required");
         }
+        User currentUser = SecurityUtils.currentUser();
+        if (currentUser != null && currentUser.getRole() == Role.RECEPTIONIST) {
+            if (dto.getRole() != Role.PATIENT) {
+                return new ApiResponse().error("Receptionists are only authorized to create PATIENT accounts.");
+            }
+        }
         User user = userMapper.toEntity(dto);
         applyDepartment(user, dto.getDepartmentId());
         syncProfilesFromDto(user, dto);
@@ -135,6 +141,12 @@ public class UserService implements UserDetailsService {
         }
         if (user.getRole() == null) {
             return new ApiResponse().error("Role is required");
+        }
+        User currentUser = SecurityUtils.currentUser();
+        if (currentUser != null && currentUser.getRole() == Role.RECEPTIONIST) {
+            if (user.getRole() != Role.PATIENT) {
+                return new ApiResponse().error("Receptionists are only authorized to create PATIENT accounts.");
+            }
         }
         return persistNewUser(user, avatar);
     }
